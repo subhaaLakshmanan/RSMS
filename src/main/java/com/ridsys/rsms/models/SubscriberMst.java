@@ -1,0 +1,409 @@
+package com.ridsys.rsms.models;
+
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.DTO.SubscriberDTO;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.ColumnResult;
+import jakarta.persistence.ConstructorResult;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.NamedNativeQuery;
+import jakarta.persistence.SqlResultSetMapping;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where operator.isfcas=0 and subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+@SqlResultSetMapping(name = "Mapping.GetSubDetails", classes = {
+		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "balance", type = Double.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "password", type = String.class),
+				@ColumnResult(name = "islock", type = Boolean.class),
+				@ColumnResult(name = "areaid", type = Integer.class),
+				@ColumnResult(name = "vstatus_display", type = String.class),
+				@ColumnResult(name = "verificationstatus", type = Integer.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "streetid", type = Integer.class),
+				@ColumnResult(name = "email", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "employeeid", type = Integer.class),
+				@ColumnResult(name = "streetname", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getActiveSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false and subscriber_accounts.status=1 and subscriber_accounts.suspend_status=0 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getActiveSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and cm.isactive=1 and subscriber_mst.is_delete=false and subscriber_accounts.status=1 and subscriber_accounts.suspend_status=0 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getDeactiveSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false and subscriber_accounts.status=2 and subscriber_accounts.suspend_status=0 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getDeactiveSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and cm.isactive=1 and subscriber_mst.is_delete=false and subscriber_accounts.status=2 and subscriber_accounts.suspend_status=0 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false  and subscriber_accounts.suspend_status=1 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and cm.isactive=1 and subscriber_mst.is_delete=false  and subscriber_accounts.suspend_status=1 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getBlockSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false and subscriber_accounts.isblock_box=1 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getBlockSubscriebrListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and cm.isactive=1 and subscriber_mst.is_delete=false and subscriber_accounts.isblock_box=1 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@SqlResultSetMapping(name = "Mapping.GetActiveSubDetails", classes = {
+		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "balance", type = Double.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "password", type = String.class),
+				@ColumnResult(name = "islock", type = Boolean.class),
+				@ColumnResult(name = "areaid", type = Integer.class),
+				@ColumnResult(name = "vstatus_display", type = String.class),
+				@ColumnResult(name = "verificationstatus", type = Integer.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "streetid", type = Integer.class),
+				@ColumnResult(name = "email", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "employeeid", type = Integer.class),
+				@ColumnResult(name = "streetname", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getSublistByOperatorid", query = "select  id,customer_name as customername from subscriber_mst where operator_id=:opid", resultSetMapping = "Mapping.GetSubIdDetails")
+@SqlResultSetMapping(name = "Mapping.GetSubIdDetails", classes = {
+		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "customername", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getSubById", query = " select sm.id,sm.customer_name as customername,sm.customer_name_l as customernamelast,sm.mobile_no as mobileno,if(op.group_id is null, '0',op.group_id) as groupid,op.operator_name as operatorname,am.name as areaname,am.pincode,sm.operator_id as operatorid,sm.email,sm.address,sm.install_address as installaddress,sm.address_proof as addressproof,sm.area_id as areaid,sm.street_id as streetid from subscriber_mst as sm join operator op on sm.operator_id=op.operator_id join area_mst am on sm.area_id=am.id where sm.id=:subid", resultSetMapping = "Mapping.GetDetailsSub")
+@SqlResultSetMapping(name = "Mapping.GetDetailsSub", classes = {
+		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "customernamelast", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "groupid", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "pincode", type = Integer.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "email", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "installaddress", type = String.class),
+				@ColumnResult(name = "addressproof", type = String.class),
+				@ColumnResult(name = "areaid", type = Integer.class),
+				@ColumnResult(name = "streetid", type = Integer.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getSubDetailsBySubId", query = "SELECT sm.id, sm.photo, sm.isLive_tv as islivetv, sm.customer_name as customername, sm.is_lock as islock, ROUND(sm.balance, 2) AS subbalance,sm.user_name as username, sm.password, sm.mobile_no as mobileno, sm.address, am.name AS areaname, op.operator_id AS operatorid, st.name AS streetname, op.operator_name AS operatorname,op.contact_number1 AS operatorcontact, ROUND(op.balance, 2) AS balance, sm.casform_id as casformid, sm.connection_date as connectiondate FROM subscriber_mst AS sm JOIN area_mst AS am ON sm.operator_id = am.operator_id JOIN street_mst AS st ON am.id = st.area_id AND sm.street_id = st.id JOIN operator AS op ON sm.operator_id = op.operator_id WHERE sm.id = :subid", resultSetMapping = "Mapping.GetSubDetailsBySubid")
+@SqlResultSetMapping(name = "Mapping.GetSubDetailsBySubid", classes = {
+		@ConstructorResult(targetClass = SubscriberDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "photo", type = String.class),
+				@ColumnResult(name = "islivetv", type = Boolean.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "islock", type = Boolean.class),
+				@ColumnResult(name = "subbalance", type = Double.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "password", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "streetname", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "operatorcontact", type = String.class),
+				@ColumnResult(name = "balance", type = Double.class),
+				@ColumnResult(name = "casformid", type = String.class),
+				@ColumnResult(name = "connectiondate", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getSubscriberDetails", query = "SELECT s.*, a.name AS areaname, st.name AS streetname, o.Operator_Name AS operatorname, i.proof_name AS prootypefname, adr.address_name AS addresstypename FROM subscriber_mst s JOIN area_mst a ON a.id = s.area_id JOIN  street_mst st ON st.id = s.street_id JOIN  operator o ON o.Operator_ID = s.operator_id JOIN id_proof_type_mst i ON i.id = s.id_proof_type_id JOIN address_proof_type_mst adr ON adr.id = s.address_proof_type_id WHERE  s.id = :subid;", resultSetMapping = "Mapping.GetSubscriberDetails")
+@SqlResultSetMapping(name = "Mapping.GetSubscriberDetails", classes = {
+		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "customerid", type = String.class),
+				@ColumnResult(name = "customernamelast", type = String.class),
+				@ColumnResult(name = "fathername", type = String.class),
+				@ColumnResult(name = "dateofbirth", type = String.class),
+				@ColumnResult(name = "email", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "installaddress", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "landlineno", type = String.class),
+				@ColumnResult(name = "photo", type = String.class),
+				@ColumnResult(name = "idproof", type = String.class),
+				@ColumnResult(name = "idprooftypeid", type = Integer.class),
+				@ColumnResult(name = "addressprooftypeid", type = String.class),
+				@ColumnResult(name = "connectiondate", type = String.class),
+				@ColumnResult(name = "connectionamount", type = Double.class),
+				@ColumnResult(name = "dueamount", type = Double.class),
+				@ColumnResult(name = "employeeid", type = Integer.class),
+				@ColumnResult(name = "disconnectiondate", type = String.class),
+				@ColumnResult(name = "reconnectiondate", type = String.class),
+				@ColumnResult(name = "openingbalance", type = Double.class),
+				@ColumnResult(name = "currentstatus", type = Integer.class),
+				@ColumnResult(name = "createdby", type = Integer.class),
+				@ColumnResult(name = "activationdate", type = String.class),
+				@ColumnResult(name = "isdelete", type = Boolean.class),
+				@ColumnResult(name = "isactive", type = Boolean.class),
+				@ColumnResult(name = "addressproof", type = String.class),
+				@ColumnResult(name = "disconnectionreason", type = String.class),
+				@ColumnResult(name = "reconnectionreason", type = String.class),
+				@ColumnResult(name = "msoid", type = Integer.class),
+				@ColumnResult(name = "areaid", type = Integer.class),
+				@ColumnResult(name = "streetid", type = Integer.class),
+				@ColumnResult(name = "updateddate", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "casformid", type = String.class),
+				@ColumnResult(name = "formsubmissiondate", type = String.class),
+				@ColumnResult(name = "verificationstatus", type = Integer.class),
+				@ColumnResult(name = "balance", type = Double.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "password", type = String.class),
+				@ColumnResult(name = "islock", type = Boolean.class),
+				@ColumnResult(name = "islivetv", type = Boolean.class),
+				@ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "streetname", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "prooftypename", type = String.class),
+				@ColumnResult(name = "addressproofname", type = String.class)
+
+		}) })
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "subscriber_mst")
+public class SubscriberMst {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int id;
+	@Column(name = "customer_name")
+	private String customername;
+	@Column(name = "customer_id")
+	private String customerid;
+	@Column(name = "customer_name_l")
+	private String customernamelast;
+	@Column(name = "father_name")
+	private String fathername;
+	@Column(name = "date_of_birth")
+	private String dateofbirth;
+	private String email;
+	private String address;
+	@Lob
+	@Column(name = "install_address")
+	private String installaddress;
+	@Column(name = "mobile_no")
+	private String mobileno;
+	@Column(name = "landline_number")
+	private String landlineno;
+	private String photo;
+	@Column(name = "id_proof")
+	private String idproof;
+	@Column(name = "id_proof_type_id")
+	private int idprooftypeid;
+	@Column(name = "address_proof_type_id")
+	private int addressprooftypeid;
+	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
+	@Column(name = "connection_date")
+	private String connectiondate;
+	@Column(name = "connection_amount")
+	private double connectionamount;
+	@Column(name = "due_amount")
+	private double dueamount;
+	@Column(name = "employee_id")
+	private int employeeid;
+	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
+	@Column(name = "disconnection_date")
+	private String disconnectiondate;
+	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
+	@Column(name = "reconnection_date")
+	private String reconnectiondate;
+	@Column(name = "reconnection_amount")
+	private double reconnectionamount;
+	@Column(name = "opening_balance")
+	private double openingbalance;
+	@Column(name = "current_status")
+	private int currentstatus;
+	@Column(name = "created_by")
+	private int createdby;
+	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
+	@Column(name = "activation_date")
+	private String activationdate;
+	@Column(name = "is_delete")
+	private boolean isdelete;
+	@Column(name = "is_active")
+	private boolean isactive;
+	@Column(name = "address_proof")
+	private String addressproof;
+	@Column(name = "disconnection_reason")
+	private int disconnectionreason;
+	@Column(name = "reconnection_reason")
+	private int reconnectionreason;
+	@Column(name = "mso_id")
+	private int msoid;
+	private String smartcard;
+	@Column(name = "area_id")
+	private int areaid;
+	@Column(name = "street_id")
+	private int streetid;
+	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
+	@Column(name = "updated_date")
+	private String updateddate;
+	@Column(name = "operator_id")
+	private int operatorid;
+	@Column(name = "casform_id")
+	private String casformid;
+	@JsonFormat(pattern = "yyyy:MM:dd")
+	@Column(name = "form_submission_date")
+	private String formsubmissiondate;
+	@Column(name = "verification_status")
+	private int verificationstatus;
+	private double balance;
+	@Column(name = "user_name")
+	private String username;
+	private String password;
+	@Column(name = "is_lock")
+	private boolean islock;
+	@Column(name = "islive_tv")
+	private boolean islivetv;
+	@Transient
+	private String vstatus_display;
+	@Transient
+	private String areaname;
+	@Transient
+	private String streetname;
+	@Transient
+	private String operatorname;
+	@Transient
+	private String groupid;
+	@Transient
+	private int pincode;
+	@Transient
+	private String boxid;
+
+	public SubscriberMst(String casformid, String customername, String customernamelast, String fathername,
+			String dateofbirth, int areaid, int streetid, String address, String mobileno, String idproof,
+			int idprooftypeid, int addressprooftypeid, String connectiondate, double openingbalance, int currentstatus,
+			boolean isdelete, boolean isactive, String addressproof, String installaddress, String landlineno,
+			String email, int operatorid, String formsubmissiondate, double balance
+
+	) {
+		super();
+
+		this.customername = customername;
+		this.customernamelast = customernamelast;
+		this.fathername = fathername;
+		this.dateofbirth = dateofbirth;
+		this.email = email;
+		this.address = address;
+		this.installaddress = installaddress;
+		this.mobileno = mobileno;
+		this.landlineno = landlineno;
+		this.idproof = idproof;
+		this.idprooftypeid = idprooftypeid;
+		this.addressprooftypeid = addressprooftypeid;
+		this.connectiondate = connectiondate;
+		this.openingbalance = openingbalance;
+		this.currentstatus = currentstatus;
+		this.isdelete = isdelete;
+		this.isactive = isactive;
+		this.addressproof = addressproof;
+		this.areaid = areaid;
+		this.streetid = streetid;
+		this.operatorid = operatorid;
+		this.casformid = casformid;
+		this.formsubmissiondate = formsubmissiondate;
+		this.balance = balance;
+	}
+
+	public SubscriberMst(int id, double balance, String customername, String username, String password, boolean islock,
+			int areaid, String vstatus_display, int verificationstatus, int operatorid, int streetid, String email,
+			String address, String mobileno, int employeeid, String streetname, String operatorname, String areaname) {
+		super();
+		this.id = id;
+		this.customername = customername;
+		this.email = email;
+		this.mobileno = mobileno;
+		this.employeeid = employeeid;
+		this.areaid = areaid;
+		this.streetid = streetid;
+		this.operatorid = operatorid;
+		this.verificationstatus = verificationstatus;
+		this.balance = balance;
+		this.username = username;
+		this.password = password;
+		this.islock = islock;
+		this.vstatus_display = vstatus_display;
+		this.areaname = areaname;
+		this.streetname = streetname;
+		this.operatorname = operatorname;
+		this.address = address;
+	}
+
+	public SubscriberMst(int id, double balance, String smartcard, String customername, String username,
+			String password, boolean islock, int areaid, String vstatus_display, int verificationstatus, int operatorid,
+			int streetid, String email, String address, String mobileno, int employeeid, String streetname,
+			String operatorname, String areaname) {
+		super();
+		this.id = id;
+		this.customername = customername;
+		this.smartcard = smartcard;
+		this.email = email;
+		this.mobileno = mobileno;
+		this.employeeid = employeeid;
+		this.areaid = areaid;
+		this.streetid = streetid;
+		this.operatorid = operatorid;
+		this.verificationstatus = verificationstatus;
+		this.balance = balance;
+		this.username = username;
+		this.password = password;
+		this.islock = islock;
+		this.vstatus_display = vstatus_display;
+		this.areaname = areaname;
+		this.streetname = streetname;
+		this.operatorname = operatorname;
+		this.address = address;
+	}
+
+	public SubscriberMst(int id, String customername) {
+		super();
+		this.id = id;
+		this.customername = customername;
+	}
+
+	public SubscriberMst(int id, String customername, String customernamelast, String mobileno, String groupid,
+			String operatorname, String areaname, int pincode, int operatorid, String email, String address,
+			String installaddress, String addressproof, int areaid, int streetid) {
+		super();
+		this.id = id;
+		this.customername = customername;
+		this.customernamelast = customernamelast;
+		this.mobileno = mobileno;
+		this.operatorid = operatorid;
+		this.areaname = areaname;
+		this.operatorname = operatorname;
+		this.groupid = groupid;
+		this.pincode = pincode;
+		this.email = email;
+		this.address = address;
+		this.installaddress = installaddress;
+		this.addressproof = addressproof;
+		this.areaid = areaid;
+		this.streetid = streetid;
+	}
+
+}

@@ -1,0 +1,123 @@
+package com.ridsys.rsms.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.ridsys.rsms.DTO.LcoGroupDTO;
+import com.ridsys.rsms.DTO.OperatorDTO;
+import com.ridsys.rsms.models.Operator;
+
+import jakarta.transaction.Transactional;
+
+@Repository
+public interface OperatorRepository extends JpaRepository<Operator, Integer> {
+
+//	Operator findByOperatorid(int operatorid);
+	Optional<Operator> findByOperatorid(int operatorid);
+
+	@Query(value = "SELECT Operator_ID FROM operator WHERE user_id = :user_id", nativeQuery = true)
+	Integer findIdByUsername(String user_id);
+
+	Operator findByuserid(String userid);
+
+	Boolean existsByUserid(String userid);
+
+	Boolean existsByContactnumber1(String contactnumber);
+
+	Boolean existsByMail(String mail);
+
+	Boolean existsByOperatorid(int opid);
+
+	@Query(value = "select count(operator_id) from operator where Contact_Number1=:mobilephone  and operator_id!=:opid", nativeQuery = true)
+	Integer checkMobilenumber(String mobilephone, int opid);
+
+	@Query(value = "select count(operator_id) from operator where Mail_ID=:email and operator_id!=:opid", nativeQuery = true)
+	Integer checkEmailaddress(String email, int opid);
+
+	@Query(value = "select count(operator_id) from operator where user_id=:userid and operator_id!=:opid", nativeQuery = true)
+	Integer checkUserId(String userid, int opid);
+
+	@Query(value = "select operator_name from operator where operator_id=:opid", nativeQuery = true)
+	String findOperatorNameByOpid(int opid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE operator set Isactive=:status WHERE operator_id=:opid", nativeQuery = true)
+	void setActivePermission(int opid, boolean status);
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE operator set is_online_payment=:status WHERE operator_id=:opid", nativeQuery = true)
+	void setOnlinePaymentPermission(int opid, boolean status);
+
+	@Query(value = "select group_id from operator where operator_id=:opid", nativeQuery = true)
+	int getlcogroupid(int opid);
+
+	@Query(value = "select count(id) as count from smartcard_allocation where operator_id>0 and box_id=:boxid", nativeQuery = true)
+	int getOpCount(String boxid);
+
+	@Query(nativeQuery = true)
+	List<Operator> findByIsactive(String isactive);
+
+	@Query(value = "select * from operator where Isactive='true' and isfcas=0", nativeQuery = true)
+	List<Operator> getAllFcas();
+
+	@Query(value = "select * from operator where Isactive='true' order by Operator_ID", nativeQuery = true)
+	List<Operator> getAll();
+
+	@Modifying
+	@Transactional
+	@Query(value = "update operator set group_id=:groupid where Operator_ID =:lcoid", nativeQuery = true)
+	int updategroupid(String groupid, int lcoid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE operator set balance=(balance + :amount) WHERE operator_id=:opid", nativeQuery = true)
+	void CreditBalance(int opid, double amount);
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE operator set balance=(balance - :amount) WHERE operator_id=:opid", nativeQuery = true)
+	void DebitBalance(int opid, double amount);
+
+	@Query(value = "SELECT * FROM operator WHERE Operator_ID = :operatorid", nativeQuery = true)
+	Operator findByOperatorids(int operatorid);
+
+	@Query(value = "select count(operator_id) from operator where lco_group_id=:lcogroupid and operator_id=:operatorid", nativeQuery = true)
+	Integer checkLcoMemeberShip(int operatorid, int lcogroupid);
+
+	@Query(nativeQuery = true)
+	List<Operator> getOperatorListByOperatorid(String operatorlist);
+
+	@Query(nativeQuery = true)
+	List<Operator> getOperatorListByNotAvailableOperatorid(String operatorlist);
+
+	@Query(nativeQuery = true)
+	List<OperatorDTO> getOperatorlistByOperatorid(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDTO> getAllOperatorList();
+
+	@Query(value = "select*from operator where operator_id=:operatorid", nativeQuery = true)
+	Operator getByOperatorid(int operatorid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update operator set balance=:balance where operator_id=:operatorid", nativeQuery = true)
+	int updateCreditBalance(double balance, int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDTO> getOperatorListByLcogroupId(int lcogroupid);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update operator set lco_group_id=:lcogroupid,lco_group_updated_date=now() where Operator_ID =:operatorid",nativeQuery = true)
+	int updateLcogroupId(int operatorid,int lcogroupid);
+
+}

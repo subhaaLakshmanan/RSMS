@@ -1,0 +1,88 @@
+package com.ridsys.rsms.DTO;
+
+import jakarta.persistence.ColumnResult;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+public class PackageMasterDTO {
+	private int id;
+	private int packageid;
+	private String productname;
+	private String smartcard;
+	private String expirydate;
+	private int casproductid;
+	private String ptype;
+	private int type;
+	private double rate;
+	private double tax;
+	private double customeramount;
+	private double lcocommission;
+    private boolean ispercentage;
+    private int referenceid;
+    private boolean isrecurring;
+    private double lcoamount;
+    private String slapdate;
+    private double refundproductrate;
+    private String validdate;
+    private int count;
+    private double packagerate;
+    private int orderid;
+    private String casname;
+    private String operatorlist;
+	public PackageMasterDTO(int packageid,int referenceid, String expirydate, boolean isrecurring,String productname, double customeramount,  String ptype,
+			int type, int casproductid,double rate,  double lcocommission, double tax,
+			double lcoamount) {
+		super();
+		this.packageid = packageid;
+		this.productname = productname;
+		this.expirydate = expirydate;
+		this.casproductid = casproductid;
+		this.ptype = ptype;
+		this.type = type;
+		this.tax = tax;
+		this.customeramount = customeramount;
+		this.lcocommission = lcocommission;
+		this.referenceid = referenceid;
+		this.isrecurring = isrecurring;
+		this.lcoamount = lcoamount;
+	}
+	public PackageMasterDTO(int casproductid) {
+		super();
+		this.casproductid = casproductid;
+	}
+	public PackageMasterDTO(int packageid, int count,String productname ) {
+		super();
+		this.packageid = packageid;
+		this.productname = productname;
+		this.count = count;
+	}
+	public PackageMasterDTO(int id,String productname, double packagerate, int orderid,int casproductid) {
+		super();
+		this.id=id;
+		this.productname = productname;
+		this.casproductid = casproductid;
+		this.packagerate = packagerate;
+		this.orderid = orderid;
+	}
+	public PackageMasterDTO( String productname,int packageid,String casname) {
+		super();
+		this.packageid = packageid;
+		this.productname = productname;
+		this.casname=casname;
+	}
+	public PackageMasterDTO(int packageid, String productname, int orderid) {
+		super();
+		this.packageid = packageid;
+		this.productname = productname;
+		this.orderid = orderid;
+	}
+	public PackageMasterDTO(String operatorlist) {
+		super();
+		this.operatorlist = operatorlist;
+	}
+    
+    
+   
+}

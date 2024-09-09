@@ -1,0 +1,204 @@
+package com.ridsys.rsms.controller;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ridsys.rsms.responce.JwtResponse;
+import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.service.UsernamePassword;
+import com.ridsys.rsms.service.Impl.UserDetailsImpl;
+import com.ridsys.rsms.comm.Dateformat;
+import com.ridsys.rsms.models.ERole;
+import com.ridsys.rsms.models.Role;
+import com.ridsys.rsms.models.User;
+import com.ridsys.rsms.models.UserRole;
+import com.ridsys.rsms.request.SignupRequest;
+import com.ridsys.rsms.repository.RoleRepository;
+import com.ridsys.rsms.repository.UserRepository;
+import com.ridsys.rsms.repository.UserRoleRepository;
+import com.ridsys.rsms.request.LoginRequest;
+import com.ridsys.rsms.security.jwt.JwtUtils;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@CrossOrigin(origins = "*", maxAge = 3600)
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+	@Autowired
+	AuthenticationManager authenticationManager;
+
+	@Autowired
+	UserRepository userRepository;
+
+	@Autowired
+	RoleRepository roleRepository;
+
+	@Autowired
+	PasswordEncoder encoder;
+	@Autowired
+	UserRoleRepository userroleRepository;
+
+	@Autowired
+	JwtUtils jwtUtils;
+
+	@GetMapping("/user")
+	public String helloUser() {
+//		System.out.println("next monthdate"+new Dateformat().addMonth(new Dateformat().getcurrentdate(), 1));
+		System.out.println("currentdate:" + new Dateformat().getcurrentdate());
+		return "Hello User";
+	}
+
+	@PostMapping("/signup")
+	public ResponseEntity<?> registerUser(@RequestBody SignupRequest signUpRequest) {
+
+		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
+		}
+
+		if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
+		}
+
+		Set<String> strRoles = signUpRequest.getRole();
+		Set<Role> roles = new HashSet<>();
+
+		if (strRoles == null) {
+			Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+					.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+			roles.add(userRole);
+
+		} else {
+
+			strRoles.forEach(role -> {
+				switch (role) {
+				case "ROLE_ADMIN":
+					Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+					roles.add(adminRole);
+//					Role rl=new Role();
+//					System.out.println("1 month date:"+new Dateformat().addMonth(new Dateformat().getcurrentdate(), 1));
+//					rl.setExpiry_date(new Dateformat().getCurrentDatetime());
+
+					break;
+				case "ROLE_OPERATOR":
+					Role operatorRole = roleRepository.findByName(ERole.ROLE_OPERATOR)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+					roles.add(operatorRole);
+
+					break;
+				case "ROLE_RECEPTION":
+					Role modRole = roleRepository.findByName(ERole.ROLE_RECEPTION)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+					roles.add(modRole);
+
+					break;
+				case "ROLE_SPECIAL":
+					Role splRole = roleRepository.findByName(ERole.ROLE_SPECIAL)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+					roles.add(splRole);
+
+					break;
+				case "ROLE_DISTRIBUTOR":
+					Role disRole = roleRepository.findByName(ERole.ROLE_DISTRIBUTOR)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found"));
+					roles.add(disRole);
+					break;
+				case "ROLE_CUSSERVICE":
+					Role cusserRole = roleRepository.findByName(ERole.ROLE_CUSSERVICE)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found"));
+					roles.add(cusserRole);
+					break;
+				case "ROLE_LCORECHARGE":
+					Role lcorechargeRole = roleRepository.findByName(ERole.ROLE_LCORECHARGE)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(lcorechargeRole);
+					break;
+				default:
+					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
+							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+					roles.add(userRole);
+				}
+			});
+		}
+		// Create new user's account
+		User user = new User(signUpRequest.getUsername(), signUpRequest.getEmail(),
+				encoder.encode(signUpRequest.getPassword()));
+		user.setRoles(roles);
+		String currentdatetime = Dateformat.getCurrentDatetime();
+		user.setCreateddate(currentdatetime);
+		user.setCreatedby(signUpRequest.getUsername());
+		System.out.println("tesing;" + user);
+		userRepository.save(user);
+
+		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
+	}
+
+	@PostMapping("/signin")
+	public ResponseEntity<?> authenticateUserSignIn(@RequestBody LoginRequest loginRequest) {
+		System.out.println("dfkjdfk");
+
+		System.out.println("username:" + loginRequest.getUsername());
+		System.out.println("password:" + loginRequest.getPassword());
+
+		Authentication authentication = authenticationManager.authenticate(
+				new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+		System.out.println("6");
+
+		SecurityContextHolder.getContext().setAuthentication(authentication);
+		String jwt = jwtUtils.generateJwtToken(authentication);
+		System.out.println("7");
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+		List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+				.collect(Collectors.toList());
+		System.out.println("roles:" + roles);
+
+		User loginDetails = userRepository.getLoginDetails(loginRequest.getUsername());
+		System.out.println("logindetails:" + loginDetails.getId());
+		UserRole user = userroleRepository.findbyid(loginDetails.getId());
+		Role rl = roleRepository.findRoleId(user.getRole_id());
+		System.out.println("role:" + rl.getName());
+
+		UsernamePassword userpass = new UsernamePassword();
+		if (rl.getName().equals(userpass.rolename1) || rl.getName().equals(userpass.rolename2)
+				|| rl.getName().equals(userpass.rolename3)) {
+
+			Integer checkLicense = roleRepository.CheckLicense(rl.getExpiry_date());
+			System.out.println("checklicense--" + checkLicense);
+			if (checkLicense == 0) {
+
+				return ResponseEntity.badRequest().body(new MessageResponse("Login Expired!"));
+			} else {
+				return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
+						userDetails.getEmail(), roles));
+			}
+
+		} else {
+			return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
+					userDetails.getEmail(), roles));
+		}
+
+//		return ResponseEntity.badRequest().body(new MessageResponse("Login failed!"));
+	}
+}

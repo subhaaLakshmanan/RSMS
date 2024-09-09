@@ -1,0 +1,54 @@
+package com.ridsys.rsms.service;
+
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+
+@Component
+public class ProductTypeService {
+public int basetype=1;
+public int addontype=2;
+public int channeltype=3;
+public int channellist=4;//for upload channelist
+public String active="Active";
+public String deactive="Deactive";
+public String all="All";
+public String alacarte="Alacarte";
+public String addon="Addon Package";
+public int rcastype=1;
+public int alacartetype=3;
+public int msgid=1;
+public String message="1";
+public int gocastype=2;
+public int abvastype=3;
+public int telecastype=4;
+public int kvcastype=5;
+public int icastype=6;
+public int fcastype=8;
+public int enscurity=7;
+public int telecaschannelid=1;
+public int msgidzero=0;
+public String reception="ROLE_RECEPTION";
+public String cusservice="ROLE_CUSSERVICE";
+public String lco="ROLE_LCO";
+public String fcasname="FCAS";
+public int unpairsmartcard=1;
+public int unpairboxid=2;
+public double bulkperdayemiAmount=1.833;
+public int transactionbasetype=2;
+public int transactionaddontype=3;
+public int transactionalacartetype=4;
+public int rechargetype=1;
+public int cashpaymenttype=1;
+public int transactiontype=0;
+public int rechargetransactiontype=1;
+public int deductiontransactiontype=6;
+public String ajkmsoname="AJK";
+public int refundtransactiontype=5;
+public String refundrole="ROLE_MSO";
+public int refundtypeone=1;
+public int refundtypetwo=2;
+public int notinmembership=1;
+public String chanuploadfilepath = "/var/www/html/channel/";
+public String smartrechargeRemarks="Firstime Card insert";
+
+}

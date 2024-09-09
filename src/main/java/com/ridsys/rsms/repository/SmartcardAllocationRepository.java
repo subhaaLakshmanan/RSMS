@@ -1,0 +1,158 @@
+package com.ridsys.rsms.repository;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.ridsys.rsms.models.SmartcardAllocation;
+import com.ridsys.rsms.models.smartcard_allocation;
+
+import jakarta.transaction.Transactional;
+
+@Repository
+public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAllocation, Integer> {
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getallByisnotallocatedWithFCAS(String casname);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getallnotallocateddetails();
+
+	@Query(value = "select*from smartcard_allocation where smartcard=:smartcard", nativeQuery = true)
+	SmartcardAllocation getBySmartcard(String smartcard);
+
+	@Query(value = "SELECT COUNT(sal.id) AS count FROM smartcard_allocation sal JOIN cas_master cm ON cm.id = sal.castype WHERE sal.is_allocated = FALSE AND sal.de_allocated = FALSE AND sal.is_defective = FALSE AND sal.operator_id = 0 AND cm.isactive = 1", nativeQuery = true)
+	int getCountSmartcard();
+
+//@Query(value="select*from smartcard_allocation where id=:id",nativeQuery = true)
+//SmartcardAllocation getById(int id);
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getAllocatedSmartcardlist();
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getAllSmartcardList();
+
+	@Query(nativeQuery = true)
+	SmartcardAllocation getbyId(int id);
+
+	@Query(value = "select count(id) as count from smartcard_allocation where box_id=:boxid and id!=:id", nativeQuery = true)
+	int getCountBox(String boxid, int id);
+
+	@Query(value = "select count(id) as count from smartcard_allocation where box_id=:boxid", nativeQuery = true)
+	int getBoxCount(String boxid);
+
+	@Query(value = "select count(id) as count from smartcard_allocation where smartcard=:smartcard and id!=:id", nativeQuery = true)
+	int getSmartcardCount(String smartcard, int id);
+
+	@Query(value = "select count(id) as count from smartcard_allocation where smartcard=:smartcard", nativeQuery = true)
+	int getSmartCount(String smartcard);
+
+	@Query(value = "select castype from smartcard_allocation where smartcard=:smartcard", nativeQuery = true)
+	int getCastype(String smartcard);
+
+	@Query(value = "select*from smartcard_allocation where smartcard=:smartcard", nativeQuery = true)
+	SmartcardAllocation getSmartcardAllocation(String smartcard);
+
+	@Query(value = "select Max(id) as count from smartcard_allocation", nativeQuery = true)
+	int getMaxCount();
+
+	@Query(value = "select count(*) as count from smartcard_allocation where smartcard=:smartcard and box_id=:boxid and operator_id=:opid and is_allocated=true", nativeQuery = true)
+	int getCountBySmartcardBoidOpid(String smartcard, String boxid, int opid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set operator_id=:operatorid , updated_date = now(),is_emi=:isemi,total_amount=:totalamount,due_amount=:totalamount,is_allocated =:isallocated,de_allocated =:deallocated where smartcard =:smartcard", nativeQuery = true)
+	int updateSmartcardAllocation(String smartcard, int operatorid, boolean isemi, double totalamount,
+			boolean isallocated, boolean deallocated);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set operator_id=:lcoid, updated_date = now(),is_allocated =:isallocated,de_allocated = :deallocated where smartcard =:smartcard", nativeQuery = true)
+	int updateoperator(String smartcard, int lcoid, boolean isallocated, boolean deallocated);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set operator_id=:lcoid, updated_date = now(),is_allocated =:isallocated,de_allocated = :deallocated where smartcard =:smartcard and box_id=:boxid", nativeQuery = true)
+	int updateAllocation(String smartcard, String boxid, int lcoid, boolean isallocated, boolean deallocated);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getsearchdetailsReception(String searchname, int opid, int castype);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getsearchdetailsAll(String searchname, int opid);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getsearchdetailsAllReception(String searchname, int opid, int castype);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getsearchdetailsAlls(String searchname, int opid);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getDeAllocatedSmartcardlistReception(int castype);
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getDeAllocatedSmartcardlistAll();
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getReallocationsmartcardlist();
+
+	@Query(nativeQuery = true)
+	List<SmartcardAllocation> getOperatorwiseSublist(int opid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "delete from smartcard_allocation where smartcard=:smartcard and box_id=:boxid", nativeQuery = true)
+	int deleteDeallocatedSmartcard(String smartcard, String boxid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set updated_date = now(),de_allocated = true,is_allocated= false,operator_id=0 where smartcard = :smartcard and box_id = :boxid", nativeQuery = true)
+	int updateDeallocationSmartcard(String smartcard, String boxid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set updated_date = now(),is_defective = :isdefective,is_allocated =:isallocated,de_allocated=:deallocated where smartcard =:smartcard and box_id = :boxid", nativeQuery = true)
+	int updatedefectivesmartcard(String smartcard, String boxid, boolean isdefective, boolean isallocated,
+			boolean deallocated);
+
+	@Modifying
+	@Transactional
+	@Query(value = " update smartcard_allocation set updated_date = now(),is_allocated = true,allocation_date = now(),sub_id = :subid ,operator_id=:opid where smartcard =:smartcard", nativeQuery = true)
+	int updateisAllocation(String smartcard, int opid, int subid);
+
+	@Query(value = "select count(*) as count from smartcard_allocation where smartcard=:smartcard and box_id=:boxid and operator_id=:opid and is_allocated=true", nativeQuery = true)
+	int getcountbysmartcard_boxid_operatorid_isallocated(String smartcard, String boxid, int opid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set updated_date = now(),is_allocated = :isallocated,allocation_date = now(),sub_id = :subid,is_defective=:isdefective where smartcard =:smartcard  and box_id=:boxid", nativeQuery = true)
+	int updateIsAllocation(String smartcard, String boxid, int subid, boolean isallocated, boolean isdefective);
+
+	@Query(value = "select count(id) as count from smartcard_allocation where (operator_id is null or operator_id=0) and smartcard=:smartcard", nativeQuery = true)
+	int getCountBySmartcard(String smartcard);
+
+	@Query(value = "select count(id) as id from smartcard_allocation where (sub_id is null or sub_id=0) and operator_id=:opid and smartcard=:smartcard", nativeQuery = true)
+	Long checkisallocatedtosub(String smartcard, int opid);
+
+	SmartcardAllocation findSmartcardAllocationBySmartcard(String smartcard);
+
+	@Query("SELECT  coalesce(sum(totalamount/360),0) as totalamount from smartcard_allocation  where smartcard=:smartcard")
+	double getPerDayEMIAmt(String smartcard);
+
+	Optional<smartcard_allocation> findBySmartcard(String smartcard);
+
+	Optional<smartcard_allocation> findByBoxid(String box);
+
+	@Query("SELECT s.castype FROM smartcard_allocation s WHERE s.smartcard = :smartcard")
+	Integer findCastypeBySmartcard(String smartcard);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update smartcard_allocation set due_amount=:newDueAmount,updated_date = now()  where smartcard=:smartcard", nativeQuery = true)
+	void UpdateEmi(String smartcard, double newDueAmount);
+
+}

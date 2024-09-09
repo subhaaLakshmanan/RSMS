@@ -1,0 +1,691 @@
+package com.ridsys.rsms.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.models.Fingerprint;
+import com.ridsys.rsms.models.addonpackage;
+import com.ridsys.rsms.models.channel;
+import com.ridsys.rsms.request.AddonRequest;
+import com.ridsys.rsms.request.ReferenceRequest;
+import com.ridsys.rsms.request.ChannelRequest;
+import com.ridsys.rsms.request.FileRequest;
+import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.service.ExcelService;
+import com.ridsys.rsms.service.PackService;
+import com.ridsys.rsms.service.PackageService;
+import com.ridsys.rsms.service.ProductTypeService;
+
+import io.jsonwebtoken.io.IOException;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+
+@CrossOrigin(origins = "*", maxAge = 3600)
+@RestController
+@RequestMapping("/api/package")
+@Validated
+public class PackageController {
+
+	@Autowired
+	PackageService packageService;
+	@Autowired
+	ExcelService excelService;
+	@Autowired
+	PackService packService;
+	@Autowired
+	ProductTypeService pt;
+
+	@PostMapping("/createPackage")
+	public ResponseEntity<?> createPackage(@Valid @RequestParam("package_name") String package_name,
+			@RequestParam("package_desc") String package_desc, @RequestParam("package_rate") double package_rate,
+			@RequestParam("package_logo") MultipartFile file, @RequestParam("order_id") int order_id,
+			@RequestParam("tax_amount") double tax_amount, @RequestParam("commission") double commission,
+			@RequestParam("customer_amount") double customer_amount, @RequestParam("mso_amount") double mso_amount,
+			@RequestParam("ispercentage") boolean ispercentage, @RequestParam("role") String role,
+			@RequestParam("username") String username) {
+		try
+		{
+		
+System.out.println("file:"+file+"pacakgename"+package_name);
+		if (role != null && username != null && !role.equals("") && !username.equals("") && package_name != null
+				&& !package_name.isEmpty() && package_desc != null && !package_desc.isEmpty() && package_rate != 0
+				&& file != null && !file.isEmpty() && order_id != 0 && customer_amount != 0 && mso_amount != 0) {
+
+			return packService.createpackageservice(package_name, package_desc, package_rate, file, order_id,
+					tax_amount, commission, customer_amount, mso_amount, ispercentage, role, username);
+		} 
+		
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+		}
+		catch(Exception e)
+		{
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@GetMapping("/getBasePackDetailsByPackageId")
+	public ResponseEntity<?> getbasepackdetailsbypackageid(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		} else {
+			return packService.getBasePackageByPackageId(packageid);
+		}
+
+	}
+
+	@PostMapping("/updatePackages")
+	public ResponseEntity<?> updatepackages(@Valid @RequestParam String package_name,
+			@RequestParam String package_desc, @RequestParam double package_rate, @RequestParam int package_id,
+			@RequestParam double commission, @RequestParam boolean ispercentage, @RequestParam int order_id,
+			@RequestParam String role, @RequestParam String username) {
+		if (role != null && !role.equals("") && username != null && !username.equals("") && package_name != null
+				&& !package_name.equals("") && package_desc != null && !package_desc.equals("") && package_id != 0
+				&& package_rate != 0 && commission != 0 && order_id != 0) {
+			return packService.updatepackages(package_name, package_desc, package_rate, commission, package_id,
+					ispercentage, order_id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+
+	}
+
+	@GetMapping("/managePackages")
+	public ResponseEntity<?> managepackages(@Valid @RequestParam int packageid, @RequestParam String role,
+			@RequestParam String username) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
+
+			return packService.managepackages(packageid);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/clonePackages")
+	public ResponseEntity<?> createclone(@Valid @RequestParam int packageid, @RequestParam("packagename") String packagename,
+			@RequestParam String package_desc, @RequestParam double package_rate, @RequestParam int order_id,
+			@RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null && packagename != null && package_desc != null && package_rate != 0
+				&& !role.equals("") && !username.equals("") && !package_desc.equals("") && order_id != 0) {
+			return packService.createclonepackage(packageid, packagename, package_desc, package_rate, order_id, role);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+
+	}
+
+	@GetMapping("/getChannelistbyPackageView")
+	public ResponseEntity<?> getchannellistviewbypackage(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam String type) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
+//			System.out.println("result&&&&&:"+packService.getchannellistbyPackage(packageid,type));
+			return packService.getchannellistbyPackage(packageid, type);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check Your input"));
+		}
+	}
+
+	@GetMapping("/getChannellistByAddonpackageView")
+	public ResponseEntity<?> getchannelistbyaddonpacakge(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
+
+			return packService.getchannelistbyAddonpackage(packageid);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check Your input"));
+		}
+
+	}
+
+	// getting addon package list by packages - id
+	@GetMapping("/getaddonlistpackage")
+	public ResponseEntity<?> getaddonlistbypackage(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam int type) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
+			return packService.getaddonlistByPackage(packageid, type);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@GetMapping("/getverifyRcasChanlistPackage")
+	public ResponseEntity<?> getrcaschanlist(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam int type) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0
+				&& type != 0) {
+			return packService.getrcaschannelist(packageid, type);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	// adding alacarte channel list
+	@PostMapping("/AddingAlacarteToPackage")
+	public ResponseEntity<?> getaddedalacartelist(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam String selectedchannellist, @RequestParam boolean modified) {
+		if (role != null && username != null && packageid != 0 && selectedchannellist != null && !role.equals("")
+				&& !username.equals("")) {
+
+			return packService.AddingdAlacarteToPackage(packageid, selectedchannellist, modified);
+
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("AddingAlacarteToAddonpackage")
+	public ResponseEntity<?> addingalacartetoAddonpack(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam String selectedchannellist, @RequestParam boolean modified) {
+
+		if (role != null && username != null && packageid != 0 && selectedchannellist != null && !role.equals("")
+				&& !username.equals("")) {
+
+			return packService.AddingdAlacarteToAddonPackage(packageid, selectedchannellist, modified);
+
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/AddingBouquetToPackage")
+	public ResponseEntity<?> getaddonlist(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam String selectedbouquetlist, @RequestParam boolean modified,
+			@RequestParam String removedchannellist) {
+		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
+				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+
+			return packService.AddingBouquetToPackage(packageid, selectedbouquetlist, modified, removedchannellist);
+
+		}
+
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/AddingBouquetToAddonPackage")
+	public ResponseEntity<?> addonbouquettoaddonpack(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid, @RequestParam String selectedbouquetlist, @RequestParam boolean modified,
+			@RequestParam String removedchannellist) {
+		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
+				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+
+			return packService.AddingBouquetToAddonPackage(packageid, selectedbouquetlist, modified,
+					removedchannellist);
+
+		}
+
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/targetaddingalacartelistbypackage")
+	public ResponseEntity<?> gettingtargetalacartelist(@RequestParam int packageid,
+			@RequestParam String selectedchanlist, @RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null && packageid != 0 && selectedchanlist != null && !role.equals("")
+				&& !username.equals("") && !selectedchanlist.equals("")) {
+
+			return packService.targetaddingalacartelistbypackage(packageid, selectedchanlist);
+
+		}
+
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/targetaddingbouquetlistbypackage")
+	public ResponseEntity<?> gettingtargetbouquetlist(@RequestParam int packageid,
+			@RequestParam String selectedbouquetlist, @RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
+				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+
+			return packService.targetaddingbouquetlistbypackage(packageid, selectedbouquetlist);
+
+		}
+
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/targetaddingalacartelistbyAddonpackage")
+	public ResponseEntity<?> gettingtargetalacartelistAddonpackage(@RequestParam int id,
+			@RequestParam String selectedchanlist, @RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null && id != 0 && selectedchanlist != null && !role.equals("")
+				&& !username.equals("") && !selectedchanlist.equals("")) {
+
+			return packService.targetaddingalacartelistbyAddonpackage(id, selectedchanlist);
+
+		}
+
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@PostMapping("/targetaddingbouquetlistbyAddonpackage")
+	public ResponseEntity<?> gettingtargetbouquetlistAddonpackage(@RequestParam int packageid,
+			@RequestParam String selectedbouquetlist, @RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
+				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+
+			return packService.targetaddingbouquetlistbyAddonpackage(packageid, selectedbouquetlist);
+
+		}
+
+		else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@GetMapping("/gettaxdetailsbyRate")
+	public ResponseEntity<?> getpackagerates(@RequestParam("rate") double rate, @RequestParam String role,
+			@RequestParam String username) {
+		if (role != null && rate != 0 && !role.equals("") && username != null && !username.equals("")) {
+			return packService.gettaxdetails(rate);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+	}
+
+	@GetMapping("/getCommissionvalue")
+	public ResponseEntity<?> getcommissionvalue(@RequestParam double commission, @RequestParam double customer_amount,
+			@RequestParam String role, @RequestParam String username) {
+		if (role != null && !role.equals("") && username != null && !username.equals("") && commission != 0
+				&& customer_amount != 0) {
+			return packService.getcommissionvalue(commission, customer_amount);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+	}
+
+	@GetMapping("/getpercentageValue")
+	public ResponseEntity<?> getpercentage(@RequestParam double commission, @RequestParam boolean ispercentage,
+			@RequestParam double customer_amount, @RequestParam String role, @RequestParam String username) {
+		if (role != null && !role.equals("") && username != null && !username.equals("") && commission != 0) {
+			return packService.getpercentagevalue(commission, ispercentage, customer_amount);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+	}
+
+	@PostMapping("/createAddonpackage")
+	public ResponseEntity<?> createAddonpacakge(@Valid @RequestBody AddonRequest addonreq) {
+
+		if (addonreq.getRole() != null && addonreq.getUsername() != null && addonreq.getAddon_package_name() != null
+				&& addonreq.getAddon_package_description() != null && addonreq.getBroadcaster_id() != 0
+				&& addonreq.getOrder_id() != 0 && !addonreq.getRole().isEmpty() && !addonreq.getUsername().isEmpty()
+				&& !addonreq.getAddon_package_description().isEmpty()) {
+
+			return packService.createaddonpackservice(addonreq);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+
+	}
+
+	@PostMapping("/updateAddonpack")
+	public ResponseEntity<?> updateaddonpackage(@Valid @RequestBody AddonRequest addonreq) {
+		if (addonreq.getRole() != null && addonreq.getUsername() != null
+				&& addonreq.getAddon_package_description() != null && addonreq.getAddon_package_name() != null
+				&& addonreq.getBroadcaster_id() != 0 && !addonreq.getRole().equals("")
+				&& !addonreq.getUsername().equals("") && !addonreq.getAddon_package_description().equals("")
+				&& !addonreq.getAddon_package_name().equals("") && addonreq.getAddon_package_rate() != 0
+				&& addonreq.getCustomer_amount() != 0) {
+			return packService.updateaddonservice(addonreq);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+
+	}
+
+	@GetMapping("/manageAddonpackage")
+	public ResponseEntity<?> addonpackagemanage(@RequestParam String role, @RequestParam String username,
+			@RequestParam int id) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0) {
+			return packService.manageaddonpackage(id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+
+	}
+
+	@PostMapping("/createChannel")
+//	public ResponseEntity<?> createchannel(@Validated @RequestParam String channelname,@RequestParam MultipartFile file,@RequestParam String channeldesc,@RequestParam double channelfreq,
+//			@RequestParam int tsid,@RequestParam int serviceid,@RequestParam int broadcasterrate,@RequestParam int broadcasterid,@RequestParam int categoryid,@RequestParam int distributorid,@RequestParam int channeltypeid,@RequestParam double inramt,@RequestParam boolean ispaid,@RequestParam boolean ispercentage,
+//			@RequestParam int productid,@RequestParam double customeramount,@RequestParam String role,@RequestParam String username)
+	public ResponseEntity<?> createchannel(@Valid ChannelRequest chanreq) {
+//		if(role!=null && username!=null && channelname!=null && file!=null && channeldesc!=null && channelfreq!=0 && tsid!=0 && serviceid!=0 &&
+//				broadcasterrate!=0 && broadcasterid!=0 && categoryid!=0 && channeltypeid!=0 && distributorid!=0 && inramt!=0 && 
+//				productid!=0 && !role.equals("") && !username.equals("") && !channelname.equals("") && !channeldesc.equals("") && !file.equals(""))
+		if (chanreq.getChannel_name()!=null && !chanreq.getChannel_name().isEmpty() && chanreq.getChannel_desc()!=null && !chanreq.getChannel_desc().isEmpty() && chanreq.getInr_amt()!=0 && chanreq.getChannel_logo()!=null && !chanreq.getChannel_logo().isEmpty() && chanreq.getChannel_freq()!=0 && chanreq.getTs_id()!=0 && chanreq.getService_id()!=0 && chanreq.getBroadcaster_id()!=0 && chanreq.getCategory_id()!=0 &&
+				chanreq.getDistributor_id()!=0 && chanreq.getBroadcaster_rate()!=0 && chanreq.getChannel_type_id()!=0 && chanreq.getProduct_id()!=0 && chanreq.getRole()!=null && !chanreq.getRole().isEmpty()) {
+//			return packService.createchannelservice(channelname,file,channeldesc,channelfreq,tsid,serviceid,broadcasterrate,broadcasterid,categoryid,distributorid,channeltypeid,
+//					inramt,ispaid,ispercentage,productid,customeramount,role);
+			return packService.createchannelservice(chanreq);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+	}
+
+	@PostMapping("/updateChannel")
+	public ResponseEntity<?> updatechannel(@Valid ChannelRequest chanreq)
+//	public ResponseEntity<?> updatechannel(@Validated @RequestParam String channelname,@RequestParam double inramt,@RequestParam int broadcasterid,@RequestParam int serviceid,
+//			@RequestParam int categoryid,@RequestParam int channeltypeid,@RequestParam boolean isactive,@RequestParam int productid,@RequestParam boolean ispercentage,
+//			@RequestParam double customeramount,@RequestParam int channelid,@RequestParam String role,@RequestParam String username)
+	{
+//		if(channelname!=null && !channelname.equals("") && inramt!=0 && broadcasterid!=0 && serviceid!=0 && categoryid!=0 && channeltypeid!=0 && productid!=0 && role!=null && !role.equals("")
+//				)
+		if (chanreq != null && !chanreq.equals("") && chanreq.getRole() != null && chanreq.getUsername() != null
+				&& !chanreq.getRole().equals("") && !chanreq.getUsername().equals("")) {
+//		return packService.updatechannelservice(channelname,inramt,broadcasterid,serviceid,categoryid,channeltypeid,isactive,productid,ispercentage,customeramount,channelid);
+			System.out.println("testing");
+			return packService.updatechannelservice(chanreq);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+		}
+
+	}
+
+	@DeleteMapping("/deleteChannel")
+	public ResponseEntity<?> deletechannel(@RequestParam List<Integer> id, @RequestParam String role,
+			@RequestParam String username) {
+		if (role != null && username != null && id != null) {
+			return packService.deletechannels(role, username, id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your input"));
+		}
+	}
+
+	@PostMapping("/multiselectChannelActive")
+	public ResponseEntity<?> multiselectchannelactive(@RequestParam List<Integer> id, @RequestParam String role,
+			@RequestParam String username) {
+		if (role != null && username != null && id != null && !role.isEmpty() && !username.equals("")
+				&& !id.equals("")) {
+			return packService.multiSelectChannelActive(id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your input"));
+		}
+	}
+
+	@GetMapping("/getChannelbyId")
+	public ResponseEntity<?> getchanneldetails(@RequestParam int chanid, @RequestParam String role,
+			@RequestParam String username) {
+		if (role != null && username != null && chanid != 0) {
+			return packService.getchanneldetailsbyChanid(chanid);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your input"));
+		}
+
+	}
+
+	@PostMapping("/uploadChannellist")
+public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file is required") MultipartFile file,@RequestParam @NotEmpty(message = "role is required") String role,@RequestParam @NotEmpty(message = "username is required") String username)
+{
+//	public ResponseEntity<?> uploadchannellist(@Valid @RequestBody FileRequest filereq) {
+
+//		if (filereq.getFile() != null && !filereq.getFile().equals("") && filereq.getRole() != null
+//				&& filereq.getUsername() != null && !filereq.getRole().equals("") && !filereq.getUsername().equals(""))
+//
+//		{
+		
+		if (!isValidXlsFile(file)) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid file type. Only .xls files are allowed"));
+           
+        }
+
+        // Validate content type
+        if (!isValidContentType(file)) {
+        	return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid content type. Only application/vnd.ms-excel is allowed"));
+           
+        }
+			
+			if(file!=null && !file.equals("") && role!=null && username!=null && !role.equals("") && !username.equals(""))
+			{
+			String filepath = packService.savechannellistfile(file);
+			System.out.println("filepath" + filepath);
+			try {
+//			System.out.println("filecontent:"+excelService.readexcelfile(filepath));
+				List<channel> list = excelService.readexcelfile(filepath);
+				return new ResponseEntity<List<channel>>(list, HttpStatus.OK);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (java.io.IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+
+			return ResponseEntity.ok(new MessageResponse("File Uploaded Successfully"));
+			
+			
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please select valid file"));
+		}
+
+	}
+	private boolean isValidXlsFile(MultipartFile file) {
+        String fileName = file.getOriginalFilename();
+        return fileName != null && fileName.toLowerCase().endsWith(".xls");
+    }
+
+    private boolean isValidContentType(MultipartFile file) {
+        String contentType = file.getContentType();
+        return contentType != null && contentType.equals("application/vnd.ms-excel");
+    }
+	@PostMapping("/saveUploadchannellist")
+	public ResponseEntity<?> saveuploadchannel(@RequestParam String role, @RequestParam String username,
+			@RequestParam String filepath) {
+		if (role != null && username != null && filepath != null && !role.equals("") && !username.equals("")
+				&& !filepath.equals("")) {
+			return packService.saveuploadchannelist(filepath);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getallChannellist")
+	public ResponseEntity<?> getallchannelist(@RequestParam String role, @RequestParam String username,
+			@RequestParam String type) {
+
+		if (role != null && username != null && type != null && !role.equals("") && !username.equals("")
+				&& !type.equals("")) {
+			return packService.getallchannelist(type);
+
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+
+	}
+
+	@GetMapping("/getpackageList")
+	public ResponseEntity<?> getpackageList(@RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null) {
+			return packService.getpackagelist(role, username);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getaddonpackageList")
+	public ResponseEntity<?> getaddonpackageList(@RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null) {
+			return packService.getaddonpackagelist(role, username);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getpackagemasterList")
+	public ResponseEntity<?> getpackagemasterlist(@RequestParam String role, @RequestParam String username) {
+		if (role != null && username != null) {
+			return packService.getpackagemasterdetails(role, username);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getpackagemasterBaseList")
+	public ResponseEntity<?> getpackagemasterbaselist(@RequestParam String role, @RequestParam String username,
+			@RequestParam int type, @RequestParam int castype) {
+		if (role != null && username != null) {
+			if (type == 0) {
+				return packService.getpackagemasterdetails(role, username);
+			} else {
+				return packService.getpackagemasterbasedetails(role, username, type, castype);
+			}
+
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@PostMapping("/updatepackagemaster")
+	public ResponseEntity<?> updatepackageMaster(@RequestParam String role, @RequestParam String username,
+			@RequestParam List<Integer> id) {
+
+		if (role != null && username != null) {
+			return packService.updatePackageMaster(role, username, id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getAllSubscriptionDetails")
+	public ResponseEntity<?> getbasesubscriptiondetails(@RequestParam String role, @RequestParam String username) {
+		if (role != null && !role.isEmpty() && username != null && !username.isEmpty()) {
+			return packService.getAllsubscriptionDetails();
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/GetcasListforPacakge")
+	public ResponseEntity<?> getcaslistforpackage(@RequestParam String role, @RequestParam String username) {
+
+		if (role != null && !role.isEmpty() && username != null && !username.isEmpty()) {
+			return packService.getCasListforPackage();
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/GetAllProductReferenceDetails")
+	public ResponseEntity<?> getBaseProductReference(@RequestParam String role, @RequestParam String username,
+			@RequestParam int castype, @RequestParam int type) {
+
+		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && castype != 0 && type != 0) {
+			if (type == pt.basetype) {
+				return packService.getBaseProductReferenceDetails(castype);
+			} else if (type == pt.addontype) {
+				return packService.getAddonProductReferenceDetails(castype);
+			} else {
+				return packService.getAlacarteProductReferenceDetails(castype);
+			}
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@PostMapping("/saveAllProductReference")
+	public ResponseEntity<?> savebaseproductreference(@Valid @RequestBody ReferenceRequest rq) {
+
+		if (rq.getRole() != null && !rq.getRole().isEmpty() && rq.getUsername() != null && !rq.getUsername().isEmpty()
+				&& rq.getCastype() != 0 && rq.getType() != 0 && rq.getBaselist() != null) {
+			return packService.saveReferenceDetails(rq.getBaselist(), rq.getCastype(), rq.getType());
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getProductTypeList")
+	public ResponseEntity<?> getProducttypeList(@RequestParam String role, @RequestParam String username) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+
+		} else {
+			return packService.getProductTypeList();
+
+		}
+
+	}
+
+	@GetMapping("/getProductListForOperatorByType")
+	public ResponseEntity<?> getproductlistforoperatorybytype(@RequestParam String role, @RequestParam String username,
+			@RequestParam int producttype) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+
+		} else {
+			return packService.getProductListforOperator(producttype);
+
+		}
+
+	}
+
+	@PostMapping("/getOperatorProductListByTypeAndProductId")
+	public ResponseEntity<?> getoperatorproductlistbytypeandproductid(@RequestParam String role,
+			@RequestParam String username, @RequestParam int producttype, @RequestParam int referenceid) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0
+				|| referenceid == 0) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+
+		} else {
+			return packService.getOperatorProductListByTypeAndProductid(producttype, referenceid);
+
+		}
+	}
+
+	@PostMapping("/AddingOperatorForProduct")
+	public ResponseEntity<?> targetAddingOperatorlistForProduct(@RequestParam String role,
+			@RequestParam String username, @RequestParam int producttype, @RequestParam int referenceid,
+			@RequestParam String selectedoplist) {
+
+		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0
+				|| referenceid == 0 || selectedoplist == null || selectedoplist.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+
+		} else {
+			return packService.addingOperatorListforProduct(producttype, referenceid, selectedoplist);
+
+		}
+	}
+
+	@GetMapping("/GetServicelist")
+	public ResponseEntity<?> getservicelist(@RequestParam @NotNull(message = "role is required")@NotEmpty(message = "role is must") String role,@RequestParam @NotNull(message = "username is required")@NotEmpty(message = "username is must") String username) {
+		
+		return packService.getServiceList();
+	}
+	
+}

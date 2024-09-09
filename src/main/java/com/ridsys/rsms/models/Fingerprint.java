@@ -1,0 +1,152 @@
+package com.ridsys.rsms.models;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Data
+@NoArgsConstructor
+@Table(name="finger_print_log")
+public class Fingerprint {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int id;
+	@Column(name="intend_id")
+	private String intendid;
+	private String position;
+	private String message;
+	@Column(name="bg_color")
+	private String bgcolor;
+	@Column(name="font_size")
+	private String fontsize;
+	@Column(name="font_color")
+	private String fontcolor;
+	private String duration;
+	@Column(name="log_date")
+	private String logdate;
+	@Column(name="next_fp")
+	private String nextfp;
+	@Column(name="mso_id")
+	private int msoid;
+	@Column(name="end_date")
+	private String enddate;
+	@Column(name="start_date")
+	private String startdate;
+	@Column(name="repeat_for")
+	private String repeatfor;
+	@Column(name="castype")
+	private int castype;
+	@Column(name="service_id")
+	private int serviceid;
+	@Column(name="time_gap")
+	private String timegap;
+	private String transparancy;
+	@Column(name="fp_type")
+	private String fptype;
+	private String type;
+	@Column(name="intend_to")
+	private String intendto;
+	@Column(name="is_force")
+	private boolean isforce;
+	@Column(name="is_resend")
+	private boolean isresend;
+	@Column(name="position_type")
+	private String positiontype;
+	private int x;
+	private int y;
+	@Column(name="show_style")
+	private int showstyle;
+	@Transient
+	private String extra1;
+	@Transient
+	private String extra2;
+	@Transient
+	private String extra3;
+	@Transient
+	private String role;
+	@Transient
+	private String username;
+	@Transient
+	private String covertype;
+	@Transient
+	private String display_status;
+	@Transient
+	private boolean visible;
+	@Transient
+	private String hh;
+	@Transient
+	private String mm;
+	@Transient
+	private String ss;
+	@Transient
+	private String font_style;
+	
+	public Fingerprint(String bgcolor, String duration,String fontcolor,String fontsize,String intendid,String message,String position,
+			String repeatfor,String startdate, String enddate,int castype, String positiontype,int x,int y, 
+			String type,String fptype,String timegap, String transparancy,  boolean isforce,int serviceid,  String intendto,String logdate) {
+		super();
+		this.bgcolor = bgcolor;
+		this.duration = duration;
+		this.fontcolor = fontcolor;
+		this.fontsize = fontsize;
+		this.intendid = intendid;
+		this.message = message;
+		this.position = position;
+		this.repeatfor = repeatfor;
+		this.startdate = startdate;
+		this.enddate = enddate;
+		this.castype = castype;
+		this.positiontype = positiontype;
+		this.x = x;
+		this.y = y;
+		this.type = type;
+		this.fptype = fptype;
+		this.timegap = timegap;
+		this.transparancy = transparancy;
+		this.isforce = isforce;
+		this.serviceid = serviceid;
+		this.intendto = intendto;
+		this.logdate=logdate;
+		
+		
+		
+	}
+	
+	public Fingerprint(String bgcolor, String duration,String fontcolor,String fontsize,String intendid,String message,String position,
+			String repeatfor, String enddate,int castype, String positiontype,int x,int y, 
+			String type,String fptype,String timegap, String transparancy,  boolean isforce,int serviceid,String intendto,String startdate,String logdate) {
+		super();
+		this.bgcolor = bgcolor;
+		this.duration = duration;
+		this.fontcolor = fontcolor;
+		this.fontsize = fontsize;
+		this.intendid = intendid;
+		this.message = message;
+		this.position = position;
+		this.repeatfor = repeatfor;
+		this.enddate = enddate;
+		this.castype = castype;
+		this.positiontype = positiontype;
+		this.x = x;
+		this.y = y;
+		this.type = type;
+		this.fptype = fptype;
+		this.timegap = timegap;
+		this.transparancy = transparancy;
+		this.isforce = isforce;
+		this.serviceid = serviceid;
+		this.intendto = intendto;
+		this.startdate=startdate;
+		this.logdate=logdate;
+		
+		
+		
+	}
+}

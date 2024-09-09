@@ -1,0 +1,25 @@
+package com.ridsys.rsms.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.ridsys.rsms.models.PairHistory;
+
+@Repository
+public interface PairHistoryRepository extends JpaRepository<PairHistory, Integer> {
+	@Query(value = "select count(intend_id) as count from pair_history where intend_id =:id and type=:type", nativeQuery = true)
+	Integer getcountByIntendId(String id, int type);
+
+	@Query(value = "select max(id) as id from pair_history", nativeQuery = true)
+	Integer getMaxId();
+	
+	@Query(nativeQuery = true)
+	List<String>getSmartcardList();
+	
+	@Query(nativeQuery = true)
+	List<String>getBoxidList();
+
+}

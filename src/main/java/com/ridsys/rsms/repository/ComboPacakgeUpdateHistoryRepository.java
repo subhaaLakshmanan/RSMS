@@ -1,0 +1,31 @@
+package com.ridsys.rsms.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.ridsys.rsms.models.ComboPackages;
+
+import jakarta.transaction.Transactional;
+
+import com.ridsys.rsms.models.ComboPackageUpdateHistory;
+@Repository
+public interface ComboPacakgeUpdateHistoryRepository extends JpaRepository<ComboPackageUpdateHistory, Integer> {
+@Query(value="select count(id) as count from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype and date(log_date)=date(now())",nativeQuery = true)
+int getcountbyPackProPackid(int packagetype,int producttype,int packageid);
+@Query(value="select count(id) as count from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype",nativeQuery = true)
+int getallcount(int packagetype,int producttype,int packageid);
+@Query(value="select id from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype and date(log_date)=date(now())",nativeQuery = true)
+int getlastid(int packagetype,int producttype,int packageid);
+@Modifying
+@Transactional
+@Query(value="update combopackage_update_history set new_reference_id =:referenceid,package_name=:packagename where id =:id",nativeQuery = true)
+int updateref(String referenceid,String packagename,int id);
+@Query(value="select count(id) as count from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype and date(log_date)=date(now()) and (old_reference_id='NULL' or old_reference_id='0') and (new_reference_id='NULL' or new_reference_id='0')",nativeQuery = true)
+int getemptycount(int packagetype,int producttype,int packageid);
+@Query(value="delete from combopackage_update_history where id=:id",nativeQuery = true)
+int deletelastid(int id);
+}
