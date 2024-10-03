@@ -174,40 +174,40 @@ public class Communication {
 	        }
 	        return Communication.Success;
 	    }
-//
-//	    public static int AddSubscriberToBlacklist(String serverAddress, int port, int channelId, int cardId) {
-//	        Socket socket = null;
-//	        try {
-//	            CommMessage commMessage = CommMessage.Create();
-//	            socket = new Socket(serverAddress, port);
-//	            socket.setSoTimeout(3000);
-//	            InputStream inputStream = socket.getInputStream();
-//	            OutputStream outputStream = socket.getOutputStream();
-//
-//	            byte[] outputBuffer = new byte[1024];
-//	            byte[] inputBuffer = new byte[1024];
-//
-//	            int result = setupChannel(channelId, commMessage, inputStream, outputStream, outputBuffer, inputBuffer);
-//	            if (result != Communication.Success) {
-//	                return result;
-//	            }
-//
-//	            int pkgLen = Utils.AddBlacklistItemRequest(Utils.ProtocolVersion, channelId, cardId, outputBuffer);
-//	            outputStream.write(outputBuffer, 0, pkgLen);
-//	            result = receiveMessage(commMessage, inputStream, inputBuffer);
-//	            if (result != Communication.Success) {
-//	                return result;
-//	            }
-//	            if (commMessage.GetMessageType() != Utils.MessageSmsCasAddBlacklistItemResponse) {
-//	                return ErrorServerRespondErrorMessage;
-//	            }
-//	            pkgLen = Utils.ChannelClose(Utils.ProtocolVersion, channelId, outputBuffer);
-//	            outputStream.write(outputBuffer, 0, pkgLen);
-//	        } catch (Exception e) {
-//	            return Communication.ErrorCannotConnectToServer;
-//	        }
-//	        return Communication.Success;
-//	    }
+
+	    public static int AddSubscriberToBlacklist(String serverAddress, int port, int channelId, int cardId) {
+	        Socket socket = null;
+	        try {
+	            CommMessage commMessage = CommMessage.Create();
+	            socket = new Socket(serverAddress, port);
+	            socket.setSoTimeout(3000);
+	            InputStream inputStream = socket.getInputStream();
+	            OutputStream outputStream = socket.getOutputStream();
+
+	            byte[] outputBuffer = new byte[1024];
+	            byte[] inputBuffer = new byte[1024];
+
+	            int result = setupChannel(channelId, commMessage, inputStream, outputStream, outputBuffer, inputBuffer);
+	            if (result != Communication.Success) {
+	                return result;
+	            }
+
+	            int pkgLen = Utils.AddBlacklistItemRequest(Utils.ProtocolVersion, channelId, cardId, outputBuffer);
+	            outputStream.write(outputBuffer, 0, pkgLen);
+	            result = receiveMessage(commMessage, inputStream, inputBuffer);
+	            if (result != Communication.Success) {
+	                return result;
+	            }
+	            if (commMessage.GetMessageType() != Utils.MessageSmsCasAddBlacklistItemResponse) {
+	                return ErrorServerRespondErrorMessage;
+	            }
+	            pkgLen = Utils.ChannelClose(Utils.ProtocolVersion, channelId, outputBuffer);
+	            outputStream.write(outputBuffer, 0, pkgLen);
+	        } catch (Exception e) {
+	            return Communication.ErrorCannotConnectToServer;
+	        }
+	        return Communication.Success;
+	    }
 //
 //	    public static int CreateProgramChannel(String serverAddress, int port, int channelId,
 //	            ProgramChannel channel) {

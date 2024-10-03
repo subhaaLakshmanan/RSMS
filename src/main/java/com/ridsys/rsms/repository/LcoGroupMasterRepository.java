@@ -19,7 +19,7 @@ public interface LcoGroupMasterRepository  extends JpaRepository<LcoGroupMaster,
 	 @Query(value="SELECT id FROM lco_group_master limit 1", nativeQuery = true)
 	 Integer getOneGroupId();
 	 
-	 @Query(value="SELECT id FROM lco_group_master where name like '%SHARE PAID%'", nativeQuery = true)
+	 @Query(value="SELECT id FROM lco_group_master where group_name like '%SHARE PAID%'", nativeQuery = true)
 	 Integer findIdByIdSharepaid();
 	 
 	 @Query(value="select*from lco_group_master where is_active=true",nativeQuery = true)

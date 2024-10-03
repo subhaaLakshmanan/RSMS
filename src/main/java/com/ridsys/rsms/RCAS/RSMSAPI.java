@@ -3,12 +3,14 @@ package com.ridsys.rsms.RCAS;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hamcrest.core.IsSame;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ridsys.rsms.ABVCAS.GenerateStreams;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.ENSCURITY.GenerateStream1;
 import com.ridsys.rsms.ENSCURITY.ResponceObject;
 import com.ridsys.rsms.GOCAS.GenerateStreamGOCAS;
@@ -21,12 +23,17 @@ import com.ridsys.rsms.comm.differentcastype;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.SmartcardPackage;
 import com.ridsys.rsms.models.SubscriberMst;
+import com.ridsys.rsms.repository.AreaMstRepository;
 import com.ridsys.rsms.repository.CasMasterRepository;
 import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
+import com.ridsys.rsms.repository.SmartcardAllocationRepository;
+import com.ridsys.rsms.repository.SmartcardPackageRepository;
+import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
+import com.ridsys.rsms.service.Impl.PackageManage;
 
 @Service
 public class RSMSAPI {
@@ -61,6 +68,24 @@ public class RSMSAPI {
 	private ProductTypeService pt;
 	@Autowired
 	private differentcastype dc;
+
+	@Autowired
+	private SmartcardPackageRepository smartcardpackageRepository;
+
+	@Autowired
+	private PackageManage pam;
+
+	@Autowired
+	private SmartcardAllocationRepository smartcardallocationRepository;
+
+	@Autowired
+	private SubscriberMstRepository subscribermstRepository;
+	@Autowired
+	private OperatorRepository operatorRepository;
+	@Autowired
+	private AreaMstRepository areamstRepository;
+	@Autowired
+	private SubscriptionType subtype;
 //	private RSMSAPI a;
 
 	@Autowired
@@ -74,7 +99,7 @@ public class RSMSAPI {
 			String fp_type, String show_type, boolean is_force, boolean is_del, String transaparency, String font_size,
 			String position, String type, int service_id, String start_date, String enddate, String position_type,
 			boolean is_resend, String x, String y, String msoid, String password) {
-		
+
 		int msgid = pt.msgid;
 		System.out.println(" RSMS API:");
 		System.out.println("intend id: " + intend_id + "intend_to: " + intend_to + "repeat for : " + repeat_for
@@ -1898,6 +1923,7 @@ public class RSMSAPI {
 	public String stop_force_osd(int castype, int intend_to, String intend_id, String duration, String repeat_for,
 			String interval, String font_size, String bgcolor, String font_color, String transparency, String message,
 			boolean is_force, boolean is_del, boolean is_resend, int id, String mso_id, String pswd) throws Exception {
+		
 		System.out.println(" RSMS API CLASS : STOP castype : " + castype + "intend_to : " + intend_to + " intend_id : "
 				+ intend_id + " duration : " + duration + " font size : " + font_size + " msg : " + message + " isf : "
 				+ is_force + " id : " + id);
@@ -1999,7 +2025,7 @@ public class RSMSAPI {
 			}
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
-			System.out.print("Exception A16" + e.getMessage());
+			System.out.print("Exception in rsms api forcetuning" + e.getMessage());
 		}
 		return result;
 
@@ -2618,8 +2644,7 @@ public class RSMSAPI {
 				// ***************************************************FCAS*************************************************
 				else if (castype == dc.fcas) {
 					System.out.println("fcas is ===");
-					castype = 1;
-					result = "Success";
+						result = "Success";
 				}
 			} else {
 
@@ -2721,7 +2746,7 @@ public class RSMSAPI {
 							int is_log = 1;
 							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
 
-							String exp_date = c.getexpirydatepackage(old_smartcard, package_id);
+							String exp_date = c.getExpiryDatePackage(old_smartcard, package_id);
 
 //	                            Thread.sleep(1000);
 							if (result.contains("Success")) {
@@ -2821,7 +2846,7 @@ public class RSMSAPI {
 						/// deactivation log
 						int pacid = c.getexistingpackage_id(old_smartcard);
 						c.dectivation_log(intend_to, old_smartcard, pacid, castype, sub_id);
-						c.updatereplacestatus(old_smartcard); // delete record from subscriber accounts
+						c.DeleteSmartcardInSubscriberAccounts(old_smartcard); // delete record from subscriber accounts
 
 					}
 					System.out.println("smsserver casll api :" + result);
@@ -2852,7 +2877,7 @@ public class RSMSAPI {
 							int lco_id = c.getoperatorid(old_smartcard);
 							int is_log = 1;
 							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
-							String exp_date = c.getexpirydatepackage(old_smartcard, package_id);
+							String exp_date = c.getExpiryDatePackage(old_smartcard, package_id);
 //	                            result = gs.activation(new_smartcard, intend_to,  is_log,  mso_id, pswd);
 							Thread.sleep(1000);
 							List<Integer> productid_list = new ArrayList<>();
@@ -3032,7 +3057,7 @@ public class RSMSAPI {
 						/// deactivation log
 						int pacid = c.getexistingpackage_id(old_smartcard);
 						c.dectivation_log(intend_to, old_smartcard, pacid, castype, sub_id);
-						c.updatereplacestatus(old_smartcard); // delete record from subscriberaccoutns
+						c.DeleteSmartcardInSubscriberAccounts(old_smartcard); // delete record from subscriberaccoutns
 
 					}
 
@@ -3059,7 +3084,7 @@ public class RSMSAPI {
 							int lco_id = c.getoperatorid(old_smartcard);
 							int is_log = 1;
 							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
-							String exp_date = c.getexpirydatepackage(old_smartcard, package_id);
+							String exp_date = c.getExpiryDatePackage(old_smartcard, package_id);
 
 							Thread.sleep(1000);
 							if (result.contains("Success")) {
@@ -3161,7 +3186,7 @@ public class RSMSAPI {
 						/// deactivation log
 						int pacid = c.getexistingpackage_id(old_smartcard);
 						c.dectivation_log(intend_to, old_smartcard, pacid, castype, sub_id);
-						c.updatereplacestatus(old_smartcard); // delete record from subscriberaccoutns
+						c.DeleteSmartcardInSubscriberAccounts(old_smartcard); // delete record from subscriberaccoutns
 
 					}
 					System.out.println("smsserver faascasll api :" + result);
@@ -3174,7 +3199,7 @@ public class RSMSAPI {
 
 		} catch (Exception e) {
 			result += e.getMessage();
-			System.out.print("Exception in RSMS API REPLACE SMARTCARD:" + e.getMessage());
+			System.out.print("Exception in RSMS API REPLACE DEFECTIVE SMARTCARD:" + e.getMessage());
 		}
 		System.out.println("smartcard replace :" + result);
 		return result;
@@ -3209,10 +3234,113 @@ public class RSMSAPI {
 
 		} catch (Exception e) {
 			result = e.getMessage();
-			System.out.print("Exception in rsms api bulk subscriber insert:" + e.getMessage());
+			System.out.print("Exception in rsms api operator smartcard allocation" + e.getMessage());
 		}
 
 		return result;
+	}
+
+	public String changeLco(String smartcard, int area_id, int street_id, String intend_to, int new_opid,
+			int old_op_id, int new_sub_id, int old_sub_id, int useragent, String mso_id, String pswd,SubscriberInfo subinfo) throws Exception {
+		String result = "";
+		try {
+
+			int checksmartcard = smartcardpackageRepository.checkSmartcardCount(smartcard);
+
+			int castype = smartcardallocationRepository.getBySmartcard(smartcard).getCastype();
+
+			int count = smartcardallocationRepository.checkCountBySmartcard(smartcard);
+
+			System.out.println("CHANGE LCO : castye:" + castype);
+			if (count == 0) {
+				if (castype == dc.rcas) {
+					result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
+
+					System.out.println("CHANGE LCO : cas response:" + result);
+
+				} else if (castype == dc.fcas) {
+					result = "Success";
+				} else if (castype == dc.gocas) {
+					result = "Success";
+				} else if (castype == dc.abvcas) {
+					result = "Success";
+				} else if (castype == dc.telecas) {
+					result = "Success";
+				} else if (castype == dc.kvcas) {
+					result = "Success";
+				} else if (castype == dc.icas) {
+
+					SubscriberMst object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(new_sub_id);
+
+					int group_id = Integer.parseInt(object.getGroupid());
+					if (group_id == 0) {
+						result = ic.enableGroup(object.getOperatorname());
+						if (Integer.parseInt(result) != 0) {
+							if (operatorRepository.updategroupid(object.getGroupid(), object.getOperatorid()) > 0) {
+								object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(new_sub_id);
+							}
+
+						}
+					}
+					group_id = Integer.parseInt(object.getGroupid());
+					if (group_id != 0) {
+
+//                        int pin =areamstRepository.getAreaById(area_id).getPincode();
+						result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getAreaid()));
+
+					} else {
+						result = "something went wrong please try again";
+					}
+				} else {
+					result = "Success";
+				}
+			} else {
+				result = "Success";
+			}
+
+			if (result.contains("Success")) {
+				c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id);
+				c.insertSmarctardOperatorUpdateHistory(smartcard, new_sub_id, old_op_id, new_opid, old_sub_id,
+						pt.transferremarks);
+				c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_opid,old_op_id);
+				c.updateSubMstChangeLco(new_opid, area_id, street_id, new_sub_id);
+				c.updateSubscriberAccounts(new_sub_id, smartcard);
+
+				if (checksmartcard > 0) {
+					if (castype == dc.rcas || castype == dc.fcas) {
+						int is_log = pt.msgidzero;// default is_log value is 0
+						int package_id = c.getexistingpackage_id(smartcard);
+						String expiry_date = c.getexistingPackageExpiryDate(smartcard);
+						Thread.sleep(1000);
+						int cas_product_id = c.getcasproductid(package_id, castype);
+						gs.activation1(castype, smartcard, intend_to, cas_product_id, expiry_date, is_log, new_opid,
+								mso_id, pswd);
+						Thread.sleep(1000);
+						if (castype == pt.rcastype) {
+							result = gs.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+									subinfo.getRemovePackageInfo(), subtype.REFRESH);
+						} else {
+							List<Integer> p_list = new ArrayList<>();
+							if (!subinfo.getPackageInfo().isEmpty()) {
+								subinfo.getPackageInfo().forEach((pi) -> {
+									p_list.add(pi.getCasproductid());
+								});
+
+								result = gs.F_CAS_PACKAGE_ADD(8, smartcard, "cardonly", p_list,
+										subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
+							}
+						}
+
+					}
+
+				}
+			}
+		} catch (Exception e) {
+			result = "Failed :" + e.getMessage();
+			System.out.print("Exception in rsms api change lco:" + e.getMessage());
+		}
+		return result;
+
 	}
 
 //	    public String operatorSmartcardAllocation(List<String> smartcardlist, int lcoid ,String mso_id,String pswd ,boolean isallocated,boolean deallocated) { 

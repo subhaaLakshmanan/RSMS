@@ -3,8 +3,10 @@ package com.ridsys.rsms.DTO;
 import java.util.Date;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class SubscriberDetails {
 	private String smartcard;
     private String operatorname;
@@ -19,6 +21,8 @@ public class SubscriberDetails {
     private String boxid;
     private String customerno;
     private int dummyarea;
+    private int newpackageid;
+   
 	public SubscriberDetails(String smartcard, String operatorname, String customername, Integer areaid,
 			String mobileno, String address, Integer id, String expirydate, String packageid, String productname,
 			String boxid) {

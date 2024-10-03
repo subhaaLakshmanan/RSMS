@@ -1415,7 +1415,7 @@ CommonClass c;
         return responce;
     }
 
-    public ResponceObject sendAuthorizationCancel(int card, String operator_name, List<PackageInfo> content, String expiry_date) {
+    public ResponceObject sendAuthorizationCancel(int card, String operator_name, List<PackageInformation> content, String expiry_date) {
         ResponceObject responce = null;
         try {
             Calendar cal1 = Calendar.getInstance();
@@ -1454,10 +1454,10 @@ CommonClass c;
             //iAuthCounts(4 bytes)
             os.writeFromLSB(content.size(), 32);
             //loop(17 bytes)
-            for (PackageInfo object : content) {
-                if (object.getCas_product_id() == 1) {
+            for (PackageInformation object : content) {
+                if (object.getCasproductid() == 1) {
                     //iProduct_ID(2 bytes)
-                    os.writeFromLSB(object.getCas_product_id(), 16);
+                    os.writeFromLSB(object.getCasproductid(), 16);
                     //StartTime(7 bytes)
                     eobj = new ECalender(start_time);//current date
                     //wYear(2 bytes)
@@ -1501,7 +1501,7 @@ CommonClass c;
         return responce;
     }
 
-    public ResponceObject sendAuthorizationRemove(int card, String operator_name, List<PackageInfo> content, String expiry_date) {
+    public ResponceObject sendAuthorizationRemove(int card, String operator_name, List<PackageInformation> content, String expiry_date) {
         ResponceObject responce = null;
         try {
             Calendar cal1 = Calendar.getInstance();
@@ -1540,10 +1540,10 @@ CommonClass c;
             //iAuthCounts(4 bytes)
             os.writeFromLSB(content.size(), 32);
             //loop(17 bytes)
-            for (PackageInfo object : content) {
+            for (PackageInformation object : content) {
 
                 //iProduct_ID(2 bytes)
-                os.writeFromLSB(object.getCas_product_id(), 16);
+                os.writeFromLSB(object.getCasproductid(), 16);
                 //StartTime(7 bytes)
                 eobj = new ECalender(start_time);//current date
                 //wYear(2 bytes)

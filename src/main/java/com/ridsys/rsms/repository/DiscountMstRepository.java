@@ -33,13 +33,18 @@ public interface DiscountMstRepository extends JpaRepository<DiscountMst, Intege
 	Optional<Double> findDiscountByAreaId(@Param("areaId") int areaId, @Param("packageId") int packageId,
 			@Param("operatorId") int operatorId, @Param("mrp") double mrp);
 
-	@Query(value = "SELECT CASE WHEN d.isPercentage = true THEN :mrp * (d.discountValue / 100) ELSE d.discount_value END FROM discount_mst d WHERE d.area_id = 0 AND d.package_id = :packageId AND d.operator_id = :operatorId", nativeQuery = true)
+	@Query(value = "SELECT CASE WHEN d.isPercentage = true THEN :mrp * (d.discount_value / 100) ELSE d.discount_value END FROM discount_mst d WHERE d.area_id = 0 AND d.package_id = :packageId AND d.operator_id = :operatorId", nativeQuery = true)
 	Optional<Double> findDiscountDefault(@Param("packageId") int packageId, @Param("operatorId") int operatorId,
 			@Param("mrp") double mrp);
-	
+
 	@Modifying
 	@Transactional
-	@Query(value="update discount_mst set discount_value=0,updated_date =now() where operator_id =:operatorid",nativeQuery = true)
+	@Query(value = "update discount_mst set discount_value=0,updated_date =now() where operator_id =:operatorid", nativeQuery = true)
 	int ResetDiscount(int operatorid);
 
+	@Query(value = "select count(id) as count from discount_mst where operator_id=:operatorid and package_id=:packageid and sub_discount_type=:discounttype and no_of_month=:month", nativeQuery = true)
+	Integer getCountByOperatoridPackAndPlan(int operatorid, int discounttype, int month);
+
+	@Query(value = "select coalesce(discount_value,0) as discountvalue,discount_value,ispercentage from discount_mst where sub_discount_type=:discounttype and no_of_month=:month and package_id=:packageid and operator_id=:operatorid", nativeQuery = true)
+	Double getDiscountvalueBy(int operatorid, int discounttype, int month, int packageid);
 }

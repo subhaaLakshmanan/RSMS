@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityResult;
 import jakarta.persistence.FieldResult;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -69,6 +70,44 @@ import jakarta.persistence.ConstructorResult;
 
 		}) })
 
+@NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeBySmartcard", query = "select id,smartcard,new_base as newBase,new_expiry_date as newExpiryDate,new_addon as newAddon,new_alacarte as newAlacarte,new_day_per_view as newDayPerView,new_balance as newBalance,log_date as logDate from smartcard_recharge where smartcard=:smartcard order by id desc limit 1", resultSetMapping = "Mapping.RechargeInfo")
+@SqlResultSetMapping(name = "Mapping.RechargeInfo", classes = {
+		@ConstructorResult(targetClass = smartcardRecharge.class, columns = {
+				@ColumnResult(name = "id", type = Long.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "newBase", type = Integer.class),
+				@ColumnResult(name = "newExpiryDate", type = String.class),
+				@ColumnResult(name = "newAddon", type = String.class),
+				@ColumnResult(name = "newAlacarte", type = String.class),
+				@ColumnResult(name = "newDayPerView", type = Double.class),
+				@ColumnResult(name = "newBalance", type = Double.class),
+				@ColumnResult(name = "logDate", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeDetails", query = "SELECT id, smartcard,log_date as logDate,old_day_per_view as oldDayPerView,new_day_per_view as newDayPerView,old_expiry_date as oldExpiryDate,new_expiry_date as newExpiryDate,old_balance as oldBalance,recharge_amount as rechargeAmount,new_balance as newBalance,remarks1,remarks2,CONCAT(new_base, ',', new_addon, ',', new_alacarte) AS newProduct,CONCAT(old_base, ',', old_addon, ',', old_alacarte) AS oldProduct from smartcard_recharge where smartcard=:smartcard order by id desc", resultSetMapping = "Mapping.SmartcardRechargeInfo")
+@SqlResultSetMapping(name = "Mapping.SmartcardRechargeInfo", classes = {
+		@ConstructorResult(targetClass = smartcardRecharge.class, columns = {
+				@ColumnResult(name = "id", type = Long.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "logDate", type = String.class),
+				@ColumnResult(name = "oldDayPerView", type = Double.class),
+				@ColumnResult(name = "newDayPerView", type = Double.class),
+				@ColumnResult(name = "oldExpiryDate", type = String.class),
+				@ColumnResult(name = "newExpiryDate", type = String.class),
+				@ColumnResult(name = "oldBalance", type = Double.class),
+				@ColumnResult(name = "rechargeAmount", type = Double.class),
+				@ColumnResult(name = "newBalance", type = Double.class),
+				@ColumnResult(name = "remarks1", type = String.class),
+				@ColumnResult(name = "remarks2", type = String.class),
+				@ColumnResult(name = "newProduct", type = String.class),
+				@ColumnResult(name = "oldProduct", type = String.class),
+		
+				
+				
+
+		}) })
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -94,7 +133,7 @@ public class smartcardRecharge {
 	private double rechargeAmount;
 
 	@Column(name = "new_balance")
-	private double newBalance;
+	private Double newBalance;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "old_expiry_date")
@@ -109,7 +148,7 @@ public class smartcardRecharge {
 	private String logDate;
 
 	@Column(name = "new_base")
-	private int newBase; // Changed to int
+	private Integer newBase; // Changed to int
 
 	@Column(name = "new_addon")
 	private String newAddon;
@@ -118,7 +157,7 @@ public class smartcardRecharge {
 	private String newAlacarte;
 
 	@Column(name = "new_day_per_view")
-	private double newDayPerView;
+	private Double newDayPerView;
 
 	private int castype;
 
@@ -164,13 +203,17 @@ public class smartcardRecharge {
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "last_recharge_date")
 	private String lastRechargeDate;
+	
+	@Transient
+	private String oldProduct;
+	@Transient
+	private String newProduct;
 
-	public smartcardRecharge(double oldDayPerView, String smartcard, int subId, int operatorId,
-			double newDayPerView,
-			int userAgent, String remarks1, String newExpiryDate, int oldBase,int castype,
-			 String oldAddon, String oldAlacarte, int newBase, String newAddon, String newAlacarte,
-			double rechargeAmount, double oldBalance, double newBalance, String subRmn, String opContact, String opName,
-			String smsCode, String tollFree, String lastRechargeDate, double lastRechargeAmount
+	public smartcardRecharge(double oldDayPerView, String smartcard, int subId, int operatorId, double newDayPerView,
+			int userAgent, String remarks1, String newExpiryDate, int oldBase, int castype, String oldAddon,
+			String oldAlacarte, int newBase, String newAddon, String newAlacarte, double rechargeAmount,
+			double oldBalance, double newBalance, String subRmn, String opContact, String opName, String smsCode,
+			String tollFree, String lastRechargeDate, double lastRechargeAmount
 
 	) {
 		super();
@@ -203,4 +246,41 @@ public class smartcardRecharge {
 		this.lastRechargeDate = lastRechargeDate;
 	}
 
+	public smartcardRecharge(Long id, String smartcard, int newBase, String newExpiryDate, String newAddon,
+			String newAlacarte, double newDayPerView, double newBalance, String logDate) {
+		super();
+		this.id = id;
+		this.smartcard = smartcard;
+		this.newExpiryDate = newExpiryDate;
+		this.newBase = newBase;
+		this.newAddon = newAddon;
+		this.newAlacarte = newAlacarte;
+		this.newDayPerView = newDayPerView;
+		this.newBalance = newBalance;
+		this.logDate = logDate;
+	}
+
+	public smartcardRecharge(Long id, String smartcard,String logDate, double oldDayPerView, Double newDayPerView,String oldExpiryDate,String newExpiryDate,  double oldBalance, double rechargeAmount, Double newBalance,
+		
+			String remarks1, String remarks2,  String newProduct,String oldProduct) {
+		super();
+		this.id = id;
+		this.smartcard = smartcard;
+		this.oldBalance = oldBalance;
+		this.rechargeAmount = rechargeAmount;
+		this.newBalance = newBalance;
+		this.oldExpiryDate = oldExpiryDate;
+		this.newExpiryDate = newExpiryDate;
+		this.logDate = logDate;
+		this.newDayPerView = newDayPerView;
+		this.oldDayPerView = oldDayPerView;
+		this.remarks1 = remarks1;
+		this.remarks2 = remarks2;
+		this.oldProduct = oldProduct;
+		this.newProduct = newProduct;
+	}
+
+	
+	
+	
 }

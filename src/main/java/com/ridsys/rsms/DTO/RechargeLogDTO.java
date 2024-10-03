@@ -1,5 +1,6 @@
 package com.ridsys.rsms.DTO;
 
+
 import jakarta.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -7,8 +8,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class RechargeLogDTO {
-private double amount;
-private int month;
+private Double amount;
+private String month;
 private String packagename;
 private String monthname;
 private int count;
@@ -30,16 +31,27 @@ private int castype;
 private int transactiongrouptype;
 private double balance;
 private int packageid;
+private double tax;
+private double mrp;
+private double customeramount;
+private String expirydate;
 
 
-public RechargeLogDTO(double amount, int month, String packagename) {
+
+
+public RechargeLogDTO(Double amount, String month,int transactiongrouptype,String packagename) {
 	super();
+	System.out.println("count:"+amount+"month"+month+"packagename:"+packagename);
 	this.amount = amount;
 	this.month = month;
-	this.packagename = packagename;
+	this.transactiongrouptype=transactiongrouptype;
+	this.packagename=packagename;
+	
+	
 }
-public RechargeLogDTO(int count, int month, String packagename) {
+public RechargeLogDTO(int count, String month, String packagename) {
 	super();
+	
 	this.count = count;
 	this.month = month;
 	this.packagename = packagename;
@@ -72,5 +84,28 @@ public RechargeLogDTO(int id, int operatorid,int transactiongrouptype,String tra
 	this.balance=balance;
 	this.packageid=packageid;
 }
+
+
+public RechargeLogDTO(int id,int packageid, String referenceid, int transactiongrouptype,String transactiongroupname,double tax, String transactiondate, String packagename,int days,    double lcoamount,
+		double mrp, double customeramount,
+		String expirydate) {
+	super();
+	System.out.println("id"+id+"packageid"+packageid+"referenceid"+referenceid);
+	this.packagename = packagename;
+
+	this.lcoamount = lcoamount;
+	this.transactiondate = transactiondate;
+	this.id = id;
+	this.days = days;
+	this.referenceid = referenceid;
+	this.transactiongrouptype = transactiongrouptype;
+	this.tax = tax;
+	this.mrp = mrp;
+	this.customeramount = customeramount;
+	this.expirydate = expirydate;
+	this.packageid=packageid;
+}
+
+
 
 }

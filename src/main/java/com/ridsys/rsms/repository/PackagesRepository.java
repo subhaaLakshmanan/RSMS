@@ -38,6 +38,9 @@ public interface PackagesRepository extends JpaRepository<Packages, Integer> {
 
 	@Query(value = "select * from packages where package_id=:packageid", nativeQuery = true)
 	Packages getById(int packageid);
+	
+	@Query(value="select * from packages where package_name=:packagename",nativeQuery = true)
+	Packages getPackagesByPackagename(String packagename);
 
 	@Query(value = "select count(*) from packages where package_name=:packagename and package_id!=:packageid", nativeQuery = true)
 	int getcountbypacknameId(String packagename, int packageid);
@@ -70,5 +73,8 @@ public interface PackagesRepository extends JpaRepository<Packages, Integer> {
 	@Transactional
 	@Query(value="update packages set operator_list=:oplist where package_id=:productid",nativeQuery = true)
 	int updatePackageoplist(int productid,String oplist);
+	
+	@Query(value="SELECT COALESCE(GROUP_CONCAT(package_id), '0') AS id FROM packages",nativeQuery = true)
+	String getPackageIds();
 	
 }

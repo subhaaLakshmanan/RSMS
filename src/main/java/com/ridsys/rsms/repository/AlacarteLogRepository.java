@@ -5,10 +5,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.AlacarteLog;
+
 @Repository
-public interface AlacarteLogRepository extends JpaRepository<AlacarteLog, Integer>{
-@Query(value="select max(id) as max_id from alacarte_log where product_id=:productid and smartcard=:smartcard",nativeQuery = true)
-int getsmartcard_alacrate_max_id(String smartcard,int productid);
-@Query(value="update alacarte_log set expiry_date = :expirydate,updated_date=now() where id =:id  and smartcard = :smartcard and product_id=:productid",nativeQuery = true)
-int alacarte_log_update(String expirydate,String smartcard,int id,int productid);
+public interface AlacarteLogRepository extends JpaRepository<AlacarteLog, Integer> {
+	@Query(value = "select max(id) as max_id from alacarte_log where product_id=:productid and smartcard=:smartcard", nativeQuery = true)
+	int getsmartcard_alacrate_max_id(String smartcard, int productid);
+
+	@Query(value = "update alacarte_log set expiry_date = :expirydate,updated_date=now() where id =:id  and smartcard = :smartcard and product_id=:productid", nativeQuery = true)
+	int alacarte_log_update(String expirydate, String smartcard, int id, int productid);
 }

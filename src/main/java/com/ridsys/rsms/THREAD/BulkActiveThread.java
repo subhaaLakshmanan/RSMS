@@ -13,16 +13,14 @@ import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.request.SubscriptionActivation;
 import com.ridsys.rsms.service.IsactiveService;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 public class BulkActiveThread implements Runnable {
 
-	@Autowired
-	private CommonClass c;
-	@Autowired
-	private IsactiveService is;
-	@Autowired
-	private CASAPI ca;
-	@Autowired
-	private BulkServiceHistoryRepository bulkservicehistoryRepository;
+	private final CommonClass c;
+	private final BulkServiceHistoryRepository bulkservicehistoryRepository;
+
+	private final CASAPI ca;
 
 	Thread t;
 	String name;
@@ -32,9 +30,13 @@ public class BulkActiveThread implements Runnable {
 	int plantype;
 	String role;
 	int type;
+	String remarks;
+
+	String ip;
 
 	public BulkActiveThread(String thread, List<String> smartcardlist, int base_package_id, String plan, int plantype,
-			String role, int type) {
+			String role, int type, String remarks, String ip, CommonClass c, CASAPI ca,
+			BulkServiceHistoryRepository bulkservicehistoryRepository) {
 		this.name = thread;
 		t = new Thread(this, name);
 		this.smartcardlist = smartcardlist;
@@ -43,6 +45,12 @@ public class BulkActiveThread implements Runnable {
 		this.plantype = plantype;
 		this.role = role;
 		this.type = type;
+		this.ip = ip;
+		this.c = c;
+		this.ca = ca;
+		this.remarks = remarks;
+		this.bulkservicehistoryRepository = bulkservicehistoryRepository;
+
 		t.start();
 	}
 
@@ -67,7 +75,7 @@ public class BulkActiveThread implements Runnable {
 					sa.setRole(role);
 					sa.setType(type);
 					sublist.add(sa);
-					result = ca.FirsttimeActivation(sublist);
+					result = ca.FirsttimeActivation(sublist, ip);
 //					result = ca.FirsttimeActivation_6_6(smartcard, base_package_id, amount, 1,"Firsttime Activation @B", "0", 0, 0, days, 0, "0", "NO COMMEMT");
 
 					System.out.println("Activation: " + result);
@@ -78,11 +86,13 @@ public class BulkActiveThread implements Runnable {
 					result = " BOX IS ALREDY ACTIVATED";
 					System.out.println(smartcard + " BOX IS ALREDY ACTIVATED");
 				}
-
-				BulkServiceHistory blog = new BulkServiceHistory(smartcard, result, is.FirstTimeActiveRemarks,
-						Dateformat.getcurrentdatetime());
-				bulkservicehistoryRepository.save(blog);
-				sublist = new ArrayList<>();
+				System.out.println("result bulk activation" + result);
+				if (result.contains("Success")) {
+					BulkServiceHistory blog = new BulkServiceHistory(smartcard, result, remarks,
+							Dateformat.getcurrentdatetime());
+					bulkservicehistoryRepository.save(blog);
+					sublist = new ArrayList<>();
+				}
 			}
 
 		} catch (Exception e) {

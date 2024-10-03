@@ -1,0 +1,73 @@
+package com.ridsys.rsms.models;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Entity
+@Data
+@Table(name = "smartcard_bill_payment")
+public class SmartcardBillPayment {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(name = "sub_id", nullable = false)
+	private Integer subId;
+
+	@Column(name = "operator_id", nullable = false)
+	private Integer operatorId;
+
+	@Column(name = "smartcard", length = 255)
+	private String smartcard;
+
+	@Column(name = "log_date")
+	@JsonFormat(pattern = "yyyy-MM-hh HH:mm:ss")
+	private String logDate;
+
+	@Column(name = "due_date")
+	@JsonFormat(pattern = "yyyy-MM-hh HH:mm:ss")
+	private String dueDate;
+
+	@Column(name = "old_balance", precision = 10, scale = 2)
+	private double oldBalance;
+
+	@Column(name = "due_amount", precision = 10, scale = 2)
+	private double dueAmount;
+
+	@Column(name = "paid_amount", precision = 10, scale = 2)
+	private double paidAmount;
+
+	@Column(name = "new_balance", precision = 10, scale = 2)
+	private double newBalance;
+
+	@Column(name = "packages", columnDefinition = "text")
+	private String packages;
+
+	@Column(name = "status")
+	private Integer status;
+
+	@Column(name = "useragent", columnDefinition = "text")
+	private String useragent;
+
+	@Column(name = "remarks", columnDefinition = "text")
+	private String remarks;
+
+	@Column(name = "expiry_date")
+	@JsonFormat(pattern = "yyyy-MM-hh HH:mm:ss")
+	private String expiryDate;
+
+	@Column(name = "user_agent_id", nullable = false, columnDefinition = "int default 0")
+	private Integer userAgentId = 0;
+
+	@Column(name = "collection_date")
+	@JsonFormat(pattern = "yyyy-MM-hh HH:mm:ss")
+	private String collectionDate;
+
+}

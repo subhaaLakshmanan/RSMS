@@ -260,10 +260,12 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 			// Process each commission record
 			for (LcoCommissionDTO commission : id) {
+				commission.setLcogroupid(lcogroupid);
 
 				double rate = getProductRate(commission.getProducttype(), commission.getProductid());
 				double lcoCommission = commission.isIspercentage() ? rate * (commission.getCommission() / 100)
 						: commission.getCommission();
+System.out.println("testing******1");
 
 				if (commission.getRate() > 0 && lcoCommission < commission.getRate()) {
 					LcoCommissionMaster lcm = new LcoCommissionMaster(commission.getProductid(),
@@ -274,10 +276,16 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 					// Assuming lcm is valid and created successfully
 					if (lcm != null) {
+						System.out.println("testing******2");
+						System.out.println("producttype:"+commission.getProducttype()+"casproductid"+commission.getProductid());
 						// Update package master
-						for (PackageMaster pm : packagemasterRepository
-								.findallbyReferenceIdAndType(commission.getProductid(), commission.getProducttype())) {
-							if (pm.getId() > 0 && lcogroupid == pt.notinmembership) {
+						PackageMaster pm=packagemasterRepository
+								.getbyReferenceCasAndType(commission.getProductid(), pt.rcastype,commission.getProducttype());
+					
+						
+							System.out.println("lcogroupid"+lcogroupid+"id"+commission.getLcogroupid());
+							if (pm.getId() > 0 && commission.getLcogroupid() == pt.notinmembership) {
+								System.out.println("testing******3");
 								double tax = taxmasterRepository.gettaxpercentage();
 								double taxAmount = tax * rate;
 								double commissionAmount = lcoCommission;
@@ -287,20 +295,34 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 								if (packagemasterRepository.updateCasProduct_Rate(rate, pm.getCasproductid(),
 										pm.getProductname(), taxAmount, commissionAmount, customerAmount, msoAmount,
 										pm.getReferenceid(), pm.getCastype(), commission.getProducttype()) > 0) {
+									System.out.println("testing******4");
+									System.out.println("updateresult"+rate);
 									result = true;
 								}
 							}
-						}
+							else
+							{
+								result=true;
+								
+							}
+						
+						
+						
+						
 					} else {
-						logger.warn("Lco Commission creation failed for product ID: {}", commission.getProductid());
+//						logger.warn("Lco Commission creation failed for product ID: {}", commission.getProductid());
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Lco Commission creation failed for product ID:"+ commission.getProductid()));
 					}
 				} else {
-					logger.warn("Commission value exceeds or equals product rate for product ID: {}",
-							commission.getProductid());
+//					logger.warn("Commission value exceeds or equals product rate for product ID: {}",
+//							commission.getProductid());
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Commission value less than product rate:"+ commission.getProductid()));
 				}
 			}
 		} catch (Exception e) {
-			logger.error("An error occurred while adding product membership: {}", e.getMessage(), e);
+//			logger.error("An error occurred while adding product membership: {}", e.getMessage(), e);
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("An error occurred: " + e.getMessage()));
 		}

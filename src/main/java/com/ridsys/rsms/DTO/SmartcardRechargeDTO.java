@@ -32,6 +32,8 @@ public class SmartcardRechargeDTO {
 	private int packageid;
 	private String updateddate;
 	
+	
+	
 
 	public SmartcardRechargeDTO(String base, String addon, String alacarte) {
 		super();

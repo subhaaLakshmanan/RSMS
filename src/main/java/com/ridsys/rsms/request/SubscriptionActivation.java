@@ -1,7 +1,9 @@
 package com.ridsys.rsms.request;
 
-import org.antlr.v4.runtime.misc.NotNull;
 
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.NotNull;
 //import javax.validation.constraints.NotBlank;
 //import javax.validation.constraints.NotNull;
 import lombok.Data;
@@ -11,28 +13,30 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SubscriptionActivation {
 
-//	@NotBlank(message = "Role name cannot be empty!")
+	@NotNull(message = "role is required")
 	private String role;
 
-	@NotNull
-	private int packageid;
+	@NotNull(message = "username is required")
+	private String username;
+	@NotNull(message = "packageid is required")
+	private Integer packageid;
 
-//	@NotBlank(message = "Recharge Type name cannot be empty!")
-	private int plantype;
+	@NotNull(message = "Recharge Type name cannot be empty")
+	private Integer plantype;
 
-	@NotNull
+	@NotNull(message = "plan is required")
 	private String plan;
-//	@NotBlank(message = "Smartcard cannot be empty!")
-	@NotNull
-	private String smartcard;
-	@NotNull
-	private int billtype;
-	@NotNull
-	private double dueamt;
-	@NotNull
-	private double paidamt;
-	@NotNull
-	private int type;
-	private String retailerid = "0";
 
+	@NotNull(message = "smartcard is required")
+	private String smartcard;
+	@NotNull(message = "billtype is required")
+	private Integer billtype;
+	@NotNull(message = "due amount is required")
+	private double dueamt;
+	@NotNull(message = "paid amount is required")
+	private double paidamt;
+	@NotNull(message = "type is required")
+	private Integer type;//get subscriber information type
+	private Integer retailerid = 0;
+	
 }

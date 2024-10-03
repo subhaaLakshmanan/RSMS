@@ -10,11 +10,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "Operator.findByIsactive", query = "select Operator_ID,Operator_Name from operator where Isactive=:isactive", resultSetMapping = "Mapping.GetOpDetails")
+@NamedNativeQuery(name = "Operator.findByIsactive", query = "select Operator_ID as operatorid,Operator_Name as operatorname from operator where Isactive=:isactive", resultSetMapping = "Mapping.GetOpDetails")
+@NamedNativeQuery(name = "Operator.findAllByOperatorid", query = "select Operator_ID as operatorid,Operator_Name as operatorname from operator where Isactive=:isactive and Operator_Id not in(:operatorid)", resultSetMapping = "Mapping.GetOpDetails")
 @SqlResultSetMapping(name = "Mapping.GetOpDetails", classes = {
 		@ConstructorResult(targetClass = Operator.class, columns = {
-				@ColumnResult(name = "Operator_ID", type = Integer.class),
-				@ColumnResult(name = "Operator_Name", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "operatorname", type = String.class),
 
 		}) })
 @NamedNativeQuery(name = "Operator.getOperatorListByOperatorid", query = "select operator_id as operatorid,operator_name as operatorname from operator where find_in_set(operator_id, :operatorlist)>0", resultSetMapping = "Mapping.GetOpList")

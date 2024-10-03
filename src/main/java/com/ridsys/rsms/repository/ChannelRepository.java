@@ -88,6 +88,9 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getchanneldetails(String chanlist);
 
+	@Query(nativeQuery = true)
+	List<ChannelDTO> getChannelDetails(String chanlist);
+
 	@Query(value = "select count(channel_id) as count from channel where find_in_set(channel_id,:chanlist) and inr_amt>:rate", nativeQuery = true)
 	int getcountbychanlist(String chanlist, double rate);
 
@@ -112,11 +115,16 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	@Transactional
 	@Query(value = "update channel set operator_list=:oplist where channel_id=:productid", nativeQuery = true)
 	int updateChannelOplist(int productid, String oplist);
-	
-	@Query(value="select*from channel where isactive=true",nativeQuery = true)
-	List<channel>getActiveChannellist();
-	
-	@Query(value="select*from channel where channel_id=:channelid",nativeQuery = true)
-	channel getChannelBychannelId(int channelid);
-}
 
+	@Query(value = "select*from channel where isactive=true", nativeQuery = true)
+	List<channel> getActiveChannellist();
+
+	@Query(value = "select*from channel where channel_id=:channelid", nativeQuery = true)
+	channel getChannelBychannelId(int channelid);
+
+	@Query(value = "select coalesce(group_concat(channel_id),'0') as id from channel", nativeQuery = true)
+	String getChannelIds();
+
+	@Query(nativeQuery = true)
+	List<ChannelDTO> getNotInSubscribedChannelListBySubscribernew(int castype, String productlist, String channellist);
+}

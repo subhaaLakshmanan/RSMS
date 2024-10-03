@@ -25,6 +25,9 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 
 	@Query(value = "select * from addonpackage where id=:id", nativeQuery = true)
 	addonpackage getaddonbyid(int id);
+	
+	@Query(value="select * from addonpackage where addon_package_name=:addonpackagename",nativeQuery = true)
+	addonpackage getAddonpackageByAddonpackagename(String addonpackagename);
 
 	@Query(value = "select count(*) as count from addonpackage where addon_package_name=:addon_package_name and id!=:id", nativeQuery = true)
 	int getcountbyPackagenameAndid(String addon_package_name, int id);
@@ -104,5 +107,8 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	
 	@Query(value="select*from addonpackage where order_id=:orderid",nativeQuery = true)
 	addonpackage getAddonpackageByOrderId(int orderid);
+	
+	@Query(value="select coalesce(group_concat(id),'0') as id from addonpackage",nativeQuery = true)
+	String getAddonPackageIds();
 
 }

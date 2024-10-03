@@ -61,5 +61,6 @@ public class SubscriberInfo {
 	private double lcoDetectAmt;
 	private double lcoCommissionAmt;
 	private double emiAmt;
+	private boolean isvisible;
 
 }

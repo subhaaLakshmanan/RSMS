@@ -2,6 +2,7 @@ package com.ridsys.rsms.models;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
 
 import jakarta.persistence.Column;
@@ -84,6 +85,7 @@ import lombok.NoArgsConstructor;
 		}) })
 
 @NamedNativeQuery(name = "SubscriberMst.getSubById", query = " select sm.id,sm.customer_name as customername,sm.customer_name_l as customernamelast,sm.mobile_no as mobileno,if(op.group_id is null, '0',op.group_id) as groupid,op.operator_name as operatorname,am.name as areaname,am.pincode,sm.operator_id as operatorid,sm.email,sm.address,sm.install_address as installaddress,sm.address_proof as addressproof,sm.area_id as areaid,sm.street_id as streetid from subscriber_mst as sm join operator op on sm.operator_id=op.operator_id join area_mst am on sm.area_id=am.id where sm.id=:subid", resultSetMapping = "Mapping.GetDetailsSub")
+@NamedNativeQuery(name = "SubscriberMst.getSubscriberDetailsforInsertSmartcard", query = "SELECT sm.id,sm.customer_name as customername,sm.customer_name_l customernamelast,sm.mobile_no as mobileno, COALESCE(op.group_id, '0') AS groupid,op.operator_name as operatorname, am.name AS areaname,am.pincode,sm.operator_id as operatorid,sm.email,sm.address,sm.install_address as installaddress,sm.address_proof as addressproof,sm.area_id as areaid,sm.street_id as streetid FROM subscriber_mst AS sm JOIN area_mst AS am ON sm.area_id = am.id LEFT JOIN  operator AS op ON sm.operator_id = op.operator_id AND op.operator_id = am.operator_id WHERE sm.id = :subid", resultSetMapping = "Mapping.GetDetailsSub")
 @SqlResultSetMapping(name = "Mapping.GetDetailsSub", classes = {
 		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -127,7 +129,7 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "SubscriberMst.getSubscriberDetails", query = "SELECT s.*, a.name AS areaname, st.name AS streetname, o.Operator_Name AS operatorname, i.proof_name AS prootypefname, adr.address_name AS addresstypename FROM subscriber_mst s JOIN area_mst a ON a.id = s.area_id JOIN  street_mst st ON st.id = s.street_id JOIN  operator o ON o.Operator_ID = s.operator_id JOIN id_proof_type_mst i ON i.id = s.id_proof_type_id JOIN address_proof_type_mst adr ON adr.id = s.address_proof_type_id WHERE  s.id = :subid;", resultSetMapping = "Mapping.GetSubscriberDetails")
+@NamedNativeQuery(name = "SubscriberMst.getSubscriberDetails", query = "SELECT s.id,s.customer_name as customername,s.customer_id as customerid,s.customer_name_l as customernamelast,s.father_name as fathername,s.date_of_birth as dateofbirth,s.email,s.address,s.install_address as installaddress,s.mobile_no as mobileno,s.landline_number as landlineno,s.photo,s.id_proof as idproof,s.id_proof_type_id as idprooftypeid,s.address_proof_type_id as addressprooftypeid,s.connection_date as connectiondate,s.connection_amount as connectionamount,s.due_amount as dueamount,s.employee_id as employeeid,s.disconnection_date as disconnectiondate,s.reconnection_date as reconnectiondate,s.reconnection_amount as reconnectionamount,s.opening_balance as openingbalance,s.current_status as currentstatus,s.created_by as createdby,s.activation_date as activationdate,s.is_delete as isdelete,s.is_active as isactive,s.address_proof as addressproof,s.disconnection_reason as disconnectionreason,s.reconnection_reason as reconnectionreason,s.mso_id as msoid,s.area_id as areaid,s.street_id as streetid,s.updated_date as updateddate,s.operator_id as operatorid,s.casform_id as casformid,s.form_submission_date as formsubmissiondate,s.verification_status as verificationstatus,s.balance,s.user_name as username,s.password,s.is_lock as islock,s.islive_tv as islivetv, a.name AS areaname, st.name AS streetname, o.Operator_Name AS operatorname, i.proof_name AS prooftypename, adr.address_name AS addresstypename FROM subscriber_mst s JOIN area_mst a ON a.id = s.area_id JOIN  street_mst st ON st.id = s.street_id JOIN  operator o ON o.Operator_ID = s.operator_id JOIN id_proof_type_mst i ON i.id = s.id_proof_type_id JOIN address_proof_type_mst adr ON adr.id = s.address_proof_type_id WHERE  s.id = :subid", resultSetMapping = "Mapping.GetSubscriberDetails")
 @SqlResultSetMapping(name = "Mapping.GetSubscriberDetails", classes = {
 		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -144,13 +146,14 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "photo", type = String.class),
 				@ColumnResult(name = "idproof", type = String.class),
 				@ColumnResult(name = "idprooftypeid", type = Integer.class),
-				@ColumnResult(name = "addressprooftypeid", type = String.class),
+				@ColumnResult(name = "addressprooftypeid", type = Integer.class),
 				@ColumnResult(name = "connectiondate", type = String.class),
 				@ColumnResult(name = "connectionamount", type = Double.class),
 				@ColumnResult(name = "dueamount", type = Double.class),
 				@ColumnResult(name = "employeeid", type = Integer.class),
 				@ColumnResult(name = "disconnectiondate", type = String.class),
 				@ColumnResult(name = "reconnectiondate", type = String.class),
+				@ColumnResult(name="reconnectionamount",type = Double.class),
 				@ColumnResult(name = "openingbalance", type = Double.class),
 				@ColumnResult(name = "currentstatus", type = Integer.class),
 				@ColumnResult(name = "createdby", type = Integer.class),
@@ -158,8 +161,8 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isdelete", type = Boolean.class),
 				@ColumnResult(name = "isactive", type = Boolean.class),
 				@ColumnResult(name = "addressproof", type = String.class),
-				@ColumnResult(name = "disconnectionreason", type = String.class),
-				@ColumnResult(name = "reconnectionreason", type = String.class),
+				@ColumnResult(name = "disconnectionreason", type = Integer.class),
+				@ColumnResult(name = "reconnectionreason", type = Integer.class),
 				@ColumnResult(name = "msoid", type = Integer.class),
 				@ColumnResult(name = "areaid", type = Integer.class),
 				@ColumnResult(name = "streetid", type = Integer.class),
@@ -177,9 +180,29 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "streetname", type = String.class),
 				@ColumnResult(name = "operatorname", type = String.class),
 				@ColumnResult(name = "prooftypename", type = String.class),
-				@ColumnResult(name = "addressproofname", type = String.class)
+				@ColumnResult(name = "addresstypename", type = String.class)
 
 		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getRecurringSubscriberListByOperatorid", query = "SELECT sa.smartcard,sa.boxid,sa.is_recuring as isrecurring,sm.customer_name as customername, sm.address, sp.expiry_date as expirydate,sp.package_id as packageid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_package AS sp ON sp.smartcard = sa.smartcard  WHERE sm.operator_id = :operatorid AND sa.status = 1 AND sp.expiry_date > NOW() ORDER BY  sa.sub_id", resultSetMapping = "Mapping.getRecurringList")
+@NamedNativeQuery(name = "SubscriberMst.getRecurringSubscriberListByOperatoridAndSearchname", query = "select  sa.smartcard,sa.boxid,sa.is_recuring as isrecurring,sm.customer_name as customername, sm.address, sp.expiry_date as expirydate,sp.package_id as packageid from subscriber_accounts as sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_package AS sp ON sp.smartcard = sa.smartcard  where  sm.operator_id=:operatorid and sa.status=1 and (sa.smartcard like :searchname or sa.boxid like :searchname  or sm.customer_name like :searchname) order by sa.sub_id", resultSetMapping = "Mapping.getRecurringList")
+@NamedNativeQuery(name = "SubscriberMst.getRecurringSubscriberListByOperatoridAndIsrecuring", query = "SELECT sa.smartcard,sa.boxid,sa.is_recuring as isrecurring,sm.customer_name as customername, sm.address, sp.expiry_date as expirydate,sp.package_id as packageid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_package AS sp ON sp.smartcard = sa.smartcard  WHERE sm.operator_id = :operatorid AND sa.status = 1 AND sp.expiry_date > NOW() and sp.is_recuring=:isrecuring ORDER BY  sa.sub_id", resultSetMapping = "Mapping.getRecurringList")
+@NamedNativeQuery(name = "SubscriberMst.getRecurringSubscriberListByOperatoridSearchnameAndIsrecuring", query = "select  sa.smartcard,sa.boxid,sa.is_recuring as isrecurring,sm.customer_name as customername, sm.address, sp.expiry_date as expirydate,sp.package_id as packageid from subscriber_accounts as sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_package AS sp ON sp.smartcard = sa.smartcard  where  sm.operator_id=:operatorid and sa.status=1 and (sa.smartcard like :searchname or sa.boxid like :searchname  or sm.customer_name like :searchname) and sp.is_recuring=:isrecuring order by sa.sub_id", resultSetMapping = "Mapping.getRecurringList")
+@SqlResultSetMapping(name = "Mapping.getRecurringList", classes = {
+		@ConstructorResult(targetClass = RecurringSubscriberDTO.class, columns = {
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "isrecurring", type = Boolean.class),
+				@ColumnResult(name="customername",type = String.class),
+				@ColumnResult(name="address",type = String.class),
+				@ColumnResult(name="expirydate",type = String.class),
+				@ColumnResult(name="packageid",type = Integer.class)
+
+		}) })
+
+
+
+
 
 @Entity
 @Data
@@ -293,6 +316,10 @@ public class SubscriberMst {
 	private int pincode;
 	@Transient
 	private String boxid;
+	@Transient
+	private String prooftypename;
+	@Transient
+	private String addresstypename;
 
 	public SubscriberMst(String casformid, String customername, String customernamelast, String fathername,
 			String dateofbirth, int areaid, int streetid, String address, String mobileno, String idproof,
@@ -404,6 +431,71 @@ public class SubscriberMst {
 		this.addressproof = addressproof;
 		this.areaid = areaid;
 		this.streetid = streetid;
+	}
+
+	
+	
+	public SubscriberMst(int id, String customername, String customerid, String customernamelast, String fathername,
+			String dateofbirth, String email, String address, String installaddress, String mobileno, String landlineno,
+			String photo, String idproof, int idprooftypeid, int addressprooftypeid, String connectiondate,
+			double connectionamount, double dueamount, int employeeid,String disconnectiondate,String reconnectiondate,double reconnectionamount,double openingbalance,
+			int currentstatus, int createdby,
+			String activationdate, boolean isdelete, boolean isactive,   String addressproof,
+			int disconnectionreason,
+			int reconnectionreason,int msoid, int areaid, int streetid, String updateddate,int operatorid, String casformid, String formsubmissiondate, int verificationstatus, double balance,
+			String username, String password, boolean islock, boolean islivetv,	 String areaname, String streetname,String operatorname,String prooftypename,String addresstypename
+			
+			) {
+		super();
+		this.id = id;
+		this.customername = customername;
+		this.customerid = customerid;
+		this.customernamelast = customernamelast;
+		this.fathername = fathername;
+		this.dateofbirth = dateofbirth;
+		this.email = email;
+		this.address = address;
+		this.installaddress = installaddress;
+		this.mobileno = mobileno;
+		this.landlineno = landlineno;
+		this.photo = photo;
+		this.idproof = idproof;
+		this.idprooftypeid = idprooftypeid;
+		this.addressprooftypeid = addressprooftypeid;
+		this.connectiondate = connectiondate;
+		this.connectionamount = connectionamount;
+		this.dueamount = dueamount;
+		this.employeeid = employeeid;
+		this.disconnectiondate = disconnectiondate;
+		this.reconnectiondate = reconnectiondate;
+		this.reconnectionamount = reconnectionamount;
+		this.openingbalance = openingbalance;
+		this.currentstatus = currentstatus;
+		this.createdby = createdby;
+		this.activationdate = activationdate;
+		this.isdelete = isdelete;
+		this.isactive = isactive;
+		this.addressproof = addressproof;
+		this.disconnectionreason = disconnectionreason;
+		this.reconnectionreason = reconnectionreason;
+		this.msoid = msoid;
+		this.areaid = areaid;
+		this.streetid = streetid;
+		this.updateddate = updateddate;
+		this.operatorid = operatorid;
+		this.casformid = casformid;
+		this.formsubmissiondate = formsubmissiondate;
+		this.verificationstatus = verificationstatus;
+		this.balance = balance;
+		this.username = username;
+		this.password = password;
+		this.islock = islock;
+		this.islivetv = islivetv;
+		this.areaname = areaname;
+		this.streetname = streetname;
+		this.operatorname = operatorname;
+		this.prooftypename=prooftypename;
+		this.addresstypename=addresstypename;
 	}
 
 }

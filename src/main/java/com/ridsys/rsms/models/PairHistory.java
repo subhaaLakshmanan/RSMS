@@ -53,4 +53,13 @@ public class PairHistory {
 		this.intendid = intendid;
 	}
 
+	public PairHistory(String intendid, int subid,  int type,String updateddate,boolean status) {
+		super();
+		this.intendid = intendid;
+		this.type = type;
+		this.subid = subid;
+		this.updateddate = updateddate;
+		this.status=status;
+	}
+
 }

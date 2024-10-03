@@ -27,6 +27,100 @@ public class Dateformat {
 		return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
 	}
+	public static int get_No_Of_Days(String currentdate, String log_date) throws ParseException {
+        int days = 0;
+        try {
+            if (log_date != null) {
+//                SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+//                Date df = sd.parse(log_date);
+//                SimpleDateFormat sd1 = new SimpleDateFormat("yyyy-MM-dd");
+//                String logdate = sd1.format(df);
+//                System.out.println("fortcurrentdate:" + currentdate + "logdate:" + logdate);
+                SimpleDateFormat myFormat = new SimpleDateFormat("yyyy-MM-dd");
+                Date date1 = myFormat.parse(currentdate);
+                Date date2 = myFormat.parse(log_date);
+                long diff = date1.getTime() - date2.getTime();
+                float dayss = (diff / (1000 * 60 * 60 * 24));
+                days = Math.round(dayss);
+            }
+        } catch (Exception e) {
+            System.out.print(e.getMessage());
+        }
+        return days > 0 ? days : 0;
+    }
+	 public static String getDate() {
+	        String string = "";
+	        try {
+	            Date date = new Date();
+	            SimpleDateFormat formats = new SimpleDateFormat("dd/MM/yyyy");
+	            string = formats.format(date);
+	        } catch (Exception e) {
+	            System.out.println("general.General.date() exception : " + e.getMessage());
+	        }
+	        return string;
+	    }
+	 public static int get_cur_year() {
+	        int month = 0;
+	        try {
+	            Date date = new Date();
+	            Calendar cal = Calendar.getInstance();
+	            cal.setTime(date);
+	            month = cal.get(Calendar.YEAR);
+
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+	        return month;
+	    }
+
+	 public static int get_cur_day() {
+	        int month = 0;
+	        try {
+	            Date date = new Date();
+	            Calendar cal = Calendar.getInstance();
+	            cal.setTime(date);
+	            month = cal.get(Calendar.DAY_OF_MONTH);
+
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+	        return month;
+	    }
+	 public static String getmonth1(int month) {
+	        if (month == 1) {
+	            return "Jan";
+	        } else if (month == 2) {
+	            return "Feb";
+	        } else if (month == 3) {
+	            return "March";
+	        } else if (month == 4) {
+	            return "April";
+	        } else if (month == 5) {
+	            return "May";
+	        } else if (month == 6) {
+	            return "June";
+	        } else if (month == 7) {
+	            return "July";
+	        } else if (month == 8) {
+	            return "Aug";
+	        } else if (month == 9) {
+	            return "Sep";
+	        } else if (month == 10) {
+	            return "Oct";
+	        } else if (month == 11) {
+	            return "Nov";
+	        } else if (month == 12) {
+	            return "Dec";
+	        } else {
+	            return "-";
+	        }
+	    }
+
+	 public static String getTodayDate() {
+	        Date date = new Date();
+	        String currentDate = new SimpleDateFormat("yyyy-MM-dd").format(date);
+	        return currentDate;
+	    }
 	public static int getduemonth() {
         int month = 0;
         try {
@@ -384,13 +478,14 @@ public class Dateformat {
 	public static Date converttodateymdhms(String dates) {
 		Date df = null;
 		try {
-//	            System.out.println("converttodateymdhms");
+	            System.out.println("converttodateymdhms"+dates);
 			SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 			df = sd.parse(dates);
 
 		} catch (ParseException e) {
 			System.out.print(e.getMessage());
 		}
+		System.out.println("convertexpirydate:"+df);
 		return df;
 	}
 
@@ -634,5 +729,57 @@ public class Dateformat {
 	        }
 	//System.out.println("converttodateymdhms date:"+df);
 	        return df;
+	    }
+	 public static String oldexpirydate_getExpiryDateUsingViewableDays(String expiry_date, int days) {
+	        String expiryDate = "";
+	        try {
+	            SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	            Date d = sd.parse(expiry_date);
+	            Calendar calendar = new GregorianCalendar(/* remember about timezone! */);
+	            calendar.setTime(d);
+	            calendar.add(Calendar.DATE, days);
+	            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	            expiryDate = sdf.format(calendar.getTime()) + " 23:59:59";
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+	        return expiryDate;
+	    }
+	 public static String convertdate(String fdate) throws ParseException {
+	        String fdate1 = "";
+	        try {
+	            if (fdate != null) {
+	                SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	                Date df = sd.parse(fdate);
+	                SimpleDateFormat sd1 = new SimpleDateFormat("yyyy-MM-dd");
+	                fdate1 = sd1.format(df);
+	            }
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+	        return fdate1;
+	    }
+	 public static String convertdateymdhms(String fdate) throws ParseException {
+	        String fdate1 = "";
+	        try {
+
+	            if (fdate != null) {
+	                SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd");
+	                Date df = sd.parse(fdate);
+	                SimpleDateFormat sd1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	                fdate1 = sd1.format(df);
+
+	            }
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+	        return fdate1;
+	    }
+	 public static String getyesterdaydate() {
+	        Calendar calender = Calendar.getInstance();
+	        calender.add(Calendar.DATE, -1);
+	        Date date = calender.getTime();
+	        String currentDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date);
+	        return currentDate;
 	    }
 }

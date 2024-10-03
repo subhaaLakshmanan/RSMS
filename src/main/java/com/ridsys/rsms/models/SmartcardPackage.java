@@ -3,8 +3,10 @@ package com.ridsys.rsms.models;
 import java.math.BigInteger;
 
 import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.PackageDate;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
+import com.ridsys.rsms.DTO.SubscriberPackageDTO;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.ColumnResult;
@@ -79,6 +81,65 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
+@NamedNativeQuery(name = "SmartcardPackage.getSmartcardPackDate", query = "SELECT smartcard,:logdate AS logdate,DATE(:logdate) AS updateddate,DATE(new_expiry_date) AS expirydate,MONTH(:logdate) AS monthup,YEAR(:log_date) AS yearup,DAY(:logdate) AS dayup,MONTH(new_expiry_date) AS monthexp,YEAR(new_expiry_date) AS yearexp,DAY(new_expiry_date) AS dayexp FROM smartcard_recharge WHERE  smartcard =:smartcard ORDER BY id DESC LIMIT 1", resultSetMapping = "Mapping.GetSmartcardPackDetails")
+@NamedNativeQuery(name = "SmartcardPackage.getSmartcardPackDates", query = "select smartcard,log_date as logdate,date(log_date) as updateddate,date(new_expiry_date) as expirydate,month(log_date) as monthup,year(log_date) as yearup,day(log_date) as dayup,month(new_expiry_date) as monthexp,year(new_expiry_date) as yearexp,day(new_expiry_date) as dayexp from smartcard_recharge where smartcard=:smartcard order by id desc limit 1", resultSetMapping = "Mapping.GetSmartcardPackDetails")
+@SqlResultSetMapping(name = "Mapping.GetSmartcardPackDetails", classes = {
+		@ConstructorResult(targetClass = PackageDate.class, columns = {
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "logdate", type = String.class),
+				@ColumnResult(name = "updateddate", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "monthup", type = Integer.class),
+				@ColumnResult(name = "yearup", type = Integer.class),
+				@ColumnResult(name = "dayup", type = Integer.class),
+				@ColumnResult(name = "monthexp", type = Integer.class),
+				@ColumnResult(name = "yearexp", type = Integer.class),
+				@ColumnResult(name = "dayexp", type = Integer.class),
+				
+
+		}) })
+
+@NamedNativeQuery(name="SmartcardPackage.getallactivepackdetails",query = "SELECT pm.cas_product_id AS casproductid, sp.smartcard, sp.expiry_date as expirydate,pm.type as type, 'BASE' AS packagetype FROM smartcard_package AS sp JOIN package_master AS pm ON pm.id = sp.package_id WHERE sp.smartcard = :smartcard AND sp.expiry_date > NOW() AND pm.type = 1 AND pm.cas_type = :castype UNION ALL SELECT pm.cas_product_id AS casproductid, am.smartcard, am.expiry_date as expirydate,pm.type, 'ADDON' AS packagetype FROM addonpackage_mst AS am JOIN package_master AS pm ON pm.id = am.package_id WHERE am.smartcard = :smartcard AND am.expiry_date > NOW() AND pm.type = 2 AND pm.cas_type = :castype UNION ALL SELECT pm.cas_product_id AS casproductid, al.smartcard, al.expiry_date as expirydate,pm.type, 'ALACARTE' AS packagetype FROM alacarte AS al JOIN package_master AS pm ON al.channel_id = pm.reference_id WHERE al.smartcard = :smartcard AND al.expiry_date > NOW() AND pm.type = 3 AND pm.cas_type = :castype",resultSetMapping = "Mapping.getallactivepackdetails")
+@NamedNativeQuery(name="SmartcardPackage.remove_listbysmartcard",query = "SELECT pm.cas_product_id AS casproductid, sp.smartcard, sp.expiry_date as expirydate,pm.type as type, 'BASE' AS packagetype FROM smartcard_package AS sp JOIN package_master AS pm ON pm.id = sp.package_id WHERE sp.smartcard = :smartcard AND sp.expiry_date > NOW() AND pm.type = 1 AND pm.cas_type = :castype UNION ALL SELECT pm.cas_product_id AS package_id, am.smartcard, am.expiry_date,pm.type, 'ADDON' AS package_type FROM addonpackage_mst AS am JOIN package_master AS pm ON pm.id = am.package_id WHERE am.smartcard = :smartcard AND am.expiry_date > NOW() AND pm.type = 2 AND pm.cas_type = :castype UNION ALL SELECT pm.cas_product_id AS channel_id, al.smartcard, al.expiry_date,pm.type, 'ALACARTE' AS package_type FROM alacarte AS al JOIN package_master AS pm ON al.channel_id = pm.reference_id WHERE al.smartcard = :smartcard AND al.expiry_date > NOW() AND pm.type = 3 AND pm.cas_type = :castype",resultSetMapping = "Mapping.getallactivepackdetails")
+@SqlResultSetMapping(name = "Mapping.getallactivepackdetails",classes = {
+		@ConstructorResult(targetClass = SmartcardPackage.class,columns = {
+				@ColumnResult(name="smartcard",type=String.class),
+				@ColumnResult(name="casproductid",type=Integer.class),
+				@ColumnResult(name="expirydate",type=String.class),
+				@ColumnResult(name="type",type=Integer.class),
+				@ColumnResult(name="packagetype",type=String.class),
+				
+				
+								
+		})
+})
+@NamedNativeQuery(name = "SmartcardPackage.getSubscriberCurrentPackageDetails", query = "SELECT pm.product_name as packagename,DATE_FORMAT(sp.expiry_date, '%d-%m-%Y %H:%i:%s') AS expirydate, DATE_FORMAT(sp.updated_date, '%d-%m-%Y %H:%i:%s') AS startdate FROM   smartcard_package sp JOIN package_master pm ON pm.id = sp.package_id WHERE  sp.smartcard = :smartcard", resultSetMapping = "Mapping.Mappinggetsubscriberpackagedetails")
+@NamedNativeQuery(name = "SmartcardPackage.getSubscriberCurrentAddonPackageDetails", query = "SELECT pm.product_name as packagename,DATE_FORMAT(ad.expiry_date, '%d-%m-%Y %H:%i:%s') AS expirydate,DATE_FORMAT(ad.created_at, '%d-%m-%Y %H:%i:%s') AS startdate FROM package_master pm JOIN addonpackage_mst ad ON pm.id = ad.package_id WHERE  ad.smartcard = :smartcard AND ad.expiry_date >= CURDATE() ORDER BY pm.product_name ASC", resultSetMapping = "Mapping.Mappinggetsubscriberpackagedetails")
+@NamedNativeQuery(name = "SmartcardPackage.getSubscriberCurrentAlacartePackageDetails", query = "SELECT  c.channel_name as packagename, DATE_FORMAT(a.expiry_date, '%d-%m-%Y %H:%i:%s') AS expirydate,DATE_FORMAT(a.created_at, '%d-%m-%Y %H:%i:%s') AS startdate FROM alacarte a JOIN channel c ON c.channel_id = a.channel_id WHERE a.smartcard = :smartcard  AND a.expiry_date >= CURDATE() ORDER BY c.channel_name ASC", resultSetMapping = "Mapping.Mappinggetsubscriberpackagedetails")
+@SqlResultSetMapping(name = "Mapping.Mappinggetsubscriberpackagedetails", classes = {
+		@ConstructorResult(targetClass = SubscriberPackageDTO.class, columns = {
+				
+				@ColumnResult(name="packagename",type = String.class),
+				@ColumnResult(name="expirydate",type = String.class),
+				@ColumnResult(name="startdate",type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SmartcardPackage.getSmartcardListActive", query = "SELECT sp.smartcard AS smartcard,op.operator_id as operatorid  FROM smartcard_package AS sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard join operator op on sp.operator_id=op.operator_id WHERE sp.expiry_date > NOW()", resultSetMapping = "Mapping.getSmartcardList")
+@NamedNativeQuery(name = "SmartcardPackage.getSmartcardListDeactive", query = "SELECT sp.smartcard AS smartcard,op.operator_id as operatorid  FROM smartcard_package AS sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard join operator op on sp.operator_id=op.operator_id  WHERE sp.expiry_date < NOW()", resultSetMapping = "Mapping.getSmartcardList")
+@NamedNativeQuery(name = "SmartcardPackage.getSmartcardListByOperatorIdActive", query = "select sp.smartcard as smartcard,:operatorid as operatorid from smartcard_package as sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard where sa.operator_id=:operatorid and  sp.smartcard=sa.smartcard and sp.expiry_date>now()", resultSetMapping = "Mapping.getSmartcardList")
+@NamedNativeQuery(name = "SmartcardPackage.getSmartcardListByOperatorIdDeactive", query = "select sp.smartcard as smartcard,:operatorid as operatorid from smartcard_package as sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard where sa.operator_id=:operatorid and  sp.smartcard=sa.smartcard and sp.expiry_date<now()", resultSetMapping = "Mapping.getSmartcardList")
+@SqlResultSetMapping(name = "Mapping.getSmartcardList", classes = {
+		@ConstructorResult(targetClass = SmartcardPackage.class, columns = {
+				
+				@ColumnResult(name="smartcard",type = String.class),
+				@ColumnResult(name="operatorid",type = Integer.class)
+				
+		}) })
+
+
+
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -90,7 +151,7 @@ public class SmartcardPackage {
 	private String smartcard;
 	@Column(name = "created_date")
 	private String createddate;
-	@Column(name = "updateddate")
+	@Column(name = "updated_date")
 	private String updateddate;
 	private boolean isactive;
 	@Column(name = "package_id")
@@ -104,6 +165,12 @@ public class SmartcardPackage {
 	private String transactionid;
 	@Transient
 	private int casproductid;
+	@Transient
+	private int type;
+	@Transient
+	private String packagetype;
+	@Transient
+	private int operatorid;
 
 	public SmartcardPackage(String smartcard, boolean isactive, int packageid, String expirydate, int castype,
 			boolean isrecuring, String createddate) {
@@ -121,5 +188,20 @@ public class SmartcardPackage {
 		super();
 		this.packageid = packageid;
 	}
+	public SmartcardPackage(String smartcard, int casproductid,String expirydate,
+			int type,String packagetype) {
+		super();
+		this.smartcard = smartcard;
+		this.casproductid = casproductid;
+		this.expirydate = expirydate;
+		this.type = type;
+		this.packagetype = packagetype;
+	}
 
+	public SmartcardPackage(String smartcard,int operatorid) {
+		super();
+		this.smartcard = smartcard;
+		this.operatorid=operatorid;
+	}
+	
 }

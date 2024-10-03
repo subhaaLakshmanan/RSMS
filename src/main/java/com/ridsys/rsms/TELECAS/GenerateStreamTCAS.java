@@ -41,85 +41,86 @@ public class GenerateStreamTCAS {
    }
 
 
-//   public int AddPackage(int cardId, int prodId, String expiry_date) {
-//       int result = 1;
-//       try {
-//
-//           int year = dateformat.dateformatclass.Getyear1(expiry_date);
-//           int month = dateformat.dateformatclass.GetMonth1(expiry_date);
-//           int day = dateformat.dateformatclass.GetDay1(expiry_date);
-//
-//           String serverAddress = new serverdetails().GetServerIpaddress();
-//           int port = new serverdetails().GetServerPort();
-//           int channelId = 1;
-//           EntitleOfSubscriber entitleOfSubscriber = new EntitleOfSubscriber();
-//           entitleOfSubscriber.CardId = cardId;
-//           entitleOfSubscriber.EntitlePpcs = new EntitlePpc[1];
-//           entitleOfSubscriber.EntitlePpvs = new EntitlePpv[1];
-//           entitleOfSubscriber.EntitlePpcs[0] = new EntitlePpc();
-//           entitleOfSubscriber.EntitlePpcs[0].ProgramPackageId = prodId;
-//           entitleOfSubscriber.EntitlePpcs[0].Create = true;
-//           entitleOfSubscriber.EntitlePpcs[0].ExpireYear = year;
-//           entitleOfSubscriber.EntitlePpcs[0].ExpireMonth = month;
-//           entitleOfSubscriber.EntitlePpcs[0].ExpireDay = day;
-//           entitleOfSubscriber.EntitlePpvs[0] = new EntitlePpv();
-//           entitleOfSubscriber.EntitlePpvs[0].ChannelIndex = 0;
-//           entitleOfSubscriber.EntitlePpvs[0].PpvCode = 1;
-//
-//           EntitleOfSubscriber[] entitleOfSubscribers1 = new EntitleOfSubscriber[1];
-//           entitleOfSubscribers1[0] = entitleOfSubscriber;
-//           result = Communication.SendAuthDataCards(serverAddress, port, channelId, entitleOfSubscribers1);
-//           if (result == Communication.Success) {
-//               System.out.println("Authorize success");
-//           }
-//
-//       } catch (Exception e) {
-//       }
-//       return result;
-//
-//   }
-//
-////   Command2 Package Addition (or) Extend Package expirydate
-//   public int addEntitlement(int cardId, int[] prodId, String expiry_date) {
-//       int result = 1;
-//       try {
-//
-//           int year = dateformatclass.Getyear1(expiry_date);
-//           int month = dateformatclass.GetMonth1(expiry_date);
-//           int day = dateformatclass.GetDay1(expiry_date);
-//
-//           String serverAddress = new serverdetails().GetServerIpaddress();
-//           int port = new serverdetails().GetServerPort();
-//           int channelId = 1;
-//           EntitleOfSubscriber entitleOfSubscriber = new EntitleOfSubscriber();
-//           entitleOfSubscriber.CardId = cardId;
-//           entitleOfSubscriber.EntitlePpcs = new EntitlePpc[prodId.length];
-//           entitleOfSubscriber.EntitlePpvs = new EntitlePpv[prodId.length];
-//           for (int i = 0; i < prodId.length; i++) {
-//
-//               entitleOfSubscriber.EntitlePpcs[i] = new EntitlePpc();
-//               entitleOfSubscriber.EntitlePpcs[i].ProgramPackageId = prodId[i];
-//               entitleOfSubscriber.EntitlePpcs[i].Create = true;
-//               entitleOfSubscriber.EntitlePpcs[i].ExpireYear = year;
-//               entitleOfSubscriber.EntitlePpcs[i].ExpireMonth = month;
-//               entitleOfSubscriber.EntitlePpcs[i].ExpireDay = day;
-//               entitleOfSubscriber.EntitlePpvs[i] = new EntitlePpv();
-//               entitleOfSubscriber.EntitlePpvs[i].ChannelIndex = 0;
-//               entitleOfSubscriber.EntitlePpvs[i].PpvCode = 1;
-//           }
-//
-//           EntitleOfSubscriber[] entitleOfSubscribers1 = new EntitleOfSubscriber[1];
-//           entitleOfSubscribers1[0] = entitleOfSubscriber;
-//           result = Communication.SendAuthDataCards(serverAddress, port, channelId, entitleOfSubscribers1);
-//           if (result == Communication.Success) {
-//               System.out.println("Authorize success");
-//           }
-//       } catch (Exception e) {
-//       }
-//       return result;
-//
-//   }
-//
+   public int AddPackage(int cardId, int prodId, String expiry_date) {
+       int result = 1;
+       try {
+
+           int year = Dateformat.Getyear1(expiry_date);
+           int month = Dateformat.GetMonth1(expiry_date);
+           int day = Dateformat.GetDay1(expiry_date);
+
+           String serverAddress =c.getServerIp(pt.telecastype);
+           int port =Integer.parseInt(c.getServerIp(pt.telecastype));
+           
+           int channelId = 1;
+           EntitleOfSubscriber entitleOfSubscriber = new EntitleOfSubscriber();
+           entitleOfSubscriber.CardId = cardId;
+           entitleOfSubscriber.EntitlePpcs = new EntitlePpc[1];
+           entitleOfSubscriber.EntitlePpvs = new EntitlePpv[1];
+           entitleOfSubscriber.EntitlePpcs[0] = new EntitlePpc();
+           entitleOfSubscriber.EntitlePpcs[0].ProgramPackageId = prodId;
+           entitleOfSubscriber.EntitlePpcs[0].Create = true;
+           entitleOfSubscriber.EntitlePpcs[0].ExpireYear = year;
+           entitleOfSubscriber.EntitlePpcs[0].ExpireMonth = month;
+           entitleOfSubscriber.EntitlePpcs[0].ExpireDay = day;
+           entitleOfSubscriber.EntitlePpvs[0] = new EntitlePpv();
+           entitleOfSubscriber.EntitlePpvs[0].ChannelIndex = 0;
+           entitleOfSubscriber.EntitlePpvs[0].PpvCode = 1;
+
+           EntitleOfSubscriber[] entitleOfSubscribers1 = new EntitleOfSubscriber[1];
+           entitleOfSubscribers1[0] = entitleOfSubscriber;
+           result = Communication.SendAuthDataCards(serverAddress, port, channelId, entitleOfSubscribers1);
+           if (result == Communication.Success) {
+               System.out.println("Authorize success");
+           }
+
+       } catch (Exception e) {
+       }
+       return result;
+
+   }
+
+//   Command2 Package Addition (or) Extend Package expirydate
+   public int addEntitlement(int cardId, int[] prodId, String expiry_date) {
+       int result = 1;
+       try {
+
+           int year = Dateformat.Getyear1(expiry_date);
+           int month = Dateformat.GetMonth1(expiry_date);
+           int day = Dateformat.GetDay1(expiry_date);
+
+           String serverAddress =c.getServerIp(pt.telecastype);
+           int port =Integer.parseInt(c.getServerIp(pt.telecastype));
+           int channelId = 1;
+           EntitleOfSubscriber entitleOfSubscriber = new EntitleOfSubscriber();
+           entitleOfSubscriber.CardId = cardId;
+           entitleOfSubscriber.EntitlePpcs = new EntitlePpc[prodId.length];
+           entitleOfSubscriber.EntitlePpvs = new EntitlePpv[prodId.length];
+           for (int i = 0; i < prodId.length; i++) {
+
+               entitleOfSubscriber.EntitlePpcs[i] = new EntitlePpc();
+               entitleOfSubscriber.EntitlePpcs[i].ProgramPackageId = prodId[i];
+               entitleOfSubscriber.EntitlePpcs[i].Create = true;
+               entitleOfSubscriber.EntitlePpcs[i].ExpireYear = year;
+               entitleOfSubscriber.EntitlePpcs[i].ExpireMonth = month;
+               entitleOfSubscriber.EntitlePpcs[i].ExpireDay = day;
+               entitleOfSubscriber.EntitlePpvs[i] = new EntitlePpv();
+               entitleOfSubscriber.EntitlePpvs[i].ChannelIndex = 0;
+               entitleOfSubscriber.EntitlePpvs[i].PpvCode = 1;
+           }
+
+           EntitleOfSubscriber[] entitleOfSubscribers1 = new EntitleOfSubscriber[1];
+           entitleOfSubscribers1[0] = entitleOfSubscriber;
+           result = Communication.SendAuthDataCards(serverAddress, port, channelId, entitleOfSubscribers1);
+           if (result == Communication.Success) {
+               System.out.println("Authorize success");
+           }
+       } catch (Exception e) {
+       }
+       return result;
+
+   }
+
    public int addEntitlement6_0(int cardId, List<PackageInformation> prodId, String expiry_date) {
        int result = 1;
        try {
@@ -162,54 +163,54 @@ public class GenerateStreamTCAS {
        return result;
 
    }
-//
-////   De-Activate
-//   public int Deactivate(int cardId, int[] prodId) {
-//       String serverAddress = new serverdetails().GetServerIpaddress();
-//       int port = new serverdetails().GetServerPort();
-//       int channelId = 1;
-//       EntitleOfSubscriber entitleOfSubscriber = new EntitleOfSubscriber();
-//       entitleOfSubscriber.CardId = cardId;
-//       int year = new dateconversion().getcurrentyear();
-//       int month = new dateconversion().getcurrentmonth();
-//       int day = new dateconversion().getcurrentday();
-//       entitleOfSubscriber.EntitlePpcs = new EntitlePpc[prodId.length];
-//       entitleOfSubscriber.EntitlePpvs = new EntitlePpv[prodId.length];
-//       for (int i = 0; i < prodId.length; i++) {
-//           entitleOfSubscriber.EntitlePpcs[i] = new EntitlePpc();
-//           entitleOfSubscriber.EntitlePpcs[i].ProgramPackageId = prodId[i];
-//           entitleOfSubscriber.EntitlePpcs[i].Create = false;
-//           entitleOfSubscriber.EntitlePpcs[i].ExpireYear = year;
-//           entitleOfSubscriber.EntitlePpcs[i].ExpireMonth = month;
-//           entitleOfSubscriber.EntitlePpcs[i].ExpireDay = day;
-//           entitleOfSubscriber.EntitlePpvs[i] = new EntitlePpv();
-//           entitleOfSubscriber.EntitlePpvs[i].ChannelIndex = 0;
-//           entitleOfSubscriber.EntitlePpvs[i].PpvCode = 1;
-//       }
-//
-//       EntitleOfSubscriber[] entitleOfSubscribers1 = new EntitleOfSubscriber[1];
-//       entitleOfSubscribers1[0] = entitleOfSubscriber;
-//       int result = Communication.SendAuthDataCards(serverAddress, port, channelId, entitleOfSubscribers1);
-//       if (result == Communication.Success) {
-//           System.out.println("De-Activated success");
-//       }
-//       return result;
-//
-//   }
-//
-////  Command3  add a card to blacklist    
-//   public int AddToBlock(int cardId) {
-//       System.out.println("ADD BLOCK LIST COMMAND CardId : " + cardId);
-//       String serverAddress = new serverdetails().GetServerIpaddress();
-//       int port = new serverdetails().GetServerPort();
-//       int channelId = 1;
-//       int cardIdToBlacklist = cardId;
-//       int result = Communication.AddSubscriberToBlacklist(serverAddress, port, channelId, cardIdToBlacklist);
-//       if (result == Communication.Success) {
-//           System.out.println("Card Blocked");
-//       }
-//       return result;
-//   }
+
+//   De-Activate
+   public int Deactivate(int cardId, int[] prodId) {
+	   String serverAddress = c.getServerIp(pt.telecastype);
+	   int port = c.getServerPort(pt.telecastype);
+       int channelId = 1;
+       EntitleOfSubscriber entitleOfSubscriber = new EntitleOfSubscriber();
+       entitleOfSubscriber.CardId = cardId;
+       int year = new dateconversion().getcurrentyear();
+       int month = new dateconversion().getcurrentmonth();
+       int day = new dateconversion().getcurrentday();
+       entitleOfSubscriber.EntitlePpcs = new EntitlePpc[prodId.length];
+       entitleOfSubscriber.EntitlePpvs = new EntitlePpv[prodId.length];
+       for (int i = 0; i < prodId.length; i++) {
+           entitleOfSubscriber.EntitlePpcs[i] = new EntitlePpc();
+           entitleOfSubscriber.EntitlePpcs[i].ProgramPackageId = prodId[i];
+           entitleOfSubscriber.EntitlePpcs[i].Create = false;
+           entitleOfSubscriber.EntitlePpcs[i].ExpireYear = year;
+           entitleOfSubscriber.EntitlePpcs[i].ExpireMonth = month;
+           entitleOfSubscriber.EntitlePpcs[i].ExpireDay = day;
+           entitleOfSubscriber.EntitlePpvs[i] = new EntitlePpv();
+           entitleOfSubscriber.EntitlePpvs[i].ChannelIndex = 0;
+           entitleOfSubscriber.EntitlePpvs[i].PpvCode = 1;
+       }
+
+       EntitleOfSubscriber[] entitleOfSubscribers1 = new EntitleOfSubscriber[1];
+       entitleOfSubscribers1[0] = entitleOfSubscriber;
+       int result = Communication.SendAuthDataCards(serverAddress, port, channelId, entitleOfSubscribers1);
+       if (result == Communication.Success) {
+           System.out.println("De-Activated success");
+       }
+       return result;
+
+   }
+
+//  Command3  add a card to blacklist    
+   public int AddToBlock(int cardId) {
+       System.out.println("ADD BLOCK LIST COMMAND CardId : " + cardId);
+       String serverAddress = c.getServerIp(pt.telecastype);
+	   int port = c.getServerPort(pt.telecastype);
+       int channelId = 1;
+       int cardIdToBlacklist = cardId;
+       int result = Communication.AddSubscriberToBlacklist(serverAddress, port, channelId, cardIdToBlacklist);
+       if (result == Communication.Success) {
+           System.out.println("Card Blocked");
+       }
+       return result;
+   }
 
 //   Command4  send fingerprint    
    public int SendFingerPrint(int cardId, int fp_type, int fp_direction, int transparency, int position, int service_id, int x, int y, String f_color, String bg_color, int pertime, int total_time, int font_size, int unit_time, int flag,int castype) {

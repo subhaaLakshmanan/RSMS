@@ -50,5 +50,18 @@ public int refundtypetwo=2;
 public int notinmembership=1;
 public String chanuploadfilepath = "/var/www/html/channel/";
 public String smartrechargeRemarks="Firstime Card insert";
+public int activestatus=1;
+public int expirystatus=0;
+public String transferremarks="LCO TRANSFER";
+public int islog=1;
+public String isenabled="1";
+public int packageauthenticationtype=1;//for mso
+public int packageauthenticationtypelco=2;//for lco
+public int subDiscountType=3;
+public int managecaltypeforexpiry=11;
+public int basepackagetype=1;//base
+public int addonpackagetype=2;
+public int addonprodutype=1;
+public int alacarteproducttype=2;
 
 }

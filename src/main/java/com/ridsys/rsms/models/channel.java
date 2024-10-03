@@ -74,6 +74,7 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "channel.getalacartelistbychan", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where channel_id not in(:alllist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
 @NamedNativeQuery(name = "channel.getalacarteList", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where broadcaster_id=:broadcasterid and channel_id not in(:alllist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
 @NamedNativeQuery(name = "channel.getchanneldetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:chanlist)", resultSetMapping = "Mapping.GetalacartechanDetails")
+@NamedNativeQuery(name = "channel.getChannelDetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:chanlist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
 @SqlResultSetMapping(name = "Mapping.GetalacartechanDetails", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "channel_id", type = Integer.class),
@@ -111,6 +112,29 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "operatorlist", type = String.class),
 
 		}) })
+
+@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channelid, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id WHERE c.channel_id NOT IN (:channellist) AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = :castype AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name;", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
+@SqlResultSetMapping(name = "Mapping.getNotInSubscribedChannelListBySubscriber", classes = {
+		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
+				@ColumnResult(name = "categoryname", type = String.class),
+				@ColumnResult(name = "channeltypename", type = String.class),
+				@ColumnResult(name = "categoryid", type = Integer.class),
+				@ColumnResult(name = "channeltypeid", type = Integer.class),
+				@ColumnResult(name="pid",type = Integer.class),
+				@ColumnResult(name = "channel_id", type = Integer.class),
+				@ColumnResult(name = "product_id", type = Integer.class),
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "service_id", type = Integer.class),
+				@ColumnResult(name = "broadcasterid", type = Integer.class),
+				@ColumnResult(name = "broadcastername", type = String.class),
+				@ColumnResult(name = "channel_name", type = String.class),
+				@ColumnResult(name = "rate", type = Double.class),
+				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "lcocommission", type = Double.class),
+				@ColumnResult(name="customeramount",type=Double.class),
+				@ColumnResult(name = "lcoamount", type = Double.class),
+
+		}) })	
 
 @Entity
 @Data

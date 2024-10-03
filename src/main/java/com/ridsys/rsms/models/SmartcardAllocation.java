@@ -1,5 +1,7 @@
 package com.ridsys.rsms.models;
 
+import com.ridsys.rsms.DTO.SmartcardAllocationDTO;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ConstructorResult;
@@ -88,6 +90,16 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "emidisplay", type = String.class),
 				@ColumnResult(name = "deallocateddisplay", type = String.class),
 				@ColumnResult(name = "isdelete", type = Boolean.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SmartcardAllocation.getAllSmartcardByOperatorCasTypeIsNotAllocated", query = "SELECT smartcard_allocation.id,smartcard_allocation.smartcard,smartcard_allocation.operator_id as operatorid,smartcard_allocation.castype FROM smartcard_allocation LEFT JOIN subscriber_accounts ON smartcard_allocation.smartcard = subscriber_accounts.smartcard  WHERE subscriber_accounts.smartcard IS NULL and is_allocated=true and operator_id=:operatorid and smartcard_allocation.castype =:castype and smartcard_allocation.smartcard is not NULL", resultSetMapping = "Mapping.GetNotallocatedsmartlist")
+@SqlResultSetMapping(name = "Mapping.GetNotallocatedsmartlist", classes = {
+		@ConstructorResult(targetClass = SmartcardAllocationDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "castype", type = Integer.class)
 
 		}) })
 

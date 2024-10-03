@@ -1,16 +1,25 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.awt.Color;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.http.HttpRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.sql.Date;
+import java.text.DateFormat;
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,45 +31,86 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.itextpdf.text.Chunk;
+import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
+import com.itextpdf.text.Font;
+import com.itextpdf.text.Image;
+import com.itextpdf.text.PageSize;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.Phrase;
+import com.itextpdf.text.Rectangle;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+import com.itextpdf.text.pdf.draw.VerticalPositionMark;
+import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.PackageDate;
+import com.ridsys.rsms.DTO.PackageInformation;
+import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.RechargeLogDTO;
+import com.ridsys.rsms.DTO.SmartcardAllocationDTO;
 import com.ridsys.rsms.DTO.SmartcardDTO;
+import com.ridsys.rsms.DTO.SmartcardDetails;
+import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
 import com.ridsys.rsms.DTO.SubscriberInfo;
+import com.ridsys.rsms.RCAS.CASAPI;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.Dateformat;
+import com.ridsys.rsms.comm.PdfFileGenerator;
 import com.ridsys.rsms.models.AddressProofTypeMst;
+import com.ridsys.rsms.models.AmountCalculationByPlan;
 import com.ridsys.rsms.models.AreaMst;
+import com.ridsys.rsms.models.Authentication;
 import com.ridsys.rsms.models.CasMaster;
 import com.ridsys.rsms.models.IdProofTypeMst;
+import com.ridsys.rsms.models.Master;
+import com.ridsys.rsms.models.MessageHistory;
 import com.ridsys.rsms.models.MessageLog;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.Operator;
-import com.ridsys.rsms.models.PackageDate;
 import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.PackagePlan;
 import com.ridsys.rsms.models.PairHistory;
+import com.ridsys.rsms.models.QuickOperationDetails;
 import com.ridsys.rsms.models.RechargeLog;
+import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.SmartcardPackage;
 import com.ridsys.rsms.models.StreetMst;
 import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
+import com.ridsys.rsms.models.SubscriberPvrInfo;
+import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.models.smartcardRecharge;
 import com.ridsys.rsms.repository.AddressProofTypeMstRepository;
 import com.ridsys.rsms.repository.AreaMstRepository;
+import com.ridsys.rsms.repository.AuthenticationRepository;
 import com.ridsys.rsms.repository.CasMasterRepository;
+import com.ridsys.rsms.repository.ChannelRepository;
 import com.ridsys.rsms.repository.IdProofTypeMstRepository;
+import com.ridsys.rsms.repository.MessageHistoryRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
+import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.repository.PackagePlanRepository;
+import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.repository.PairHistoryRepository;
+import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.SmartcardAllocationRepository;
 import com.ridsys.rsms.repository.SmartcardPackageRepository;
@@ -69,29 +119,31 @@ import com.ridsys.rsms.repository.StreetMstRepository;
 import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.UserRepository;
+import com.ridsys.rsms.repository.addonpackageRepository;
 import com.ridsys.rsms.request.SubscriberCreateRequest;
 import com.ridsys.rsms.request.SubscriberEditRequest;
+import com.ridsys.rsms.request.SubscriptionActivation;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.service.ClientIPImpl;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.SubscriberService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class SubscriberServiceImpl implements SubscriberService {
 	@Autowired
 	private SubscriberMstRepository subscribermstRepository;
 	@Autowired
-	private UserRepository userRepository;
-	@Autowired
-	private SmartcardPackageRepository smartcardpackaeRepository;
+	private SmartcardPackageRepository smartcardpackageRepository;
 	@Autowired
 	private OperatorRepository operatorRepository;
 	@Autowired
 	private CommonClass c;
 	@Autowired
 	private RSMSAPI a;
-	@Autowired
-	private MsoMasterRepository msomasterRepository;
 	@Autowired
 	private ProductTypeService pt;
 	@Autowired
@@ -118,7 +170,33 @@ public class SubscriberServiceImpl implements SubscriberService {
 	private SmartcardRechargeRepository smartcardrechargeRepository;
 	@Autowired
 	private PackageManage pm;
+	@Autowired
+	private PackageMasterRepository packagemasterRepository;
+	@Autowired
+	private MessageHistoryRepository messagehistoryRepository;
+	@Autowired
+	private CASAPI casapi;
+	@Autowired
+	private RechargeLogRepository rechargelogRepository;
 
+	@Autowired
+	private PackagesRepository packagesRepository;
+
+	@Autowired
+	private AuthenticationRepository authenticationRepository;
+
+	@Autowired
+	private addonpackageRepository addonpackageRepository;
+
+	@Autowired
+	private ChannelRepository channelRepository;
+
+	DecimalFormat df2 = new DecimalFormat(".##");
+	DecimalFormat df3 = new DecimalFormat(".###");
+
+	private Logger logger = LoggerFactory.getLogger(SubscriberServiceImpl.class);
+
+	@Override
 	public ResponseEntity<?> createSubscriber(SubscriberCreateRequest subscriber) {
 		Boolean result = false;
 		try {
@@ -247,6 +325,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getsubscriberlist(String role, int status) {
 		List<SubscriberMst> list = new ArrayList<>();
 		try {
@@ -314,6 +393,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getexpirysubscriberlist(int operatorid, String fromdate, String todate, int format,
 			String role) {
 
@@ -324,16 +404,16 @@ public class SubscriberServiceImpl implements SubscriberService {
 			if (format == is.reportformat) {
 				if (operatorid == 0) {
 					if (isreception) {
-						list = smartcardpackaeRepository.getExpirySubscriberListReception(fromdate, todate);
+						list = smartcardpackageRepository.getExpirySubscriberListReception(fromdate, todate);
 					} else {
-						list = smartcardpackaeRepository.getExpirySubscriberListAll(fromdate, todate);
+						list = smartcardpackageRepository.getExpirySubscriberListAll(fromdate, todate);
 					}
 				} else {
 					if (isreception) {
-						list = smartcardpackaeRepository.getExpirySubscriberListByOperatorReception(fromdate, todate,
+						list = smartcardpackageRepository.getExpirySubscriberListByOperatorReception(fromdate, todate,
 								operatorid);
 					} else {
-						list = smartcardpackaeRepository.getExpirySubscriberListByOperatorAll(fromdate, todate,
+						list = smartcardpackageRepository.getExpirySubscriberListByOperatorAll(fromdate, todate,
 								operatorid);
 					}
 
@@ -342,20 +422,20 @@ public class SubscriberServiceImpl implements SubscriberService {
 			} else {
 				if (operatorid == 0) {
 					if (isreception) {
-						list = smartcardpackaeRepository.getExpirySubscriberListReceptions(fromdate, todate);
+						list = smartcardpackageRepository.getExpirySubscriberListReceptions(fromdate, todate);
 
 					} else {
-						list = smartcardpackaeRepository.getExpirySubscriberListAlls(fromdate, todate);
+						list = smartcardpackageRepository.getExpirySubscriberListAlls(fromdate, todate);
 					}
 
 				} else {
 					if (isreception) {
-						list = smartcardpackaeRepository.getExpirySubscriberListByOperatorReceptions(fromdate, todate,
+						list = smartcardpackageRepository.getExpirySubscriberListByOperatorReceptions(fromdate, todate,
 								operatorid);
 
 					} else {
 
-						list = smartcardpackaeRepository.getExpirySubscriberListByOperatorAlls(fromdate, todate,
+						list = smartcardpackageRepository.getExpirySubscriberListByOperatorAlls(fromdate, todate,
 								operatorid);
 					}
 				}
@@ -373,6 +453,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getoperatorlist(String role) {
 		Map<String, Object> responsemap = new HashMap<>();
 		try {
@@ -393,6 +474,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getarealistbyOperatorid(int operatorid) {
 
 		Map<String, Object> responsemap = new HashMap<>();
@@ -411,6 +493,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
+	@Override
 	public ResponseEntity<?> getstreetlistbyAreaid(int areaid) {
 
 		Map<String, Object> responsemap = new HashMap<>();
@@ -429,6 +512,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
+	@Override
 	public ResponseEntity<?> getIdprooflist() {
 		Map<String, Object> responsemap = new HashMap<>();
 		try {
@@ -446,6 +530,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
+	@Override
 	public ResponseEntity<?> getAddressprooflist() {
 		Map<String, Object> responsemap = new HashMap<>();
 		try {
@@ -463,6 +548,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
+	@Override
 	public ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert) {
 		try {
 			if (file.isEmpty() || file == null) {
@@ -599,7 +685,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		List<String> smartcardList = new ArrayList<>();
 		List<SubscriberMst> subscriber_list = new ArrayList<>();
 		// Fetch MSO details
-		MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+		MsoMaster mm = c.getMsoMaster();
 		String msoid = mm.getMsoUserid();
 		String password = mm.getMsoMasterPassword();
 		for (int j = 1; j < sheet.getPhysicalNumberOfRows(); j++) {
@@ -864,6 +950,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		return result;
 	}
 
+	@Override
 	public ResponseEntity<?> getPackagePlanList() {
 		Map<String, Integer> responMap = new HashMap<>();
 		try {
@@ -883,6 +970,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
+	@Override
 	public ResponseEntity<?> getActiveCasList() {
 		Map<String, Integer> responseMap = new HashMap<>();
 		try {
@@ -902,15 +990,16 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getSubDetailsBySubId(int subid) {
-		SubscriberDTO subdetails = new SubscriberDTO();
+		SubscriberMst subdetails = new SubscriberMst();
 		try {
 			if (subid == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Given subscriber is not found"));
 			}
 
-			subdetails = subscribermstRepository.getSubDetailsBySubId(subid);
+			subdetails = subscribermstRepository.getSubscriberDetails(subid);
 			if (subdetails == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Given subscriber details not available"));
@@ -921,6 +1010,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getSmartcardListBySubId(int subid) {
 		List<SmartcardDTO> list = new ArrayList<>();
 		try {
@@ -942,6 +1032,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getSearchDetails(String searchname, String role) {
 
 		if (searchname == null || searchname.trim().isEmpty()) {
@@ -953,17 +1044,32 @@ public class SubscriberServiceImpl implements SubscriberService {
 		boolean isReception = role.equals(pt.reception);
 
 		try {
+
+			System.out.println("searchname:" + searchname);
 			if (isReception) {
-				list = subscriberaccountsRepository.getSearchDetailsForReception("%" + searchname + "%");// showing all
-																											// data and
-																											// fcas data
+				list = subscriberaccountsRepository.getSearchDetailsForAll1("%" + searchname + "%");
 			} else {
-				// Call the appropriate repository method based on the role
-				// Assuming there's a different method for non-reception roles
-				list = subscriberaccountsRepository.getSearchDetailsForAll("%" + searchname + "%");// not showing fcas
-																									// data
+				list = subscriberaccountsRepository.getSearchDetailsForReception1("%" + searchname + "%");
 			}
 
+			if (list.isEmpty()) {
+
+				if (isReception) {
+					list = subscriberaccountsRepository.getSearchDetailsForReception("%" + searchname + "%");// showing
+																												// all
+																												// data
+																												// and
+																												// fcas
+																												// data
+				} else {
+					// Call the appropriate repository method based on the role
+					// Assuming there's a different method for non-reception roles
+					list = subscriberaccountsRepository.getSearchDetailsForAll("%" + searchname + "%");// not showing
+																										// fcas
+																										// data
+				}
+
+			}
 			if (list.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content found"));
 			}
@@ -972,7 +1078,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			for (SubscriberAccountsDTO sub : list) {
 				String key = String.format("%s**%s**%s**%s**%s", sub.getSmartcard(), sub.getBoxid(), sub.getCusname(),
 						sub.getMobile(), sub.getCasformid());
-				String value = String.format("%s**%s", sub.getSmartcard(), sub.getSubid());
+				String value = String.format("%s**%s", sub.getSmartcard(), sub.getBoxid());
 				responseMap.put(key, value);
 			}
 
@@ -984,64 +1090,1834 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
-	public ResponseEntity<?> getQuickOperationDetails(String searchname, String role) {
+	@Override
+	public ResponseEntity<?> getQuickOperationDetailsBySearchName(String searchname, String role) {
+		Map<String, Object> responseMap = new HashMap<>();
 		try {
-			String[] searchdetail = searchname.split("**");
+
+//			boolean isReception = role.equals(pt.reception);
+			// Split searchname
+			System.out.println("searchname:" + searchname);
+			String[] searchdetail = searchname.split("\\*\\*");
+			if (searchdetail.length < 2) {
+				return ResponseEntity.badRequest().body(new MessageResponse("Invalid searchname format"));
+			}
+
 			String smartcard = searchdetail[0];
-			int subid = Integer.parseInt(searchdetail[1]);
-			boolean isreception = role.equals(pt.reception);
-
-			SubscriberAccounts sub_accounts = new SubscriberAccounts();
-			MessageLog msg = new MessageLog();
-			SubscriberMst subscriber = new SubscriberMst();
-			List<SmartcardPackage> selected_cancel_product = new ArrayList<>();
-			PackageDate packdateobj = new PackageDate();
-			List<SmartcardDTO> smartcard_list = new ArrayList<>();
-			List<SmartcardPackage> selected_manpack_exp = new ArrayList<>();
-			List<SmartcardPackage> selected_manpack_notexp = new ArrayList<>();
-			List<SmartcardPackage> select_manpack_list = new ArrayList<>();
-			List<RechargeLog> rechargelist = new ArrayList<>();
-			SubscriberInfo calc_6_0 = new SubscriberInfo();
-			PackageMaster pack_obj = new PackageMaster();
-			smartcardRecharge smart_info = new smartcardRecharge();
-
-			SubscriberDTO sub_det = subscribermstRepository.getSubDetailsBySubId(subid);
-			smartcard_list = subscriberaccountsRepository.getSmartcardListBySubId(subid);
-			// check smartcard block status
-			if (subscriberaccountsRepository.checkIsblockSmartcard(smartcard)) {
-//				blockSmartcarddetails(smartcard);
+			String boxid = searchdetail[1];
+			int subid = 0;
+			System.out.println("smartcard" + smartcard + "boxid" + boxid);
+			if (smartcard.equalsIgnoreCase("null") || smartcard.equalsIgnoreCase(null) || smartcard == null) {
+				System.out.println("11111111111111111");
+				subid = c.getSubIdByBoxid(boxid);
+				System.out.println("sub--" + subid);
+				responseMap = showQuieckoperationdetails(boxid, subid, role);
 
 			} else {
-//				showSmartcardDetails(smartcard);
-				smart_info = pm.getSmartcardInfo(smartcard, role);
+				subid = c.getSubIdBySmartcard(smartcard);
+				responseMap = showQuieckoperationdetails(smartcard, subid, role);
+			}
+			if (responseMap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No data Available"));
+			} else {
+				return ResponseEntity.ok(responseMap);
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	private Map<String, Object> showQuieckoperationdetails(String smartcard, int subid, String role) {
+
+		Map<String, Object> responseMap = new HashMap<>();
+
+		try {
+			// check the given input is smartcard or boxid,common name used smartcard
+			int type = 0;
+			int scount = c.getCountBySmartcard(smartcard);
+			int bcount = c.getCountByBoxId(smartcard);
+			if (scount == 1) {
+				type = 1;
+
+			}
+			if (bcount == 1) {
+				type = 2;
+			}
+
+			if (type == 2) {
+				if (!subscriberaccountsRepository.checkIsblockBoxId(smartcard)) {
+					responseMap = ShowBoxDetails(smartcard, subid, role);
+				}
+
+			} else {
+				if (!subscriberaccountsRepository.checkIsblockSmartcard(smartcard)) {
+					responseMap = ShowSmartcardDetails(smartcard, subid, role);
+				} else {
+					responseMap = ShowBlockSmartcardDetails(smartcard, subid, role);
+				}
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in get show quick operation in subsciber service impl" + e.getMessage());
+		}
+		return responseMap;
+
+	}
+
+	private Map<String, Object> ShowSmartcardDetails(String smartcard, int subid, String role) {
+		Map<String, Object> responseMap = new HashMap<>();
+
+		try {
+			List<SmartcardDTO> smartcardList = subscriberaccountsRepository.getSmartcardListBySubId(subid);
+			List<String> pairsmartcardlist = pairhistoryRepository.getSmartcardList();
+			List<String> pairboxidlist = pairhistoryRepository.getBoxidList();
+			boolean isEmi = smartcardalloctionRepository.checkEmibySmartcard(smartcard);
+			SubscriberAccounts subdetails = c.getSubAccountsDetailsBySmartcard(smartcard);
+
+			if (subdetails != null) {
+
+				// check isemi
+				if (isEmi) {
+
+					String expiryDate = c.getExpiryByRechargeLogSmartcard(smartcard);
+
+					java.util.Date currentDate = new java.util.Date();
+
+					SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+					String check_date = dateFormat.format(currentDate);
+					int status = c.getStatusBySmartcard(smartcard);
+
+					if (status == 0) {
+						c.updateEmiStatus(smartcard, is.true_isactive);// true isactive means emi status is ture
+
+					} else {
+						if (expiryDate.compareTo(check_date) > 0) {
+							c.updateEmiStatus(smartcard, is.true_isactive);// true isactive means emi status is ture
+
+						} else {
+							c.updateEmiStatus(smartcard, is.false_isactive);// false isactive means emi status is false
+
+						}
+					}
+				}
+				int userAgent = c.getUseragentByRole(role);
+				SmartcardDetails smartDet = new SmartcardDetails();
+				// getting smartcard recharge information
+				smartcardRecharge smartInfo = c.getSmartcardInfo(smartcard, userAgent);
+				SmartcardPackage sp = c.getSmartcardPackage(smartcard);
+				double sum_lco_amount = 0.00;
+				PackageMaster packObj = new PackageMaster();
+				// getting smartcard package information
+				PackageDate packDateObj = c.getSmartcardPackData(smartcard);
+
+				SubscriberMst sub = c.getSubscriberMstDetailsbySubId(subid);
+				String boxid = subscriberaccountsRepository.getBoxIdBySubid(subid);
+
+				int smartcount = c.getCountBySmartcard(boxid);
+				int boxcount = c.getCountByBoxId(boxid);
+
+				String smarts = subdetails.getSmartcard();
+
+				if (smartInfo.getNewBase() == null || smartInfo.getNewExpiryDate() == null) {
+					smartInfo.setNewBase(0);
+					smartInfo.setNewExpiryDate(Dateformat.getCurrentDatetime());
+				}
+
+				int base = smartInfo.getNewBase();
+				smartDet.setNewpackageid(smartInfo.getNewBase());
+
+				boolean baseplan = false;
+				int days = c.getRemainingCardDays(smartcard);
+				String productlist = "0";
+
+				if (base == 0) {
+					baseplan = false;
+					productlist = c.GetCardoldChannellist(smartcard);
+				} else {
+					baseplan = true;
+					productlist = c.GetCardCurrentChannellist(smartcard, userAgent);
+
+				}
+				List<PackageMasterDTO> managepacklist_notexp = c.getProductSubscriptionDetails(productlist, days);
+
+				List<SmartcardPackage> cancel_product = new ArrayList<>();
+
+				boolean expired = !c.is_not_expired(smartInfo.getNewExpiryDate());
+				sum_lco_amount = !expired ? Double.valueOf(df2.format(sum_lco_amount)) : sum_lco_amount;
+				baseplan = !expired ? false : true;
+				cancel_product = !expired ? cancel_product : new ArrayList<>();
+
+				int castype = subdetails.getCastype();
+				boolean castypedis = false;
+
+				MessageHistory msg = c.getLastForceMessageBySmartcard(smartcard);
+				SubscriberPvrInfo pvrinfo = c.getpvrinfo(smartcard);
+
+				boolean pvr = false;
+				if (pvrinfo != null) {
+					pvr = pvrinfo.isHdpvrsupport();
+				}
+
+				String pvrdisplay = "";
+				if (pvr) {
+
+					pvrdisplay = "Enable";
+				} else {
+
+					pvrdisplay = "Disable";
+				}
+
+				SubscriberAccounts dummydetails = c.getDummyareaDetailsBySmartcard(smartcard);
+
+				// set the value
+
+				QuickOperationDetails qc = new QuickOperationDetails();
+				if (smarts.contains("null")) {
+					qc.setSmartcard("No Smartcard");
+				} else {
+					qc.setSmartcard(smartcard);
+				}
+				qc.setCustomername(sub.getCustomername());
+				qc.setCasformid(sub.getCasformid());
+				qc.setCustomernamelast(sub.getCustomernamelast());
+				qc.setFathername(sub.getFathername());
+				qc.setDateofbirth(sub.getDateofbirth());
+				qc.setMobileno(sub.getMobileno());
+				qc.setUsername(sub.getUsername());
+				qc.setPassword(sub.getPassword());
+				qc.setBalance(sub.getBalance());
+				qc.setIslock(sub.isIslock());
+				qc.setAddress(sub.getAddress());
+				qc.setLandlineno(sub.getLandlineno());
+				qc.setEmail(sub.getEmail());
+				qc.setIdproof(sub.getIdproof());
+				qc.setAreaid(sub.getAreaid());
+				qc.setStreetid(sub.getStreetid());
+				qc.setFormsubmissiondate(sub.getFormsubmissiondate());
+				qc.setVerificationstatus(sub.getVerificationstatus());
+				qc.setAddressproof(sub.getAddressproof());
+				qc.setAddressprooftypeid(sub.getAddressprooftypeid());
+				qc.setIdprooftypeid(sub.getIdprooftypeid());
+				qc.setIslivetv(sub.isIslivetv());
+				qc.setAreaname(sub.getAreaname());
+				qc.setStreetname(sub.getStreetname());
+				qc.setOperatorname(sub.getOperatorname());
+				qc.setOperatorid(sub.getOperatorid());
+				qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+				qc.setInstalladdress(sub.getInstalladdress());
+				qc.setIscollected(dummydetails.isIscollected());
+				qc.setCastype(subdetails.getCastype());
+				qc.setDummyarea(dummydetails.getDummyarea());
+				qc.setCustomerno(dummydetails.getCustomerno());
+				qc.setSubid(sub.getId());
+				qc.setOperatorcontact(c.getOperator(sub.getOperatorid()).getContactnumber1());
+				PackageMaster pack = c.getPackageMasterByBase(base);
+				if (pack != null) {
+					qc.setPackageid(pack.getId());
+					qc.setSmartpackagename(pack.getProductname());
+
+				} else {
+					qc.setPackageid(0);
+					qc.setSmartpackagename("0");
+				}
+
+				packObj.setId(base);
+
+				int noOfDays = 0;
+				if (packDateObj != null && !packDateObj.equals("")) {
+					noOfDays = Dateformat.get_No_Of_Days(packDateObj.getExpirydate(), Dateformat.getTodayDate());
+					qc.setNoofdays(noOfDays);
+					qc.setMonthupstr(Dateformat.getmonth1(packDateObj.getMonthup()));
+					qc.setMonthexpstr(Dateformat.getmonth1(packDateObj.getMonthexp()));
+					qc.setPackageupdateddate(packDateObj.getLogdate());// package_last_updated_date
+					qc.setDayup(packDateObj.getDayup());
+					qc.setYearup(packDateObj.getYearup());
+					qc.setDayexp(packDateObj.getDayexp());
+					qc.setYearexp(packDateObj.getYearexp());
+
+				} else {
+
+					qc.setNoofdays(0);
+					qc.setMonthupstr("0");
+					qc.setMonthexpstr("0");
+					qc.setPackageupdateddate(Dateformat.getcurrentdatetime());
+					qc.setDayup(0);
+					qc.setYearup(0);
+					qc.setDayexp(0);
+					qc.setYearexp(0);
+				}
+
+				qc.setStatus(subdetails.getStatus());
+				qc.setBoxid(subdetails.getBoxid());
+				qc.setIsboxblock(subdetails.getIsblockbox());
+				qc.setAcount(0); // addon total count
+				qc.setBcount(0);// addon active count
+				qc.setDcount(0);// addon deactive count
+				qc.setTotalchannels(0);// alacarte total channels
+				qc.setFtachannels(0); // alacartye expiry channels
+				qc.setPaychannels(0);// alacarte not expiry paychannels
+				qc.setActivationdate(subdetails.getActivationdate());
+				qc.setPackageupdateddate(packDateObj.getLogdate());
+				qc.setExpirydate(smartInfo.getNewExpiryDate());
+				qc.setPinnumber(subdetails.getPin());
+				qc.setPvrdisplay(pvrdisplay);
+				qc.setPvrsupport(subdetails.isPvrstatus());
+				qc.setStatusdisplay(subdetails.getStatusdisplay());
+				qc.setBoxstatus(subdetails.getIsblockbox());
+				if (sp != null) {
+					qc.setIsrecuring(sp.isIsrecuring());
+				} else {
+					qc.setIsrecuring(is.false_isactive);
+				}
+				qc.setBaseplan(baseplan);
+				qc.setCardbalance(c.getcardbalance(smartcard, userAgent));
+				qc.setSumlcoamount(sum_lco_amount);
+				qc.setSuspendstatus(subdetails.getSuspendstate()); /// for int
+				Integer bulkstatus = c.getBulkStatus(sub.getOperatorid());
+
+				if (bulkstatus == 1) {
+					qc.setStatusSus(is.true_isactive);
+				} else {
+					qc.setStatusSus(is.false_isactive);
+				}
+
+				if (smartcount == 1 && boxcount == 1) {
+					qc.setShowPairUnpair(is.true_isactive);
+					qc.setFirstTimeActivationDisable(1);
+				}
+				qc.setShowPairUnpair(is.false_isactive);
+				qc.setSuspendstatus(subdetails.getSuspendstate());
+				qc.setPackage_status(expired ? "Expired" : "Not Expired");
+
+				if ((castype == pt.abvastype) || (castype == pt.enscurity) || (castype == pt.gocastype)) {
+					castypedis = is.true_isactive;// true
+					qc.setCastypedisplay(castypedis);
+				} else {
+					castypedis = is.false_isactive;// false
+					qc.setCastypedisplay(castypedis);
+				}
+
+				responseMap.put("subscriberdetails", qc);
+				responseMap.put("managepacklist_notexp", managepacklist_notexp);
+				responseMap.put("smartcardlist", smartcardList);
+				responseMap.put("pairedsmartcard", pairsmartcardlist);
+				responseMap.put("pairedboxid", pairboxidlist);
+				responseMap.put("message", msg);
+				responseMap.put("cancelproduct", cancel_product);
+
+			} else {
+				responseMap.put("subscriberdetails", "");
+				responseMap.put("managepacklist_notexp", "");
+				responseMap.put("smartcardlist", "");
+				responseMap.put("pairedsmartcard", "");
+				responseMap.put("pairedboxid", "");
+				responseMap.put("message", "");
+				responseMap.put("cancelproduct", "");
+
+			}
+
+		} catch (Exception e) {
+			System.out.println(
+					"Exception in get quick opertion smartcard details in subsciber service impl" + e.getMessage());
+		}
+		return responseMap;
+	}
+
+	private Map<String, Object> ShowBoxDetails(String boxid, int subid, String role) {
+		Map<String, Object> responseMap = new HashMap<>();
+		try {
+
+			List<String> smartcardlist = pairhistoryRepository.getSmartcardList();
+			List<String> boxidlist = pairhistoryRepository.getBoxidList();
+
+			QuickOperationDetails qc = new QuickOperationDetails();
+			int smartcount = c.getCountBySmartcard(boxid);
+			int boxcount = c.getCountByBoxId(boxid);
+			if (smartcount == 1 && boxcount == 1) {
+				qc.setFirstTimeActivationDisable(1);
+				qc.setShowPairUnpair(is.true_isactive);// true isactive means ture for show pair and unpair
+			}
+			qc.setShowPairUnpair(is.false_isactive);// false isactive means false for show pair and unpari
+			SubscriberMst sub = c.getSubscriberMstDetailsbySubId(subid);
+			SubscriberAccounts subdetails = c.getSubAccountsDetailsByBoxid(boxid);
+			String smarts = subdetails.getSmartcard();
+			qc.setPinnumber(subdetails.getPin());
+			qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+			qc.setStatus(subdetails.getStatus());
+			qc.setStatusdisplay(subdetails.getStatusdisplay());
+			int castype = subdetails.getCastype();
+			boolean castypedis = false;
+			if ((castype == pt.abvastype) || (castype == pt.enscurity) || (castype == pt.gocastype)) {
+				castypedis = true;
+				qc.setCastypedisplay(castypedis);
+			} else {
+				castypedis = false;
+				qc.setCastypedisplay(castypedis);
+			}
+			qc.setSuspendstatus(subdetails.getSuspendstate()); // for integer status
+			qc.setBoxstatus(subdetails.getIsblockbox());
+			qc.setCastype(subdetails.getCastype());
+			qc.setExpirydate(subdetails.getExpirydate());
+			qc.setBoxid(subdetails.getBoxid());
+			if (smarts.contains("null")) {
+				qc.setSmartcard("No Smartcard");
+			} else {
+				qc.setSmartcard(subdetails.getSmartcard());
+			}
+			qc.setActivationdate(subdetails.getActivationdate()); // box activation_date
+
+			responseMap.put("smartdetail", qc);
+			responseMap.put("pairsmartcard", smartcardlist);
+			responseMap.put("pairboxid", boxidlist);
+
+		} catch (Exception e) {
+			System.out.println(
+					"Exception in get quick opertion boxid details in subsciber service impl" + e.getMessage());
+			return responseMap;
+		}
+
+		return responseMap;
+
+	}
+
+	private Map<String, Object> ShowBlockSmartcardDetails(String smartcard, int subid, String role) {
+		Map<String, Object> responseMap = new HashMap<>();
+
+		try {
+			// Handle blocked smartcard scenario
+
+			List<PackageMaster> addonpackagelist = new ArrayList<>();
+			List<channel> alacartedetails = new ArrayList<>();
+			List<channel> expiry_alacartedetils = new ArrayList<>();
+			List<PackageMasterDTO> managepacklist_notexp = new ArrayList<>();
+			List<String> pairsmartcardlist = new ArrayList<>();
+			List<String> pairboxidlist = new ArrayList<>();
+			MessageHistory msg = new MessageHistory();
+			List<SmartcardDTO> smartcardList = subscriberaccountsRepository.getSmartcardListBySubId(subid);
+			double sum_lco_amount = 0.00;
+			List<SmartcardPackage> cancel_product = new ArrayList<>();
+
+			int userAgent = c.getUseragentByRole(role);
+			// getting smartcard recharge information
+			smartcardRecharge smartInfo = c.getSmartcardInfo(smartcard, userAgent);
+
+			QuickOperationDetails qc = new QuickOperationDetails();
+			SubscriberAccounts subdetails = c.getSubAccountsDetailsBySmartcard(smartcard);
+			SubscriberMst sub = c.getSubscriberMstDetailsbySubId(subid);
+			int base = smartInfo.getNewBase();
+			qc.setPackageid(smartInfo.getNewBase());
+			PackageMaster pack = c.getPackageMasterByBase(base);
+			qc.setSmartpackagename(pack.getProductname());
+			qc.setExpirydate(smartInfo.getNewExpiryDate());
+			qc.setActivationdate(subdetails.getActivationdate()); // box activation_date
+			qc.setPackageupdateddate(smartInfo.getLogDate()); // package_last_updated_date
+			qc.setPinnumber(subdetails.getPin());
+			qc.setBoxid(subdetails.getBoxid());
+			qc.setStatus(subdetails.getStatus());
+			qc.setStatusdisplay(subdetails.getStatusdisplay());
+			qc.setCardbalance(c.getcardbalance(smartcard, userAgent));
+			qc.setPackage_status("Expired");
+			qc.setBoxstatus(subdetails.getIsblockbox());
+
+			SubscriberPvrInfo pvrinfo = c.getpvrinfo(smartcard);
+			boolean pvr = false;
+			if (pvrinfo != null) {
+				pvr = pvrinfo.isPvrsupport();
+			}
+
+			String pvrdisplay = "";
+			if (pvr) {
+				subdetails.setPvrstatus(pvr);
+				pvrdisplay = "Enable";
+			} else {
+				subdetails.setPvrstatus(pvr);
+				pvrdisplay = "Disable";
+			}
+			qc.setPvrdisplay(pvrdisplay);
+			qc.setSuspendstatus(subdetails.getSuspendstate()); /// for int
+
+			qc.setAcount(addonpackagelist.size()); // total addon count
+			qc.setBcount(c.getAddonCountBySmartcardStatus(smartcard, pt.activestatus)); // active addon
+																						// count
+			qc.setDcount(c.getAddonCountBySmartcardStatus(smartcard, pt.expirystatus)); // expiry addon
+																						// count
+			qc.setTotalchannels(alacartedetails.size() + expiry_alacartedetils.size());// total alacarte
+			qc.setFtachannels(expiry_alacartedetils.size());// fta alacarte expiry count
+			qc.setPaychannels(alacartedetails.size());// pay alacarte expiry count
+			qc.setSumlcoamount(sum_lco_amount);
+
+			responseMap.put("subdetails", qc);
+			responseMap.put("managepacklist_notexp", managepacklist_notexp);
+			responseMap.put("pairedsmartcard", pairsmartcardlist);
+			responseMap.put("pairedboxid", pairboxidlist);
+			responseMap.put("message", msg);
+			responseMap.put("cancelproduct", cancel_product);
+			responseMap.put("smartcardlist", smartcardList);
+
+		} catch (Exception e) {
+			System.out.println("Exception in block smartcard details in subscriber service impl:" + e.getMessage());
+		}
+		return responseMap;
+
+	}
+
+	@Override
+	public ResponseEntity<?> getQuickOperationDetailsBySmartcard(String smartcard, String role) {
+		Map<String, Object> responseMap = new HashMap<>();
+		try {
+			int subid = c.getSubscriberAccount(smartcard).getSubid();
+//			responseMap = ShowSmartcardDetails(smartcard, subid, role);
+			responseMap = showQuieckoperationdetails(smartcard, subid, role);
+			return ResponseEntity.ok(responseMap);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getNewSubscriberDetails(int subid) {
+		Map<String, Object> responseMap = new HashMap<>();
+		try {
+			if (subid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Given subscriber is not found"));
+			}
+
+			SubscriberMst subdetails = subscribermstRepository.getSubscriberDetails(subid);
+			System.out.println("subdetails" + subdetails);
+			List<SmartcardDTO> list = subscriberaccountsRepository.getSmartcardListBySubId(subid);
+			if (subdetails == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Given subscriber details not available"));
+			}
+			responseMap.put("subscriberdetails", subdetails);
+			responseMap.put("smartcardlist", list);
+			return ResponseEntity.ok(responseMap);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> UpdateSubscriberDetails(SubscriberEditRequest subreq) {
+		try {
+			// Retrieve the subscriber by ID
+			SubscriberMst sub = subscribermstRepository.findById(subreq.getId())
+					.orElseThrow(() -> new RuntimeException("Subscriber not found"));
+
+			// Check for duplicate mobile number
+			Integer mobileCount = subscribermstRepository.existsByMobileAndIdNot(subreq.getMobileno(), subreq.getId());
+			boolean mobileExists = mobileCount > 0;
+			if (mobileExists) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Mobile number already exists"));
+			}
+
+			// Check for duplicate Casform ID
+			Integer casformCount = subscribermstRepository.existsByCasformIdAndIdNot(subreq.getCasformid(),
+					subreq.getId());
+			boolean casformExists = casformCount > 0;
+			if (casformExists) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Casform ID already exists"));
+			}
+
+			// Update subscriber details
+			sub.setCustomername(subreq.getCustomername());
+			sub.setCustomernamelast(subreq.getCustomerlastname());
+			sub.setCasformid(subreq.getCasformid());
+			sub.setAddressproof(subreq.getAddressproof());
+			sub.setIdproof(subreq.getIdproof());
+			sub.setIdprooftypeid(subreq.getIdprooftypeid());
+			sub.setAddressprooftypeid(subreq.getAddressprooftypeid());
+			sub.setDateofbirth(subreq.getDateofbirth());
+			sub.setAddress(subreq.getAddress());
+			sub.setLandlineno(subreq.getLandlineno());
+			sub.setFathername(subreq.getFathername());
+			sub.setMobileno(subreq.getMobileno());
+			sub.setInstalladdress(subreq.getInstalladdress());
+			sub.setEmail(subreq.getEmail());
+
+			// Save updated subscriber
+			SubscriberMst updatedSub = subscribermstRepository.save(sub);
+			if (updatedSub != null) {
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Subscriber personal information updated successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Failed to update subscriber personal information"));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getNotallocatedSmartcardListByOpidAndCastype(int operatorid, int castype) {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			if (operatorid == 0 || castype == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			List<SmartcardAllocationDTO> list = smartcardalloctionRepository
+					.getAllSmartcardByOperatorCasTypeIsNotAllocated(operatorid, castype);
+
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No data available"));
+			}
+			for (SmartcardAllocationDTO s : list) {
+				responseMap.put(s.getSmartcard(), s.getId());
+
+			}
+			return ResponseEntity.ok(responseMap);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getBoxidBySmartcard(String smartcard) {
+
+		try {
+			// Check if smartcard is null or empty
+			if (smartcard == null || smartcard.trim().isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Smartcard cannot be null or empty"));
+			}
+
+			// Retrieve the box ID based on the smartcard
+			String boxid = smartcardalloctionRepository.findBySmartcard(smartcard).map(SmartcardAllocation::getBoxid)
+					.orElse(null);
+			// .map(SmartcardAllocation::getBoxid) // Assuming SmartcardAllocation has
+			// getBoxid method
+//	                .orElse(null);
+
+			if (boxid == null) {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse("Smartcard not found"));
+			}
+
+			return ResponseEntity.ok(boxid);
+
+//			PackageDate pack=c.getSmartcardPackData(smartcard);
+//			return ResponseEntity.ok(pack);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> addSmartcardToSubscriber(int operatorid, int castype, String smartcard, String boxid,
+			int subscriberid) {
+
+		try {
+			if (operatorid <= 0 || castype <= 0 || smartcard == null || smartcard.trim().isEmpty() || boxid == null
+					|| boxid.trim().isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Invalid input parameters"));
+			}
+
+			// Retrieve MSO master details
+			MsoMaster msoMaster = c.getMsoMaster();
+			if (msoMaster == null) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("MSO Master not found"));
+			}
+			String msoId = msoMaster.getMsoUserid();
+			String password = msoMaster.getMsoMasterPassword();
+
+			// Retrieve subscriber details
+			SubscriberMst subscriber = subscribermstRepository.getSubscriberDetails(subscriberid);
+			if (subscriber == null) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("Subscriber not found"));
+			}
+
+			// Call method to insert smartcard
+			String result = a.insert_smartcard(smartcard, boxid, operatorid, subscriberid, is.true_isallocated,
+					is.false_deallocated, msoId, password, subscriber, is.pin, is.isblock);
+
+			// Check the result and respond accordingly
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Smartcard added successfully***" + smartcard));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> transferLcoToSmartcard(int operatorId, int areaId, int streetId, int subId,
+			boolean withSubscription, String role, int retailerid, int type, HttpServletRequest httprequest) {
+		try {
+
+			// Validate input parameters
+			if (operatorId == 0 || areaId == 0 || streetId == 0 || subId == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Invalid input parameters. Please check your input."));
+			}
+
+			// Get subscriber details
+			SubscriberMst subDetails = subscribermstRepository.getSubscriberDetails(subId);
+			if (subDetails == null) {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse("Subscriber not found."));
+			}
+
+			int oldOpId = subDetails.getOperatorid();
+			int userAgent = c.getUseragentByRole(role);
+
+			// Get MSO master details
+			MsoMaster msoMaster = c.getMsoMaster();
+			if (msoMaster == null) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("MSO Master not found."));
+			}
+			String msoId = msoMaster.getMsoUserid();
+			String password = msoMaster.getMsoMasterPassword();
+			String remarks = role + httprequest.getRemoteAddr();
+			// Get smartcard list
+			List<SubscriberAccounts> smartcardList = subscriberaccountsRepository.getallSmartcardBySubIdStatus(subId);
+			if (!smartcardList.isEmpty()) {
+				String result = "";
+				for (SubscriberAccounts s : smartcardList) {
+					String smartcard = s.getSmartcard();
+					String intendTo = is.intendto; // Ensure this is defined correctly
+					SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, role, retailerid, type,
+							httprequest.getRemoteAddr(), remarks);
+					if (smartcardrechargeRepository.checkSmartcardExpiryStatus(smartcard) > 0 && withSubscription) {
+						int packid = c.getexistingpackage_id(smartcard);
+//						double amount = packagemasterRepository.getCustomerAmount(String.valueOf(packid));
+//						smartcardRecharge smartinfo = c.getSmartcardInfo(smartcard, userAgent);
+//						double dayperview = smartinfo.getNewDayPerView();
+//						int viewableDays = (int) Math.round(amount / dayperview);
+						boolean isEmi = c.checkEmiStatus(smartcard);
+
+						result = casapi.CancelSubscription(smartcard, packid, subinfo, userAgent,
+								is.lcotransfercancelremarks, retailerid, isEmi);
+						if (result.contains("Success")) {
+							result = "ok";// for without subscription
+						}
+
+					} else {
+						result = "Ok";
+					}
+
+					if (result.contains("ok")) {
+						result = a.changeLco(smartcard, areaId, streetId, intendTo, operatorId, oldOpId, subId, subId,
+								userAgent, msoId, password, subinfo);
+
+					}
+				}
+				if (result.contains("Success")) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("LCO transferred successfully."));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Failed to transfer LCO: " + result));
+				}
+			} else {
+				// Update subscriber and insert history
+				System.out.println("testing1");
+				c.updateSubMstChangeLco(operatorId, areaId, streetId, subId);
+				System.out.println("testing2");
+				c.insertOperatorUpdateHistory(is.lcotransfersmartcard, oldOpId, operatorId, subId);
+				System.out.println("testing3");
+
+				if (c.updateSmartcardAllocationOpSub(is.lcotransfersmartcard, subId, operatorId, oldOpId)) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("LCO transferred successfully."));
+				} else {
+					return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+							.body(new MessageResponse("Failed to transfer LCO."));
+				}
+			}
+		} catch (Exception e) {
+			// Log the exception and return a server error response
+			logger.error("Exception in transferLcoToSmartcard: " + e.getMessage(), e);
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new MessageResponse("An error occurred while transferring LCO: " + e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> getNotInOperatorList(int operatorid) {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			if (operatorid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			responseMap = c.getOperatorlistNotinOpid(operatorid);
+
+			return ResponseEntity.ok(responseMap);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password) {
+		try {
+			if (subid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			SubscriberMst sub = subscribermstRepository.getSubscriberDetails(subid);
+			sub.setPassword(password);
+			sub.setIslock(islock);
+			subscribermstRepository.save(sub);
+			if (sub != null) {
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Login details updated successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Login details updation Failed"));
 
 			}
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
-		return null;
 	}
 
-	public ResponseEntity<?> UdateSubscriber(SubscriberEditRequest subreq) {
+	public ResponseEntity<?> getAllBaselistbyOperatorIdCastypeAndType(int operatorid, int castype, int type) {
+		Map<String, Integer> responseMap = new HashMap<>();
 		try {
-			SubscriberMst sub = subscribermstRepository.getSubscriberDetails(subreq.getId());
-
-			int mobilecount = subscribermstRepository.getCountByMobileAndId(subreq.getMobileno(), subreq.getId());
-			if (mobilecount > 0) {
+			if (operatorid == 0 || castype == 0 || type == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Mobile number is already exists"));
+						.body(new MessageResponse("Please check your input"));
 			}
-			int casformcount = subscribermstRepository.getCountByCasformId(subreq.getCasformid(), subreq.getId());
+			for (PackageMaster p : c.getallBaseChannelsByCastypeOperatorid(castype, operatorid, type)) {
+				responseMap.put(p.getProductname() + "(" + p.getReferenceid() + ")", p.getId());
+			}
 
-			if (casformcount > 0) {
+			if (responseMap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("No data available"));
+			}
+			return ResponseEntity.ok(responseMap);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getPlanTypeList() {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			responseMap = c.getPlanTypeList();
+			System.out.println("responsemapres:" + responseMap);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+		return ResponseEntity.ok(responseMap);
+	}
+
+	@Override
+	public ResponseEntity<?> getFirstTimeActivationConfirmation(int packageid, int plantype, String plan,
+			String smartcard, String role, int type, int retailerid, HttpServletRequest httprequest) {
+		SubscriberInfo subinfo = new SubscriberInfo();
+		try {
+			if (packageid == 0 || plantype == 0 || plan == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Casformid is already exists"));
+						.body(new MessageResponse("Please check your input"));
+
+			}
+
+			SubscriberAccounts subdetails = c.getSubAccountsDetailsBySmartcard(smartcard);
+
+			String remarks = role + httprequest.getRemoteAddr();
+
+//			PackageMaster packObj = new PackageMaster();
+//			packObj.setId(packageid);
+
+			subinfo = pm.getSubscriberInfoFirsttimeActivation(smartcard, role, retailerid, type,
+					httprequest.getRemoteAddr(), remarks, plantype, plan, packageid);
+
+			// id
+			boolean isEmi = c.checkEmiStatus(smartcard);
+			double emi_amount = 0.0;
+			if (isEmi) {
+				double emi_amt = 0;
+
+				String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays());
+				emi_amt = Double.valueOf(EMIAmt);
+				emi_amount = subinfo.getMsoAmount() + emi_amt;
+				subinfo.setMsoAmount(emi_amount);
+			}
+			double dayperview = c.getPerdayCustomerAmount(String.valueOf(packageid));
+			System.out.println("&&&&&&&&&&&msoamount" + subinfo.getMsoAmount() + "daypervierw" + dayperview);
+			boolean result = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
+			System.out.println("*******msoamount" + subinfo.getMsoAmount() + "daypervierw" + dayperview + "result:"
+					+ result + "minimumrecharge:" + subdetails.getCastype());
+			double minimamount = c.getmaster(subdetails.getCastype()).getMinimumRecharge();
+			if (dayperview != 0 && result) {
+				subinfo.setIsvisible(true);
+				return ResponseEntity.ok(subinfo);
+			} else if (dayperview == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Day per view invalid"));
+			} else if (!result) {
+				subinfo.setIsvisible(false);
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Opertor have insufficient balance please recharge"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please Choose plan atleast Rs." + String.valueOf(minimamount)));
 			}
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
 
+	}
+
+	@Override
+	public ResponseEntity<?> FirstTimeActivationOfCard(int packageid, int plantype, String plan, String smartcard,
+			String role, String username, int billtype, double paidamount, double dueamount, int type,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+
+			SubscriptionActivation sub = new SubscriptionActivation();
+			sub.setBilltype(billtype);
+			sub.setPaidamt(paidamount);
+			sub.setDueamt(dueamount);
+			sub.setPackageid(packageid);
+			sub.setPlan(plan);
+			sub.setPlantype(plantype);
+			sub.setSmartcard(smartcard);
+			sub.setRole(role);
+			sub.setUsername(username);
+			sub.setType(type);
+			List<SubscriptionActivation> list = Collections.singletonList(sub);// this is common for bulk activation so
+																				// format to list
+
+			result = casapi.FirsttimeActivation(list, httprequest.getRemoteAddr());
+			System.out.println("subscriberserviceresult:" + result);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> RefreshSmartcard(String smartcard, String role, Integer retailerid, Integer type,
+			HttpServletRequest httprequest) {
+		String result = "";
+
+		try {
+			if (smartcard == null || role == null || retailerid == null || type == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			String remarks = role + ":::" + httprequest.getRemoteAddr();
+			result = casapi.Smartcard_Refresh(smartcard, retailerid, type, role, httprequest.getRemoteAddr(), remarks);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+		if (result.contains("Success")) {
+			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> DeactivationSmartcard(String smartcard, String role, String username, int type,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			int force_status = 0;
+			int userAgent = c.getUseragentByRole(role);
+			String remarks = role + httprequest.getRemoteAddr() + ":::" + username;
+			result = casapi.deactivation(smartcard, userAgent, remarks, force_status, type, httprequest.getRemoteAddr(),
+					remarks);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> BlockSmartcard(String smartcard, String role, String username, int type, String reason,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			String intend_to = "cardonly";
+			int force_status = 10; // Block
+			int userAgent = c.getUseragentByRole(role);
+			String remarks = httprequest.getRemoteAddr() + ":" + username + ":" + reason;
+			String expiry_date = Dateformat.getcurrentdates();
+			result = casapi.blocksmartcard(smartcard, intend_to, expiry_date, force_status, remarks, type, userAgent,
+					httprequest.getRemoteAddr());
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> CancelSubscriptionSmartcardDetails(String smartcard, String role) {
+		Map<String, Object> responseMap = new HashMap<>();
+
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			smartcardRecharge sr = c.getSmartcardInfo(smartcard, userAgent);
+			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
+			SubscriberMst sm = c.getSubscriberMstDetailsbySubId(sa.getSubid());
+			if (c.is_not_expired(sr.getNewExpiryDate())) {
+				String productlist = c.GetCardCurrentChannellist(smartcard, userAgent);
+
+				int days = c.getRemainingCardDays(smartcard);
+				if (c.checkIsFullRefund(sm.getOperatorid())) {
+					days++;
+				}
+				SmartcardAllocation sl = c.getSmartcardAllocationBySmartcard(smartcard);
+				List<PackageInformation> cancelproduct = c.CancelCalculationBySmartcard(smartcard, days,
+						sa.getCastype(), productlist);
+				List<PackageInformation> removeproductlist = c.RemoveProductListBySmartcard(smartcard, days,
+						productlist);
+				double sum_lco_amount = 0.00;
+				for (PackageInformation cl : cancelproduct) {
+					if (cl.getProducttype() == 1) {
+						boolean isEmi = c.checkEmiStatus(smartcard);
+
+						if (isEmi) {
+							double emi_amt = 0;
+							String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * days);
+							emi_amt = Double.valueOf(EMIAmt);
+							String emi_amount = df3.format(cl.getRefundproductrate() + emi_amt);
+							cl.setRefundproductrate(Double.parseDouble(emi_amount));
+						}
+					}
+					sum_lco_amount += cl.getRefundproductrate();
+
+				}
+				sum_lco_amount = Double.valueOf(df2.format(sum_lco_amount));
+
+				responseMap.put("cancelproduct", cancelproduct);
+				responseMap.put("removeproduct", removeproductlist);
+				responseMap.put("totallcoamount", sum_lco_amount);
+
+				System.out.println("sublcoamount:" + sum_lco_amount);
+				return ResponseEntity.ok(responseMap);
+			} else {
+				responseMap.put("cancelproduct", new ArrayList<>());
+				responseMap.put("removeproduct", new ArrayList<>());
+				responseMap.put("totallcoamount", 0.00);
+				return ResponseEntity.ok(responseMap);
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> CancelSmartcard(String smartcard, String role, String username, int type, int retailerid,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			String remarks = role + httprequest.getRemoteAddr();
+			int userAgent = c.getUseragentByRole(role);
+			int packid = c.getexistingpackage_id(smartcard);
+			boolean isEmi = c.checkEmiStatus(smartcard);
+
+			SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, role, retailerid, type,
+					httprequest.getRemoteAddr(), remarks);
+			result = casapi.CancelSubscription(smartcard, packid, subinfo, userAgent, remarks, retailerid, isEmi);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> PinChange(String smartcard, String role, int type, int retailerid, int pinnumber,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
+			String intendto = is.intendto;
+			String remarks = role + ":::" + httprequest.getRemoteAddr();
+			result = casapi.pinchange(smartcard, String.valueOf(pinnumber), intendto, sa.getCastype(), sa.getSubid(),
+					type, retailerid, role, httprequest.getRemoteAddr(), remarks);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> PvrChange(String smartcard, String role, int type, int retailerid, boolean pvrstatus,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			String remarks = role + httprequest.getRemoteAddr();
+			result = casapi.pvrupdate(smartcard, pvrstatus, role, retailerid, type, httprequest.getRemoteAddr(),
+					remarks);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> SendMessage(String smartcard, String role, String duration, String timegap,
+			String repeatfor, String message, boolean forcemessage) {
+		String result = "";
+		try {
+			MsoMaster m = c.getMsoMaster();
+			String msoid = m.getMsoUserid();
+			String pswd = m.getMsoMasterPassword();
+			String nooftime = "";
+			String time_gap = "";
+
+			if (forcemessage) { // is force true
+				nooftime = "0";
+				duration = "0";
+				time_gap = "0";
+			} else {
+				nooftime = repeatfor;
+				duration = duration;
+				time_gap = timegap;
+			}
+			int intend_to = is.intendtocard;
+			int castype = c.getSubAccountsDetailsBySmartcard(smartcard).getCastype();
+
+			result = a.sendOSDBySmartcard(castype, intend_to, smartcard, duration, nooftime, time_gap, "0", "0", "0",
+					"0", message, forcemessage, false, false, 0, msoid, pswd);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> DeleteForceMessage(String smartcard, String role) {
+		String result = "";
+		try {
+			MsoMaster m = c.getMsoMaster();
+			String msoid = m.getMsoUserid();
+			String pswd = m.getMsoMasterPassword();
+			MessageHistory message = c.getLastForceMessageBySmartcard(smartcard);
+			String intend_id = "";
+			String intend_to = "";
+			if (message.getIntendto().contains("mso")) {
+				intend_id = "1";
+				intend_to = "mso";
+				message.setIntendto("1");
+
+			} else if (message.getIntendto().contains("lco")) {
+				intend_id = String.valueOf(message.getIntendid());
+				intend_to = "lco";
+				message.setIntendto("3");
+			} else {
+				intend_id = message.getIntendid();
+				intend_to = "cardonly";
+				message.setIntendto("2");
+			}
+
+			result = a.stop_force_osd(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
+					message.getDuration(), message.getRepeatfor(), message.getTimegap(), message.getFontsize(),
+					message.getBgcolor(), message.getFontcolor(), message.getTransparency(), message.getMsgcontent(),
+					false, true, false, message.getId(), msoid, pswd);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> ForceTuning(String smartcard) {
+		String result = "";
+		try
+
+		{
+			MsoMaster m = c.getMsoMaster();
+			String msoid = m.getMsoUserid();
+			String pswd = m.getMsoMasterPassword();
+			String intend_to = "cardonly";
+			result = a.forcetuning(smartcard, intend_to, msoid, pswd);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> checkLoginCredentials(String userid, String password, int type) {
+
+		try {
+			// Check if the mso userid exists and the password matches
+			Authentication au = authenticationRepository.getByUsernameAndPassword(userid, password, type);
+			System.out.println("type:" + type);
+			if (au != null) {
+				System.out.println("type:" + type);
+				if (type == pt.packageauthenticationtype) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Login details matched"));
+
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Type is mismatched"));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+						.body(new MessageResponse("Login details mismatched"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> GetSubscriberIdListByOperatorId(int operatorid) {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			if (operatorid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			List<SubscriberMst> list = subscribermstRepository.getSubscribermstByOperatorid(operatorid);
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No data available"));
+			}
+			for (SubscriberMst s : list) {
+				responseMap.put(s.getCustomername() + "(" + s.getId() + ")", s.getId());
+			}
+
+			return ResponseEntity.ok(responseMap);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> LcoTransferSmartcard(String role, int operatorid, int newsubid, int oldsubid,
+			boolean withsubscription, String smartcard, int retailerid, int type, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			SubscriberMst sub = c.getSubscriberMstDetailsbySubId(newsubid);
+			SubscriberMst oldsub = c.getSubscriberMstDetailsbySubId(oldsubid);
+			// Get MSO master details
+			MsoMaster msoMaster = c.getMsoMaster();
+			if (msoMaster == null) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("MSO Master not found."));
+			}
+			String msoId = msoMaster.getMsoUserid();
+			String password = msoMaster.getMsoMasterPassword();
+			String remarks = role + httprequest.getRemoteAddr();
+			SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, role, retailerid, type,
+					httprequest.getRemoteAddr(), remarks);
+			if (smartcardrechargeRepository.checkSmartcardExpiryStatus(smartcard) > 0 && withsubscription) {
+				boolean isEmi = c.checkEmiStatus(smartcard);
+
+				int packid = c.getexistingpackage_id(smartcard);
+				result = casapi.CancelSubscription(smartcard, packid, subinfo, userAgent, is.lcotransfercancelremarks,
+						retailerid, isEmi);
+				if (result.contains("Success")) {
+					result = "ok";// for put ok for without subscription
+				}
+
+			} else {
+				result = "ok";//// for put ok for without subscription
+
+			}
+			if (result.contains("ok")) {
+				result = a.changeLco(smartcard, sub.getAreaid(), sub.getStreetid(), is.intendto, operatorid,
+						oldsub.getOperatorid(), newsubid, oldsub.getId(), userAgent, msoId, password, subinfo);
+
+				if (result.contains("Success")) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> BoxidChange(String smartcard, String newboxid, String role, int retailerid, int type,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			String remarks = role + ":::" + httprequest.getRemoteAddr();
+			result = casapi.change_Box_to_lco(smartcard, newboxid, role, retailerid, type, httprequest.getRemoteAddr(),
+					remarks);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> SmartcardSuspend(String smartcard, String role, int retailerid, int type, String reason,
+			String username, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			boolean islog = is.true_isactive;// islog true
+			int userAgent = c.getUseragentByRole(role);
+
+			String remarks = role + ":::" + reason + ":::" + username;
+
+			result = casapi.Suspend(smartcard, role, userAgent, remarks, retailerid, httprequest.getRemoteAddr(), islog,
+					type);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> SmartcardResume(String smartcard, String role, int retailerid, int type, String username,
+			HttpServletRequest httprequest) {
+		String result = "";
+
+		try
+
+		{
+			String remarks = role + ":::" + httprequest.getRemoteAddr() + ":::" + username;
+			int userAgent = c.getUseragentByRole(role);
+			result = casapi.Smartcard_Resume(smartcard, role, userAgent, remarks, retailerid, type,
+					httprequest.getRemoteAddr());
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> ActivationOfCard(int packageid, int plantype, String plan, String smartcard, String role,
+			String username, int billtype, double paidamount, double dueamount, int type,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+
+			SubscriptionActivation sub = new SubscriptionActivation();
+			sub.setBilltype(billtype);
+			sub.setPaidamt(paidamount);
+			sub.setDueamt(dueamount);
+			sub.setPackageid(packageid);
+			sub.setPlan(plan);
+			sub.setPlantype(plantype);
+			sub.setSmartcard(smartcard);
+			sub.setRole(role);
+			sub.setUsername(username);
+			sub.setType(type);
+			List<SubscriptionActivation> list = Collections.singletonList(sub);// this is common for bulk activation so
+																				// format to list
+
+			result = casapi.ReActivation(list, httprequest);
+			System.out.println("subscriberserviceresult:" + result);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> ReactivationofSmartcard(String smartcard, String role, int retailerid, int type,
+			String username, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			String remarks = role + ":::" + httprequest.getRemoteAddr() + ":::" + username;
+			result = casapi.SmartcardReactivation(smartcard, role, retailerid, type, httprequest.getRemoteAddr(),
+					remarks);
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getChannellistByPackageIdAndProductType(int packageid, int producttype) {
+		Map<String, Object> responseMap = new HashMap<>();
+		try {
+			if (producttype == pt.basetype) {
+				String channellist = c.getchannellistbypackageid(packageid);
+				List<ChannelDTO> list = c.getChannelDetailsByChannelList(channellist);
+				int size = list.size();
+				String packname = packagemasterRepository.getById(packageid).getProductname();
+				responseMap.put("packagename", packname);
+				responseMap.put("count", size);
+				responseMap.put("channeldetails", list);
+				return ResponseEntity.ok(responseMap);
+			} else {
+				String addonchannellist = c.getchannellistbyAddonpackageid(packageid);
+				List<ChannelDTO> addonlist = c.getChannelDetailsByChannelList(addonchannellist);
+				int size = addonlist.size();
+				String addonName = packagemasterRepository.getById(packageid).getProductname();
+				responseMap.put("packagename", addonName);
+				responseMap.put("count", size);
+				responseMap.put("channeldetails", addonlist);
+				return ResponseEntity.ok(responseMap);
+
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<InputStreamResource> getPdfBillReport(String smartcard, int subid, String role,
+			HttpServletResponse response) {
+
+		try {
+
+			response.setContentType("subscriberbill/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerkey = "Content-disposition";
+			String headerValue = "attachment; Request_History Report" + currentDateTime + ".pdf";
+			response.setHeader(headerkey, headerValue);
+			int userAgent = c.getUseragentByRole(role);
+			SubscriberMst subscriberObject = c.getSubscriberMstDetailsbySubId(subid);
+			SubscriberAccounts subdetails = c.getSubAccountsDetailsBySmartcard(smartcard);
+			Operator operatorObject = c.getOperator(subscriberObject.getOperatorid());
+			MsoMaster msoobj = c.getMsoMaster();
+			String productlist = c.GetCardCurrentChannellist(smartcard, userAgent);
+			List<RechargeLogDTO> rechargelist = rechargelogRepository.getRechargeLogBySmartcardProductList(smartcard,
+					productlist);
+			List<PackageInformation> currentpackages = packagemasterRepository.getCurrentPackages(productlist);
+			PdfFileGenerator exporter = new PdfFileGenerator(rechargelist, currentpackages, packagesRepository,
+					addonpackageRepository, channelRepository, packagemasterRepository, c, smartcardpackageRepository);
+			exporter.export(subscriberObject, subdetails, operatorObject, msoobj, response);
+
+		} catch (Exception e) {
+			System.out.println("Exception in pdf report" + e.getMessage());
+
+		}
+		return null;
+	}
+
+	@Override
+	public ResponseEntity<InputStreamResource> getPdfSmartcardRechargeReport(String smartcard,
+			HttpServletResponse response) {
+		try {
+
+			response.setContentType("smartcard_recharge_report/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerkey = "Content-disposition";
+			String headerValue = "attachment; Request_History Report" + currentDateTime + ".pdf";
+			MsoMaster msoobj = c.getMsoMaster();
+			response.setHeader(headerkey, headerValue);
+			List<smartcardRecharge> content = c.getsmartcardRechargeDetails(smartcard);
+
+			List<RechargeLogDTO> rechargelist = new ArrayList<>();
+			List<PackageInformation> currentpackages = new ArrayList<>();
+
+			PdfFileGenerator exporter = new PdfFileGenerator(rechargelist, currentpackages, packagesRepository,
+					addonpackageRepository, channelRepository, packagemasterRepository, c, smartcardpackageRepository);
+			exporter.smartcardrechargeexport(msoobj, smartcard, response, content);
+
+		} catch (Exception e) {
+			System.out.println("Exception in pdf smartcard recharge report" + e.getMessage());
+		}
+		return null;
+	}
+
+	@Override
+	public ResponseEntity<?> SubscriberRechargeDetails(int subid, String input, HttpServletResponse response) {
+		try {
+			response.setContentType("subscriber_recharge_report/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerkey = "Content-disposition";
+			String headerValue = "attachment; Request_History Report" + currentDateTime + ".pdf";
+			MsoMaster msoobj = c.getMsoMaster();
+			List<String> smartcards = subscriberaccountsRepository.getSmartcardlistBySubid(subid);
+			SubscriberMst subscriberObject = c.getSubscriberMstDetailsbySubId(subid);
+			Operator operatorObject = c.getOperator(subscriberObject.getOperatorid());
+			String s[] = input.split("-");
+			int month = Integer.parseInt(s[0]);
+			int year = Integer.parseInt(s[1]);
+
+			List<RechargeLogDTO> rechargelist = new ArrayList<>();
+			List<PackageInformation> currentpackages = new ArrayList<>();
+
+			PdfFileGenerator exporter = new PdfFileGenerator(rechargelist, currentpackages, packagesRepository,
+					addonpackageRepository, channelRepository, packagemasterRepository, c, smartcardpackageRepository);
+
+			exporter.SubscriberRechargeDetails(msoobj, operatorObject, subscriberObject, smartcards, month, year,
+					response);
+
+		} catch (Exception e) {
+			System.out.println("Exception in pdf get lco recharge report by subscriber" + e.getMessage());
+		}
+		return null;
+	}
+
+	@Override
+	public ResponseEntity<?> getCasformReport(int subid, HttpServletResponse response) {
+		try {
+			response.setContentType("subscriber_recharge_report/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerkey = "Content-disposition";
+			String headerValue = "attachment; Request_History Report" + currentDateTime + ".pdf";
+			MsoMaster msoobj = c.getMsoMaster();
+			int castype = subscriberaccountsRepository.getCastypeBysubId(subid);
+			String ip = c.getmaster(castype).getServerIp();
+			SubscriberMst subscriberObject = c.getSubscriberMstDetailsbySubId(subid);
+			List<RechargeLogDTO> rechargelist = new ArrayList<>();
+			List<PackageInformation> currentpackages = new ArrayList<>();
+			List<String> smartcards = subscriberaccountsRepository.getSmartcardlistBySubid(subid);
+			List<SubscriberAccounts> subscriberaccounts = subscriberaccountsRepository
+					.getSubaccountsDetailsBySubid(subid);
+			PdfFileGenerator exporter = new PdfFileGenerator(rechargelist, currentpackages, packagesRepository,
+					addonpackageRepository, channelRepository, packagemasterRepository, c, smartcardpackageRepository);
+			exporter.CasformExport(subscriberObject, msoobj, ip, subscriberaccounts, smartcards, response);
+
+		} catch (Exception e) {
+			System.out.println("Exception in pdf get casform report:" + e.getMessage());
+		}
+		return null;
+	}
+
+	@Override
+	public ResponseEntity<?> UnpairdSmartcardOrBoxId(String smartcard, Boolean ischeck, String role, int retailerid,
+			int type, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+
+			int userAgent = c.getUseragentByRole(role);
+
+			SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, role, retailerid, type,
+					httprequest.getRemoteAddr(), is.unpairremarks);
+			int remainingDays = c.getRemainingCardDays(smartcard);
+
+			String old_channellist = "0";
+			int packId = 0;
+			if (remainingDays >= 0) {
+				old_channellist = c.GetCardCurrentChannellist(smartcard, userAgent);
+
+				packId = c.getBasedIdByChannellist(old_channellist, pt.basetype);
+
+			}
+			SubscriberAccounts sub = c.getSubAccountsDetailsBySmartcard(smartcard);
+			if (c.checkSmartcardExpiryStatus(smartcard)) {
+				boolean isEmi = c.checkEmiStatus(smartcard);
+				casapi.CancelSubscription(smartcard, packId, subinfo, userAgent, is.unpairremarks, retailerid, isEmi);
+			} else {
+				result = "Success";
+			}
+			if (result.contains("Success")) {
+				if (ischeck) {
+					result = casapi.smartcardUnpair(smartcard, sub.getBoxid());
+				} else {
+					result = casapi.BoxIdUnpair(smartcard, sub.getBoxid());
+				}
+				if (result.contains("Success")) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in unpair smartcard or boxid:" + e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> PairSmartcardOrBoxid(String smartcard, String boxid, boolean ischeck, String role,
+			int retailerid, int type, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+
+			result = ischeck
+					? casapi.smartcardPair(smartcard, boxid, role, retailerid, type, httprequest.getRemoteAddr(),
+							is.pairremarks)
+					: casapi.BoxidPair(smartcard, boxid, role, retailerid, type, httprequest.getRemoteAddr(),
+							is.pairremarks);
+
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+		} catch (Exception e) {
+			System.out.println("Exception in pair smartcard or boxid:" + e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> managePackageCalculation(String smartcard, int planType, String plan, int type,
+			String role, List<PackageMasterDTO> managePackListNotExp, int retailerId,
+			List<PackageMasterDTO> selectedPackList, HttpServletRequest httpRequest) {
+
+		try {
+			double amount = 0.0;
+			double dayPerView = 0.0;
+			StringBuilder channelList = new StringBuilder();
+			int userAgent = c.getUseragentByRole(role);
+			SubscriberInfo subscriberInfo = new SubscriberInfo();
+			List<Integer> packageList = new ArrayList<>();
+			SmartcardAllocation allocation = c.getSmartcardAllocationBySmartcard(smartcard);
+			boolean cardStatus = c.checkSmartcardExpiryStatus(smartcard);
+			String remarks = role + httpRequest.getRemoteAddr() + is.managepackagecalremarks;
+
+			int baseCount = 0;
+			List<PackageMasterDTO> relevantList = cardStatus ? managePackListNotExp : selectedPackList;
+
+			for (PackageMasterDTO pkg : relevantList) {
+				packageList.add(pkg.getId());
+				channelList.append(pkg.getId()).append(",");
+				if (pkg.getType() == pt.basetype) {
+					baseCount++;
+				}
+			}
+
+			if (baseCount == 1) {
+				AmountCalculationByPlan am = c.getAmountCalculationByPlan(planType, channelList.toString(), plan, type,
+						is.initial_value, smartcard);
+
+				dayPerView = am.getDayperview();
+				int viewableDays = am.getViewabledays();
+				amount = am.getAmount();
+				boolean isLcoGroupStatus = false;
+
+				if (cardStatus) {
+					if (allocation.getCastype() == pt.fcastype) {
+						allocation.setCastype(pt.rcastype);
+					}
+					int lcoGroupId = c.getOperator(allocation.getOperatorid()).getLcogroupid();
+					String productListUserLcoGroup = c.getPackageIdByLcogroupidAndCastype(lcoGroupId,
+							allocation.getCastype());
+
+					String withoutAlacarte = packagemasterRepository.getPackIdWithoutAlacarte(channelList.toString(),
+							pt.channeltype);
+					isLcoGroupStatus = c.checkLCOGroupChange(withoutAlacarte, productListUserLcoGroup);
+
+					if (isLcoGroupStatus) {
+						subscriberInfo = pm.firsttimeactivation(smartcard, is.initial_integer_value, amount, userAgent,
+								retailerId, type, viewableDays, dayPerView, httpRequest.getRemoteAddr(), remarks,
+								packageList);
+
+						if (c.checkEmiStatus(smartcard)) {
+							double emiAmount = Double
+									.valueOf(df3.format(c.getPerDayEMIAmt(smartcard) * subscriberInfo.getDays()));
+
+							subscriberInfo.setMsoAmount(subscriberInfo.getMsoAmount() + emiAmount);
+						}
+					}
+				} else {
+					type = pt.managecaltypeforexpiry; // Ensure to set type for expiry status
+					subscriberInfo = pm.firsttimeactivation(smartcard, is.initial_integer_value, amount, userAgent,
+							retailerId, type, viewableDays, dayPerView, httpRequest.getRemoteAddr(), remarks,
+							packageList);
+
+					if (c.checkEmiStatus(smartcard)) {
+						double emiAmount = Double
+								.valueOf(df3.format(c.getPerDayEMIAmt(smartcard) * subscriberInfo.getDays()));
+						subscriberInfo.setMsoAmount(subscriberInfo.getMsoAmount() + emiAmount);
+					}
+				}
+
+				if (isLcoGroupStatus) {
+					boolean result = c.checkOperatorBalanceForUpdation(allocation.getOperatorid(),
+							subscriberInfo.getMsoAmount());
+
+					if (amount >= 100 && dayPerView != 0 && result) { // Use constant for 100
+						subscriberInfo.setIsvisible(true);
+						return ResponseEntity.ok(subscriberInfo);
+					} else if (dayPerView == 0) {
+						return ResponseEntity.badRequest().body(new MessageResponse("Day per view invalid!"));
+					} else if (!result) {
+						return ResponseEntity.badRequest()
+								.body(new MessageResponse("Operator has insufficient balance!"));
+					} else {
+						return ResponseEntity.badRequest().body(new MessageResponse("Please enter minimum amount."));
+					}
+				} else {
+					return ResponseEntity.badRequest()
+							.body(new MessageResponse("Given LCO membership was recently changed by MSO."));
+				}
+			} else {
+				return ResponseEntity.badRequest()
+						.body(new MessageResponse("You can't recharge without selecting a base package."));
+			}
+
+		} catch (Exception e) {
+			// Log the exception here
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> managePackageRecharge(String smartcard, int plantype, String plan, int type, String role,
+			List<PackageMasterDTO> managepacklistNotExp, int retailerId, List<PackageMasterDTO> selectedPackList,
+			boolean isCollected, String username, HttpServletRequest httpRequest) {
+
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			String remarks = role + httpRequest.getRemoteAddr() + ":::" + username;
+			smartcardRecharge pm = c.getSmartcardInfo(smartcard, userAgent);
+			StringBuilder channelList = new StringBuilder();
+			int baseCount = 0;
+			List<Integer> packageList = new ArrayList<>();
+			boolean cardStatus = c.checkSmartcardExpiryStatus(smartcard);
+
+			if (cardStatus) {
+				for (PackageMasterDTO p : managepacklistNotExp) {
+					packageList.add(p.getId());
+					channelList.append(p.getId()).append(",");
+					if (p.getType() == pt.basetype) {
+						baseCount++;
+					}
+				}
+			} else {
+				for (PackageMasterDTO as : selectedPackList) {
+					packageList.add(as.getId());
+					channelList.append(as.getId()).append(",");
+					if (as.getType() == pt.basetype) {
+						baseCount++;
+					}
+				}
+			}
+
+			if (baseCount == 1) {
+				AmountCalculationByPlan am = c.getAmountCalculationByPlan(plantype, channelList.toString(), plan, type,
+						pm.getNewExpiryDate(), smartcard);
+
+				String result = cardStatus
+						? casapi.NotExpiryManagagePackageUpdation(smartcard, packageList, am.getAmount(), userAgent,
+								remarks, retailerId, type, isCollected, httpRequest.getRemoteAddr(), am.getDayperview(),
+								am.getViewabledays())
+						: casapi.ExpiryManagePackageUpdation(smartcard, packageList, am.getAmount(), userAgent, remarks,
+								retailerId, isCollected, type, httpRequest.getRemoteAddr(), am.getViewabledays(),
+								am.getDayperview());
+
+				if (result.contains("Success")) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				}
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("You can't recharge without selecting a base package."));
+			}
+
+		} catch (Exception e) {
+			// Consider logging the exception here
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?>getAddonDetails(String smartcard)
+	{
+		try
+		{
+			
+			
+		}
+		catch(Exception e)
+		{
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
 		return null;
 	}

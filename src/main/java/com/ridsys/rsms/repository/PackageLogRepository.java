@@ -8,12 +8,14 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.models.PackageLog;
 
 import jakarta.transaction.Transactional;
+
 @Repository
 public interface PackageLogRepository extends JpaRepository<PackageLog, Integer> {
-@Query(value="select max(id) as max_id from package_log where smartcard=:smartcard",nativeQuery = true)
-int getMaxId(String smartcard);
-@Modifying
-@Transactional
-@Query(value="update package_log set expiry_date =:expirydate,updated_date=now() where id=:id",nativeQuery = true)
-int updatepackexpirydate(String expirydate,int id);
+	@Query(value = "select max(id) as max_id from package_log where smartcard=:smartcard", nativeQuery = true)
+	int getMaxId(String smartcard);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update package_log set expiry_date =:expirydate,updated_date=now() where id=:id", nativeQuery = true)
+	int updatepackexpirydate(String expirydate, int id);
 }

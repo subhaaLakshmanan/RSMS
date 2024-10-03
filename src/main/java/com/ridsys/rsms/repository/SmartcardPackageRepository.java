@@ -9,9 +9,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.PackageDate;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
+import com.ridsys.rsms.DTO.SubscriberPackageDTO;
 import com.ridsys.rsms.models.SmartcardPackage;
+import com.ridsys.rsms.models.smartcardRecharge;
 
 import jakarta.persistence.Transient;
 import jakarta.transaction.Transactional;
@@ -49,7 +52,7 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	List<SubscriberDetails> getExpirySubscriberListByOperatorAlls(String fromdate, String todate, int opid);
 
 	@Query(value = "select package_id from smartcard_package where smartcard=:smartcard", nativeQuery = true)
-	int getExistingPackageId(String smartcard);
+	Integer getExistingPackageId(String smartcard);
 
 	@Query(value = "select * from smartcard_package where smartcard=:smartcard and package_id=:packageid and isactive=true", nativeQuery = true)
 	SmartcardPackage getexpiry_date_package(String smartcard, int packageid);
@@ -82,18 +85,68 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	@Query(value = "SELECT DATEDIFF(:expiry_date, :slab_date)", nativeQuery = true)
 	int getDifferenceInDays(@Param("expiry_date") String expiryDate, @Param("slab_date") String slabDate);
 
-	@Query(value = "SELECT COUNT(id) as count FROM smartcard_package sp WHERE sp.packageId =:packageId AND sp.smartcard =:smartcard", nativeQuery = true)
+	
+	
+	@Query(value = "SELECT COUNT(id) as count FROM smartcard_package sp WHERE sp.package_id =:packageId AND sp.smartcard =:smartcard", nativeQuery = true)
 	int getCountSmartcardPackid(String smartcard, int packageId);
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE SmartcardPackage sp SET sp.updatedDate =now(), sp.packageId = :packageId,sp.expiryDate = :expiryDate, sp.transactionId = :transactionId WHERE sp.smartcard = :smartcard", nativeQuery = true)
+	@Query(value = "UPDATE smartcard_package sp SET sp.updated_date =now(), sp.package_id = :packageId,sp.expiry_date = :expiryDate, sp.transaction_id = :transactionId WHERE sp.smartcard = :smartcard", nativeQuery = true)
 	int updateExpiryDateNew(@Param("smartcard") String smartcard, @Param("packageId") int packageId,
 			@Param("expiryDate") String expiryDate, @Param("transactionId") String transactionId);
 	
-	@Query(value="SELECT CASE WHEN COUNT(sp) > 0 THEN true ELSE false END FROM SmartcardPackage sp WHERE sp.packageId =:packageId AND sp.smartcard =:smartcard and expiry_date<=now()", nativeQuery = true)
+	@Query(value="SELECT CASE WHEN COUNT(sp) > 0 THEN true ELSE false END FROM smartcard_package sp WHERE sp.package_id =:packageId AND sp.smartcard =:smartcard and expiry_date<=now()", nativeQuery = true)
 	int getPackageExpired(String smartcard,int packageId);
-	
+		
 	@Query(nativeQuery = true)
 	List<SmartcardPackageDTO>getActiveProductList_OldRecord(String smartcard,int castype);
+	
+	@Query(value="SELECT  COALESCE(updated_date, created_date,now()) AS date FROM smartcard_package WHERE smartcard = :smartcard",nativeQuery = true)
+	String getUpdatedDateBySmartcard(String smartcard);
+	
+	@Query(nativeQuery = true)
+	PackageDate getSmartcardPackDate(String smartcard,String logdate);
+	
+	@Query(nativeQuery = true)
+	PackageDate getSmartcardPackDates(String smartcard);
+	
+	@Query(value="select count(id) as count from smartcard_package where smartcard=:smartcard",nativeQuery = true)
+	int checkSmartcardCount(String smartcard);
+	
+	@Query(value="select coalesce(transaction_id,0) as transaction_id from smartcard_package where smartcard=:smartcard",nativeQuery = true)
+	String getTransactionIdBySmartcard(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SmartcardPackage> getallactivepackdetails(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberPackageDTO>getSubscriberCurrentPackageDetails(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberPackageDTO>getSubscriberCurrentAddonPackageDetails(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberPackageDTO>getSubscriberCurrentAlacartePackageDetails(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SmartcardPackage>getSmartcardListByOperatorIdActive(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<SmartcardPackage>getSmartcardListByOperatorIdDeactive(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<SmartcardPackage>getSmartcardListActive();
+	
+	@Query(nativeQuery = true)
+	List<SmartcardPackage>getSmartcardListDeactive();
+	
+	@Modifying
+	@Transactional
+	@Query(value="update smartcard_package set is_recuring =:isrecuring where smartcard =:smartcard",nativeQuery = true)
+	Integer UpdateIsrecurringSmartcardPackage(String smartcard,boolean isrecuring);
+	
+
+	@Query(nativeQuery = true)
+	List<SmartcardPackageDTO>removeListbysmartcard(String productlist,int days,String smartcard);
 }

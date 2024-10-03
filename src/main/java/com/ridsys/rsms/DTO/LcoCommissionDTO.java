@@ -15,6 +15,7 @@ public class LcoCommissionDTO {
 	private double commission;
 	private boolean ispercentage;
 	private int producttype;
+	private int lcogroupid;
 	public LcoCommissionDTO(int packageid, String productname, double rate, int productid, double customeramount,
 			double msoamount,double commission,boolean ispercentage,int producttype) {
 		super();

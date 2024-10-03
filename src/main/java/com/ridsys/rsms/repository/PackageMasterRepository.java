@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.models.PackageMaster;
+import com.ridsys.rsms.models.SmartcardPackage;
+import com.ridsys.rsms.models.smartcardRecharge;
 
 import jakarta.transaction.Transactional;
 
@@ -40,7 +42,6 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "select * from package_master where reference_id=:referenceid and cas_type=:castype and type=:type", nativeQuery = true)
 	PackageMaster getbyReferenceCasAndType(int referenceid, int castype, int type);
 
-	
 	@Modifying
 	@Transactional
 	@Query(value = "update package_master set rate=:rate,updated_date=:date,cas_product_id=:productid,product_name=:packagename,tax=:tax,lco_commission=:lcocommission,customer_amount=:customeramount,mso_amount=:msoamount where reference_id=:referenceid and cas_type=:castype and type=:type", nativeQuery = true)
@@ -79,8 +80,8 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(nativeQuery = true)
 	List<PackageMasterDTO> getCardActiveProductIdListOldRecord(String smartcard, int castype);
 
-	@Query(nativeQuery = true)
-	int getcasproductid(int packageid, int castype);
+	@Query(value="select cas_product_id as casproductid from package_master where id=:packageid and cas_type=:castype",nativeQuery = true)
+	Integer getcasproductid(int packageid, int castype);
 
 	@Query(value = "select if(pk.channel_list is null,'0',pk.channel_list) as channellist from packages pk join package_master pm on pm.reference_id=pk.order_id join smartcard_package sp on sp.package_id=pm.id where sp.smartcard=:smartcard", nativeQuery = true)
 	String getChannellist(String smartcard);
@@ -88,10 +89,13 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(nativeQuery = true)
 	String getallChannellist(String smartcard);
 
+	@Query(nativeQuery = true)
+	List<PackageInformation> getCurrentPackages(String productlist);
+
 	@Query(value = "select pm.id as id from package_master as pm , addonpackage_mst as am  where am.smartcard=:smartcard and am.package_id=pm.id and am.is_active=true and am.expiry_date>now()", nativeQuery = true)
 	List<Integer> getallAddonPackages_id(String smartcard);
 
-	@Query(value = "select *,round(rate+tax,2) as customer_amount,round((rate+tax)-lco_commission,2) as lco_amount from package_master where id=:id", nativeQuery = true)
+	@Query(value = "select *,round(rate+tax,2) as customeramount,round((rate+tax)-lco_commission,2) as lcoamount from package_master where id=:id", nativeQuery = true)
 	PackageMaster getById(int id);
 
 	@Query(value = "select * from package_master where reference_id=:referenceid and cas_type=:castype and type=:type", nativeQuery = true)
@@ -124,10 +128,10 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "select round((sum(customer_amount/30))*days,2) as customer_amount from package_master  where find_in_set(id,packageid)", nativeQuery = true)
 	double perDayCustomerAmountByDays(String packageid, int days);
 
-	@Query(value = "SELECT SUM(customer_amount / 30) as customeramount FROM package_master WHERE find_in_set(id,:channellist)", nativeQuery = true)
+	@Query(value = "SELECT coalesce((SUM(customer_amount / 30)),0) as customeramount FROM package_master WHERE find_in_set(id,:channellist)", nativeQuery = true)
 	Double findSumCustomerAmount(@Param("channellist") String channellist);
 
-	@Query(value = "SELECT round(sum(customer_amount),2) as customeramount FROM package_master WHERE id IN (:packageid)", nativeQuery = true)
+	@Query(value = "SELECT round(sum(customer_amount),2) as customeramount FROM package_master WHERE find_in_set(id,:packageid)", nativeQuery = true)
 	Double getCustomerAmount(String packageid);
 
 	@Query(value = "select count(lcm.id) as count from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid", nativeQuery = true)
@@ -163,17 +167,109 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "select * from package_master  where id=:id and cas_type=:castype", nativeQuery = true)
 	PackageMaster getBycas(int id, int castype);
 
-	@Query(name = "PackageInfo.getPerDayAmountUnderLcoGroup", nativeQuery = true)
-	List<PackageInformation> getPerDayAmountUnderLcoGroup(int packid, int lcogroupid);
+//	@Query(name = "PackageInfo.getPerDayAmountUnderLcoGroup", nativeQuery = true)
+//	List<PackageInformation> getPerDayAmountUnderLcoGroup(int packid, int lcogroupid);
+//
+//	@Query(value = "select id,type,product_name as productname,cas_product_id as casproductid,(mso_amount/30) as msoamount,(lco_commission/30) as lcocommission,(rate/30) as rate,(customer_amount/30) as customeramount,(tax/30) as tax,reference_id as referenceid from package_master  where id=:packid", nativeQuery = true)
+//	List<PackageInformation> getPerDayAmount(int packid);
+//	
+	@Query(nativeQuery = true)
+	PackageInformation getPerDayAmount(int packid);
 
-	@Query(value = "select id,type,product_name as productname,cas_product_id as casproductid,(mso_amount/30) as msoamount,(lco_commission/30) as lcocommission,(rate/30) as rate,(customer_amount/30) as customeramount,(tax/30) as tax,reference_id as referenceid from package_master  where id=:packid", nativeQuery = true)
-	List<PackageInformation> getPerDayAmount(int packid);
+	@Query(nativeQuery = true)
+	PackageInformation getPerDayAmountUnderLcoGroup(int packid, int lcogroupid);
 
 	@Modifying
 	@Transactional
 	@Query(value = "update package_master set rate = :rate,updated_date = now(),cas_product_id=:casproductid,product_name=:productname,tax=:tax,lco_commission=:lcocommission,customer_amount=:customeramount,mso_amount=:msoamount where reference_id=:referenceid and cas_type=:castype  and type=:type", nativeQuery = true)
 	int updateCasProduct_Rate(double rate, int casproductid, String productname, double tax, double lcocommission,
 			double customeramount, double msoamount, int referenceid, int castype, int type);
+
+	@Query(nativeQuery = true)
+	List<PackageMasterDTO> findByProductSubscriptionDetails(String productlist, int days);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> getPackageInfo(String productlist, int castype);
+
+	@Query(value = "SELECT id from( select 1 AS type, IF(GROUP_CONCAT(package_id SEPARATOR ',') IS NULL, 0, GROUP_CONCAT(package_id SEPARATOR ',')) AS id FROM packages WHERE operator_list NOT LIKE :operatorid UNION ALL SELECT 2 AS type, IF(GROUP_CONCAT(id SEPARATOR ',') IS NULL, 0, GROUP_CONCAT(id SEPARATOR ',')) AS id  FROM addonpackage  WHERE operator_list NOT LIKE :operatorid UNION ALL SELECT 3 AS type, IF(GROUP_CONCAT(channel_id SEPARATOR ',') IS NULL, 0, GROUP_CONCAT(channel_id SEPARATOR ',')) AS id FROM channel WHERE operator_list NOT LIKE :operatorid) as productlist where type=:type", nativeQuery = true)
+	String getallBaseChannelsByOperatoridType(int operatorid, int type);
+
+	@Query(nativeQuery = true)
+	List<PackageMaster> getAllBaseByCastypeTypeAndProductList(int castype, int type, String productlist);
+
+	@Query(nativeQuery = true)
+	List<SmartcardPackage> getAllProductDetails(String smartcard, int castype);
+
+	@Query(value = "select id from package_master where cas_type=:castype and type=:type and cas_product_id=:casproductid", nativeQuery = true)
+	int getIdByCastypeCasproductIdAndType(int castype, int type, int casproductid);
+
+	@Query(value = "select id from package_master  where find_in_set(id,:channellist) and type=:type", nativeQuery = true)
+	Integer getBasedIdBychannelist(String channellist, int type);
+
+	@Query(value = "select reference_id from package_master where type=:type and id=:id", nativeQuery = true)
+	int getReferenceIdById(int id, int type);
+
+	@Query(value = "select round((sum(customer_amount/30))*:days,2) as customer_amount from package_master where find_in_set(id,:channellist)  and type in (2,3)", nativeQuery = true)
+	double getPerDayCustomerAmountWithoutBase(String channellist, int days);
+
+//	@Query(value="SELECT ROUND((SUM(IF(lc.is_percentage = 0,ROUND(pm.customer_amount - lc.commission_value, 2),ROUND(pm.customer_amount - (pm.rate / 100 * lc.commission_value), 2)) / 30) * :days), 2) AS mso_amount FROM package_master AS pm JOIN lco_commission_master AS lc ON pm.reference_id = lc.product_id AND pm.type = lc.product_type WHERE lc.product_id > 0 AND lc.isactive = 1 AND lc.lco_group_id = :lcogroupid AND pm.is_delete = 0 AND pm.id = :packageid",nativeQuery = true)
+//	double getMsoAmountByUnderThisPackLcoGroup(int days,int packageid,int lcogroupid);
+
+	@Query(value = "SELECT  (IF(lc.is_percentage = 0, ROUND(pm.customer_amount - lc.commission_value, 2), ROUND(pm.customer_amount - (pm.rate / 100 * lc.commission_value), 2) ) / 30 * :days) + ((sr.sublco_rate / 30) * :days) AS mso_amount FROM sublco_rate AS sr JOIN package_master AS pm ON p.order_id = pm.reference_id JOIN packages AS p ON p.package_id = sr.package_id JOIN  lco_commission_master AS lc ON pm.reference_id = lc.product_id AND pm.type = lc.product_type WHERE  lc.product_id > 0 AND lc.isactive = 1 AND lc.lco_group_id = :lcogroupid AND pm.is_delete = 0 AND sr.operator_id = :operatorid AND sr.retailer_id = :retailerid AND sr.package_id = :packageid GROUP BY p.package_id", nativeQuery = true)
+	double getMsoAmountNotInLcoGroup(int days, int lcogroupid, int operatorid, int packageid);
+
+	@Query(nativeQuery = true)
+	PackageInformation getBaseAddonAlacart(String channellist);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> getPackInfoRefund(String productlist);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> getPerDayAmountRefund(@Param("idList") List<Integer> idList);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> CancelCalculationForAll(String productlist, int days);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> CancelCalculationFcas(String productlist, int days);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> RemoveProdictList(String smartcard, int days, String productlist);
+
+	@Query(value = "SELECT GROUP_CONCAT(product_name, -(customer_amount)) AS list FROM package_master WHERE find_in_set(id,:productlist)", nativeQuery = true)
+	String getPackageNameByProductlist(String productlist);
+
+	@Query(value = "SELECT  COALESCE(GROUP_CONCAT(pm.id), '0') AS productlist FROM lco_commission_master lcm JOIN  package_master pm ON lcm.product_id = pm.reference_id AND lcm.product_type = pm.type WHERE  lcm.lco_group_id = :lcogroupid  AND pm.cas_type = :castype", nativeQuery = true)
+	String getPackIdByLcogroupIdAndCastype(int lcogroupid, int castype);
+
+	@Query(value = "select coalesce(group_concat(id),0) as plist from package_master where find_in_set(id,:channellist) and type!=:type", nativeQuery = true)
+	String getPackIdWithoutAlacarte(String channellist, int type);
+
+	@Query(value = "select * from package_master  where find_in_set(id,:channellist) and type=:type", nativeQuery = true)
+	PackageMaster getBasedBychannelistType(String channellist, int type);
+
+	@Query(value = "select coalesce( if(lcm.is_percentage,((pm.customer_amount/100)*lcm.commission_value)/30,lcm.commission_value/30),0) as lcocommission from package_master pm join lco_commission_master lcm on pm.type=lcm.product_type and pm.reference_id=lcm.product_id where lcm.lco_group_id=:lcogroupid and pm.id=:packageid", nativeQuery = true)
+	double getLcoCommissionUnderLcoGroup(int packageid, int lcogroupid);
+
+	@Query(value = "select (lco_commission/30) as lco_commission from package_master where id=:pacakgeid", nativeQuery = true)
+	double getTotalLcoCommissionByPackageid(int pacakgeid);
+
+	@Query(nativeQuery = true)
+	List<PackageMaster> getallAddonPackageUI(int castype, String smartcard, int baseid, String productlist,
+			int packagetype, int producttype);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> findWhenChecked(String channelList, int lcoGroupId);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> findWhenNotChecked(String channelList);
+
+	@Query(nativeQuery = true)
+	List<PackageInformation> findWhenSublcoRateExists(String channelList, int retailerid, int days);
 	
+	@Query(value="select coalesce(group_concat(productname),'0') as productname from package_master where find_in_set(id,:list)",nativeQuery = true)
+	String packagenameList(String list);
 	
+	@Query(value="select cas_product_id as casproductid from package_master where find_in_set(id,:packageid) and cas_type=:castype and is_delete=0",nativeQuery = true)
+	List<Integer> getCasProductList(String packageid, int castype);
 }

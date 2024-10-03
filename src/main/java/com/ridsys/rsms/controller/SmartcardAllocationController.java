@@ -99,7 +99,7 @@ public class SmartcardAllocationController {
 //			return smartcardallocationService.uploadsmartcardallocation(sq);
 //		}
 		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && castype != 0
-				&& operatorid != 0) {
+				) {
 			return smartcardallocationService.uploadsmartcardallocation(operatorid, castype, isupload, file);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));

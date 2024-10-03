@@ -12,5 +12,5 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
 	UserRole findbyid(long userid);
 
 	@Query(value = "select user_id from user_roles where role_id=:roleid", nativeQuery = true)
-	int getUseridByRoleId(int roleid);
+	Long getUseridByRoleId(int roleid);
 }

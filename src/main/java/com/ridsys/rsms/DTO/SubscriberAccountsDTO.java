@@ -2,8 +2,10 @@ package com.ridsys.rsms.DTO;
 
 import jakarta.persistence.ColumnResult;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class SubscriberAccountsDTO {
 
 	private String smartcard;
@@ -18,7 +20,7 @@ public class SubscriberAccountsDTO {
 	private int opid;
 	private int status;
 	private int lcogroupid;
-	private int billbalance;
+	private double billbalance;
 	private int packageId; // Field specific to one query
 	private String updatedDate; // Field specific to one query
 	private String expiryDate; // Field specific to one query
@@ -26,9 +28,13 @@ public class SubscriberAccountsDTO {
 	private String casName; // Field specific to one query
 	private String casformid;
 	private int id;
+	private int customerno;
+	private String customerid;
 
-	public SubscriberAccountsDTO(String smartcard, String boxid, int subid, String mobile, String address,
-			String cusname, int status, String lcocontact, String opname, int castype, int lcogroupid) {
+		
+	
+	public SubscriberAccountsDTO(int opid,int subid, String cusname,int castype,String lcocontact,String opname,String address,int status,  String mobile,
+			String smartcard, String boxid, int lcogroupid,double billbalance,int packageId,String updatedDate,String expiryDate,boolean isBlockBox,String casName,int customerno,String customerid) {
 		super();
 		this.smartcard = smartcard;
 		this.boxid = boxid;
@@ -43,11 +49,15 @@ public class SubscriberAccountsDTO {
 		this.opid = opid;
 		this.lcogroupid = lcogroupid;
 		this.billbalance = billbalance;
-		this.packageId = packageId;
-		this.updatedDate = updatedDate;
-		this.expiryDate = expiryDate;
-		this.casName = casName;
-
+		this.packageId=packageId;
+		this.updatedDate=updatedDate;
+		this.expiryDate=expiryDate;
+		this.isBlockBox=isBlockBox;
+		this.casName=casName;
+		this.customerno=customerno;
+		this.customerid=customerid;
+		
+		
 	}
 
 	public SubscriberAccountsDTO(int id, int subid, String smartcard, String boxid, String cusname, String mobile,

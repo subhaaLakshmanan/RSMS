@@ -50,5 +50,25 @@ public class IsactiveService {
 	public String baseremarks="Base";
 	public String addonremarks="Addon";
 	public String rechargeremarks="FIRST TIME ACTIVATION SMARTCARD RECHARGE";
+	public String intendto="cardonly";
+	public String lcotransfersmartcard="";
+	public String cancelremarks="CANCEL SUBSCRIPTION";
+	public String lcotransfercancelremarks="Product cancelled due to smartcard Shifting to other LCO";
+	public int intendtocard=2;
+	public String suspendremarks="SUSPEND";
+	public String resumeremarks="RESUME";
+	public String reactivationRechargeRemarks="Reactivation Smartcard Recharge";
+	public String reactivaionRemarks="Reactivation";
+	public String reactivationbaseRemarks="Reactivation ADD";
+	public String bulkdeactivationremark="deactivation";
+	public String unpairremarks="Product cancelled due to unpair smartcard  or unpair box ID";
+	public String pairremarks="Paired smartcard or boxid";
+	public String bulkreactivateremarks="Bulk Reactivate";
+	public String managepackagecalremarks="Package calculation";
+	public String productremarks="PRODUCT ADD";
+	public String remarkproductadd="ADD";
+	public String changeremarks="BASE CHANGE";
+	public String basechangeremarks="BASE CHANGE AFTER EXPIRY";
+	public String BaseAddonAddRemarks="BASE ADDON ADD";
 
 }

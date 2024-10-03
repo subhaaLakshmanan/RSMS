@@ -12,7 +12,10 @@ import com.ridsys.rsms.models.PackagePlan;
 public interface PackagePlanRepository extends JpaRepository<PackagePlan, Integer> {
 	@Query(value = "select * from package_plan where id=:id", nativeQuery = true)
 	PackagePlan getPackagePlan(int id);
+
+	@Query(value = "select*from package_plan where isactive=true order by days", nativeQuery = true)
+	List<PackagePlan> getActivePackagePlanList();
 	
-	@Query(value="select*from package_plan where isactive=true order by days",nativeQuery = true)
-	List<PackagePlan>getActivePackagePlanList();
+	@Query(value = "select * from package_plan where days=:days", nativeQuery = true)
+	PackagePlan getPackagePlanByDays(int days);
 }

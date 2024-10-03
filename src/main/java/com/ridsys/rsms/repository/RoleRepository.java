@@ -28,7 +28,7 @@ public interface RoleRepository extends JpaRepository<Role, Integer> {
 	int getRoleidByRoleName(String rolename);
 	
 	@Query(value="select useragent from roles where role_name=:rolename",nativeQuery = true)
-	int getUseragentByRolename(String rolename);
+	Integer getUseragentByRolename(String rolename);
 	
 	
 

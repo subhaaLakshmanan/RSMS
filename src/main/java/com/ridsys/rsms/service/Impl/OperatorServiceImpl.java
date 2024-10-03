@@ -106,7 +106,7 @@ public class OperatorServiceImpl implements OperatorService {
 	private PasswordEncoder passwordEncoder;
 	@Autowired
 	private ClientIP clientIP;
-	
+
 	@Autowired
 	private UserRoleRepository userroleRepository;
 
@@ -210,14 +210,14 @@ public class OperatorServiceImpl implements OperatorService {
 			User user = new User(reqobj.getUserid(), reqobj.getMail(), encoder.encode(reqobj.getPassword()),
 					Dateformat.getcurrentdatetime(), reqobj.getUsername());
 			userRepository.save(user);
-			
-			//create and save user role object
-			
-			//find userid
-			Long userid=userRepository.finduseridbyUsername(reqobj.getUserid());
-			//fing roleid
-			int roleid=roleRepository.getRoleidByRoleName(reqobj.getRole());
-			UserRole rl=new UserRole(userid,roleid);
+
+			// create and save user role object
+
+			// find userid
+			Long userid = userRepository.finduseridbyUsername(reqobj.getUserid());
+			// fing roleid
+			int roleid = roleRepository.getRoleidByRoleName(reqobj.getRole());
+			UserRole rl = new UserRole(userid, roleid);
 			userroleRepository.save(rl);
 
 			// Return true if both operations succeed
@@ -269,10 +269,10 @@ public class OperatorServiceImpl implements OperatorService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 		// Additional check to user Repository
-		Long id=0l;
+		Long id = 0l;
 		if (!opObj.getUserid().isEmpty() && opObj.getUserid() != null) {
 			System.out.println("useridold:" + opObj.getUserid());
-			 id = userRepository.finduseridbyUsername(opObj.getUserid());
+			id = userRepository.finduseridbyUsername(opObj.getUserid());
 			System.out.println("id" + id);
 			if (id == null) {
 
@@ -666,12 +666,16 @@ public class OperatorServiceImpl implements OperatorService {
 
 		try {
 			// Retrieve recharge log details
+			System.out.println("testing:*****" + "packageid" + packageid + "operatorid" + operatorid);
 			List<RechargeLogDTO> list = rechargelogRepository.getRechargeDetailsForPieChart(packageid, operatorid);
-
+			System.out.println("size:&&&&" + list.size());
 			// Process the list to set month names
 			for (RechargeLogDTO rl : list) {
-				int monthIndex = rl.getMonth();
-
+				int monthIndex = 0;
+				if (rl.getMonth() != null) {
+					monthIndex = Integer.parseInt(rl.getMonth());
+				}
+				System.out.println("testing:*****" + rl.getMonth());
 				// Adjust for zero-based index if necessary
 				monthIndex--;
 
@@ -682,12 +686,13 @@ public class OperatorServiceImpl implements OperatorService {
 				}
 			}
 			// find the first day of year
-			LocalDate now = LocalDate.now(); // 2019-11-01
+			LocalDate now = LocalDate.now(); // 2024-09-01
 			LocalDate firstDay = now.with(TemporalAdjusters.firstDayOfYear());
 			// find the total amount
+			
 			double totalamount = rechargelogRepository.getTotalRechargeAmountByOpidAndPackidAndFirstday(packageid,
 					operatorid, firstDay.toString());
-
+			
 			// prepare the response map
 			responseMap.put("rechargelist", list);
 			responseMap.put("totalamount", totalamount);
@@ -708,6 +713,7 @@ public class OperatorServiceImpl implements OperatorService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getrechargeDetailsforBarChart(int operatorid) {
 		// initialize the response map
 		Map<String, Object> responseMap = new HashMap<>();
@@ -754,7 +760,7 @@ public class OperatorServiceImpl implements OperatorService {
 	private Map<String, Integer> mapRechargeLogDetails(List<RechargeLogDTO> list) {
 		Map<String, Integer> map = new HashMap<>();
 		for (RechargeLogDTO rl : list) {
-			int monthIndex = rl.getMonth() - 1; // Adjust for zero-based index
+			int monthIndex = Integer.parseInt(rl.getMonth()) - 1; // Adjust for zero-based index
 			if (monthIndex >= 0 && monthIndex < MONTHS.length) {
 				rl.setMonthname(MONTHS[monthIndex]);
 				map.put(rl.getMonthname(), rl.getCount());
@@ -763,6 +769,7 @@ public class OperatorServiceImpl implements OperatorService {
 		return map;
 	}
 
+	@Override
 	public ResponseEntity<?> checkRechargeCredentials(String userid, String password, String role) {
 		List<RechargeLogDTO> list = new ArrayList<>();
 		boolean response = false;
@@ -813,7 +820,7 @@ public class OperatorServiceImpl implements OperatorService {
 		if (list.size() > 0) {
 			return ResponseEntity.status(HttpStatus.OK).body(list);
 		} else {
-			
+
 			return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
 		}
 	}
@@ -927,15 +934,19 @@ public class OperatorServiceImpl implements OperatorService {
 						.body(new MessageResponse("Please provide a valid date"));
 			}
 
+			System.out.println("date:"+date+"type:"+pt.rechargetransactiontype);
 			// Fetch recharge details and calculate totals
 			List<RechargeLogDTO> list = rechargelogRepository
 					.getRechargeDetaislByTransactionDateAndTransactionGroupType(date, pt.rechargetransactiontype);
+			System.out.println("list:"+list.size());
 			double totalAmount = rechargelogRepository
 					.getTotalRechargeAmountByTransactionDateAndTransactionGroupType(date, pt.rechargetransactiontype);
+			System.out.println("totalAmount:"+totalAmount);
 			double deductionAmount = rechargelogRepository
 					.getTotalDeductAmountByTransactionDateAndTransactionGroupType(date, pt.deductiontransactiontype);
 			double total = totalAmount - deductionAmount;
-
+			System.out.println("total:"+total);
+			System.out.println("list:"+list.size());
 			// Populate response map
 			responseMap.put("rechargelist", list);
 			responseMap.put("Size", list.size());

@@ -85,7 +85,8 @@ public class LcoCommissionController {
 	public ResponseEntity<?> getLcoGroupDetails(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username) {
 
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		return lcocommissionService.getLcoGroupdetails();
+				
 
 	}
 
@@ -116,6 +117,7 @@ public class LcoCommissionController {
 	}
 	@PostMapping("/updateLcoMembership")
 	public ResponseEntity<?> updatelcomembership(@Valid @RequestBody UpdateLcoMembershipRequest updatelcoreq) {
+		System.out.println("updatelcoreqrole"+updatelcoreq.getRole()+"username:"+updatelcoreq.getUsername()+"lcogroupd:"+updatelcoreq.getLcogroupid()+"lcomemsshiplist:"+updatelcoreq.getLcomembershiplist());
 		return lcocommissionService.updateLcoMembership(updatelcoreq);
 	}
 @GetMapping("/getOperatorMembershipFUP")

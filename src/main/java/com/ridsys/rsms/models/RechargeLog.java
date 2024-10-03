@@ -15,20 +15,20 @@ import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "RechargeLog.getRechargeDetailsForPieChart", query = "SELECT round(SUM(lco_amount),2) AS amount,MONTH(transaction_date) AS month,CASE WHEN transaction_group_type = 2 THEN 'Base Package' WHEN transaction_group_type = 3 THEN 'Addon Package' ELSE 'Alacarte' END AS packagename FROM recharge_log WHERE operator_id = :operatorid AND transaction_group_type = :packageid AND YEAR(transaction_date) = YEAR(NOW()) GROUP BY MONTH(transaction_date) ORDER BY MONTH(transaction_date)", resultSetMapping = "Mapping.GetRechargelogDetailsForPieChart")
+@NamedNativeQuery(name = "RechargeLog.getRechargeDetailsForPieChart", query = "SELECT CAST(ROUND(SUM(lco_amount), 2) AS DOUBLE) AS amount, MONTH(transaction_date) AS month,transaction_group_type as transactiongrouptype,CASE WHEN transaction_group_type = 2 THEN 'Base Package' WHEN transaction_group_type = 3 THEN 'Addon Package' ELSE 'Alacarte' END AS packagename FROM recharge_log  WHERE operator_id = :operatorid AND transaction_group_type = :packageid  AND YEAR(transaction_date) = YEAR(NOW()) GROUP BY month ORDER BY month", resultSetMapping = "Mapping.GetRechargelogDetailsForPieChart")
 @SqlResultSetMapping(name = "Mapping.GetRechargelogDetailsForPieChart", classes = {
 		@ConstructorResult(targetClass = RechargeLogDTO.class, columns = {
-				@ColumnResult(name = "amount", type = Double.class),
-				@ColumnResult(name = "month", type = Integer.class),
+				@ColumnResult(name = "amount", type = Double.class), @ColumnResult(name = "month", type = String.class),
+				@ColumnResult(name = "transactiongrouptype", type = Integer.class),
 				@ColumnResult(name = "packagename", type = String.class),
 
 		}) })
 @NamedNativeQuery(name = "RechargeLog.getRechargeDetailsforBarchart", query = "select count(id) as count,month(transaction_date) as month, CASE WHEN transaction_group_type = 2 THEN 'Base Package'WHEN transaction_group_type = 3 THEN 'Addon Package' ELSE 'Alacarte' END AS packagename from recharge_log where operator_id=:operatorid and transaction_group_type=:packageid group  by month(transaction_date)", resultSetMapping = "Mapping.GetRechargelogDetailsForBarChart")
 @SqlResultSetMapping(name = "Mapping.GetRechargelogDetailsForBarChart", classes = {
 		@ConstructorResult(targetClass = RechargeLogDTO.class, columns = {
-				@ColumnResult(name = "count", type = Integer.class),
-				@ColumnResult(name = "month", type = Integer.class),
+				@ColumnResult(name = "count", type = Integer.class), @ColumnResult(name = "month", type = String.class),
 				@ColumnResult(name = "packagename", type = String.class),
 
 		}) })
@@ -79,12 +79,36 @@ import lombok.Data;
 				@ColumnResult(name = "packageid", type = Integer.class),
 				@ColumnResult(name = "referenceid", type = String.class),
 				@ColumnResult(name = "packagename", type = String.class),
-				@ColumnResult(name="balance",type = Double.class)
+				@ColumnResult(name = "balance", type = Double.class)
 
 		}) })
 
+@NamedNativeQuery(name = "RechargeLog.getRechargeLogBySmartcardProductList", query = "SELECT rl.id, pm.id as packageid,rl.reference_id as referenceid, rl.transaction_group_type as transactiongrouptype,tgm.transaction_group AS transactiongroupname, ROUND(rl.tax, 2) AS tax,rl.transaction_date as transactiondate, pm.product_name as packagename, rl.days, rl.lco_amount as lcoamount,ROUND(rl.mrp, 2) AS mrp, rl.customer_amount as customeramount, rl.expiry_date AS expirydate FROM recharge_log rl JOIN package_master pm ON rl.package_id = pm.id JOIN transaction_group_master tgm ON rl.transaction_group_type = tgm.id WHERE rl.reference_id = :smartcard AND rl.id IN (SELECT MAX(id) FROM recharge_log WHERE reference_id = :smartcard AND find_in_set(package_id,:productlist) GROUP BY package_id) ORDER BY rl.transaction_date", resultSetMapping = "Mapping.MappingRechargeLogBySmartcardProductList")
+@NamedNativeQuery(name = "RechargeLog.getRechargeLogListByMonthYearSmartcard", query = "SELECT recharge_log.id,package_master.id AS packageid,recharge_log.reference_id as referenceid,recharge_log.transaction_group_type as transactiongrouptype,transaction_group_master.transaction_group AS transactiongroupname,ROUND(recharge_log.tax, 2) AS tax,recharge_log.transaction_date as transactiondate,package_master.product_name as packagename,recharge_log.days,recharge_log.lco_amount as lcoamount,ROUND(recharge_log.mrp, 2) AS mrp,recharge_log.customer_amount as customeramount,recharge_log.expiry_date AS expirydate FROM recharge_log JOIN package_master ON recharge_log.package_id = package_master.id JOIN  transaction_group_master ON recharge_log.transaction_group_type = transaction_group_master.id WHERE recharge_log.reference_id = :smartcard AND YEAR(recharge_log.transaction_date) = :year AND MONTH(recharge_log.transaction_date) = :month", resultSetMapping = "Mapping.MappingRechargeLogBySmartcardProductList")
+@SqlResultSetMapping(name = "Mapping.MappingRechargeLogBySmartcardProductList", classes = {
+		@ConstructorResult(targetClass = RechargeLogDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "referenceid", type = String.class),
+				@ColumnResult(name = "transactiongrouptype", type = Integer.class),
+				@ColumnResult(name = "transactiongroupname", type = String.class),
+				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "transactiondate", type = String.class),
+				@ColumnResult(name = "packagename", type = String.class),
+				@ColumnResult(name = "days", type = Integer.class),
+				@ColumnResult(name = "lcoamount", type = Double.class),
+				@ColumnResult(name = "mrp", type = Double.class),
+				@ColumnResult(name = "customeramount", type = Double.class),
+				@ColumnResult(name = "expirydate", type = String.class)
+
+		}) })
+
+
+
+
+
 @Entity
 @Data
+@NoArgsConstructor
 @Table(name = "recharge_log")
 
 public class RechargeLog {
@@ -203,7 +227,5 @@ public class RechargeLog {
 
 	@Column(name = "comment", length = 150, columnDefinition = "varchar(150) default 'NO COMMENT'")
 	private String comment;
-	
-	
 
 }

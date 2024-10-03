@@ -216,7 +216,7 @@ public class OperatorController {
 	public ResponseEntity<?> getpackagewiserechargedetailsbarchart(
 			@RequestParam @NotNull(message = "role is required") @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotNull(message = "username is required") @NotEmpty(message = "Username is must") String username,
-			@RequestParam @NotNull(message = "ID is required") @Positive(message = "ID must be positive") Integer operatorid) {
+			@RequestParam @NotNull(message = "opertor ID is required") @Positive(message = "operator ID must be positive") Integer operatorid) {
 
 		return opertorService.getrechargeDetailsforBarChart(operatorid);
 

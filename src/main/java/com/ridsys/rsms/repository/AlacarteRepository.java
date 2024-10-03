@@ -10,16 +10,34 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.models.Alacarte;
 
 import jakarta.transaction.Transactional;
+
 @Repository
-public interface AlacarteRepository extends JpaRepository<Alacarte, Integer>{
-@Query(value="select channel_id,id,smartcard from alacarte where smartcard=:smartcard order by id desc limit 1",nativeQuery = true)
-Alacarte getLastAlacarte(String smartcard);
-@Query(value="select channel_id from alacarte where  smartcard=:smartcard and expiry_date>now()",nativeQuery = true)
-List<Integer> getalacarte_channellist(String smartcard);
-@Modifying
-@Transactional
-@Query(value="update alacarte set expiry_date =:expirydate, is_recuring=:isrecurring where smartcard =:smartcard and channel_id=:channelid",nativeQuery = true)
-int updatealacarte(String expirydate,String smartcard,boolean isrecurring);
-@Query(value="select count(id) as count from alacarte where smartcard=:smartcard and channel_id=:channelid",nativeQuery = true)
-int alacartUsed(String smartcard,String channelid);
+public interface AlacarteRepository extends JpaRepository<Alacarte, Integer> {
+	@Query(value = "select channel_id,id,smartcard from alacarte where smartcard=:smartcard order by id desc limit 1", nativeQuery = true)
+	Alacarte getLastAlacarte(String smartcard);
+
+	@Query(value = "select channel_id from alacarte where  smartcard=:smartcard and expiry_date>now()", nativeQuery = true)
+	List<Integer> getalacarte_channellist(String smartcard);
+
+	@Modifying
+	@Transactional
+	@Query(value = "update alacarte set expiry_date =:expirydate, is_recuring=:isrecurring where smartcard =:smartcard and channel_id=:channelid", nativeQuery = true)
+	int updatealacarte(String expirydate, String smartcard, boolean isrecurring);
+
+	@Query(value = "select count(id) as count from alacarte where smartcard=:smartcard and channel_id=:channelid", nativeQuery = true)
+	int alacartUsed(String smartcard, String channelid);
+	
+	@Query(value="select count(id) as count from alacarte where smartcard=:smartcard and channel_id=:channelid and expiry_date<now()",nativeQuery = true)
+	int alacarteExpired(String smartcard,String channelid);
+	
+	@Query(value="select pm.cas_product_id as casproductid from alacarte as a join pacakge_master pm on pm.reference_id=a.channel_id where a.smartcard=:smartcard and a.expiry_date>now() and pm.type=3 and pm.cas_type=:castype",nativeQuery = true)
+	List<Integer>getAlacarteActiveProductList(String smartcard,int castype);
+	
+	@Query(value="select a.expiry_date as expirydate from alacarte as a join channel c on c.channel_id=a.channel_id where a.smartcard=:smartcard and a.channel_id=:packageid",nativeQuery = true)
+	String getExpiryDateOfAlacarte(String smartcard,int packageid);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update alacarte set is_recuring =:isrecuring where smartcard =:smartcard and expiry_date >now()",nativeQuery = true)
+	Integer UpdateIsrecuringAlacarte(String smartcard,boolean isrecuring);
 }

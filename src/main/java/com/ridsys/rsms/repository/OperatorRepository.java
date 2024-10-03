@@ -64,6 +64,9 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 
 	@Query(nativeQuery = true)
 	List<Operator> findByIsactive(String isactive);
+	
+	@Query(nativeQuery = true)
+	List<Operator>findAllByOperatorid(String isactive,int operatorid);
 
 	@Query(value = "select * from operator where Isactive='true' and isfcas=0", nativeQuery = true)
 	List<Operator> getAllFcas();
@@ -119,5 +122,20 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Transactional
 	@Query(value="update operator set lco_group_id=:lcogroupid,lco_group_updated_date=now() where Operator_ID =:operatorid",nativeQuery = true)
 	int updateLcogroupId(int operatorid,int lcogroupid);
+	
+	@Query(value="select round(balance,2) as balance from operator where operator_id=:operatorid",nativeQuery = true)
+	double getOperatorBalance(int operatorid);
+	
+	@Query(value="select count(operator_id) as count from operator where balance > :lcoamount and operator_id=:operatorid",nativeQuery = true)
+	int CheckOpertorBalanceForUpdation(int operatorid,double lcoamount);
+	
+	@Query(value="select is_full_refund from operator where operator_id=:operatorid",nativeQuery = true)
+	boolean checkIsfullRefund(int operatorid);
+	
+	@Query(value="select count(operator_id) as count from operator where sub_discount_type=:discounttype and operator_id=:operatorid",nativeQuery = true)
+	int getPackageWiseDiscount(int operatorid,int discounttype);
+	
+	@Query(value="select count(operator_id) as count from operator where online_lco=1 and operator_id=:operatorid",nativeQuery = true)
+	Integer checkIsOnlineOperator(int opertorid);
 
 }
