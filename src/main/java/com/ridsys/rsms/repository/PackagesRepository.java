@@ -77,4 +77,7 @@ public interface PackagesRepository extends JpaRepository<Packages, Integer> {
 	@Query(value="SELECT COALESCE(GROUP_CONCAT(package_id), '0') AS id FROM packages",nativeQuery = true)
 	String getPackageIds();
 	
+	@Query(value="SELECT COALESCE(GROUP_CONCAT(package_id), '0') AS id FROM packages where operator_list not like :operatorid",nativeQuery = true)
+	String getPackageIdByOperatorid(String operatorid);
+	
 }

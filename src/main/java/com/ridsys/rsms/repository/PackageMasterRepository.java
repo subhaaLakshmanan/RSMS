@@ -234,7 +234,7 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	List<PackageInformation> CancelCalculationFcas(String productlist, int days);
 
 	@Query(nativeQuery = true)
-	List<PackageInformation> RemoveProdictList(String smartcard, int days, String productlist);
+	List<PackageInformation> RemoveProdIdList(String smartcard, int days, String productlist);
 
 	@Query(value = "SELECT GROUP_CONCAT(product_name, -(customer_amount)) AS list FROM package_master WHERE find_in_set(id,:productlist)", nativeQuery = true)
 	String getPackageNameByProductlist(String productlist);
@@ -272,4 +272,10 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	
 	@Query(value="select cas_product_id as casproductid from package_master where find_in_set(id,:packageid) and cas_type=:castype and is_delete=0",nativeQuery = true)
 	List<Integer> getCasProductList(String packageid, int castype);
+	
+	@Query(nativeQuery = true)
+	List<PackageMasterDTO>getAddondetailsBySmartcard(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<PackageMasterDTO>getAlacartedetailsBySmartcard(String smartcard);
 }

@@ -72,6 +72,5 @@ public class SmartcardDetails {
 	    private boolean showPairUnpair;
 	    private String logdate;
 	    private boolean statusSus;
-
-	    
+	  	    
 }

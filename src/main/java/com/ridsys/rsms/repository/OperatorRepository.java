@@ -82,12 +82,12 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE operator set balance=(balance + :amount) WHERE operator_id=:opid", nativeQuery = true)
-	void CreditBalance(int opid, double amount);
+	void creditBalance(int opid, double amount);
 
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE operator set balance=(balance - :amount) WHERE operator_id=:opid", nativeQuery = true)
-	void DebitBalance(int opid, double amount);
+	void debitBalance(int opid, double amount);
 
 	@Query(value = "SELECT * FROM operator WHERE Operator_ID = :operatorid", nativeQuery = true)
 	Operator findByOperatorids(int operatorid);
@@ -136,6 +136,6 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	int getPackageWiseDiscount(int operatorid,int discounttype);
 	
 	@Query(value="select count(operator_id) as count from operator where online_lco=1 and operator_id=:operatorid",nativeQuery = true)
-	Integer checkIsOnlineOperator(int opertorid);
+	Integer checkIsOnlineOperator(int operatorid);
 
 }

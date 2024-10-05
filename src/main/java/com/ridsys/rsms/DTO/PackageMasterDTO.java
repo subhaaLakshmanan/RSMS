@@ -32,6 +32,8 @@ public class PackageMasterDTO {
     private String casname;
     private String operatorlist;
     private int noofdays;
+    private int castype;
+    private String expirystatus;
 	public PackageMasterDTO(int packageid,int referenceid, String expirydate, boolean isrecurring,String productname, double customeramount,  String ptype,
 			int type, int casproductid,double rate,  double lcocommission, double tax,
 			double lcoamount) {
@@ -101,6 +103,16 @@ public class PackageMasterDTO {
 		this.expirydate = expirydate;
 		this.casproductid = casproductid;
 	}
-
+	public PackageMasterDTO(String productname,int referenceid,int casproductid,String smartcard,String expirydate, int packageid 
+			) {
+		super();
+		this.packageid = packageid;
+		this.productname = productname;
+		this.smartcard = smartcard;
+		this.expirydate = expirydate;
+		this.casproductid = casproductid;
+		this.referenceid = referenceid;
+	}
+		
    
 }

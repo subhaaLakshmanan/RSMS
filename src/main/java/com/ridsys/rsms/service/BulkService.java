@@ -37,5 +37,7 @@ public interface BulkService {
 	ResponseEntity<?>RecurringlistByOperatorIdSearchname(int operatorid,String searchname,int type);
 	
 	ResponseEntity<?>BulkIsRecurring(List<RecurringSubscriberDTO> recurringlist);
+	
+	ResponseEntity<?>getExpirySubscriberDetailsByDatePackAndOperatorId(String fromdate,String todate,int packageid,int operatorid);
 
 }

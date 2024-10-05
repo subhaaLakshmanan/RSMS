@@ -623,19 +623,42 @@ public class Dateformat {
 		}
 		return slab_date;
 	}
+	 public static boolean isValidDate(String dateString) {
+	        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	        format.setLenient(false); // This ensures strict parsing
+	        try {
+	            format.parse(dateString);
+	            return true; // Valid date
+	        } catch (ParseException e) {
+	            return false; // Invalid date
+	        }
+	    }
 
 	public static String ymdhmss(String dates) {
 		String res = null;
 		try {
-//	            System.out.println("dates:" + dates);
-			DateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
-			Date date = inputFormat.parse(dates);
+	            System.out.println("date***:" + dates);
+	            if(dates!=null)
+	            {
+	            	
+	            	if(isValidDate(dates))
+	            	{
+	            		res=dates;
+	            	}
+	            	else
+	            	{
+	            		DateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+	        			Date date = inputFormat.parse(dates);
 
-			DateFormat outputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-			res = outputFormat.format(date);
+	        			DateFormat outputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	        			res = outputFormat.format(date);
+	            	}
+				
+			
+	            }
 
 		} catch (Exception e) {
-			System.out.print(" date convert except 1:" + e.getMessage());
+			System.out.print("Exception in dateform ymdhmss:" + e.getMessage());
 		}
 
 		return res;
@@ -755,7 +778,7 @@ public class Dateformat {
 	                fdate1 = sd1.format(df);
 	            }
 	        } catch (Exception e) {
-	            System.out.print(e.getMessage());
+	            System.out.print("Exception in convertdate:"+e.getMessage());
 	        }
 	        return fdate1;
 	    }

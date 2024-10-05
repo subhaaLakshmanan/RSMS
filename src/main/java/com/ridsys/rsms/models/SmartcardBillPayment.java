@@ -1,5 +1,7 @@
 package com.ridsys.rsms.models;
 
+import java.math.BigDecimal;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.persistence.Column;
@@ -36,16 +38,16 @@ public class SmartcardBillPayment {
 	private String dueDate;
 
 	@Column(name = "old_balance", precision = 10, scale = 2)
-	private double oldBalance;
+	private BigDecimal oldBalance;
 
 	@Column(name = "due_amount", precision = 10, scale = 2)
-	private double dueAmount;
+	private BigDecimal dueAmount;
 
 	@Column(name = "paid_amount", precision = 10, scale = 2)
-	private double paidAmount;
+	private BigDecimal paidAmount;
 
 	@Column(name = "new_balance", precision = 10, scale = 2)
-	private double newBalance;
+	private BigDecimal newBalance;
 
 	@Column(name = "packages", columnDefinition = "text")
 	private String packages;

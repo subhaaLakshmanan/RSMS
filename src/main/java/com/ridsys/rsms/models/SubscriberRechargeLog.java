@@ -43,7 +43,7 @@ public class SubscriberRechargeLog {
 	@Column(name = "days")
 	private Integer days;
 
-	@Column(name = "customer_amt", precision = 10, scale = 2)
+	@Column(name = "customer_amt")
 	private double customerAmt;
 
 	@Column(name = "cas_response", columnDefinition = "TEXT")
@@ -69,22 +69,22 @@ public class SubscriberRechargeLog {
 	@Column(name = "box_id", columnDefinition = "TEXT")
 	private String boxId;
 
-	@Column(name = "mrp", precision = 10, scale = 2)
+	@Column(name = "mrp")
 	private double mrp;
 
-	@Column(name = "tax", precision = 10, scale = 2)
+	@Column(name = "tax")
 	private double tax;
 
-	@Column(name = "lco_commission", precision = 10, scale = 2)
+	@Column(name = "lco_commission")
 	private double lcoCommission;
 
-	@Column(name = "lco_amount", precision = 10, scale = 2)
+	@Column(name = "lco_amount")
 	private double lcoAmount;
 
-	@Column(name = "old_balance", precision = 10, scale = 2)
+	@Column(name = "old_balance")
 	private double oldBalance;
 
-	@Column(name = "new_balance", precision = 10, scale = 2)
+	@Column(name = "new_balance")
 	private double newBalance;
 
 	@Column(name = "extra1", columnDefinition = "TEXT")
@@ -103,7 +103,7 @@ public class SubscriberRechargeLog {
 	@Column(name = "transaction_group_type")
 	private Integer transactionGroupType;
 
-	@Column(name = "mso_commission", precision = 10, scale = 2)
+	@Column(name = "mso_commission")
 	private double msoCommission;
 
 }

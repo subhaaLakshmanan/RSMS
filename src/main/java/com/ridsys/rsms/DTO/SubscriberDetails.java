@@ -2,6 +2,7 @@ package com.ridsys.rsms.DTO;
 
 import java.util.Date;
 
+import jakarta.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -22,6 +23,11 @@ public class SubscriberDetails {
     private String customerno;
     private int dummyarea;
     private int newpackageid;
+    private String casname;
+    private int addoncount;
+    private int alacartecount;
+    private int castype;
+    private Long smartpackid;
    
 	public SubscriberDetails(String smartcard, String operatorname, String customername, Integer areaid,
 			String mobileno, String address, Integer id, String expirydate, String packageid, String productname,
@@ -58,4 +64,26 @@ public class SubscriberDetails {
 		this.boxid = boxid;
 		this.dummyarea=dummyarea;
 	}
+
+	public SubscriberDetails(String smartcard, int addoncount,
+			int alacartecount,  String casname,int castype, String customername, String boxid,Long smartpackid,String productname,  String address, String mobileno,
+			String expirydate, String packageid ) {
+		super();
+		this.smartcard = smartcard;
+		this.customername = customername;
+		this.mobileno = mobileno;
+		this.address = address;
+		this.smartpackid = smartpackid;
+		this.expirydate = expirydate;
+		this.packageid = packageid;
+		this.productname = productname;
+		this.boxid = boxid;
+		this.casname = casname;
+		this.addoncount = addoncount;
+		this.alacartecount = alacartecount;
+		this.castype = castype;
+	}
+	
+
+	
 }

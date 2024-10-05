@@ -124,6 +124,9 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 
 	@Query(value = "select coalesce(group_concat(channel_id),'0') as id from channel", nativeQuery = true)
 	String getChannelIds();
+	
+	@Query(value = "select coalesce(group_concat(channel_id),'0') as id from channel where operator_list not like :operatorid", nativeQuery = true)
+	String getChannelIdByOperatorid(String operatorid);
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getNotInSubscribedChannelListBySubscribernew(int castype, String productlist, String channellist);

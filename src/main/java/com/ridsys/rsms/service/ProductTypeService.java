@@ -59,9 +59,13 @@ public int packageauthenticationtype=1;//for mso
 public int packageauthenticationtypelco=2;//for lco
 public int subDiscountType=3;
 public int managecaltypeforexpiry=11;
+public int managechangebasetypeexpiry=9;
 public int basepackagetype=1;//base
 public int addonpackagetype=2;
 public int addonprodutype=1;
 public int alacarteproducttype=2;
+public int msoAmountDebitTransactionType=2;//package master mso amount
+public int lcoCommissionCreditTransactionType=5;//lco commission credit
+public int msoAmountCreditTransactionType=3;//mso amount credit
 
 }

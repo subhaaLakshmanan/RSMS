@@ -6,8 +6,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
+import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.request.SubscriberCreateRequest;
 import com.ridsys.rsms.request.SubscriberEditRequest;
 
@@ -144,6 +147,39 @@ public interface SubscriberService {
 	ResponseEntity<?>managePackageCalculation(String smartcard,int plantype,String plan,int type,String role,List< PackageMasterDTO> notexpirylist,int retailerid,List< PackageMasterDTO> selectedpacklist,HttpServletRequest httprequest);
 	
 	ResponseEntity<?>managePackageRecharge(String smartcard,int plantype,String plan,int type,String role,List< PackageMasterDTO> notexpirylist,int retailerid,List< PackageMasterDTO> selectedpacklist,boolean iscollected,String username,HttpServletRequest httprequest);
+	
+	ResponseEntity<?>getAddonPackageDetails(String smartcard,String role);
+	
+	ResponseEntity<?>baseChangeConfirmation(String smartcard, String role,int type,int plantype,String plan,
+					int packageid, int retailerid,HttpServletRequest httprequest);
+	
+	ResponseEntity<?>baseChangeofSmartcardPackage(int packageid, int plantype, String plan, String smartcard, String role,
+			String username, int billtype, double paidamount, double dueamount, int type,int retailerid,boolean iscollected,
+			HttpServletRequest httprequest);
+	
+	ResponseEntity<?>addAddonConfirmation(String smartcard, List<PackageMaster> addonlist, String role,int retailerid, int type,HttpServletRequest
+					httprequest);
+	
+	ResponseEntity<?>addAdonForSmartcard(String smartcard, String role, String username, int type, boolean iscollected,
+			int retailerid, List<PackageMaster> selectedaddonlist, HttpServletRequest httprequest);
+	
+	ResponseEntity<?>getAlacarteDetails(String smartcard,String role);
+	
+	ResponseEntity<?>addAlacarteConfirmation(String smartcard, List<ChannelDTO> selectedalacartelist,
+			String role, int retailerid, int type, HttpServletRequest httprequest);
+	
+	ResponseEntity<?>addAlacarteForSmartcard(String smartcard, String role, String username, int type,
+			boolean iscollected, int retailerid, List<ChannelDTO> selectedalacartelist,
+			HttpServletRequest httprequest);
+	
+	ResponseEntity<?>removeProductDetails(String smartcard,String role);
+	
+	ResponseEntity<?>removeProductConfirmation(String smartcard, String role, int type,
+			List<PackageInformation> selectedproductlist, HttpServletRequest httprequest);
+	
+	ResponseEntity<?>removeProductForSmartcard(String smartcard, String role, String username, int type,
+			int retailerid, boolean iscollected, List<PackageInformation> removeproductlist,
+			HttpServletRequest httprequest);
 	
 	
 }

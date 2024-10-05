@@ -107,7 +107,7 @@ public class PackageInformation {
 		}
 		
 		
-		public PackageInformation(String productname,int id,int casproductid,double customeramount, double lcoamount,double msoamount,int referenceid, int producttype,  String producttypename
+		public PackageInformation(String productname,int id,int casproductid,double customeramount, double lcoamount,double msoamount,int referenceid, int producttype,  String producttypename,int days
 				 ) {
 			super();
 			this.id = id;
@@ -119,6 +119,7 @@ public class PackageInformation {
 			this.customeramount = customeramount;
 			this.lcoamount = lcoamount;
 			this.producttypename=producttypename;
+			this.days=days;
 		}
 				
 		public PackageInformation(double sublcorate,int id,int producttype,String productname,int casproductid,double msoamount,double customeramount,double tax,int referenceid) {

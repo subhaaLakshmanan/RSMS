@@ -38,5 +38,6 @@ public class SubscriptionActivation {
 	@NotNull(message = "type is required")
 	private Integer type;//get subscriber information type
 	private Integer retailerid = 0;
+	private Boolean iscollected;
 	
 }

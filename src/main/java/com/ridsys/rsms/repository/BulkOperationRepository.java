@@ -33,4 +33,6 @@ public interface BulkOperationRepository extends JpaRepository<BulkOperation, Lo
 	@Query(nativeQuery = true)
 	List<BulkOperationDTO> getAllPackageBulkListBySearchnamedAndStatus(String searchname, int status);
 
+	@Query(value="select max(id) as id from bulk_operation",nativeQuery = true)
+	Long getMaxBulkId();
 }

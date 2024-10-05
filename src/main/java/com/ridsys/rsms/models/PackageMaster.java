@@ -42,7 +42,7 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "PackageMaster.getallChannellist", query = "SELECT COALESCE(CASE WHEN RIGHT(all_channel_lists, 1) = ',' THEN SUBSTRING(all_channel_lists, 1, LENGTH(all_channel_lists) - 1) ELSE all_channel_lists END,  '0') AS channellist FROM (SELECT GROUP_CONCAT(COALESCE(CASE WHEN RIGHT(channel_list, 1) = ',' THEN SUBSTRING(channel_list, 1, LENGTH(channel_list) - 1) ELSE channel_list END)  SEPARATOR ',') AS all_channel_lists FROM (SELECT COALESCE(CASE WHEN RIGHT(pk.channel_list, 1) = ',' THEN SUBSTRING(pk.channel_list, 1, LENGTH(pk.channel_list) - 1) ELSE  pk.channel_list END) AS channel_list FROM packages pk JOIN package_master pm ON pm.reference_id = pk.order_id JOIN smartcard_package sp ON sp.package_id = pm.id WHERE sp.smartcard = :smartcard AND pm.type = 1 UNION ALL SELECT COALESCE(CASE WHEN RIGHT(ak.addon_channel_list, 1) = ',' THEN SUBSTRING(ak.addon_channel_list, 1, LENGTH(ak.addon_channel_list) - 1) ELSE ak.addon_channel_list END) AS channel_list FROM  addonpackage ak JOIN package_master pm ON pm.reference_id = ak.order_id JOIN addonpackage_mst am ON am.package_id = ak.id WHERE am.smartcard = :smartcard AND am.expiry_date > NOW() AND am.is_active = TRUE AND pm.type = 2 UNION ALL    SELECT  COALESCE( CASE  WHEN RIGHT(GROUP_CONCAT(c.channel_id), 1) = ',' THEN  SUBSTRING(GROUP_CONCAT(c.channel_id), 1, LENGTH(GROUP_CONCAT(c.channel_id)) - 1) ELSE                    GROUP_CONCAT(c.channel_id) END) AS channel_list FROM  alacarte a  JOIN  channel c ON c.channel_id = a.channel_id  WHERE a.smartcard = :smartcard AND a.expiry_date > NOW()) AS combined_channel_lists) AS final_combined_list;", resultSetMapping = "Mapping.getallchannel")
+@NamedNativeQuery(name = "PackageMaster.getallChannellist", query = "SELECT COALESCE(CASE WHEN RIGHT(all_channel_lists, 1) = ',' THEN SUBSTRING(all_channel_lists, 1, LENGTH(all_channel_lists) - 1) ELSE all_channel_lists END,  '0') AS channellist FROM (SELECT GROUP_CONCAT(COALESCE(CASE WHEN RIGHT(channel_list, 1) = ',' THEN SUBSTRING(channel_list, 1, LENGTH(channel_list) - 1) ELSE channel_list END)  SEPARATOR ',') AS all_channel_lists FROM (SELECT COALESCE(CASE WHEN RIGHT(pk.channel_list, 1) = ',' THEN SUBSTRING(pk.channel_list, 1, LENGTH(pk.channel_list) - 1) ELSE  pk.channel_list END) AS channel_list FROM packages pk JOIN package_master pm ON pm.reference_id = pk.order_id JOIN smartcard_package sp ON sp.package_id = pm.id WHERE sp.smartcard = :smartcard AND pm.type = 1 UNION ALL SELECT COALESCE(CASE WHEN RIGHT(ak.addon_channel_list, 1) = ',' THEN SUBSTRING(ak.addon_channel_list, 1, LENGTH(ak.addon_channel_list) - 1) ELSE ak.addon_channel_list END) AS channel_list FROM  addonpackage ak JOIN package_master pm ON pm.reference_id = ak.order_id JOIN addonpackage_mst am ON am.package_id = ak.id WHERE am.smartcard = :smartcard AND am.expiry_date > NOW() AND am.is_active = TRUE AND pm.type = 2 UNION ALL    SELECT  COALESCE( CASE  WHEN RIGHT(GROUP_CONCAT(c.channel_id), 1) = ',' THEN  SUBSTRING(GROUP_CONCAT(c.channel_id), 1, LENGTH(GROUP_CONCAT(c.channel_id)) - 1) ELSE                    GROUP_CONCAT(c.channel_id) END) AS channel_list FROM  alacarte a  JOIN  channel c ON c.channel_id = a.channel_id  WHERE a.smartcard = :smartcard AND a.expiry_date > NOW()) AS combined_channel_lists) AS final_combined_list", resultSetMapping = "Mapping.getallchannel")
 @SqlResultSetMapping(name = "Mapping.getallchannel", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
 
@@ -124,8 +124,8 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderLcoGroup", query = "select pm.id,pm.type as producttype,pm.product_name as productname,pm.cas_product_id as casproductid,0 as msoamount,(pm.rate/30) as rate,(pm.tax/30) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmount", query = "select id,type as producttype,product_name as productname,cas_product_id as casproductid,(mso_amount/30) as msoamount,(lco_commission/30) as lcocommission,(rate/30) as rate,(customer_amount/30) as customeramount,(tax/30) as tax,reference_id as referenceid,0 as ispercentage from package_master  where id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderLcoGroup", query = "select pm.id,pm.product_name as productname,pm.cas_product_id as casproductid,0 as msoamount,pm.type as producttype,(pm.rate/30) as rate,(pm.tax/30) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmount", query = "select id,product_name as productname,cas_product_id as casproductid,(mso_amount/30) as msoamount,type as producttype,(rate/30) as rate,(tax/30) as tax,(customer_amount/30) as customeramount,(lco_commission/30) as lcocommission,0 as ispercentage,reference_id as referenceid from package_master  where id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
 @SqlResultSetMapping(name = "Mapping.getPerDayAmountdetails", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -133,7 +133,8 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "msoamount", type = Integer.class),
 				@ColumnResult(name = "producttype", type = Integer.class),
-				@ColumnResult(name = "rate", type = Double.class), @ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "rate", type = Double.class),
+				@ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "customeramount", type = Double.class),
 				@ColumnResult(name = "lcocommission", type = double.class),
 				@ColumnResult(name = "ispercentage", type = Boolean.class),
@@ -186,10 +187,11 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "useragent", type = Integer.class),
 				@ColumnResult(name = "retailerid", type = Integer.class),
 				@ColumnResult(name = "producttypename", type = String.class) }) })
-@NamedNativeQuery(name = "PackageMaster.CancelCalculationForAll", query = "SELECT product_name as productname, id, cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,ROUND((mso_amount / 30) * :days, 2) AS msoamount, reference_id as referenceid, type as producttype,CASE WHEN type = 1 THEN 'BASE' ELSE CASE WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END END AS producttypename FROM package_master WHERE find_in_set(id,:productlist) ORDER BY cas_product_id,type", resultSetMapping = "Mapping.GetcancelCalculation")
-@NamedNativeQuery(name = "PackageMaster.CancelCalculationFcas", query = "SELECT product_name as productname, id, cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,IF(fcas_mso_amount = 0, ROUND((mso_amount / 30) * :days, 2),ROUND((fcas_mso_amount / 30) *:days, 2)) AS msoamount, reference_id as referenceid, type as producttype, CASE WHEN type = 1 THEN 'BASE' ELSE CASE WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END END AS producttypename FROM package_master WHERE find_in_set(id,:productlist) ORDER BY cas_product_id, type", resultSetMapping = "Mapping.GetcancelCalculation")
-@NamedNativeQuery(name = "PackageMaster.RemoveProdictList", query = "SELECT pm.product_name as productname,pm.id,pm.cas_product_id as casproductid,ROUND((rl.customer_amount / days) * :days , 2) AS customeramount, rl.lco_amount as lcoamount,ROUND((rl.lco_amount / days) * :days , 2) AS msoamount,pm.reference_id as referenceid,pm.type as producttype, CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename FROM recharge_log rl JOIN package_master pm ON pm.id = rl.package_id WHERE pm.type IN (2, 3) AND rl.id IN ( SELECT MAX(id) FROM recharge_log WHERE transaction_type = 2 AND reference_id = :smartcard AND find_in_set (package_id,:productlist) GROUP BY package_id) ORDER BY pm.type", resultSetMapping = "Mapping.GetcancelCalculation")
-@NamedNativeQuery(name = "PackageMaster.getCurrentPackages", query = "SELECT product_name as productname, id,cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,mso_amount as msoamount,reference_id as referenceid, type as producttype,CASE WHEN type = 1 THEN 'BASE'   WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename FROM package_master WHERE find_in_set(id, :productlist)  ORDER BY cas_product_id,type", resultSetMapping = "Mapping.GetcancelCalculation")
+
+@NamedNativeQuery(name = "PackageMaster.CancelCalculationForAll", query = "SELECT product_name as productname, id, cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,ROUND((mso_amount / 30) * :days, 2) AS msoamount, reference_id as referenceid, type as producttype,CASE WHEN type = 1 THEN 'BASE' ELSE CASE WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END END AS producttypename,0 as days FROM package_master WHERE find_in_set(id,:productlist) ORDER BY cas_product_id,type", resultSetMapping = "Mapping.GetcancelCalculation")
+@NamedNativeQuery(name = "PackageMaster.CancelCalculationFcas", query = "SELECT product_name as productname, id, cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,IF(fcas_mso_amount = 0, ROUND((mso_amount / 30) * :days, 2),ROUND((fcas_mso_amount / 30) *:days, 2)) AS msoamount, reference_id as referenceid, type as producttype, CASE WHEN type = 1 THEN 'BASE' ELSE CASE WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END END AS producttypename,0 as days FROM package_master WHERE find_in_set(id,:productlist) ORDER BY cas_product_id, type", resultSetMapping = "Mapping.GetcancelCalculation")
+@NamedNativeQuery(name = "PackageMaster.RemoveProdIdList", query = "SELECT pm.product_name as productname,pm.id,pm.cas_product_id as casproductid,ROUND((rl.customer_amount / days) * :days , 2) AS customeramount, rl.lco_amount as lcoamount,ROUND((rl.lco_amount / days) * :days , 2) AS msoamount,pm.reference_id as referenceid,pm.type as producttype, CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename,:days FROM recharge_log rl JOIN package_master pm ON pm.id = rl.package_id WHERE pm.type IN (2, 3) AND rl.id IN ( SELECT MAX(id) FROM recharge_log WHERE transaction_type = 2 AND reference_id = :smartcard AND find_in_set (package_id,:productlist) GROUP BY package_id) ORDER BY pm.type", resultSetMapping = "Mapping.GetcancelCalculation")
+@NamedNativeQuery(name = "PackageMaster.getCurrentPackages", query = "SELECT product_name as productname, id,cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,mso_amount as msoamount,reference_id as referenceid, type as producttype,CASE WHEN type = 1 THEN 'BASE'   WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename,0 as days FROM package_master WHERE find_in_set(id, :productlist)  ORDER BY cas_product_id,type", resultSetMapping = "Mapping.GetcancelCalculation")
 @SqlResultSetMapping(name = "Mapping.GetcancelCalculation", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
 				@ColumnResult(name = "productname", type = String.class),
@@ -200,10 +202,11 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "msoamount", type = Double.class),
 				@ColumnResult(name = "referenceid", type = Integer.class),
 				@ColumnResult(name = "producttype", type = Integer.class),
-				@ColumnResult(name = "producttypename", type = String.class)
+				@ColumnResult(name = "producttypename", type = String.class),
+				@ColumnResult(name = "days", type = Integer.class)
 
 		}) })
-@NamedNativeQuery(name = "PackageMaster.getallAddonPackageUI", query = "SELECT pm.id,pm.product_name as productname,ROUND(pm.rate, 2) AS rate,pm.mso_amount as msoamount,  pm.cas_product_id as casproductid,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(((pm.rate + pm.tax) - pm.lco_commission), 2) AS lcoamount,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,(LENGTH(ap.addon_channel_list) - LENGTH(REPLACE(ap.addon_channel_list, ',', '')) + 1) - 1 AS channellist,bm.broadcaster_name as broadcastername,pm.type,pm.reference_id as referenceid FROM package_master pm JOIN  addonpackage ap ON pm.reference_id = ap.order_id JOIN broadcaster_master bm ON ap.broadcaster_id = bm.id WHERE  pm.type = 2 AND pm.cas_type = :castype AND pm.is_active = TRUE AND pm.is_delete = 0  AND pm.id NOT IN (SELECT package_id FROM addonpackage_mst WHERE smartcard = :smartcard AND expiry_date > NOW() )  AND ap.id NOT IN (SELECT cp.reference_id FROM packages AS p JOIN package_master AS pm ON pm.reference_id = p.order_id JOIN combo_packages AS cp ON cp.package_id = p.package_id WHERE pm.reference_id = ap.order_id  AND pm.id = :baseid AND cp.package_type = :packagetype  AND cp.product_type = :producttype ) AND ap.id IN (:productlist)  ORDER BY  pm.product_name", resultSetMapping = "Mapping.getAddonlist")
+@NamedNativeQuery(name = "PackageMaster.getallAddonPackageUI", query = "SELECT pm.id,pm.product_name as productname,ROUND(pm.rate, 2) AS rate,pm.mso_amount as msoamount,  pm.cas_product_id as casproductid,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(((pm.rate + pm.tax) - pm.lco_commission), 2) AS lcoamount,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,(LENGTH(ap.addon_channel_list) - LENGTH(REPLACE(ap.addon_channel_list, ',', '')) + 1) - 1 AS channellist,bm.broadcaster_name as broadcastername,pm.type,pm.reference_id as referenceid FROM package_master pm JOIN  addonpackage ap ON pm.reference_id = ap.order_id JOIN broadcaster_master bm ON ap.broadcaster_id = bm.id WHERE  pm.type = 2 AND pm.cas_type = :castype AND pm.is_active = TRUE AND pm.is_delete = 0  AND pm.id NOT IN (SELECT package_id FROM addonpackage_mst WHERE smartcard = :smartcard AND expiry_date > NOW() )  AND ap.id NOT IN (SELECT cp.reference_id FROM packages AS p JOIN package_master AS pm ON pm.reference_id = p.order_id JOIN combo_packages AS cp ON cp.package_id = p.package_id WHERE pm.reference_id = ap.order_id  AND pm.id = :baseid AND cp.package_type = :packagetype  AND cp.product_type = :producttype ) AND  find_in_set(ap.id,:productlist)  ORDER BY  pm.product_name", resultSetMapping = "Mapping.getAddonlist")
 @SqlResultSetMapping(name = "Mapping.getAddonlist", classes = {
 		@ConstructorResult(targetClass = PackageMaster.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -234,6 +237,19 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "customeramount", type = Double.class),
 				@ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "referenceid", type = Integer.class), }) })
+
+@NamedNativeQuery(name = "PackageMaster.getAddondetailsBySmartcard", query = "select pm.product_name as productname,pm.reference_id as referenceid,pm.cas_product_id as casproductid,am.smartcard as smartcard,am.expiry_date as expirydate,pm.id  as packageid from addonpackage_mst as am join package_master pm on am.package_id=pm.id where smartcard=:smartcard and am.expiry_date>now() order by pm.product_name", resultSetMapping = "Mapping.GetAddonDetails")
+@NamedNativeQuery(name = "PackageMaster.getAlacartedetailsBySmartcard", query = "select c.channel_name as productname,al.channel_id as referenceid,pm.cas_product_id as casproductid,al.smartcard,al.expiry_date as expirydate,pm.id as packageid from alacarte  as al join package_master pm on pm.reference_id=al.channel_id join channel as c on al.channel_id=c.channel_id where al.expiry_date>now()  and pm.type=3 and al.smartcard=:smartcard and pm.cas_type=al.castype and c.isactive=1 and pm.is_delete=0", resultSetMapping = "Mapping.GetAddonDetails")
+@SqlResultSetMapping(name = "Mapping.GetAddonDetails", classes = {
+		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "referenceid", type = Integer.class),
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class)
+
+		}) })
 
 @Entity
 @Data
@@ -370,4 +386,6 @@ public class PackageMaster {
 		this.broadcastername = broadcastername;
 	}
 
+	
+	
 }

@@ -110,5 +110,8 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	
 	@Query(value="select coalesce(group_concat(id),'0') as id from addonpackage",nativeQuery = true)
 	String getAddonPackageIds();
+	
+	@Query(value="select coalesce(group_concat(id),'0') as id from addonpackage where operator_list not like :operatorid",nativeQuery = true)
+	String getAddonPackageIdOpertorid(String operatorid);
 
 }

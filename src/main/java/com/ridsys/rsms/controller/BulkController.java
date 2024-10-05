@@ -63,7 +63,7 @@ public class BulkController {
 		}
 
 	}
-
+//get base list for firsttime activation type will be 1
 	@GetMapping("/getPackageListForFirstTimeActivation")
 	public ResponseEntity<?> getpackagelistforfirsttimeActivatin(
 			@RequestParam @NotEmpty(message = "role is must") String role,
@@ -138,6 +138,27 @@ public class BulkController {
 		}
 
 	}
+	// getting expiry smartcard list
+	@GetMapping("getExpirypackageDetailsByPackageidFromdateTodateAndOperatorId")
+	public ResponseEntity<?> getexpirysubscriberdetailsbyDatePackAndOpid(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotEmpty(message = "from date is must") String fromdate,
+			@RequestParam @NotNull(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "package id is must") Integer packageid,
+			@RequestParam @NotNull(message = "operator id is must") Integer operatorid
+			) {
+
+		if (role == null || role.isEmpty() || username.isEmpty() || username == null || fromdate == null || todate == null
+				|| packageid == null || operatorid==null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+		} else {
+			return bulkService.getExpirySubscriberDetailsByDatePackAndOperatorId(fromdate,todate, packageid, operatorid);
+		}
+
+	}
+	
+	
+	
 	// this api is same for getting pending list also but status always will be 0
 
 	@GetMapping("/getAllBulkPackageListByOperatoridAndStatus")
@@ -169,6 +190,7 @@ public class BulkController {
 			return bulkService.getAllBulkPackageListByFromdateTodateAndStatus(fromdate, todate, status);
 		}
 	}
+	
 
 	// this api is same for getting pending list also but status always will be 0
 	@GetMapping("/getAllBulkPackageListBySearchnameAndStatus")

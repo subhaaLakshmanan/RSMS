@@ -1893,6 +1893,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
+//getting base package details
 	public ResponseEntity<?> getAllBaselistbyOperatorIdCastypeAndType(int operatorid, int castype, int type) {
 		Map<String, Integer> responseMap = new HashMap<>();
 		try {
@@ -2908,17 +2909,418 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
-	public ResponseEntity<?>getAddonDetails(String smartcard)
-	{
-		try
-		{
-			
-			
-		}
-		catch(Exception e)
-		{
+	public ResponseEntity<?> getAddonPackageDetails(String smartcard, String role) {
+		try {
+			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
+			if (sa != null) {
+
+				int opid = role.equals("ROLE_ADMIN") ? 0 : c.getoperatorid(smartcard);
+
+				System.out.println("opid:" + c.getoperatorid(smartcard));
+				String productid = c.getAvailableProductByTypeOperatorid(pt.addontype, opid);// for
+																								// web
+																								// portal
+																								// operator
+																								// id
+				System.out.println("productid" + productid); // will be zero
+				List<PackageMaster> addonpackagelist = packagemasterRepository.getallAddonPackageUI(sa.getCastype(),
+						smartcard, c.getSmartcardPackage(smartcard).getPackageid(), productid, pt.basepackagetype,
+						pt.addonprodutype);
+
+				if (addonpackagelist.size() > 0) {
+					return ResponseEntity.ok(addonpackagelist);
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content."));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Smartcard Not Found."));
+			}
+
+		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
-		return null;
+
+	}
+
+	public ResponseEntity<?> baseChangeConfirmation(String smartcard, String role, int type, int plantype, String plan,
+			int packageid, int retailerid, HttpServletRequest httprequest) {
+		SubscriberInfo subinfo = new SubscriberInfo();
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			String remarks = role + ":::" + httprequest.getRemoteAddr();
+			smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, userAgent);
+			List<Integer> list = new ArrayList<>();
+			System.out.println("plantype:***" + plantype + "plan:" + plan);
+			AmountCalculationByPlan ac = c.getAmountCalculationByPlan(plantype, String.valueOf(packageid), plan, type,
+					"", smartcard);
+			if (c.is_not_expired(smart_info.getNewExpiryDate())) {
+
+				subinfo = pm.firsttimeactivation(smartcard, packageid, ac.getAmount(), userAgent, retailerid, type,
+						ac.getViewabledays(), ac.getDayperview(), httprequest.getRemoteAddr(), remarks, list);
+
+				boolean isEmi = c.checkEmiStatus(smartcard);
+
+				if (isEmi) {
+					double emi_amt = 0;
+					String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays());
+					emi_amt = Double.valueOf(EMIAmt);
+					double emi_amount = subinfo.getMsoAmount() + emi_amt;
+					subinfo.setMsoAmount(emi_amount);
+				}
+				subinfo.setIsvisible(is.true_isactive);
+			} else {
+
+				System.out.println("testingbasechange***" + ac.getAmount());
+				type = pt.managechangebasetypeexpiry;// to expiry set type to 9 for getting subscriber info
+
+				subinfo = pm.firsttimeactivation(smartcard, packageid, ac.getAmount(), userAgent, retailerid, type,
+						ac.getViewabledays(), ac.getDayperview(), httprequest.getRemoteAddr(), remarks, list);
+				boolean isEmi = c.checkEmiStatus(smartcard);
+
+				if (isEmi) {
+					double emi_amt = 0;
+					String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays());
+					emi_amt = Double.valueOf(EMIAmt);
+					double emi_amount = subinfo.getMsoAmount() + emi_amt;
+					subinfo.setMsoAmount(emi_amount);
+				}
+
+				subinfo.setIsvisible(is.true_isactive);
+
+			}
+
+			return ResponseEntity.ok(subinfo);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> baseChangeofSmartcardPackage(int packageid, int plantype, String plan, String smartcard,
+			String role, String username, int billtype, double paidamount, double dueamount, int type, int retailerid,
+			boolean iscollected, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			String remarks = role + ":::" + httprequest.getRemoteAddr();
+
+			AmountCalculationByPlan ac = c.getAmountCalculationByPlan(plantype, String.valueOf(packageid), plan, type,
+					"", smartcard);
+			SmartcardAllocation object = c.getSmartcardAllocationBySmartcard(smartcard);
+			smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, userAgent);
+			if (c.is_not_expired(Dateformat.ymdhmss(smart_info.getNewExpiryDate()))) { // change base for active card
+
+				result = casapi.changeBaseNotExpiry(smartcard, packageid, userAgent, remarks, retailerid,
+						ac.getAmount(), is.initial_double_value, billtype, httprequest, type);
+
+			} else {
+				type = pt.managechangebasetypeexpiry;// to expiry set type to 9 for getting subscriber info
+
+				List<PackageMasterDTO> sl = c.getAllActivePackageInfoBySmartcardCastype(smartcard, object.getCastype());
+
+				for (PackageMasterDTO sr : sl) {
+					String curdate = Dateformat.getcurrentdates();
+
+					if (sr.getType() == pt.addontype) {
+						casapi.addonlog(smartcard, curdate, sr.getPackageid(), sr.getCastype());
+
+					} else if (sr.getType() == pt.channeltype) {
+						casapi.alacartelog(smartcard, curdate, sr.getPackageid(), sr.getCastype());
+
+					}
+
+				}
+				result = casapi.changeBaseExpiry(smartcard, packageid, userAgent, remarks, retailerid, type,
+						httprequest, ac.getAmount(), paidamount, dueamount, billtype, plantype, plan);
+			}
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> addAddonConfirmation(String smartcard, List<PackageMaster> selectedaddonlist,
+			String role, int retailerid, int type, HttpServletRequest httprequest) {
+		try {
+			List<Integer> prdlist = new ArrayList<>();
+			int userAgent = c.getUseragentByRole(role);
+			String newproductList = "";
+//		String remarks=role+":::"+httprequest.getRemoteAddr();
+			SubscriberInfo subinfo = new SubscriberInfo();
+			if (selectedaddonlist.size() > 0) {
+				for (PackageMaster pm : selectedaddonlist) {
+					newproductList += String.valueOf(pm.getId()) + ",";
+					prdlist.add(pm.getId());
+
+				}
+				int days = c.getRemainingCardDays(smartcard);
+				double amount = packagemasterRepository.findSumCustomerAmount(newproductList) * days;
+
+				newproductList = newproductList.endsWith(",") ? newproductList.substring(0, newproductList.length() - 1)
+						: newproductList;
+				if (c.checkSmartcardExpiryStatus(smartcard)) {
+
+					subinfo = pm.Product_Add_Active_status(smartcard, prdlist, amount, userAgent, retailerid, type,
+							httprequest.getRemoteAddr());
+
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Please recharge Base package..."));
+					// only active card only update addon package not for expiry addon
+				}
+				System.out.println("amount:" + subinfo.getMsoAmount() + "opid:" + subinfo.getOpId());
+				boolean result = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
+				if (result) {
+					subinfo.setIsvisible(true);
+					return ResponseEntity.ok(subinfo);
+				} else {
+					subinfo.setIsvisible(false);
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Operator Have Insufficient balance Please recharge..."));
+
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Atleast select one product"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> addAdonForSmartcard(String smartcard, String role, String username, int type,
+			boolean iscollected, int retailerid, List<PackageMaster> selectedaddonlist,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			if (!selectedaddonlist.isEmpty()) {
+				String remarks = role + ":::" + httprequest.getRemoteAddr() + ":::" + username;
+				List<Integer> addonlist = new ArrayList<>();
+				String newproductList = "";
+				for (PackageMaster p : selectedaddonlist) {
+					newproductList += String.valueOf(p.getId()) + ",";
+
+					addonlist.add(p.getId());
+				}
+
+				int days = c.getRemainingCardDays(smartcard);
+
+				double amount = c.getPerdayCustomerAmount(newproductList) * days;
+
+				result = casapi.product_add_activestatus(smartcard, addonlist, amount, userAgent, remarks, retailerid,
+						iscollected, httprequest, type);
+				System.out.println("result" + result);
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Atleast select one product"));
+			}
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> getAlacarteDetails(String smartcard, String role) {
+
+		try {
+			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
+			if (sa != null) {
+
+				int opid = c.getoperatorid(smartcard);
+
+				List<ChannelDTO> alacartelist = c.getNotInChannelListBySubscriber(opid, sa.getCastype(), smartcard);
+
+				if (alacartelist.size() > 0) {
+					return ResponseEntity.ok(alacartelist);
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content."));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Smartcard Not Found."));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> addAlacarteConfirmation(String smartcard, List<ChannelDTO> selectedalacartelist,
+			String role, int retailerid, int type, HttpServletRequest httprequest) {
+		try {
+			List<Integer> prdlist = new ArrayList<>();
+			int userAgent = c.getUseragentByRole(role);
+			String newproductList = "";
+			SubscriberInfo subinfo = new SubscriberInfo();
+			if (selectedalacartelist.size() > 0) {
+				for (ChannelDTO pm : selectedalacartelist) {
+					newproductList += String.valueOf(pm.getPid()) + ",";
+					prdlist.add(pm.getPid());
+
+				}
+				int days = c.getRemainingCardDays(smartcard);
+				double amount = packagemasterRepository.findSumCustomerAmount(newproductList) * days;
+
+				newproductList = newproductList.endsWith(",") ? newproductList.substring(0, newproductList.length() - 1)
+						: newproductList;
+				if (c.checkSmartcardExpiryStatus(smartcard)) {
+
+					subinfo = pm.Product_Add_Active_status(smartcard, prdlist, amount, userAgent, retailerid, type,
+							httprequest.getRemoteAddr());
+
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Please recharge Base package..."));
+					// only active card only update addon package not for expiry addon
+				}
+				System.out.println("amount:" + subinfo.getMsoAmount() + "opid:" + subinfo.getOpId());
+				boolean result = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
+				if (result) {
+					subinfo.setIsvisible(true);
+					return ResponseEntity.ok(subinfo);
+				} else {
+					subinfo.setIsvisible(false);
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Operator Have Insufficient balance Please recharge..."));
+
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Atleast select one product"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> addAlacarteForSmartcard(String smartcard, String role, String username, int type,
+			boolean iscollected, int retailerid, List<ChannelDTO> selectedalacartelist,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			if (!selectedalacartelist.isEmpty()) {
+				String remarks = role + ":::" + httprequest.getRemoteAddr() + ":::" + username;
+				List<Integer> alacartelist = new ArrayList<>();
+				String newproductList = "";
+				for (ChannelDTO p : selectedalacartelist) {
+					newproductList += String.valueOf(p.getPid()) + ",";
+
+					alacartelist.add(p.getPid());
+				}
+
+				int days = c.getRemainingCardDays(smartcard);
+
+				double amount = c.getPerdayCustomerAmount(newproductList) * days;
+
+				result = casapi.product_add_activestatus(smartcard, alacartelist, amount, userAgent, remarks,
+						retailerid, iscollected, httprequest, type);
+				System.out.println("result" + result);
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Atleast select one product"));
+			}
+			if (result.contains("Success")) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> removeProductDetails(String smartcard, String role) {
+		List<PackageInformation> list = new ArrayList<>();
+		try {
+			int userAgent = c.getUseragentByRole(role);
+			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
+			int opid = c.getSubscriberMstDetailsbySubId(sa.getSubid()).getOperatorid();
+			list = c.getRemoveProductDetails(smartcard, userAgent, opid, sa.getCastype());
+			if (!list.isEmpty()) {
+				return ResponseEntity.ok(list);
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No Content"));
+
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> removeProductConfirmation(String smartcard, String role, int type,
+			List<PackageInformation> selectedproductlist, HttpServletRequest httprequest) {
+		try {
+			List<Integer> prdlist = new ArrayList<>();
+			int userAgent = c.getUseragentByRole(role);
+			if (!selectedproductlist.isEmpty()) {
+				for (PackageInformation p : selectedproductlist) {
+
+					prdlist.add(p.getId());
+				}
+
+				SubscriberInfo subinfo = pm.Product_Remove(smartcard, prdlist, userAgent, type,
+						httprequest.getRemoteAddr());
+				subinfo.setIsvisible(is.true_isactive);
+				return ResponseEntity.ok(subinfo);
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Atleast select one product"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> removeProductForSmartcard(String smartcard, String role, String username, int type,
+			int retailerid, boolean iscollected, List<PackageInformation> removeproductlist,
+			HttpServletRequest httprequest) {
+		String result = "";
+		try {
+			String remarks = role + ":::" + httprequest.getRemoteAddr() + ":::" + username;
+			int userAgent = c.getUseragentByRole(role);
+			List<Integer> removelist = new ArrayList<>();
+			if (!removeproductlist.isEmpty()) {
+
+				for (PackageInformation p : removeproductlist) {
+					removelist.add(p.getId());
+
+				}
+				result = casapi.productremove(smartcard, removelist, userAgent, remarks, retailerid, iscollected,
+						httprequest, type);
+				if (result.contains("Success")) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				}
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Atleast select one product"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
 	}
 }
