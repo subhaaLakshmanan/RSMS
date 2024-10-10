@@ -2822,14 +2822,14 @@ public class GenerateStream {
 			int begin_time = (int) (d1.getTime() / 1000);
 
 			Date d2 = df1.parse(sub_info.getExpiryDate());
-//	            System.out.println("EXPIRYDATE " + d2);
+	            System.out.println("EXPIRYDATE " + d2);
 			int end_time = (int) (d2.getTime() / 1000);
 
 			Date d3 = df1.parse(sub_info.getLastUpdatedDate());
-//	            System.out.println("Last UPdated date " + d3);
+	            System.out.println("Last UPdated date " + d3);
 			int last_update_time = (int) (d3.getTime() / 1000);
 
-//	            System.out.println("END TIME:" + end_time);
+	            System.out.println("END TIME:" + end_time);
 			BitOutputStream os;
 			double total_recharge = sub_info.getTotalAmountRecharge();
 

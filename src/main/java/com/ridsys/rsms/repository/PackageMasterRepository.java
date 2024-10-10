@@ -267,7 +267,7 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(nativeQuery = true)
 	List<PackageInformation> findWhenSublcoRateExists(String channelList, int retailerid, int days);
 	
-	@Query(value="select coalesce(group_concat(productname),'0') as productname from package_master where find_in_set(id,:list)",nativeQuery = true)
+	@Query(value="select coalesce(group_concat(product_name),'0') as productname from package_master where find_in_set(id,:list)",nativeQuery = true)
 	String packagenameList(String list);
 	
 	@Query(value="select cas_product_id as casproductid from package_master where find_in_set(id,:packageid) and cas_type=:castype and is_delete=0",nativeQuery = true)
@@ -278,4 +278,23 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	
 	@Query(nativeQuery = true)
 	List<PackageMasterDTO>getAlacartedetailsBySmartcard(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<PackageMasterDTO>getAddonlistByCastype(int castype);
+	
+	@Query(value="SELECT coalesce(GROUP_CONCAT(pm.id),'0') AS id FROM package_master pm JOIN addonpackage ap ON pm.reference_id = ap.order_id JOIN broadcaster_master bm ON ap.broadcaster_id = bm.id WHERE pm.type = 2 AND pm.cas_type = :castype AND pm.is_active = TRUE AND pm.is_delete = 0 AND pm.id NOT IN (SELECT package_id FROM addonpackage_mst WHERE smartcard = :smartcard AND expiry_date > NOW()) AND ap.id NOT IN (SELECT cp.reference_id  FROM packages p JOIN package_master pm ON p.order_id = pm.reference_id JOIN combo_packages cp ON cp.package_id = p.package_id WHERE find_in_set(pm.id,:existinglist)  AND cp.package_type = 1 AND cp.product_type = 1) AND find_in_set(pm.id,:addonlist) ORDER BY pm.product_name",nativeQuery = true)
+	String getAllAddonPackageBulk(String smartcard,String existinglist,String addonlist,int castype);
+	
+	@Query(nativeQuery = true)
+	List<PackageMasterDTO>getAlacartelistByCastype(int castype);
+	
+	@Query(value="select reference_id from package_master where find_in_set(id,:packageid)",nativeQuery = true)
+	List<String>getReferenceIdByPackageid(String packageid);
+	
+	@Query(value="SELECT COUNT(DISTINCT p.order_id) AS count FROM package_master AS pm JOIN packages AS p ON p.order_id = pm.reference_id WHERE pm.is_active = 1 AND pm.is_delete = 0 AND pm.type = 1",nativeQuery = true)
+	Integer getAllBaseCount();
+	
+	@Query(value="select count(distinct(a.order_id)) as count from addonpackage as a join package_master pm on pm.reference_id=a.order_id where pm.is_active=1 and is_delete=0 and pm.type=2",nativeQuery = true)
+	Integer getAllAddonCount();
+	
 }

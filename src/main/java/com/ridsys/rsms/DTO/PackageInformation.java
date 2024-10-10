@@ -110,6 +110,7 @@ public class PackageInformation {
 		public PackageInformation(String productname,int id,int casproductid,double customeramount, double lcoamount,double msoamount,int referenceid, int producttype,  String producttypename,int days
 				 ) {
 			super();
+			System.out.println("priductname:"+productname);
 			this.id = id;
 			this.producttype = producttype;
 			this.casproductid = casproductid;

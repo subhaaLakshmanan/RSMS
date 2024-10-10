@@ -129,6 +129,8 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "SmartcardPackage.getSmartcardListDeactive", query = "SELECT sp.smartcard AS smartcard,op.operator_id as operatorid  FROM smartcard_package AS sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard join operator op on sp.operator_id=op.operator_id  WHERE sp.expiry_date < NOW()", resultSetMapping = "Mapping.getSmartcardList")
 @NamedNativeQuery(name = "SmartcardPackage.getSmartcardListByOperatorIdActive", query = "select sp.smartcard as smartcard,:operatorid as operatorid from smartcard_package as sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard where sa.operator_id=:operatorid and  sp.smartcard=sa.smartcard and sp.expiry_date>now()", resultSetMapping = "Mapping.getSmartcardList")
 @NamedNativeQuery(name = "SmartcardPackage.getSmartcardListByOperatorIdDeactive", query = "select sp.smartcard as smartcard,:operatorid as operatorid from smartcard_package as sp JOIN smartcard_allocation AS sa ON sp.smartcard = sa.smartcard where sa.operator_id=:operatorid and  sp.smartcard=sa.smartcard and sp.expiry_date<now()", resultSetMapping = "Mapping.getSmartcardList")
+@NamedNativeQuery(name = "SmartcardPackage.getSubscribtionBy7DaysReception", query = "SELECT DATE_ADD(:date, INTERVAL :days DAY) AS smartcard,COUNT(sp.id) AS operatorid FROM smartcard_package sp JOIN smartcard_allocation sal ON sal.smartcard = sp.smartcard WHERE sp.expiry_date BETWEEN DATE_ADD(:date, INTERVAL :days DAY) AND DATE_ADD(:date, INTERVAL :enddays DAY) order by :date", resultSetMapping = "Mapping.getSmartcardList")
+@NamedNativeQuery(name = "SmartcardPackage.getSubscribtionBy7DaysAll", query = "SELECT DATE_ADD(:date, INTERVAL :days DAY) AS smartcard,COUNT(sp.id) AS operatorid FROM smartcard_package sp JOIN smartcard_allocation sal ON sal.smartcard = sp.smartcard WHERE sal.castype != 8 AND sp.expiry_date BETWEEN DATE_ADD(:date, INTERVAL :days DAY) AND DATE_ADD(:date, INTERVAL :enddays DAY) order by :date", resultSetMapping = "Mapping.getSmartcardList")
 @SqlResultSetMapping(name = "Mapping.getSmartcardList", classes = {
 		@ConstructorResult(targetClass = SmartcardPackage.class, columns = {
 				
@@ -154,7 +156,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name="address",type = String.class),
 				@ColumnResult(name="mobileno",type = String.class),
 				@ColumnResult(name="expirydate",type = String.class),
-				@ColumnResult(name="packageid",type=Integer.class),
+				@ColumnResult(name="packageid",type=String.class),
 											
 		})
 })

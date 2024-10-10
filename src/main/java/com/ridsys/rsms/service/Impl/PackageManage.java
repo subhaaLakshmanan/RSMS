@@ -1,5 +1,7 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,15 +12,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ridsys.rsms.DTO.PackageInformation;
+import com.ridsys.rsms.DTO.PaymentChannelDTO;
 import com.ridsys.rsms.DTO.RemainingCardBalanceCalculation;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.RCAS.CommonClass;
+import com.ridsys.rsms.RCAS.GenerateStream;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.AmountCalculationByPlan;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.Operator;
 import com.ridsys.rsms.models.PackageMaster;
+import com.ridsys.rsms.models.PaymentChannel;
 import com.ridsys.rsms.models.RechargeLog;
 import com.ridsys.rsms.models.RetailerRechargeLog;
 import com.ridsys.rsms.models.SmartcardAllocation;
@@ -32,6 +37,7 @@ import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.repository.PackagesRepository;
+import com.ridsys.rsms.repository.PaymentChannelRepository;
 import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.RetailerMasterRepository;
 import com.ridsys.rsms.repository.RetailerRechargeLogRepository;
@@ -41,8 +47,6 @@ import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.SubscriberRechargeLogRepository;
 import com.ridsys.rsms.service.ProductTypeService;
-
-
 
 @Service
 public class PackageManage {
@@ -81,13 +85,19 @@ public class PackageManage {
 	@Autowired
 	private SubscriberRechargeLogRepository subscriberrechargelogRepository;
 
+	@Autowired
+	private PaymentChannelRepository paymentchannelRepository;
+
+	@Autowired
+	private GenerateStream rc;
+
 	DecimalFormat df2 = new DecimalFormat("#.##");
 	DecimalFormat df3 = new DecimalFormat(".###");
-	private  final int USER_AGENT_TYPE_5 = 5;
-	private  final int USER_AGENT_TYPE_6 = 6;
-	private  final int USER_AGENT_TYPE_7 = 7;
-	private  final int LCO_COMMISSION_CREDIT = 5;
-	private  final int MSO_AMOUNT_CREDIT = 3;
+	private final int USER_AGENT_TYPE_5 = 5;
+	private final int USER_AGENT_TYPE_6 = 6;
+	private final int USER_AGENT_TYPE_7 = 7;
+	private final int LCO_COMMISSION_CREDIT = 5;
+	private final int MSO_AMOUNT_CREDIT = 3;
 
 	public com.ridsys.rsms.DTO.SubscriberInfo firsttimeactivation(String smartcard, int newPackageId, double amount,
 			int userAgent, int retailer_id, int type, int viewableDays, double newDayPerView, String ip, String remarks,
@@ -567,13 +577,19 @@ public class PackageManage {
 				} else if (userAgent == 5 || userAgent == 6 || userAgent == 7) {
 					lco = calculateMso(list, viewableDays, Object, smartcard);
 				}
-				int area_id = c.getSubscriberMstDetailsbySubId(Object.getSubid()).getAreaid();
-				int new_order_id = packagemasterRepository.findById(packageid).getReferenceid();
-				int new_pack_id = packagesRepository.findByOrderid(new_order_id).getPackageid();
-				double new_mrp = packagemasterRepository.findById(packageid).getLcocommission();
-				double new_discount = commonClass.getDiscountByOpAreaPack(Object.getOpid(), new_pack_id, area_id,
-						smartcard, new_mrp);
-				double days_discount = (new_discount / 30) * viewableDays;
+				System.out.println("list:***************" + list + "channelist:" + channellist + "packageid:"
+						+ smartRecharInfo.getNewBase());
+//				int packid = c.getBasedIdByChannellist(list,pt.basetype);
+//				int area_id = c.getSubscriberMstDetailsbySubId(Object.getSubid()).getAreaid();
+//				System.out.println("packageid***packagemanage*************" + packid);
+//				int new_order_id = packagemasterRepository.findById(packid).getReferenceid();
+//				int new_pack_id = packagesRepository.findByOrderid(new_order_id).getPackageid();
+//				double new_mrp = packagemasterRepository.findById(packid).getLcocommission();
+//				
+//				
+//				double new_discount = commonClass.getDiscountByOpAreaPack(Object.getOpid(), new_pack_id, area_id,
+//						smartcard, new_mrp);
+//				double days_discount = (new_discount / 30) * viewableDays;
 //				double subpayamount = amount - days_discount;
 
 				double msoamount = Getmsoamount(userAgent, list, viewableDays, Object);
@@ -583,7 +599,7 @@ public class PackageManage {
 				List<PackageInformation> sublco = new ArrayList<>();
 				if (userAgent == 4) {
 					sublco = c.getPerDayAmountBysublco(list, viewableDays, retailer_id, Object.getOpid(), packageid,
-							new_pack_id, Object.getLcogroupid());
+							smartRecharInfo.getNewBase(), Object.getLcogroupid());
 				}
 				double previousbalance = c.getcardbalance(smartcard, userAgent);
 				double Last_total_amount_recharge = previousbalance + amount;
@@ -619,7 +635,7 @@ public class PackageManage {
 				rddpv.setResumeby(0);
 				rddpv.setLastupdateddate(Dateformat.getcurrentdatetime());
 				rddpv.setProductListLog(new_addonlist);
-
+				rddpv.setExpirydate(smartRecharInfo.getNewExpiryDate());
 			}
 				break;
 			case 7:// remove product
@@ -660,15 +676,17 @@ public class PackageManage {
 				double withoutbaseamount = 0.0;
 				if (userAgent <= 4 || userAgent == 9) { // for userAgents 0, 1, 2, 3, 4
 					lco = calculateMso(removelist, remainingDays, Object, smartcard);
+					totalrefundtolco = Getmsoamount(userAgent, removelist, remainingDays, Object);
 				} else if (userAgent == 5 || userAgent == 6 || userAgent == 7) {
-					mso = calculateMso(old_channellist, remainingDays, Object, smartcard);
+					mso = calculateMso(removelist, remainingDays, Object, smartcard);
+					totalrefundtolco = Getlcoamount(userAgent, removelist, remainingDays, Object);
 				}
-				totalrefundtolco = Getmsoamount(userAgent, old_channellist, remainingDays, Object);
-
+//				totalrefundtolco = Getmsoamount(userAgent, removelist, remainingDays, Object);
+				System.out.println("totalrefundtolco:" + totalrefundtolco);
 				if (userAgent == 4) {
 					sublcoamount = commonClass.getSublcoRate(Object.getOpid(), retailer_id, packageid, viewableDays,
 							Object.getLcogroupid(), packageid); // mso amount
-					withoutbaseamount = c.getPerdayCustomerAmountWithoutBase(old_channellist, remainingDays);
+					withoutbaseamount = c.getPerdayCustomerAmountWithoutBase(removelist, remainingDays);
 				}
 				double previousbalance = c.getcardbalance(smartcard, userAgent);
 
@@ -707,6 +725,7 @@ public class PackageManage {
 				rddpv.setRemarks(remarks);
 				rddpv.setSuspendedby(0);
 				rddpv.setLastupdateddate(Dateformat.getcurrentdatetime());
+				rddpv.setExpirydate(smartRecharInfo.getNewExpiryDate());
 				break;
 			}
 
@@ -810,7 +829,7 @@ public class PackageManage {
 				List<PackageInformation> mso = new ArrayList<>();
 				String new_channelist = String.valueOf(packageid);
 				dayperview = c.getPerdayCustomerAmount(new_channelist);
-				System.out.println("amount calculation dayperview:******"+dayperview+"packageied:"+packageid);
+				System.out.println("amount calculation dayperview:******" + dayperview + "packageied:" + packageid);
 
 				double totalrefundtolco = 0.00;
 				double msoamount = 0.00;
@@ -818,16 +837,16 @@ public class PackageManage {
 				double lcodeductamount = 0.0;
 				double withoutbaseamount = 0.0;
 				viewableDays = (int) Math.round(amount / dayperview);
-				System.out.println("amount:"+amount+"viewableDays***:"+viewableDays);
+				System.out.println("amount:" + amount + "viewableDays***:" + viewableDays);
 				String expiryDate = Dateformat.getExpiryDateUsingViewableDays(viewableDays - 1);
-				System.out.println("expiryDate**:"+expiryDate);
+				System.out.println("expiryDate**:" + expiryDate);
 				if (userAgent <= 4 || userAgent == 9) { // for userAgents 0, 1, 2, 3, 4
 					mso = calculateMso(String.valueOf(packageid), remainingDays, Object, smartcard);
 				} else if (userAgent == 5 || userAgent == 6 || userAgent == 7) {
 					lco = calculateMso(new_channelist, remainingDays, Object, smartcard);
 				}
 				msoamount = Getmsoamount(userAgent, new_channelist, viewableDays, Object);
-				System.out.println("dayperview:"+dayperview+"amount"+amount);
+				System.out.println("dayperview:" + dayperview + "amount" + amount);
 				int area_id = c.getSubscriberMstDetailsbySubId(Object.getSubid()).getAreaid();
 				int new_order_id = packagemasterRepository.findById(packageid).getReferenceid();
 				int new_pack_id = packagesRepository.findByOrderid(new_order_id).getPackageid();
@@ -847,7 +866,7 @@ public class PackageManage {
 							Object.getOpid(), packageid, new_pack_id, Object.getLcogroupid());
 
 				}
-				System.out.println("lco deduct amount:"+lcodeductamount);
+				System.out.println("lco deduct amount:" + lcodeductamount);
 				List<PackageInformation> packInfo = getPerDayAmountByLcoGroup(new_channelist, remainingDays,
 						Object.getLcogroupid());
 				List<PackageInformation> removepackInfo = new ArrayList<>();
@@ -945,7 +964,7 @@ public class PackageManage {
 						Object.getLcogroupid());
 				System.out.println("expirydate****:" + expiryDate);
 				if (userAgent == 5) {
-					
+
 					int remaindays = newviewableDays % 30;
 					if (remaindays == 0) {
 						int planId = c.getPlanIdByDays(newviewableDays);
@@ -1063,7 +1082,7 @@ public class PackageManage {
 				List<PackageInformation> packInfo = getPerDayAmountByLcoGroup(new_addonlist, viewableDays,
 						Object.getLcogroupid());
 				if (userAgent == 5) {
-					
+
 					int remaindays = viewableDays % 30;
 					if (remaindays == 0) {
 						int planId = c.getPlanIdByDays(viewableDays);
@@ -1157,7 +1176,6 @@ public class PackageManage {
 		return mso;
 	}
 
-
 	// list of pack values
 	public List<PackageInformation> getPerDayAmountByLcoGroup(String channellist, int days, int lcoGroupId) {
 		List<PackageInformation> content = new ArrayList<>();
@@ -1235,17 +1253,18 @@ public class PackageManage {
 	private double Getmsoamount(int userAgent, String newPackageId, int viewableDays, SubscriberAccountsDTO object) {
 		double msoamount = 0.00;
 //		String newChannelList = String.valueOf(newPackageId);
+
 		System.out.println("userAgent:***" + userAgent + "viewableDays:" + viewableDays + "packageid:" + newPackageId);
 
 		try {
 
 			msoamount = (Double.valueOf(
 					df2.format(getTotalMsoAmountByLcoGroup(newPackageId, viewableDays, object.getLcogroupid()))));
-
+			System.out.println("msoamount****:" + msoamount);
 		} catch (Exception e) {
 			System.out.println("EXCEPTION IN MSOAMOUNT" + e.getMessage());
 		}
-		System.out.println("msoamount:" + msoamount);
+//		System.out.println("msoamount:" + msoamount);
 		return msoamount;
 	}
 
@@ -1266,8 +1285,6 @@ public class PackageManage {
 		System.out.println("msoamount:" + lcoamount);
 		return lcoamount;
 	}
-
-	
 
 	// lco amount calculation
 	public double getTotalLcoAmountByLcoGroup(String channelList, int days, int lcoGroupId) {
@@ -1361,13 +1378,13 @@ public class PackageManage {
 		subscriberInfo.setLcoCommissionAmt(cardbal.getLcocommissionamount());
 		subscriberInfo.setMrpCusAmount(cardbal.getMrpcustomeramount());
 		subscriberInfo.setBasePackCusAmount(cardbal.getBasepackcustomeramount());
+		subscriberInfo.setTotalRefundToLco(cardbal.getTotalrefundtolco());
 
 		System.out.println("***subinfolcoid:" + subscriberInfo.getPackageInfo() + "intendto:"
 				+ subscriberInfo.getIntendTo() + "expirydate:" + subscriberInfo.getExpiryDate());
 		return subscriberInfo;
 	}
 
-	
 	public void recharge_logDetectFromlco(String smartcard, int castype, List<PackageInformation> lco,
 			String expiryDate, int useragent, String useragentRemarks, int retailerId, String remarks2,
 			boolean iscollected, String comment) {
@@ -1416,16 +1433,17 @@ public class PackageManage {
 						"old dueamt " + Olddue_amount + " new due amount  " + New_due_amount + "emi amt " + emi_amt);
 				if (pf.getProducttype() == pt.basetype) {
 					int area_id = c.getSubscriberMstDetailsbySubId(subId).getAreaid();
-							
-					int new_order_id =c.getPackageMasterByBase(pf.getPackageid()).getReferenceid();
-					int new_pack_id =c.getPackageIdByOrderid(new_order_id);
+
+					int new_order_id = c.getPackageMasterByBase(pf.getPackageid()).getReferenceid();
+					int new_pack_id = c.getPackageIdByOrderid(new_order_id);
 					double new_mrp = c.getPackageMasterByBase(pf.getPackageid()).getLcocommission();
-							
+
 					double new_discount = commonClass.getDiscountByOpAreaPack(lcoId, new_pack_id, area_id, smartcard,
 							new_mrp);
 					double days_discount = (new_discount / 30) * pf.getDays();
 				}
-				if (useragent == USER_AGENT_TYPE_5 || useragent == USER_AGENT_TYPE_6 || useragent == USER_AGENT_TYPE_7) {
+				if (useragent == USER_AGENT_TYPE_5 || useragent == USER_AGENT_TYPE_6
+						|| useragent == USER_AGENT_TYPE_7) {
 					lco_amount = (pf.getLcocommission() * pf.getDays());
 					lco_amount = lco_amount - discount_amount;
 					new_balance = old_balance - lco_amount;
@@ -1444,7 +1462,8 @@ public class PackageManage {
 				double mrp = pf.getRate() * pf.getDays();
 				double tax = pf.getTax() * pf.getDays();
 				double customer_amount = (pf.getCustomeramount() * pf.getDays());
-				String remarks = pf.getProducttype() == pt.basetype ? "BASE" : (pf.getProducttype() == pt.addontype ? "ADDON" : "ALACARTE");
+				String remarks = pf.getProducttype() == pt.basetype ? "BASE"
+						: (pf.getProducttype() == pt.addontype ? "ADDON" : "ALACARTE");
 				rl.setTransactionRemarks2(remarks + " " + remarks2);
 				// double new_balance = old_balance - lco_amount;
 				rl.setPackageId(pf.getPackageid());
@@ -1586,8 +1605,6 @@ public class PackageManage {
 //		return subscriberInfo;
 //	}
 
-	
-
 	public void deactivateproductremove_by_lco_toSublco(String smartcard, int castype, List<PackageInformation> lco,
 			String expiry_date, int user_agent, String useragent_remarks, int retailerid, String remarks2,
 			boolean iscollected, SubscriberInfo subinfo, double sublco_rate) {
@@ -1677,7 +1694,7 @@ public class PackageManage {
 						baseid = c.getPackageIdByOrderid(reference_id);
 						double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
 						int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
-								
+
 						discount_amount = commonClass.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard,
 								pack_rate);
 						discount_amount = (discount_amount / 30) * days;
@@ -1979,7 +1996,7 @@ public class PackageManage {
 //			System.out.println("Exception in package manage recharge_logrefund_tolcoTOsublco:" + e.getMessage());
 //		}
 //	}
-	
+
 	public void rechargeLogRefundToLcoToSubLco(String smartcard, int castype, List<PackageInformation> lco,
 			String expiryDate, int userAgent, String userAgentRemarks, int retailerId, String remarks2,
 			boolean isCollected) {
@@ -2068,20 +2085,20 @@ public class PackageManage {
 			int viewableDays = c.getRemainingCardDays(smartcard) + 1;
 			double new_recharge_amount = Double.valueOf(df2.format(c.getPerdayCustomerAmount(list) * viewableDays));
 			String expiryDate = oldobject.getNewExpiryDate();
+			System.out.println("expirydateproductadd:" + expiryDate);
 			int packageid = 0;
 			RemainingCardBalanceCalculation rrv = getRemainingDaysdayperViewCal(smartcard, type, userAgent, oldobject,
-					recharge_amount, packageid, object, viewableDays, retailer_id, newDayPerView, ip, "",
-					addonList);
+					recharge_amount, packageid, object, viewableDays, retailer_id, newDayPerView, ip, "", addonList);
 			int remainingDays = rrv.getRemainingDays();
 
 			System.out.println("expirydate:" + expiryDate);
 			List<PackageInformation> mso = rrv.getMso();
 			List<PackageInformation> lco = rrv.getLco();
 
-			subinfo = buildSubscriberInfo(userAgent, subinfo, object, remainingDays, rrv.getDayperview(), new_recharge_amount,
+			subinfo = buildSubscriberInfo(userAgent, subinfo, object, remainingDays, newDayPerView, new_recharge_amount,
 					expiryDate, mso, lco, smartcard, packageid, retailer_id, viewableDays, oldobject, rrv);
 
-			System.out.println("beforebuildlcoid:" + subinfo.getPackageInfo());
+			System.out.println("beforebuildlcoid:" + subinfo.getPackageInfo() + "subinfo:" + subinfo);
 
 		} catch (Exception e) {
 			System.out.println("Exception in common class subinfo:" + e.getMessage());
@@ -2095,6 +2112,7 @@ public class PackageManage {
 		SubscriberInfo subinfo = new SubscriberInfo();
 		try {
 			smartcardRecharge oldobject = commonClass.getSmartcardInfo(smartcard, userAgent);
+			System.out.println("oldobject***:" + oldobject);
 			SubscriberAccountsDTO object = commonClass.getSubscriberAccount(smartcard);
 			int remainingDays = c.getRemainingCardDays(smartcard);
 			int packageid = 0;
@@ -2106,8 +2124,9 @@ public class PackageManage {
 			List<PackageInformation> mso = rrv.getMso();
 			List<PackageInformation> lco = rrv.getLco();
 			String expiryDate = oldobject.getNewExpiryDate();
-			subinfo = buildSubscriberInfo(userAgent, subinfo, object, remainingDays, rrv.getDayperview(), amount, expiryDate,
-					mso, lco, smartcard, packageid, retailer_id, remainingDays, oldobject, rrv);
+			System.out.println("productremoveexpirydate:" + expiryDate + "oldboject" + oldobject);
+			subinfo = buildSubscriberInfo(userAgent, subinfo, object, remainingDays, rrv.getDayperview(), amount,
+					expiryDate, mso, lco, smartcard, packageid, retailer_id, remainingDays, oldobject, rrv);
 
 			System.out.println("beforebuildlcoid:" + subinfo.getPackageInfo());
 
@@ -2190,7 +2209,6 @@ public class PackageManage {
 		return result;
 	}
 
-	
 	public void insertSubscriberRechargeLogPackage(int castype, String smartcard, String expiryDate,
 			List<PackageInformation> lco, String remarks, String casResponse, String transactionRemarks,
 			double customerAmount) {
@@ -2622,8 +2640,9 @@ public class PackageManage {
 			String remarks2, int userAgent, boolean is_lco_online, double lco_amount) {
 
 		if (userAgent == 4 || userAgent == 5 || userAgent == 6) {
-			
-			rl.setTransactionGroupType(pf.getProducttype() + pt.basetype);//for getting transaction group master id value
+
+			rl.setTransactionGroupType(pf.getProducttype() + pt.basetype);// for getting transaction group master id
+																			// value
 			if (is_lco_online) {
 				rl.setTransactionType(pt.msoAmountDebitTransactionType); // MSO amount debit
 				rl.setCurrentBalance(oldBalance - lco_amount);
@@ -2632,7 +2651,8 @@ public class PackageManage {
 				rl.setCurrentBalance(oldBalance + lco_amount);
 			}
 		} else {
-			rl.setTransactionGroupType(pf.getProducttype() + pt.basetype);//for getting transaction group master id value
+			rl.setTransactionGroupType(pf.getProducttype() + pt.basetype);// for getting transaction group master id
+																			// value
 			rl.setTransactionType(pt.msoAmountCreditTransactionType);// MSO amount credit
 			rl.setCurrentBalance(oldBalance + lco_amount);
 		}
@@ -2662,9 +2682,264 @@ public class PackageManage {
 			operatorrepo.creditBalance(lcoId, lcoAmount);
 		}
 	}
-	
-	
-	
+
+	public PackageInformation localChannelCalculationExpiry(int service_id, String expirydate, int status) {
+		PackageInformation p = new PackageInformation();
+		try {
+			// Parse and format expiry date
+			expirydate = expirydate.substring(0, 19);
+			String cur_date = Dateformat.getcurrentdate_ymd();
+			// Calculate remaining days
+//	        int remaining_days = c.getdifferdays(expiryDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")), currentDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+			int remaining_days = c.getdifferdays(expirydate, cur_date);
+			PaymentChannelDTO s = paymentchannelRepository.getPaymentChannelBySeriviceId(service_id);
+			if (s == null) {
+				throw new IllegalArgumentException("No payment channel found for service ID: " + service_id);
+			}
+
+			BigDecimal lcoPrice = s.getLcoprice();
+			BigDecimal perDayPrice = lcoPrice.divide(BigDecimal.valueOf(30), RoundingMode.HALF_UP);
+			double walletAmount = 0.00;
+			double calcAmt = 0.00;
+			double opBalance = s.getBalance();
+			double totalAmt = 0.00;
+			double fixedAmt = 0.0;
+			String newExpiryDate;
+
+			if (status == 1) {
+				expirydate = s.getExpirydate();
+				totalAmt = opBalance;
+
+				int days = (int) (totalAmt / perDayPrice.doubleValue());
+				calcAmt = days * perDayPrice.doubleValue();
+				fixedAmt = totalAmt - calcAmt;
+				walletAmount = fixedAmt;
+				String calexpirydate = expirydate.substring(0, 10);
+				newExpiryDate = c.updateExpiryDate(calexpirydate, days);
+//	            		c.updateExpiryDate(expiryDateTime.toLocalDate().toString(), days) + " 23:59:59";
+
+			} else {
+				calcAmt = remaining_days * perDayPrice.doubleValue();
+				walletAmount = opBalance + calcAmt;
+//	            newExpiryDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+				newExpiryDate = Dateformat.getcurrentdates();
+			}
+
+			// Set values to PackageInformation object
+			p.setAddon(expirydate);
+			p.setExpirydate(newExpiryDate);
+			p.setProductname(s.getChannelname());
+			p.setPackageid(s.getServiceid());
+			p.setCasproductid(s.getChannelid());
+			p.setLcocommission(opBalance);
+			p.setRate(lcoPrice.doubleValue());
+			p.setMsoamount(totalAmt);
+			p.setCustomeramount(walletAmount);
+			p.setTax(calcAmt);
+			p.setProducttype((int) s.getId());
+			p.setDays(remaining_days);
+			p.setRechargetype(3);
+			p.setSublcocommission(fixedAmt);
+//	        p.setAlacarte(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+			p.setAlacarte(Dateformat.getcurrentdatetime());
+			p.setStatus(status);
+
+		} catch (Exception e) {
+			System.out.println("Exception in channelCalculationExpiry:" + e.getMessage());
+		}
+		return p;
+	}
+
+	public String balanceUpdate(int service_id, double paid_amt, int useragent, boolean isboss, String mso_id,
+			String pswd, int days, String newexpirydate) {
+		String result = "";
+		try {
+
+			PaymentChannelDTO pc = paymentchannelRepository.getPaymentChannelBySeriviceId(service_id);
+//	            double opold_balance = pc.getBalance();
+//	            double pay_amt = paid_amt;
+			double total_amt = 0.00;
+//	            int days = 0;
+			double fixed_amt = 0.0;
+			double calc_amt = 0.00;
+//			double decimal_amt = 0.00;
+//	            String new_expiry_date = "";
+//	            String old_expiry_date = "";
+//	           
+//	            double lco_price = pc.getLcoprice().doubleValue();
+//	            double perday_price = lco_price / 30;
+			String start_date = Dateformat.getcurrentdates();
+
+			if (isboss) {
+				total_amt = paid_amt;
+//
+//	                decimal_amt = Double.valueOf(df2.format(total_amt / perday_price));
+//	                days = (int) decimal_amt;
+////	          int days = calculatePerDayPrice(decimal_amt);
+				calc_amt = days * pc.getLcoprice().doubleValue() / 30;
+				if (calc_amt < total_amt) {
+					fixed_amt = Double.valueOf(df2.format(total_amt - calc_amt));
+
+				}
+//	                old_expiry_date = pc.getExpirydate().substring(0, 10);
+//	                new_expiry_date = c.updateExpiryDate(old_expiry_date, days);
+//	                new_expiry_date = new_expiry_date + " 23:59:59";
+
+				result = rc.paymentChannel(service_id, start_date, newexpirydate, mso_id, pswd);
+			} else {
+				total_amt = pc.getBalance() + paid_amt;
+//
+				if (total_amt > 0) {
+//					decimal_amt = Double.valueOf(df2.format(total_amt / pc.getLcoprice().doubleValue() / 30));
+//					days = (int) decimal_amt;
+//					int days = calculatePerDayPrice(decimal_amt);
+					calc_amt = days * pc.getLcoprice().doubleValue() / 30;
+
+					if (calc_amt < total_amt) {
+						fixed_amt = Double.valueOf(df2.format(total_amt - calc_amt));
+
+					}
+//	                    old_expiry_date = pc.getExpirydate().substring(0, 10);
+//	                    new_expiry_date = c.updateExpiryDate(old_expiry_date, days);
+//	                    new_expiry_date = new_expiry_date + " 23:59:59";
+
+					result = rc.paymentChannel(service_id, start_date, newexpirydate, mso_id, pswd);
+
+				} else {
+					result = "Success";
+				}
+//	                
+			}
+
+//	            System.out.println("pay_may --" + pay_amt + "total_amt --" + total_amt + "lco_price --" + lco_price + "perday_price --" + perday_price + "decimal_amt --" + decimal_amt + "days--" + days + "calc_amt --" + calc_amt + "fixed amt --" + fixed_amt);
+
+			PackageInformation p = new PackageInformation();
+			p.setAddon(pc.getExpirydate()); // old_expiry_date
+			p.setExpirydate(newexpirydate);
+			p.setProductname(pc.getChannelname());
+			p.setPackageid(pc.getServiceid());// service_id
+			p.setCasproductid(pc.getLcn());
+			p.setLcocommission(Double.valueOf(df2.format(pc.getBalance()))); // lco balance
+			p.setRate(Double.valueOf(df2.format(pc.getLcoprice().doubleValue()))); // channel price for month
+			p.setMsoamount(paid_amt); // pay amunt price
+			p.setCustomeramount(Double.valueOf(df2.format(fixed_amt))); // lco ne_bal
+			p.setTax(Double.valueOf(df2.format(calc_amt))); // calculation accurate amount
+			p.setProducttype((int) pc.getId());
+			p.setDays(days);
+			p.setSublcocommission(fixed_amt);
+			p.setAlacarte(start_date);
+			if (isboss) {
+				p.setRemarks("Credit");
+			} else {
+				p.setRemarks("Paid");
+			}
+
+			if (result.contains("Success")) {
+
+				paymentchannelRepository.updatePaymentChannelDate(start_date, newexpirydate, pc.getId());
+
+				if (isboss) {
+					operatorrepo.debitBalance(pc.getOperatorid(), paid_amt);
+
+				} else {
+					if (total_amt > 0) {
+						operatorrepo.updateCreditBalance(fixed_amt, pc.getOperatorid());
+
+					} else {
+						operatorrepo.updateCreditBalance(total_amt, pc.getOperatorid());
+
+					}
+
+				}
+				c.insertPaymentChannelRechargeHistory(p, pc.getOperatorid(), useragent);
+
+			}
+
+			System.out.println("result here " + result);
+
+		} catch (Exception e) {
+			System.out.println("Exception in package manage payment channelbalance update:" + e.getMessage());
+		}
+		return result;
+	}
+
+//	public PackageInformation channelCalculationExpiry(int service_id, String expirydate, int status) {
+//		PackageInformation p = new PackageInformation();
+//		try {
+//			expirydate = expirydate.substring(0, 19);
+//
+//			String cur_date = Dateformat.getcurrentdate_ymd();
+//
+//			int remaining_days = c.getdifferdays(expirydate, cur_date);
+//
+//			PaymentChannelDTO s = paymentchannelRepository.getPaymentChannelBySeriviceId(service_id);
+//
+//			double day_per_view = s.getLcoprice().doubleValue() / 30;
+//
+//			String new_expiry_date = "";
+//			double walletamount = 0.00;
+//			double calc_amt = 0.00;
+//			double op_balance = s.getBalance();
+//			double lco_price = s.getLcoprice().doubleValue();
+//			double perday_price = lco_price / 30;
+//			double total_amt = 0.00;
+//			double fixed_amt = 0.0;
+//			String start_date = "";
+//			start_date = Dateformat.getcurrentdates();
+//			System.out.println("start date --" + start_date);
+//			if (status == 1) {
+//				expirydate = s.getExpirydate();
+//
+//				total_amt = op_balance;
+//
+//				double decimal_amt = Double.valueOf(df2.format(total_amt / perday_price));
+//				int days = (int) decimal_amt;
+//				calc_amt = days * perday_price;
+//				if (calc_amt < total_amt) {
+//					fixed_amt = Double.valueOf(df2.format(total_amt - calc_amt));
+//				}
+//				walletamount = fixed_amt;
+//				String calexpirydate = expirydate.substring(0, 10);
+//				System.out.println("11111111111111");
+//				// Calculate the new expiry date
+//
+//				new_expiry_date = c.
+//						c.updateExpiryDate(calexpirydate, days);
+//				new_expiry_date = new_expiry_date + " 23:59:59";
+//
+//			} else {
+//
+//				calc_amt = remaining_days * perday_price;
+//
+//				walletamount = op_balance + calc_amt;
+//				new_expiry_date = Dateformat.getcurrentdates();
+//				System.out.println("status is 000000000" + new_expiry_date);
+//			}
+//			System.out.println("new expiry date --" + new_expiry_date + "status ---" + status);
+//			double op_bal = c.getOperatorBalance(s.getOperatorid());
+//
+//			p.setAddon(expirydate); // old_expiry_date
+//			p.setExpirydate(new_expiry_date);
+//			p.setProductname(s.getChannelname());
+//			p.setPackageid(s.getServiceid());// service_id
+//			p.setCasproductid(s.getChannelid());
+//			p.setLcocommission(Double.valueOf(df2.format(op_bal))); // lco balance
+//			p.setRate(Double.valueOf(df2.format(s.getLcoprice()))); // channel price for month
+//			p.setMsoamount(total_amt); // recharge amunt price
+//			p.setCustomeramount(walletamount); // lco ne_bal
+//			p.setTax(calc_amt);
+//			p.setProducttype((int) s.getId());
+//			p.setDays(remaining_days);
+//			p.setRechargetype(3);
+//			p.setSublcocommission(fixed_amt);
+//			p.setAlacarte(start_date);
+//			p.setStatus(status);
+//
+//		} catch (Exception e) {
+//			System.out.println("Exception in package manage channel_calculation_recharge :" + e.getMessage());
+//		}
+//		return p;
+//	}
 
 //	public void recharge_logrefund_tolco(String smartcard, int castype, List<PackageInformation> lco,
 //			String expiry_date, int user_agent, String useragent_remarks, int retailer_id, String remarks2,

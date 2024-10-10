@@ -85,6 +85,18 @@ import lombok.NoArgsConstructor;
 			
 						}) })
 
+@NamedNativeQuery(name = "Operator.getLocalChannelOperatorList", query = "select Operator_ID as operatorid,Operator_Name as operatorname,Contact_Number1 as contactnumber1,balance,address  from operator where is_local=1", resultSetMapping = "Mapping.GetlocalchannelOpList")
+@SqlResultSetMapping(name = "Mapping.GetlocalchannelOpList", classes = {
+		@ConstructorResult(targetClass = Operator.class, columns = {
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name="contactnumber1",type = String.class),
+				@ColumnResult(name="balance",type = Double.class),
+				@ColumnResult(name="address",type = String.class)
+
+		}) })
+
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -210,6 +222,37 @@ public class Operator {
 		this.createdby = createdby;
 		this.lcobusinessid=lcobusinessid;
 		this.mail=mail;
+		this.vlan=vlan;
+	}
+
+	public Operator(int operatorid, String operatorname, String contactnumber1, double balance,String address) {
+		super();
+		this.operatorid = operatorid;
+		this.operatorname = operatorname;
+		this.address = address;
+		this.contactnumber1 = contactnumber1;
+		this.balance = balance;
+	}
+
+	
+	public Operator(String operatorname, String address, String area, String state, String pincode,
+			String contactnumber1,String mail,  String createddate, String isactive,String userid,String password, 
+			String nameheader,boolean islocal,int lcobusinessid,int lcogroupid,String vlan) {
+		super();
+		this.operatorname = operatorname;
+		this.address = address;
+		Area = area;
+		this.state = state;
+		this.pincode = pincode;
+		this.contactnumber1 = contactnumber1;
+		this.userid = userid;
+		this.password = password;
+		this.createddate = createddate;
+		this.isactive = isactive;
+		this.islocal = islocal;
+		this.mail = mail;
+		this.lcobusinessid=lcobusinessid;
+		this.lcogroupid=lcogroupid;
 		this.vlan=vlan;
 	}
 

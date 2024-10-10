@@ -220,4 +220,55 @@ public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAl
 	
 	@Query(value="select coalesce(due_amount,0) as due_amount from smartcard_allocation where smartcard =:smartcard",nativeQuery=true)
 	Double getDueAmount(String smartcard);
+	
+	@Query(value="SELECT COUNT(sal.smartcard) AS count FROM smartcard_allocation sal JOIN cas_master cm ON cm.id = sal.castype WHERE sal.operator_id = 0 AND sal.is_allocated = 0",nativeQuery = true)
+	Integer getTotalMsoCountByReception();
+	
+	@Query(value="SELECT COUNT(sal.smartcard) AS count FROM smartcard_allocation sal JOIN cas_master cm ON cm.id = sal.castype WHERE cm.isactive = 1 AND sal.operator_id = 0 AND sal.is_allocated = 0",nativeQuery = true)
+	Integer getTotalMsoCountByAll();
+	
+	@Query(value="select count(sal.smartcard)  as count from smartcard_allocation sal join cas_master cm on cm.id=sal.castype where sal.operator_id!=0 and (sal.sub_id=0 or sal.sub_id is null)",nativeQuery = true)
+	Integer getTotalLcoCountByReception();
+	
+	@Query(value="select count(sal.smartcard)  as count from smartcard_allocation sal join cas_master cm on cm.id=sal.castype where cm.isactive=1 and sal.operator_id!=0 and (sal.sub_id=0 or sal.sub_id is null)",nativeQuery = true)
+	Integer getTotalLcoCountByAll();
+	
+	@Query(value="select count(sa.smartcard) count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join cas_master cm on cm.id=sal.castype where sa.status=0",nativeQuery = true)
+	Integer getTotalNewCountByReception();
+	
+	@Query(value="select count(sa.smartcard) count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join cas_master cm on cm.id=sal.castype where sa.status=0 and cm.isactive=1",nativeQuery = true)
+	Integer getTotalNewCountByAll();
+	
+	
+	@Query(value="SELECT COUNT(id) AS count FROM smartcard_package WHERE expiry_date >= NOW()  AND smartcard IN (SELECT sa.smartcard  FROM smartcard_allocation sal JOIN subscriber_accounts sa ON sal.smartcard = sa.smartcard  JOIN cas_master cm ON sal.castype = cm.id WHERE sa.status = 1)",nativeQuery = true)
+	Integer getTotalCountBySubscribtionNotExpiryReception();
+	
+	@Query(value="SELECT COUNT(sph1.smartcard) as count FROM subscriber_package_history sph1 JOIN (SELECT MAX(id) as max_id FROM subscriber_package_history GROUP BY smartcard) sph2 ON sph1.id = sph2.max_id JOIN subscriber_accounts sa ON sa.smartcard = sph1.smartcard AND sa.status = 1 and sa.isblock_box=0 WHERE sph1.expiry_date >= NOW()",nativeQuery = true)
+	Integer getTotalCountBySubscriptionNotExpiryAll();
+	
+	@Query(value="select count(smartcard) as count from smartcard_package where expiry_date<now() and smartcard in (SELECT sa.smartcard  FROM smartcard_allocation sal JOIN subscriber_accounts sa ON sal.smartcard = sa.smartcard  JOIN cas_master cm ON sal.castype = cm.id WHERE sa.status = 1)",nativeQuery = true)
+	Integer getTotalCountBySubscribtionExpiryReception();
+	
+	@Query(value="SELECT COUNT(sph1.smartcard) as count FROM subscriber_package_history sph1 JOIN (SELECT MAX(id) as max_id FROM subscriber_package_history GROUP BY smartcard) sph2 ON sph1.id = sph2.max_id JOIN subscriber_accounts sa ON sa.smartcard = sph1.smartcard  WHERE sph1.expiry_date < NOW()  and sa.isblock_box=0 and sa.status=1",nativeQuery = true)
+	Integer getTotalCountBySubscribtionExpiryAll();
+	
+	@Query(value="select count(sa.smartcard) count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join cas_master cm on cm.id=sal.castype where sa.isblock_box=true",nativeQuery = true)
+	Integer getTotalBlockCountReception();
+	
+	@Query(value="select count(sa.smartcard) count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join cas_master cm on cm.id=sal.castype where sa.isblock_box=true and cm.isactive=1",nativeQuery = true)
+	Integer getTotalBlockCountAll();
+	
+	@Query(value="select count(sa.id) as count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join smartcard_package sp on sp.smartcard=sa.smartcard where sa.status=1 and sa.isblock_box=false",nativeQuery = true)
+	Integer getTotalActiveCountReception();
+	
+	@Query(value="select count(sa.id) as count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join smartcard_package sp on sp.smartcard=sa.smartcard where sa.status=1 and sa.isblock_box=false and sal.castype!=8",nativeQuery = true)
+	Integer getTotalActiveCountAll();
+	
+	
+	@Query(value="select count(sa.id) as count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join smartcard_package sp on sp.smartcard=sa.smartcard where sa.status=2 and sa.isblock_box=false",nativeQuery = true)
+	Integer getTotalDeactiveCountReception();
+	
+	@Query(value="select count(sa.id) as count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join smartcard_package sp on sp.smartcard=sa.smartcard where sa.status=2 and sa.isblock_box=false and sal.castype!=8",nativeQuery = true)
+	Integer getTotalDeactiveCountAll();
+	
 }

@@ -13,6 +13,9 @@ import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -27,6 +30,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -74,6 +78,7 @@ import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.PackagePlan;
 import com.ridsys.rsms.models.Packages;
 import com.ridsys.rsms.models.PairHistory;
+import com.ridsys.rsms.models.PaymentChannelRechargeHistory;
 import com.ridsys.rsms.models.PlanType;
 import com.ridsys.rsms.models.RepairSmartcard;
 import com.ridsys.rsms.models.ScrollVersion;
@@ -100,6 +105,7 @@ import com.ridsys.rsms.repository.AlacarteRepository;
 import com.ridsys.rsms.repository.AreaMstRepository;
 import com.ridsys.rsms.repository.BlockHistoryRepository;
 import com.ridsys.rsms.repository.BoxUpdateHistoryRepository;
+import com.ridsys.rsms.repository.BroadcasterRepository;
 import com.ridsys.rsms.repository.BulkOperationRepository;
 import com.ridsys.rsms.repository.BulkRequestMasterRepository;
 import com.ridsys.rsms.repository.CasMasterRepository;
@@ -121,6 +127,7 @@ import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.repository.PackagePlanRepository;
 import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.repository.PairHistoryRepository;
+import com.ridsys.rsms.repository.PaymentChannelRechargeHistoryRepository;
 import com.ridsys.rsms.repository.PlanTypeRepository;
 import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.RepairSmartcardRepository;
@@ -268,6 +275,11 @@ public class CommonClass {
 
 	@Autowired
 	private BulkOperationRepository bulkoperationRepository;
+
+	@Autowired
+	private BroadcasterRepository broadcasterRepository;
+	@Autowired
+	private PaymentChannelRechargeHistoryRepository paymentchannelrechargehistoryRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(CommonClass.class);
 	DecimalFormat df2 = new DecimalFormat(".##");
@@ -1264,10 +1276,12 @@ public class CommonClass {
 			int castype, int sub_id) {
 		boolean result = false;
 		try {
-
+			Integer oldpackageid = addonpackagemstRepository.getBySmartcard(smartcard).getPackageid();
+			if (oldpackageid == null) {
+				oldpackageid = 0;
+			}
 			SubscriberAddonPackageHistory saph = new SubscriberAddonPackageHistory(sub_id, addon_package_id,
-					addonpackagemstRepository.getBySmartcard(smartcard).getPackageid(), expiry_date, smartcard, castype,
-					Dateformat.getcurrentdatetime());
+					oldpackageid, expiry_date, smartcard, castype, Dateformat.getcurrentdatetime());
 			subscriberaddonpackhistoryRepository.save(saph);
 
 			if (saph != null) {
@@ -1285,9 +1299,12 @@ public class CommonClass {
 		boolean result = false;
 		try {
 
-			AddonpackageLog al = new AddonpackageLog(sub_id, addon_package_id, expiry_date,
-					addonpackRepository.getAddonChannellist(smartcard), is.true_isactive, smartcard, addon_pack_name,
-					castype, Dateformat.getcurrentdatetime());
+			String channellist = addonpackRepository.getAddonChannellist(smartcard);
+			if (channellist == null) {
+				channellist = "0";
+			}
+			AddonpackageLog al = new AddonpackageLog(sub_id, addon_package_id, expiry_date, channellist,
+					is.true_isactive, smartcard, addon_pack_name, castype, Dateformat.getcurrentdatetime());
 
 			addonpackagelogRepository.save(al);
 			if (al != null) {
@@ -1305,9 +1322,12 @@ public class CommonClass {
 			int sub_id, int referenceid, boolean is_recurring) {
 		boolean result = false;
 		try {
+			String channellist = addonpackRepository.getChannellistByorderId(referenceid).getAddon_channel_list();
+			if (channellist == null) {
+				channellist = "0";
+			}
 			AddonpackageMst am = new AddonpackageMst(sub_id, addonpackage_id, is.initial_double_value, expiry_date,
-					addonpackRepository.getChannellistByorderId(referenceid).getAddon_channel_list(), smartcard,
-					castype, is_recurring, Dateformat.getcurrentdatetime());
+					channellist, smartcard, castype, is_recurring, Dateformat.getcurrentdatetime());
 
 			addonpackagemstRepository.save(am);
 			result = true;
@@ -1791,7 +1811,31 @@ public class CommonClass {
 
 			String path = "";
 			if (file != null) {
-				path = "/var/www/html/subscriber_import";
+				if (type == 1)// activation
+				{
+					path = "/var/www/html/bulk_activation";
+				} else if (type == 2)// deactivation
+				{
+					path = "/var/www/html/bulk_deactivation";
+				} else if (type == 3)// addon activation
+				{
+					path = "/var/www/html/bulk_addon_activation";
+				} else if (type == 4)// alacarte activation
+				{
+					path = "/var/www/html/bulk_alacarte_activation";
+				} else if (type == 5)// addon remove
+				{
+					path = "/var/www/html/bulk_Addon_Remove";
+				} else if (type == 6)// alacarte remove
+				{
+					path = "/var/www/html/bulk_Alacarte_Remove";
+				} else if (type == 7)// subscription extend
+				{
+					path = "/var/www/html/bulk_Update_subscription";
+				} else {
+
+					path = "/var/www/html/bulk_Update_basechange";
+				}
 				File dirchecking = new File(path);
 				if (!dirchecking.exists()) {
 					System.out.println("directory created");
@@ -1842,8 +1886,21 @@ public class CommonClass {
 			String uploadDir = "";
 			if (type == 1) {
 				uploadDir = "/var/www/html/bulk_activation";
-			} else {
+			} else if (type == 2) {
 				uploadDir = "/var/www/html/bulk_deactivation";
+			} else if (type == 3) {
+				uploadDir = "/var/www/html/bulk_addon_activation";
+			} else if (type == 4) {
+				uploadDir = "/var/www/html/bulk_alacarte_activation";
+			} else if (type == 5) {
+				uploadDir = "/var/www/html/bulk_Addon_Remove";
+			} else if (type == 6) {
+				uploadDir = "/var/www/html/bulk_Alacarte_Remove";
+			} else if (type == 7)// subscription extend
+			{
+				uploadDir = "/var/www/html/bulk_Update_subscription";
+			} else {
+				uploadDir = "/var/www/html/bulk_Update_basechange";
 			}
 			String filepath = uploadDir + "/" + fileName;
 			result = saveFile(uploadDir, fileName, file);
@@ -3474,10 +3531,16 @@ public class CommonClass {
 		boolean result = false;
 		try {
 			String addon_pack_name = packagemasterRepository.getById(addon_package_id).getProductname();
+			if (addon_pack_name == null) {
+				addon_pack_name = "-";
+			}
+			String channellist = addonpackRepository.getAddonChannellist(smartcard);
+			if (channellist == null) {
+				channellist = "0";
+			}
 			int sub_id = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard).getSubid();
-			AddonpackageLog al = new AddonpackageLog(sub_id, addon_package_id, expiry_date,
-					addonpackRepository.getAddonChannellist(smartcard), is.true_isactive, smartcard, addon_pack_name,
-					castype, Dateformat.getcurrentdatetime());
+			AddonpackageLog al = new AddonpackageLog(sub_id, addon_package_id, expiry_date, channellist,
+					is.true_isactive, smartcard, addon_pack_name, castype, Dateformat.getcurrentdatetime());
 
 			addonpackagelogRepository.save(al);
 			if (al != null) {
@@ -3495,6 +3558,7 @@ public class CommonClass {
 			boolean isrecurring) {
 		boolean result = false;
 		try {
+			System.out.println("addonpackage_id****:" + addonpackage_id);
 			AddonpackageMst am = new AddonpackageMst();
 			int sub_id = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard).getSubid();
 			int orderid = packagemasterRepository.getById(addonpackage_id).getReferenceid();
@@ -5128,7 +5192,7 @@ public class CommonClass {
 		try {
 
 			String productlist = GetCardCurrentChannellistExceptBase(smartcard, userAgent);
-
+			System.out.println("productlist:" + productlist);
 			int days = getRemainingCardDays(smartcard);
 
 			if (!productlist.equals("0")) {
@@ -5136,8 +5200,9 @@ public class CommonClass {
 				if (checkIsFullRefund(opid)) {
 					days++;
 				}
+				System.out.println("days:" + days);
 				removeproductlist = packagemasterRepository.RemoveProdIdList(smartcard, days, productlist);
-
+				System.out.println("removeproductlist:" + removeproductlist.size());
 			}
 
 		} catch (Exception e) {
@@ -5157,4 +5222,128 @@ public class CommonClass {
 		return id;
 	}
 
+	public boolean checkAlacarteExpiryStatus(String smartcard, int productid) {
+		boolean result = false;
+		try {
+			Integer res = alacarteRepository.checkAlacarteExpiryStatus(smartcard, productid);
+			if (res != null && res > 0) {
+				result = true;
+			}
+		} catch (Exception e) {
+			System.out.println("Exception in get alacarte expiry status:" + e.getMessage());
+		}
+		return result;
+	}
+
+	public Integer checkAlacarteExpiry(String smartcard, String productid) {
+		int result = 0;
+		try {
+			Integer res = alacarteRepository.checkAlacarteExpiry(smartcard, productid);
+			if (res != null && res > 0) {
+				result = res;
+			}
+		} catch (Exception e) {
+			System.out.println("Exception in get alacarte expiry status in alacarte:" + e.getMessage());
+		}
+		return result;
+	}
+
+	public Map<String, Integer> getLocalChannellist() {
+		// initialize the map
+		Map<String, Integer> channellist = new HashMap<>();
+		try {
+			// get channellsit list
+			int brocasterid = broadcasterRepository.getidbybroadcastername(pt.localchannelname);
+System.out.println("broadcasterid"+brocasterid);
+for (channel o : channelRepository.getLocalChannelList(brocasterid)) {
+				String key = o.getChannelname() + "(" + o.getChannelid() + ")";
+				channellist.put(key, o.getChannelid());
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+
+		}
+		return channellist;
+	}
+
+	public Map<String, Integer> getLocalChannelOperatorList() {
+		// initialize the map
+		Map<String, Integer> operatorlist = new HashMap<>();
+		try {
+			// get operatorlist list
+
+			for (Operator o : operatorRepository.getLocalChannelOperatorList()) {
+				String key = o.getOperatorname() + "(" + o.getOperatorid() + ")";
+				operatorlist.put(key, o.getOperatorid());
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+
+		}
+		return operatorlist;
+	}
+
+	public static String updateExpiryDate(String oldExpiryDate, int daysToAdd) {
+		try {
+			// Define the date format
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+			// Parse the old expiry date string to LocalDate
+			LocalDate oldDate = LocalDate.parse(oldExpiryDate, formatter);
+
+			// Add the specified number of days to the old date
+			LocalDate newDate = oldDate.plusDays(daysToAdd);
+
+			// Format the new date back to a string
+			return newDate.format(formatter);
+
+		} catch (DateTimeParseException e) {
+			// Handle the exception if the date format is incorrect
+			System.err.println("Invalid date format: " + oldExpiryDate + e.getMessage());
+			return null;
+		}
+
+	}
+
+	public boolean insertPaymentChannelRechargeHistory(PackageInformation p, int operatorid, int useragent) {
+		boolean result = false;
+		try {
+			PaymentChannelRechargeHistory ph = new PaymentChannelRechargeHistory(p.getPackageid(),
+					Long.valueOf(p.getProducttype()), operatorid, BigDecimal.valueOf(p.getLcocommission()),
+					BigDecimal.valueOf(p.getMsoamount()), BigDecimal.valueOf(p.getCustomeramount()),
+					Dateformat.getcurrentdatetime(), p.getExpirydate(), p.getUseragent(), p.getDays(),
+					String.valueOf(p.getTax()), p.getRemarks());
+			paymentchannelrechargehistoryRepository.save(ph);
+			if (ph != null) {
+				result = true;
+			}
+
+		} catch (Exception e) {
+			System.err.println("insert paymentchannel recharge history: " + e.getMessage());
+		}
+		return result;
+	}
+
+	public Map<String, Integer> getSubscription7daysDetails(int days,boolean isreception,String date)
+	{
+		Map<String, Integer> responseMap=new HashMap<>();
+		try
+		{
+			for(int i=0;i<=days;i++)
+			{
+				int enddays=i+1;
+				
+				SmartcardPackage sm =isreception?smartcardpackageRepository.getSubscribtionBy7DaysReception(i, enddays,date):smartcardpackageRepository.getSubscribtionBy7DaysAll(i, enddays,date);
+				responseMap.put(sm.getSmartcard(), sm.getOperatorid());				
+			}
+			
+		}
+		catch(Exception e)
+		{
+			System.err.println("Exception in common class 7 days subscription: " + e.getMessage());
+		}
+		return responseMap;
+	}
 }

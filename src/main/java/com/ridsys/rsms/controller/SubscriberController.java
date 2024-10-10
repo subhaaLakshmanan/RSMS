@@ -925,4 +925,53 @@ public class SubscriberController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 	}
+	
+	@GetMapping("/getDashboardBoxPieChart")
+	public ResponseEntity<?> getDashboardBoxPieChart(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username
+			
+	) {
+		if (role != null && username != null) {
+			return subscriberService.getDashboardBoxPieChart(role);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+	
+	@GetMapping("/getDashboardStbBarChart")
+	public ResponseEntity<?> getDashboardStbBarChart(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username
+			
+	) {
+		if (role != null && username != null) {
+			return subscriberService.getDashboardStbBarChart(role);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+	
+	@GetMapping("/getDashboardProductDetails")
+	public ResponseEntity<?> getDashboardProductDetails(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username
+			
+	) {
+		if (role != null && username != null) {
+			return subscriberService.getDashboardProductDetails();
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+	
+	@GetMapping("/getDashboardSubscribtionBarChartDetails")
+	public ResponseEntity<?> getDashboardSubscribtionBarChartDetails(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username,
+			@RequestParam @NotEmpty(message = "date is must") String date
+			
+	) {
+		if (role != null && username != null) {
+			return subscriberService.getDashboardSubscribtionBarChartDetails(role,date);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
 }

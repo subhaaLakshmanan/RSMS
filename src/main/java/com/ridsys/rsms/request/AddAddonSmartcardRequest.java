@@ -22,7 +22,6 @@ public class AddAddonSmartcardRequest {
 	private Integer retailerid;
 	@NotEmpty(message="manage pack list is must")
 	private List<PackageMaster> addonlist;
-	
 	private Boolean iscollected;
 	
 }

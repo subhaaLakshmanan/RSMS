@@ -805,4 +805,21 @@ public class Dateformat {
 	        String currentDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date);
 	        return currentDate;
 	    }
+	 public static String adddaysbyexpdate(String date,int days) {
+	        String dat1 = null;
+	        try {
+	            Date d = converttodateymd(date);
+	            Calendar calendar = new GregorianCalendar(/* remember about timezone! */);
+	            calendar.setTime(d);
+	            calendar.add(Calendar.DATE, days);
+	            Date dat = null;
+	            dat = calendar.getTime();
+	            dat1 = formatdatetoymd(dat);
+
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+
+	        return dat1;
+	    }
 }

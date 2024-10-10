@@ -181,5 +181,12 @@ public interface SubscriberService {
 			int retailerid, boolean iscollected, List<PackageInformation> removeproductlist,
 			HttpServletRequest httprequest);
 	
+	ResponseEntity<?>getDashboardBoxPieChart(String role);
+	
+	ResponseEntity<?>getDashboardStbBarChart(String role);
+	
+	ResponseEntity<?>getDashboardProductDetails();
+	
+	ResponseEntity<?>getDashboardSubscribtionBarChartDetails(String role,String date);
 	
 }

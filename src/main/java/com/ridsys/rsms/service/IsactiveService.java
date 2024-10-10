@@ -70,5 +70,6 @@ public class IsactiveService {
 	public String changeremarks="BASE CHANGE";
 	public String basechangeremarks="BASE CHANGE AFTER EXPIRY";
 	public String BaseAddonAddRemarks="BASE ADDON ADD";
+	public int dashboardsubscribtiondays=7;
 
 }

@@ -137,5 +137,13 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	
 	@Query(value="select count(operator_id) as count from operator where online_lco=1 and operator_id=:operatorid",nativeQuery = true)
 	Integer checkIsOnlineOperator(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<Operator>getLocalChannelOperatorList();
+	
+	@Modifying
+	@Transactional
+	@Query(value="update operator set is_local=1 where Operator_ID =:operatorid",nativeQuery = true)
+	int updateLocalChannelOperator(int operatorid);
 
 }

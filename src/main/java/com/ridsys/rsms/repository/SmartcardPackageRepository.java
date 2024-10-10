@@ -150,5 +150,12 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	@Query(nativeQuery = true)
 	List<SubscriberDetails> getExpirySubscriberDetailsByDatePackOperatoridAndOrderId(String fromdate, String todate,
 			int operatorid, int orderid);
+	
+	@Query(nativeQuery = true)
+	SmartcardPackage getSubscribtionBy7DaysReception(int days,int enddays,String date);
+	
+	@Query(nativeQuery = true)
+	SmartcardPackage getSubscribtionBy7DaysAll(int days,int enddays,String date);
+	
 
 }

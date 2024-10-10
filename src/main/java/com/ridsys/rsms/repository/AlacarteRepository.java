@@ -40,4 +40,10 @@ public interface AlacarteRepository extends JpaRepository<Alacarte, Integer> {
 	@Transactional
 	@Query(value="update alacarte set is_recuring =:isrecuring where smartcard =:smartcard and expiry_date >now()",nativeQuery = true)
 	Integer UpdateIsrecuringAlacarte(String smartcard,boolean isrecuring);
+	
+	@Query(value="SELECT COUNT(a.id) AS count  FROM alacarte a JOIN package_master pm ON a.channel_id = pm.reference_id WHERE pm.id = :productid  AND a.smartcard = :smartcard AND a.expiry_date > NOW()",nativeQuery = true)
+	Integer checkAlacarteExpiryStatus(String smartcard,int productid);
+	
+	@Query(value="SELECT COUNT(id) AS count FROM alacarte WHERE smartcard = :smartcard AND find_in_set(channel_id,:productid) AND expiry_date > NOW()",nativeQuery = true)
+	Integer checkAlacarteExpiry(String smartcard,String productid);
 }

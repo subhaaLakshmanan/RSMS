@@ -130,4 +130,13 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getNotInSubscribedChannelListBySubscribernew(int castype, String productlist, String channellist);
+	
+	@Query(nativeQuery = true)
+	List<channel>getLocalChannelList(int broadcasterid);
+	
+	@Query(value = "select count(channel_id) as count from channel where isactive=1 and inr_amt>0",nativeQuery = true)
+	Integer getAllPayChannelCount();
+	
+	@Query(value = "select count(channel_id) as count from channel where isactive=1 and inr_amt=0",nativeQuery = true)
+	Integer getAllFtaChannelCount();
 }

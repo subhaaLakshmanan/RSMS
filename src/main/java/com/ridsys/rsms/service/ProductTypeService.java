@@ -67,5 +67,19 @@ public int alacarteproducttype=2;
 public int msoAmountDebitTransactionType=2;//package master mso amount
 public int lcoCommissionCreditTransactionType=5;//lco commission credit
 public int msoAmountCreditTransactionType=3;//mso amount credit
+public String bulkAddonfilterRemarks="addon_add";
+public String bulkAlacartefilterRemarks="alacarte_add";
+public String bulkAddonActivationRemarks="BULK ADDON ACTIVATION";
+public String bulkAlacarteActivationRemarks="BULK ALACARTE ACTIVATION";
+public String bulkAddonRemovefilterRemarks="addon_remove";
+public String bulkAlacarteRemovefilterRemarks="alacarte_remove";
+public String bulkAddonRemoveRemarks="UI Bulk Addon Remove";
+public String bulkAlacarteRemoveRemarks="UI Alacarte remove Bulk";
+public String bulkSubscriptionExtendFilterRemarks="update_subscription";
+public String bulkSubscriptionExtendRemarks="Subscription Extend";
+public String bulkBaseChangeFilterRemarks="Bulk Base Change";
+public String bulkBaseChangeRemarks="Base Change B@";
+public String localchannelname="local";
+
 
 }

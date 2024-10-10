@@ -3,11 +3,14 @@ package com.ridsys.rsms.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.DTO.BulkServiceDTO;
 import com.ridsys.rsms.models.BulkServiceHistory;
+
+import jakarta.transaction.Transactional;
 
 @Repository
 public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceHistory, Integer> {
@@ -22,4 +25,39 @@ public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceH
 
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO> getDeactivationRefresh(String remarks);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkAddonFilterList(String remarks,String date);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkAddonRefreshList(String remarks);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkAddonAlacareRemovefilterList(String remarks,String date);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkAddonAlacareRemoveRefreshList(String remarks);
+	
+	@Query(value="SELECT * FROM bulk_service_history WHERE remarks LIKE :remarks  AND smartcard = :smartcard ORDER BY id DESC LIMIT 1",nativeQuery = true)
+	BulkServiceHistory getBulkServiceHistoryBySmartcardAndRemarks(String smartcard,String remarks);
+	
+	@Query(value="select max(id) id from bulk_service_history where remarks like :remarks and smartcard=:smartcard",nativeQuery = true)
+	int getMaxIdFromBulkServiceHistory(String smartcard,String remarks);
+	
+	@Modifying
+	@Transactional
+	@Query(value="Update  bulk_service_history set status = :status,updated_date = now() where id=:id",nativeQuery = true)
+	int updateBulkAddonServiceStatus(String status,int id);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkSubscriberExtendFilterList(String remarks,String date);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkSubscriberExtendRefreshList(String remarks);
+	
+	@Modifying
+	@Transactional
+	@Query(value="Update  bulk_service_history set status =:status,updated_date = now(),extend_date =:extendate where id=:id",nativeQuery = true)
+	Integer UpdateBulksubscriptionStatus(String status,String extendate,int id);
+	
 }

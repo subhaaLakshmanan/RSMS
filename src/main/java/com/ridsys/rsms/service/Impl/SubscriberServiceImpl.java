@@ -3011,7 +3011,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			if (c.is_not_expired(Dateformat.ymdhmss(smart_info.getNewExpiryDate()))) { // change base for active card
 
 				result = casapi.changeBaseNotExpiry(smartcard, packageid, userAgent, remarks, retailerid,
-						ac.getAmount(), is.initial_double_value, billtype, httprequest, type);
+						ac.getAmount(), is.initial_double_value, billtype, httprequest.getRemoteAddr(), type);
 
 			} else {
 				type = pt.managechangebasetypeexpiry;// to expiry set type to 9 for getting subscriber info
@@ -3045,8 +3045,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
-	public ResponseEntity<?> addAddonConfirmation(String smartcard, List<PackageMaster> selectedaddonlist,
-			String role, int retailerid, int type, HttpServletRequest httprequest) {
+	public ResponseEntity<?> addAddonConfirmation(String smartcard, List<PackageMaster> selectedaddonlist, String role,
+			int retailerid, int type, HttpServletRequest httprequest) {
 		try {
 			List<Integer> prdlist = new ArrayList<>();
 			int userAgent = c.getUseragentByRole(role);
@@ -3117,7 +3117,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				double amount = c.getPerdayCustomerAmount(newproductList) * days;
 
 				result = casapi.product_add_activestatus(smartcard, addonlist, amount, userAgent, remarks, retailerid,
-						iscollected, httprequest, type);
+						iscollected, httprequest.getRemoteAddr(), type);
 				System.out.println("result" + result);
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -3230,7 +3230,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				double amount = c.getPerdayCustomerAmount(newproductList) * days;
 
 				result = casapi.product_add_activestatus(smartcard, alacartelist, amount, userAgent, remarks,
-						retailerid, iscollected, httprequest, type);
+						retailerid, iscollected, httprequest.getRemoteAddr(), type);
 				System.out.println("result" + result);
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -3306,7 +3306,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 				}
 				result = casapi.productremove(smartcard, removelist, userAgent, remarks, retailerid, iscollected,
-						httprequest, type);
+						httprequest.getRemoteAddr(), type);
 				if (result.contains("Success")) {
 					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 				} else {
@@ -3322,5 +3322,106 @@ public class SubscriberServiceImpl implements SubscriberService {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
 
+	}
+
+	public ResponseEntity<?> getDashboardBoxPieChart(String role) {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			boolean isreception = role.equals("ROLE_RECEPTION") ? true : false;
+			int msocount = isreception ? smartcardalloctionRepository.getTotalMsoCountByReception()
+					: smartcardalloctionRepository.getTotalMsoCountByAll();
+			int lcocount = isreception ? smartcardalloctionRepository.getTotalLcoCountByReception()
+					: smartcardalloctionRepository.getTotalLcoCountByAll();
+			int newcount = isreception ? smartcardalloctionRepository.getTotalNewCountByReception()
+					: smartcardalloctionRepository.getTotalNewCountByAll();
+
+			responseMap.put("New box in MSO Hand", msocount);
+			responseMap.put("New box in LCO End", lcocount);
+			responseMap.put("New in Customer End", newcount);
+			if (responseMap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(responseMap);
+
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> getDashboardStbBarChart(String role) {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			boolean isreception = role.equals("ROLE_RECEPTION") ? true : false;
+			int newcount = isreception ? smartcardalloctionRepository.getTotalNewCountByReception()
+					: smartcardalloctionRepository.getTotalNewCountByAll();
+			int deactivecount = isreception ? smartcardalloctionRepository.getTotalDeactiveCountReception()
+					: smartcardalloctionRepository.getTotalDeactiveCountAll();
+			int blockcount = isreception ? smartcardalloctionRepository.getTotalBlockCountReception()
+					: smartcardalloctionRepository.getTotalBlockCountAll();
+			int subnotexpirycount = isreception
+					? smartcardalloctionRepository.getTotalCountBySubscribtionNotExpiryReception()
+					: smartcardalloctionRepository.getTotalCountBySubscriptionNotExpiryAll();
+
+			int subexpirycount = isreception ? smartcardalloctionRepository.getTotalCountBySubscribtionExpiryReception()
+					: smartcardalloctionRepository.getTotalCountBySubscribtionExpiryAll();
+
+			int activecount = isreception ? smartcardalloctionRepository.getTotalActiveCountReception()
+					: smartcardalloctionRepository.getTotalActiveCountAll();
+
+			responseMap.put("NOT ACTIVE STB's", newcount);
+			responseMap.put("ACTIVE STB's", activecount);
+			responseMap.put("DEACTIVE STB's", deactivecount);
+			responseMap.put("BLOCKED STB's", blockcount);
+			responseMap.put("ACTIVE SUBSCRIPTION", subnotexpirycount);
+			responseMap.put("EXPIRED SUBSCRIPTION", subexpirycount);
+
+			if (responseMap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(responseMap);
+
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> getDashboardSubscribtionBarChartDetails(String role,String date) {
+		try {
+			boolean isreception = role.equals("ROLE_RECEPTION") ? true : false;
+
+			Map<String, Integer> result = c.getSubscription7daysDetails(is.dashboardsubscribtiondays, isreception,date);
+			return ResponseEntity.ok(result);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	public ResponseEntity<?> getDashboardProductDetails() {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			int basecount = packagemasterRepository.getAllBaseCount();
+			int addoncount = packagemasterRepository.getAllAddonCount();
+			int paycount = channelRepository.getAllPayChannelCount();
+			int ftacount = channelRepository.getAllFtaChannelCount();
+
+			responseMap.put("Base Package", basecount);
+			responseMap.put("Addon Pacakge", addoncount);
+			responseMap.put("Pay Channels", paycount);
+			responseMap.put("FTA Channels", ftacount);
+
+			if (responseMap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(responseMap);
+
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
 	}
 }

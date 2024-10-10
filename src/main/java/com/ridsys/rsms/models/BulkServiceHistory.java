@@ -31,6 +31,29 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
+@NamedNativeQuery(name = "BulkServiceHistory.getBulkAddonFilterList", query = "SELECT bsh.smartcard, GROUP_CONCAT(pm.product_name, '(', pm.reference_id, ')' SEPARATOR ', ') AS packagename ,bsh.adding_package_id as addingpackageid,bsh.package_id as packageid,bsh.status,bsh.remarks,bsh.created_date as createddate,bsh.updated_date as updateddate,extend_date as extenddate FROM  bulk_service_history bsh JOIN  package_master pm ON FIND_IN_SET(pm.id, bsh.adding_package_id)  WHERE bsh.remarks = :remarks AND DATE(bsh.created_date) = :date GROUP BY bsh.id  ORDER BY bsh.id DESC", resultSetMapping = "Mapping.GetBulkAddonFilterLis")
+@NamedNativeQuery(name = "BulkServiceHistory.getBulkAddonRefreshList", query = "SELECT bsh.smartcard, GROUP_CONCAT(pm.product_name, '(', pm.reference_id, ')' SEPARATOR ', ') AS packagename ,bsh.adding_package_id as addingpackageid,bsh.package_id as packageid,bsh.status,bsh.remarks,bsh.created_date as createddate,bsh.updated_date as updateddate,extend_date as extenddate FROM  bulk_service_history bsh JOIN package_master pm ON FIND_IN_SET(pm.id, bsh.adding_package_id) WHERE bsh.remarks = :remarks GROUP BY bsh.id ORDER BY bsh.id DESC", resultSetMapping = "Mapping.GetBulkAddonFilterLis")
+@NamedNativeQuery(name = "BulkServiceHistory.getBulkAddonAlacareRemovefilterList", query = "select bsh.smartcard,GROUP_CONCAT(pm.product_name SEPARATOR ',') as packagename,bsh.adding_package_id as addingpackageid,bsh.package_id as packageid,bsh.status,bsh.remarks,bsh.created_date as createdate,bsh.updated_date as updateddate,extend_date as extenddate from bulk_service_history bsh join package_master pm on FIND_IN_SET(pm.id,bsh.package_id) where bsh.remarks = :remarks  and  date(bsh.created_date) = :date   group by bsh.id order by bsh.id desc", resultSetMapping = "Mapping.GetBulkAddonFilterLis")
+@NamedNativeQuery(name = "BulkServiceHistory.getBulkAddonAlacareRemoveRefreshList", query = "SELECT bsh.smartcard,coalesce(GROUP_CONCAT(pm.product_name SEPARATOR ', '),'0') AS packagename,bsh.adding_package_id as addingpackageid,bsh.package_id as packageid,bsh.status,bsh.remarks,bsh.created_date as createdate,bsh.updated_date as updateddate,extend_date as extenddate FROM bulk_service_history bsh JOIN package_master pm ON FIND_IN_SET(pm.id, bsh.package_id) WHERE bsh.remarks = :remarks GROUP BY bsh.id ORDER BY bsh.id DESC", resultSetMapping = "Mapping.GetBulkAddonFilterLis")
+@NamedNativeQuery(name = "BulkServiceHistory.getBulkSubscriberExtendFilterList", query = "SELECT bsh.smartcard,'-' as packagename,bsh.adding_package_id as addingpackageid,bsh.package_id as packageid,bsh.status,bsh.remarks,bsh.created_date as createddate,bsh.updated_date as updateddate,extend_date as extenddate FROM bulk_service_history bsh WHERE bsh.remarks = :remarks AND DATE(bsh.created_date) = :date ORDER BY  bsh.id DESC", resultSetMapping = "Mapping.GetBulkAddonFilterLis")
+@NamedNativeQuery(name = "BulkServiceHistory.getBulkSubscriberExtendRefreshList", query = "select bsh.smartcard,'-' as packagename,bsh.adding_package_id as addingpackageid,bsh.package_id as packageid,bsh.status,bsh.remarks,bsh.created_date as createddate,bsh.updated_date as updateddate,extend_date as extenddate FROM bulk_service_history bsh where bsh.remarks = :remarks order by bsh.id desc", resultSetMapping = "Mapping.GetBulkAddonFilterLis")
+@SqlResultSetMapping(name = "Mapping.GetBulkAddonFilterLis", classes = {
+		@ConstructorResult(targetClass = BulkServiceDTO.class, columns = {
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name="packagename",type = String.class),
+				@ColumnResult(name = "addingpackageid", type = String.class),
+				@ColumnResult(name = "packageid", type = String.class),
+				@ColumnResult(name = "status", type = String.class),
+				@ColumnResult(name = "remarks", type = String.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name="updateddate",type = String.class),
+				@ColumnResult(name="extenddate",type = String.class)
+				
+
+		}) })
+
+
+
 @Entity
 @Data
 @NoArgsConstructor

@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
+import com.ridsys.rsms.DTO.SubscriberDetails;
 import com.ridsys.rsms.request.BulkIsRecurringRequest;
+import com.ridsys.rsms.request.BulkPackageUpdationRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.BulkService;
 
@@ -34,32 +36,34 @@ public class BulkController {
 	@Autowired
 	BulkService bulkService;
 
-	// this api will be same for bulk refresh data but remarks will be differ
+	// this api will be same for bulk reactivation,bulk addon,bulk addon remove,bulk alacarte remove data,subscription extend but remarks will be differ
 	@GetMapping("/getBulkOperationListByDate")
 	public ResponseEntity<?> getfirsttimeactivationlist(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username,
 			@RequestParam @NotEmpty(message = "remarks is must") String remarks,
-			@RequestParam @NotEmpty(message = "date is must") String date) {
+			@RequestParam @NotEmpty(message = "date is must") String date,
+			@RequestParam @NotNull(message = "operation type is must") Integer optype) {
 		if (role == null || role.isEmpty() || username.isEmpty() || username == null || remarks == null
-				|| remarks.isEmpty() || date == null || date.isEmpty()) {
+				|| remarks.isEmpty() || date == null || date.isEmpty() || optype==null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 		} else {
-			return bulkService.getFirstimeActivationFilterlist(remarks, date);
+			return bulkService.getBulkOperationFilterlist(remarks, date,optype);
 		}
 
 	}
 
-	// this api will be same for bulk refresh operation refresh data but remarks
-	// will be differ
+	// this api will be same for bulk reactivation,bulk addon add refresh data but remarks will be differ
+	
 	@GetMapping("/getBulkOperationRefreshList")
 	public ResponseEntity<?> getfirsttimerefresh(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotEmpty(message = "remarks is must") String remarks) {
+			@RequestParam @NotEmpty(message = "remarks is must") String remarks,
+			@RequestParam @NotNull(message = "opertion type is must") Integer optype) {
 		if (role == null || role.isEmpty() || username.isEmpty() || username == null || remarks == null
-				|| remarks.isEmpty()) {
+				|| remarks.isEmpty() || optype==null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 		} else {
-			return bulkService.getFirstimeActivationRefresh(remarks);
+			return bulkService.getBulkOperationRefreshList(remarks,optype);
 		}
 
 	}
@@ -96,32 +100,32 @@ public class BulkController {
 
 	}
 
-	@GetMapping("/getDeactivationFilterlist")
-	public ResponseEntity<?> getDeactivationFilterlist(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotEmpty(message = "remarks is must") String remarks,
-			@RequestParam @NotEmpty(message = "date is must") String date) {
-		if (role == null || role.isEmpty() || username.isEmpty() || username == null || remarks == null
-				|| remarks.isEmpty() || date == null || date.isEmpty()) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
-		} else {
-			return bulkService.getDeactivationFilterlist(remarks, date);
-		}
-
-	}
-
-	@GetMapping("/getDeactivationRefresh")
-	public ResponseEntity<?> getDeactivationRefresh(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotEmpty(message = "remarks is must") String remarks) {
-		if (role == null || role.isEmpty() || username.isEmpty() || username == null || remarks == null
-				|| remarks.isEmpty()) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
-		} else {
-			return bulkService.getDeactivationRefresh(remarks);
-		}
-
-	}
+//	@GetMapping("/getDeactivationFilterlist")
+//	public ResponseEntity<?> getDeactivationFilterlist(@RequestParam @NotEmpty(message = "role is must") String role,
+//			@RequestParam @NotEmpty(message = "username is must") String username,
+//			@RequestParam @NotEmpty(message = "remarks is must") String remarks,
+//			@RequestParam @NotEmpty(message = "date is must") String date) {
+//		if (role == null || role.isEmpty() || username.isEmpty() || username == null || remarks == null
+//				|| remarks.isEmpty() || date == null || date.isEmpty()) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+//		} else {
+//			return bulkService.getDeactivationFilterlist(remarks, date);
+//		}
+//
+//	}
+//
+//	@GetMapping("/getDeactivationRefresh")
+//	public ResponseEntity<?> getDeactivationRefresh(@RequestParam @NotEmpty(message = "role is must") String role,
+//			@RequestParam @NotEmpty(message = "username is must") String username,
+//			@RequestParam @NotEmpty(message = "remarks is must") String remarks) {
+//		if (role == null || role.isEmpty() || username.isEmpty() || username == null || remarks == null
+//				|| remarks.isEmpty()) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+//		} else {
+//			return bulkService.getDeactivationRefresh(remarks);
+//		}
+//
+//	}
 
 	@PostMapping("/uploadFileforDeactivation")
 	public ResponseEntity<?> uploadFileforDeactivation(@RequestParam @NotEmpty(message = "role is must") String role,
@@ -139,7 +143,7 @@ public class BulkController {
 
 	}
 	// getting expiry smartcard list
-	@GetMapping("getExpirypackageDetailsByPackageidFromdateTodateAndOperatorId")
+	@GetMapping("getExpirySubscriberDetailsByDatePackAndOperatorId")
 	public ResponseEntity<?> getexpirysubscriberdetailsbyDatePackAndOpid(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username,
 			@RequestParam @NotEmpty(message = "from date is must") String fromdate,
@@ -153,6 +157,32 @@ public class BulkController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 		} else {
 			return bulkService.getExpirySubscriberDetailsByDatePackAndOperatorId(fromdate,todate, packageid, operatorid);
+		}
+
+	}
+	
+		
+	@PostMapping("/bulkPackageUpdaionConfirmation")
+	public ResponseEntity<?> bulkpackageupdationconfirmation(@Valid @RequestBody BulkPackageUpdationRequest bulkreq) {
+
+		if (bulkreq.getRole() == null || bulkreq.getRole().isEmpty() || bulkreq.getUsername().isEmpty() || bulkreq.getUsername() == null 
+				|| bulkreq.getPlantype() == null || bulkreq.getPackageid()==null || bulkreq.getOperatorid()==null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+		} else {
+			return bulkService.bulkPackageUpdaionConfirmation(bulkreq.getExpiredsubscriberlist(), bulkreq.getPlantype(),bulkreq.getPackageid(),bulkreq.getOperatorid());
+		}
+
+	}
+	
+	@PostMapping("/bulkPackageUpdation")
+	public ResponseEntity<?> bulkPackageUpdation(@Valid @RequestBody BulkPackageUpdationRequest bulkreq) {
+
+		if (bulkreq.getRole() == null || bulkreq.getRole().isEmpty() || bulkreq.getUsername().isEmpty() || bulkreq.getUsername() == null 
+				|| bulkreq.getPlantype() == null || bulkreq.getPackageid()==null || bulkreq.getOperatorid()==null || bulkreq.getIsallpack()==null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+		} else {
+			
+			return bulkService.bulkPackageUpdation(bulkreq.getExpiredsubscriberlist(),bulkreq.getPackageid(),bulkreq.getRole(), bulkreq.getIsallpack(),bulkreq.getOperatorid(),bulkreq.getPlantype());
 		}
 
 	}
@@ -250,5 +280,85 @@ public class BulkController {
 			return bulkService.BulkIsRecurring(bulkrequest.getRecurringlist());
 		}
 	}
+	@GetMapping("/getAddonlistByCasType")
+	public ResponseEntity<?> getactivecaslist(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username,
+			@RequestParam @NotNull(message = "castype is must") Integer castype) {
+		if (role != null && username != null && castype!=null) {
+			return bulkService.getAddonlistByCastype(castype);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+	@GetMapping("/getAlacartelistByCasType")
+	public ResponseEntity<?> getAlacartelistByCasType(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username,
+			@RequestParam @NotNull(message = "castype is must") Integer castype) {
+		if (role != null && username != null && castype!=null) {
+			return bulkService.getAlacartelistByCasType(castype);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+	//this api is same for bulk addon,alacarte add and bulk addon remove and alacarte remove
+	@PostMapping("/uploadFileForAddonAndAlacarteActivation")
+	public ResponseEntity<?> uploadFileForAddonActivation(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam @NotNull(message = "castype is must") Integer castype,
+			@RequestParam @NotNull(message = "type is must")Integer type,
+			@RequestParam @NotNull(message = "iscollected is must") Boolean iscollected,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "optype is must") Integer optype,
+			@RequestParam @NotEmpty(message = "selected list is must") List<String> selectedlist, HttpServletRequest httprequest) {
 
+		if (role == null || role.isEmpty() || username.isEmpty() || username == null || castype == null || selectedlist == null || type==null || iscollected==null || retailerid==null
+				|| file == null || file.isEmpty() || optype==null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+		} else {
+			return bulkService.uploadFileForAddonAndAlacarteActivation(file, castype, selectedlist, role,type,iscollected,retailerid,optype,httprequest);
+		}
+
+	}
+	@PostMapping("/uploadFileForSubscriptionExtend")
+	public ResponseEntity<?> uploadFileForSubscriptionExtend(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam @NotNull(message = "days is must") Integer days,
+			@RequestParam @NotNull(message = "type is must")Integer type,
+			@RequestParam @NotNull(message = "optype is must") Integer optype,
+			@RequestParam @NotNull(message = "iscollected is must") Boolean iscollected,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			 HttpServletRequest httprequest) {
+
+		if (role == null || role.isEmpty() || username.isEmpty() || username == null 
+				|| file == null || file.isEmpty() || days==null || type==null || optype==null || iscollected==null|| retailerid==null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+		} else {
+			return bulkService.uploadFileForSubscriptionExtend(file,role,days,type,optype,iscollected,retailerid,httprequest);
+		}
+
+	}
+	@PostMapping("/uploadFileForBaseChange")
+	public ResponseEntity<?> uploadFileForBaseChange(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam @NotNull(message = "days is must") Integer packageid,
+			@RequestParam @NotNull(message = "type is must")Integer type,
+			@RequestParam @NotNull(message = "optype is must") Integer optype,
+			@RequestParam @NotNull(message = "billtype is must") Integer billtype,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "paid amount is must")Double paidamount,
+			@RequestParam @NotNull(message = "dueamount is must")Double dueamount,
+			 HttpServletRequest httprequest) {
+
+		if (role == null || role.isEmpty() || username.isEmpty() || username == null 
+				|| file == null || file.isEmpty() || packageid==null || type==null || optype==null || billtype==null|| retailerid==null || paidamount==null || dueamount==null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
+		} else {
+			return bulkService.uploadFileForBaseChange(file,role,packageid,type,optype,billtype,retailerid,paidamount,dueamount,httprequest);
+		}
+
+	}
+	
 }
