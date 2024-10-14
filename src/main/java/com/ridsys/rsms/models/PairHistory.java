@@ -1,5 +1,7 @@
 package com.ridsys.rsms.models;
 
+import com.ridsys.rsms.DTO.PairHistoryDTO;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ConstructorResult;
@@ -17,7 +19,7 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "PairHistory.getSmartcardList", query = "select intend_id as intendid from pair_history where type=1 and status=1", resultSetMapping = "Mapping.Getsmartcardlist")
 @NamedNativeQuery(name = "PairHistory.getBoxidList", query = "select intend_id as intendid from pair_history where type=2 and status=1", resultSetMapping = "Mapping.Getsmartcardlist")
 @SqlResultSetMapping(name = "Mapping.Getsmartcardlist", classes = {
-		@ConstructorResult(targetClass = PairHistory.class, columns = {
+		@ConstructorResult(targetClass = PairHistoryDTO.class, columns = {
 				@ColumnResult(name = "intendid", type = String.class) })
 
 })

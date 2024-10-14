@@ -52,7 +52,7 @@ public interface OperatorService {
 	
 	ResponseEntity<?>getrechargeDetailsforBarChart(int operatorid);
 	
-	ResponseEntity<?>checkRechargeCredentials(String userid,String password,String role);
+	ResponseEntity<?>checkRechargeCredentials(String userid,String password,String role,int type);
 	
 	ResponseEntity<?>getRechargeDetailsByFromDateTodateOperatorid(String fromdate,String todate,int opertorid,String role);
 	

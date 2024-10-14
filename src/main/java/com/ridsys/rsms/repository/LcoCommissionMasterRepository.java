@@ -52,5 +52,8 @@ public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissi
 	@Query(nativeQuery = true)
 	List<LcoCommissionDTO> getAlacartProductMembershipDetailsByProductTypeAndLcogroupId(int producttype,
 			int lcogroupid);
+	
+	@Query(value = "select * from lco_commission_master where product_id=:productid and product_type=:producttype and lco_group_id=:lcogroupid", nativeQuery = true)
+	LcoCommissionMaster getLcoCommissionByProductIdProductTypeGroupId(int productid, int producttype,int lcogroupid);
 
 }

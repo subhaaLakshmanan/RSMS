@@ -22,7 +22,7 @@ public interface CategoryRepository extends JpaRepository<CategoryMaster, Intege
 	@Query(value = "select if(count(id)=0,'true','false') as count from category_master where category_name=:categoryname and id!=:id", nativeQuery = true)
 	boolean checkcategorynameId(String categoryname, int id);
 
-	@Query(value = "select id,category_name,isactive,if(mso_id is null,0,mso_id) as mso_id,updated_date,created_date from category_master where isactive=true", nativeQuery = true)
+	@Query(value = "select id,category_name,isactive,if(mso_id is null,0,mso_id) as mso_id,updated_date,created_date from category_master where isactive=true order by id desc", nativeQuery = true)
 	List<CategoryMaster> getallactivelist();
 
 	@Modifying
@@ -30,7 +30,7 @@ public interface CategoryRepository extends JpaRepository<CategoryMaster, Intege
 	@Query(value = "update category_master set isactive=:isactive,updated_date=now(),mso_id=0 where id=:id", nativeQuery = true)
 	void updatecategory(boolean isactive, int id);
 
-	@Query(value = "select id,category_name,isactive,if(mso_id is null,0,mso_id) as mso_id,updated_date,created_date from category_master", nativeQuery = true)
+	@Query(value = "select id,category_name,isactive,if(mso_id is null,0,mso_id) as mso_id,updated_date,created_date from category_master order by id desc", nativeQuery = true)
 	List<CategoryMaster> getall();
 
 	@Query(value = "select count(*) as count from category_master where id=:id", nativeQuery = true)

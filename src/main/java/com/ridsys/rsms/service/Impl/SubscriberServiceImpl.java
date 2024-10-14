@@ -709,26 +709,29 @@ public class SubscriberServiceImpl implements SubscriberService {
 				// MANDATORY
 				try {
 
-					switch (row.getCell(0).getCellType()) {
-					case STRING:
-						casformid = row.getCell(0).getStringCellValue().trim();
-						break;
-					case NUMERIC:
-						casformid = String.valueOf((long) row.getCell(0).getNumericCellValue());
-						break;
-					default:
-						break;
+					if (row.getCell(0) != null) {
+						switch (row.getCell(0).getCellType()) {
+						case STRING:
+							casformid = row.getCell(0).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							casformid = String.valueOf((long) row.getCell(0).getNumericCellValue());
+							break;
+						default:
+							break;
+						}
 					}
-
-					switch (row.getCell(9).getCellType()) {
-					case STRING:
-						mobileno = row.getCell(9).getStringCellValue().trim();
-						break;
-					case NUMERIC:
-						mobileno = String.valueOf((long) row.getCell(9).getNumericCellValue());
-						break;
-					default:
-						break;
+					if (row.getCell(9) != null) {
+						switch (row.getCell(9).getCellType()) {
+						case STRING:
+							mobileno = row.getCell(9).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							mobileno = String.valueOf((long) row.getCell(9).getNumericCellValue());
+							break;
+						default:
+							break;
+						}
 					}
 					if (mobileno.length() != 10) {
 						mobileno = "";
@@ -741,24 +744,34 @@ public class SubscriberServiceImpl implements SubscriberService {
 				}
 				// NON_MANDATORY
 				try {
-					l_name = row.getCell(2).getStringCellValue().trim();
+					if (row.getCell(2) != null) {
+						l_name = row.getCell(2).getStringCellValue().trim();
+					}
 				} catch (Exception e) {
 				} finally {
 				}
 				try {
-					Father_name = row.getCell(3).getStringCellValue().trim();
+					if (row.getCell(3) != null) {
+						Father_name = row.getCell(3).getStringCellValue().trim();
+					}
 				} catch (Exception e) {
 				} finally {
 				}
 				try {
-					area_name = row.getCell(5).getStringCellValue().trim();
-					street_name = row.getCell(6).getStringCellValue().trim();
+					if (row.getCell(5) != null) {
+						area_name = row.getCell(5).getStringCellValue().trim();
+					}
+					if (row.getCell(6) != null) {
+						street_name = row.getCell(6).getStringCellValue().trim();
+					}
 				} catch (Exception e) {
 				} finally {
 				}
 				int address_proof_type = 0;
 				try {
-					address_proof_no = String.valueOf((long) row.getCell(8).getNumericCellValue());
+					if (row.getCell(8) != null) {
+						address_proof_no = String.valueOf((long) row.getCell(8).getNumericCellValue());
+					}
 					if (address_proof_no.length() == 12) {
 						address_proof_type = is.addressproofno;// 5
 					} else {
@@ -774,28 +787,30 @@ public class SubscriberServiceImpl implements SubscriberService {
 				if (isinsert) {
 					try {
 
-						switch (row.getCell(12).getCellType()) {
-						case STRING:
-							smartcard = row.getCell(12).getStringCellValue().trim();
-							break;
-						case NUMERIC:
-							smartcard = String.valueOf((long) row.getCell(12).getNumericCellValue());
-							break;
-						default:
-							break;
+						if (row.getCell(12) != null) {
+							switch (row.getCell(12).getCellType()) {
+							case STRING:
+								smartcard = row.getCell(12).getStringCellValue().trim();
+								break;
+							case NUMERIC:
+								smartcard = String.valueOf((long) row.getCell(12).getNumericCellValue());
+								break;
+							default:
+								break;
+							}
 						}
-
-						switch (row.getCell(13).getCellType()) {
-						case STRING:
-							box_id = row.getCell(13).getStringCellValue().trim();
-							break;
-						case NUMERIC:
-							box_id = String.valueOf((long) row.getCell(13).getNumericCellValue());
-							break;
-						default:
-							break;
+						if (row.getCell(13) != null) {
+							switch (row.getCell(13).getCellType()) {
+							case STRING:
+								box_id = row.getCell(13).getStringCellValue().trim();
+								break;
+							case NUMERIC:
+								box_id = String.valueOf((long) row.getCell(13).getNumericCellValue());
+								break;
+							default:
+								break;
+							}
 						}
-
 					} catch (Exception e) {
 					} finally {
 					}
@@ -1020,8 +1035,11 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 			}
 			list = subscriberaccountsRepository.getSmartcardListBySubId(subid);
-			List<String> smartcardlist = pairhistoryRepository.getSmartcardList();
-			List<String> boxidlist = pairhistoryRepository.getBoxidList();
+			List<String> smartcardlist = c.getPairdSmartcardOrBoxidlist(pt.unpairsmartcard);// type 1 for smartcard pair
+																							// list
+
+			List<String> boxidlist = c.getPairdSmartcardOrBoxidlist(pt.unpairboxid);// type 2 for boxid pair list
+			pairhistoryRepository.getBoxidList();
 			if (list.isEmpty() || smartcardlist.isEmpty() || boxidlist.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
 			}
@@ -1152,6 +1170,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 			} else {
 				if (!subscriberaccountsRepository.checkIsblockSmartcard(smartcard)) {
+					System.out.println("smartcard:" + smartcard);
 					responseMap = ShowSmartcardDetails(smartcard, subid, role);
 				} else {
 					responseMap = ShowBlockSmartcardDetails(smartcard, subid, role);
@@ -1170,9 +1189,13 @@ public class SubscriberServiceImpl implements SubscriberService {
 		Map<String, Object> responseMap = new HashMap<>();
 
 		try {
+			System.out.println("smartcard search start:**********************" + subid);
 			List<SmartcardDTO> smartcardList = subscriberaccountsRepository.getSmartcardListBySubId(subid);
-			List<String> pairsmartcardlist = pairhistoryRepository.getSmartcardList();
-			List<String> pairboxidlist = pairhistoryRepository.getBoxidList();
+			List<String> pairsmartcardlist = c.getPairdSmartcardOrBoxidlist(pt.unpairsmartcard);// type 1 is smartcard
+																								// pair list
+
+			List<String> pairboxidlist = c.getPairdSmartcardOrBoxidlist(pt.unpairboxid);// type 2 is boxid pair list
+
 			boolean isEmi = smartcardalloctionRepository.checkEmibySmartcard(smartcard);
 			SubscriberAccounts subdetails = c.getSubAccountsDetailsBySmartcard(smartcard);
 
@@ -1203,9 +1226,11 @@ public class SubscriberServiceImpl implements SubscriberService {
 					}
 				}
 				int userAgent = c.getUseragentByRole(role);
+				System.out.println("useragent:" + userAgent);
 				SmartcardDetails smartDet = new SmartcardDetails();
 				// getting smartcard recharge information
 				smartcardRecharge smartInfo = c.getSmartcardInfo(smartcard, userAgent);
+				System.out.println("smartInfo**:" + smartInfo);
 				SmartcardPackage sp = c.getSmartcardPackage(smartcard);
 				double sum_lco_amount = 0.00;
 				PackageMaster packObj = new PackageMaster();
@@ -1213,9 +1238,9 @@ public class SubscriberServiceImpl implements SubscriberService {
 				PackageDate packDateObj = c.getSmartcardPackData(smartcard);
 
 				SubscriberMst sub = c.getSubscriberMstDetailsbySubId(subid);
-				String boxid = subscriberaccountsRepository.getBoxIdBySubid(subid);
+				String boxid = subscriberaccountsRepository.getBySmartcard(smartcard).getBoxid();
 
-				int smartcount = c.getCountBySmartcard(boxid);
+				int smartcount = c.getCountBySmartcard(smartcard);
 				int boxcount = c.getCountByBoxId(boxid);
 
 				String smarts = subdetails.getSmartcard();
@@ -1376,7 +1401,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				qc.setSumlcoamount(sum_lco_amount);
 				qc.setSuspendstatus(subdetails.getSuspendstate()); /// for int
 				Integer bulkstatus = c.getBulkStatus(sub.getOperatorid());
-
+				System.out.println("bulkstatus****:" + bulkstatus);
 				if (bulkstatus == 1) {
 					qc.setStatusSus(is.true_isactive);
 				} else {
@@ -1399,6 +1424,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 					qc.setCastypedisplay(castypedis);
 				}
 
+				qc.setSmartcardlist(pairsmartcardlist);
+				qc.setBoxidlist(pairboxidlist);
 				responseMap.put("subscriberdetails", qc);
 				responseMap.put("managepacklist_notexp", managepacklist_notexp);
 				responseMap.put("smartcardlist", smartcardList);
@@ -1420,7 +1447,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 		} catch (Exception e) {
 			System.out.println(
-					"Exception in get quick opertion smartcard details in subsciber service impl" + e.getMessage());
+					"Exception in get quick opertion smartcard details in subsciber service impl:" + e.getMessage());
 		}
 		return responseMap;
 	}
@@ -1429,9 +1456,11 @@ public class SubscriberServiceImpl implements SubscriberService {
 		Map<String, Object> responseMap = new HashMap<>();
 		try {
 
-			List<String> smartcardlist = pairhistoryRepository.getSmartcardList();
-			List<String> boxidlist = pairhistoryRepository.getBoxidList();
+			List<SmartcardDTO> smartList = subscriberaccountsRepository.getSmartcardListBySubId(subid);
+			List<String> smartcardlist = c.getPairdSmartcardOrBoxidlist(pt.unpairsmartcard);// type 1 is smartcard pair
+																							// list
 
+			List<String> boxidlist = c.getPairdSmartcardOrBoxidlist(pt.unpairboxid);// type 2 is boxid pair list
 			QuickOperationDetails qc = new QuickOperationDetails();
 			int smartcount = c.getCountBySmartcard(boxid);
 			int boxcount = c.getCountByBoxId(boxid);
@@ -1461,6 +1490,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 			qc.setCastype(subdetails.getCastype());
 			qc.setExpirydate(subdetails.getExpirydate());
 			qc.setBoxid(subdetails.getBoxid());
+			qc.setSmartcardlist(smartcardlist);
+			qc.setBoxidlist(boxidlist);
 			if (smarts.contains("null")) {
 				qc.setSmartcard("No Smartcard");
 			} else {
@@ -1471,7 +1502,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			responseMap.put("smartdetail", qc);
 			responseMap.put("pairsmartcard", smartcardlist);
 			responseMap.put("pairboxid", boxidlist);
-
+			responseMap.put("smartcardlist", smartList);
 		} catch (Exception e) {
 			System.out.println(
 					"Exception in get quick opertion boxid details in subsciber service impl" + e.getMessage());
@@ -1505,10 +1536,45 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 			QuickOperationDetails qc = new QuickOperationDetails();
 			SubscriberAccounts subdetails = c.getSubAccountsDetailsBySmartcard(smartcard);
+			SubscriberAccounts dummydetails = c.getDummyareaDetailsBySmartcard(smartcard);
 			SubscriberMst sub = c.getSubscriberMstDetailsbySubId(subid);
 			int base = smartInfo.getNewBase();
 			qc.setPackageid(smartInfo.getNewBase());
 			PackageMaster pack = c.getPackageMasterByBase(base);
+			qc.setCustomername(sub.getCustomername());
+			qc.setCasformid(sub.getCasformid());
+			qc.setCustomernamelast(sub.getCustomernamelast());
+			qc.setFathername(sub.getFathername());
+			qc.setDateofbirth(sub.getDateofbirth());
+			qc.setMobileno(sub.getMobileno());
+			qc.setUsername(sub.getUsername());
+			qc.setPassword(sub.getPassword());
+			qc.setBalance(sub.getBalance());
+			qc.setIslock(sub.isIslock());
+			qc.setAddress(sub.getAddress());
+			qc.setLandlineno(sub.getLandlineno());
+			qc.setEmail(sub.getEmail());
+			qc.setIdproof(sub.getIdproof());
+			qc.setAreaid(sub.getAreaid());
+			qc.setStreetid(sub.getStreetid());
+			qc.setFormsubmissiondate(sub.getFormsubmissiondate());
+			qc.setVerificationstatus(sub.getVerificationstatus());
+			qc.setAddressproof(sub.getAddressproof());
+			qc.setAddressprooftypeid(sub.getAddressprooftypeid());
+			qc.setIdprooftypeid(sub.getIdprooftypeid());
+			qc.setIslivetv(sub.isIslivetv());
+			qc.setAreaname(sub.getAreaname());
+			qc.setStreetname(sub.getStreetname());
+			qc.setOperatorname(sub.getOperatorname());
+			qc.setOperatorid(sub.getOperatorid());
+			qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+			qc.setInstalladdress(sub.getInstalladdress());
+			qc.setIscollected(dummydetails.isIscollected());
+			qc.setCastype(subdetails.getCastype());
+			qc.setDummyarea(dummydetails.getDummyarea());
+			qc.setCustomerno(dummydetails.getCustomerno());
+			qc.setSubid(sub.getId());
+			qc.setOperatorcontact(c.getOperator(sub.getOperatorid()).getContactnumber1());
 			qc.setSmartpackagename(pack.getProductname());
 			qc.setExpirydate(smartInfo.getNewExpiryDate());
 			qc.setActivationdate(subdetails.getActivationdate()); // box activation_date
@@ -1535,6 +1601,9 @@ public class SubscriberServiceImpl implements SubscriberService {
 				subdetails.setPvrstatus(pvr);
 				pvrdisplay = "Disable";
 			}
+
+			qc.setPvrsupport(subdetails.isPvrstatus());
+			qc.setStatusdisplay(subdetails.getStatusdisplay());
 			qc.setPvrdisplay(pvrdisplay);
 			qc.setSuspendstatus(subdetails.getSuspendstate()); /// for int
 
@@ -1547,6 +1616,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 			qc.setFtachannels(expiry_alacartedetils.size());// fta alacarte expiry count
 			qc.setPaychannels(alacartedetails.size());// pay alacarte expiry count
 			qc.setSumlcoamount(sum_lco_amount);
+			qc.setSmartcardlist(pairsmartcardlist);
+			qc.setBoxidlist(pairboxidlist);
 
 			responseMap.put("subdetails", qc);
 			responseMap.put("managepacklist_notexp", managepacklist_notexp);
@@ -3389,11 +3460,12 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
-	public ResponseEntity<?> getDashboardSubscribtionBarChartDetails(String role,String date) {
+	public ResponseEntity<?> getDashboardSubscribtionBarChartDetails(String role, String date) {
 		try {
 			boolean isreception = role.equals("ROLE_RECEPTION") ? true : false;
 
-			Map<String, Integer> result = c.getSubscription7daysDetails(is.dashboardsubscribtiondays, isreception,date);
+			Map<String, Integer> result = c.getSubscription7daysDetails(is.dashboardsubscribtiondays, isreception,
+					date);
 			return ResponseEntity.ok(result);
 
 		} catch (Exception e) {

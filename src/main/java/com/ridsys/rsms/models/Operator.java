@@ -189,7 +189,6 @@ public class Operator {
 	private boolean islabel;
 	@Column(name = "payment_id")
 	private int paymentid;
-	private String vlan;
 	@Transient
 	private String createdby;
 	@Column(name = "Mail_ID")
@@ -203,7 +202,7 @@ public class Operator {
 
 	public Operator(String userid, String password,String operatorname, String area,String address, String state, String pincode,
 			String contactnumber1, String contactnumber2, String createddate,String createdby,String mail,int lcogroupid,double balance,String nameheader, 
-			int lcobusinessid, String isactive,String vlan) {
+			int lcobusinessid, String isactive) {
 		super();
 		this.operatorname = operatorname;
 		this.address = address;
@@ -222,7 +221,7 @@ public class Operator {
 		this.createdby = createdby;
 		this.lcobusinessid=lcobusinessid;
 		this.mail=mail;
-		this.vlan=vlan;
+		
 	}
 
 	public Operator(int operatorid, String operatorname, String contactnumber1, double balance,String address) {
@@ -237,7 +236,7 @@ public class Operator {
 	
 	public Operator(String operatorname, String address, String area, String state, String pincode,
 			String contactnumber1,String mail,  String createddate, String isactive,String userid,String password, 
-			String nameheader,boolean islocal,int lcobusinessid,int lcogroupid,String vlan) {
+			String nameheader,boolean islocal,int lcobusinessid,int lcogroupid) {
 		super();
 		this.operatorname = operatorname;
 		this.address = address;
@@ -253,7 +252,7 @@ public class Operator {
 		this.mail = mail;
 		this.lcobusinessid=lcobusinessid;
 		this.lcogroupid=lcogroupid;
-		this.vlan=vlan;
+		
 	}
 
 	

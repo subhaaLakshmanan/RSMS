@@ -21,9 +21,13 @@ import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.SmartcardAllocationService;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/allocation")
+@Validated
 public class SmartcardAllocationController {
 	@Autowired
 	SmartcardAllocationService smartcardallocationService;
@@ -105,11 +109,12 @@ public class SmartcardAllocationController {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
 		}
 	}
+	
 
 	@PostMapping("/createNewSmartcardAllocation")
 	public ResponseEntity<?> createnewsmartcardallocation(@RequestParam String role, @RequestParam String username,
-			@RequestParam int castype, @RequestParam int operatorid, @RequestParam String smartcard,
-			@RequestParam String boxid) {
+			@RequestParam int castype, @RequestParam @NotNull(message ="operator id is must") Integer operatorid, @RequestParam String smartcard,
+			@RequestParam @Size(min = 8,max = 16,message = "box length min is 8 or 16 digits") String boxid) {
 		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && castype != 0
 				&& operatorid != 0 && smartcard != null && boxid != null && !smartcard.isEmpty() && !boxid.isEmpty()) {
 			return smartcardallocationService.createnewsmartcardallocation(castype, operatorid, smartcard, boxid);

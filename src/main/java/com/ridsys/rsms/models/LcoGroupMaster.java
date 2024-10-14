@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.LcoGroupDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
 
+import jakarta.persistence.AssociationOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ConstructorResult;
@@ -52,6 +53,7 @@ public class LcoGroupMaster {
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name="created_date")
 	private String createddate;
+	@Column(name="is_active")
 	private boolean isactive;
 	public LcoGroupMaster(String group_name, boolean isactive, String createddate) {
 		super();

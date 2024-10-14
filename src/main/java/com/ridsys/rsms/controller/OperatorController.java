@@ -226,8 +226,9 @@ public class OperatorController {
 	public ResponseEntity<?> checkrechargecredentials(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotEmpty(message = "userid is required") String userid,
-			@RequestParam @NotEmpty(message = "password is required") String password) {
-		return opertorService.checkRechargeCredentials(userid, password, role);
+			@RequestParam @NotEmpty(message = "password is required") String password,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+		return opertorService.checkRechargeCredentials(userid, password, role,type);
 	}
 
 	@GetMapping("/GetRechargeDetailsByFdTdOpid")

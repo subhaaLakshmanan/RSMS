@@ -15,6 +15,7 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.NamedNativeQuery;
 import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -79,6 +80,10 @@ public class Packages {
 	private int displayorder;
 	@Column(name="is_fta")
 	private boolean isfta;
+	@Transient
+	private double customeramount;
+	@Transient
+	private boolean ispercentage;
 	public Packages(String created_date,boolean isactive, int orderid,String packagedesc,String packagename, double packagerate) {
 		super();
 		this.packagename = packagename;

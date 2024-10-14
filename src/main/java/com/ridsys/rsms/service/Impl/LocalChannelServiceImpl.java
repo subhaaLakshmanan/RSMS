@@ -382,7 +382,7 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			
 			Operator operator = new Operator(lc.getOperatorname(), lc.getAddress(), lc.getArea(), lc.getState(),
 					lc.getPincode(), lc.getMobileno(), lc.getMail(), Dateformat.getCurrentDatetime(), is.issactivetrue, 
-					lc.getUserid(), lc.getPassword(), lc.getNameheader(), is.true_isactive,lcobusinessid,lcogroupid,is.initial_value 
+					lc.getUserid(), lc.getPassword(), lc.getNameheader(), is.true_isactive,lcobusinessid,lcogroupid
 			);//  `isactive' true,vlan value is 0,// 
 			// `isactivetrue' string value
 			

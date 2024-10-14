@@ -51,8 +51,10 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	@Query(value = "select * from channel where service_id=:serviceid and isactive=:activevalue", nativeQuery = true)
 	channel getdatabyServiceid(int serviceid, boolean activevalue);
 
+	@Modifying
+	@Transactional
 	@Query(value = "update channel set inr_amt=:rate,updated_date=now() where service_id=:serviceid", nativeQuery = true)
-	boolean updaterateServiceId(int serviceid, double rate);
+	Integer updaterateServiceId(int serviceid, double rate);
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getallchannelbyActive(boolean active);

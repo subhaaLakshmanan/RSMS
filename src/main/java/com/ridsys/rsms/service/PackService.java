@@ -12,6 +12,7 @@ import com.ridsys.rsms.models.addonpackage;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.request.AddonRequest;
 import com.ridsys.rsms.request.ChannelRequest;
+import com.ridsys.rsms.request.ChannelUpdateRequest;
 import com.ridsys.rsms.request.PackageRequest;
 import com.ridsys.rsms.request.RateRequest;
 
@@ -32,7 +33,7 @@ public interface PackService {
 //ResponseEntity<?>updatechannelservice(String channelname,double inramt,int broadcasterid,int serviceid,int categoryid,int channeltypeid,boolean isactive,int productid,boolean ispercentage,
 //		double customeramount,int channelid);
 
-	ResponseEntity<?> updatechannelservice(ChannelRequest chanreq);
+	ResponseEntity<?> updatechannelservice(ChannelUpdateRequest chanreq);
 
 	ResponseEntity<?> getchanneldetailsbyChanid(int chanid);
 
@@ -119,6 +120,8 @@ public interface PackService {
 	ResponseEntity<?>addingOperatorListforProduct(int type,int productid,String oplist);
 	
 	ResponseEntity<?>getBasePackageByPackageId(int packageid);
+	
+	ResponseEntity<?>getAddonPackDetailsByAddonId(int packageid);
 	
 	ResponseEntity<?>getServiceList();
 	

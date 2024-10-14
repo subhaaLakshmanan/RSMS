@@ -71,7 +71,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Query(value = "select * from operator where Isactive='true' and isfcas=0", nativeQuery = true)
 	List<Operator> getAllFcas();
 
-	@Query(value = "select * from operator where Isactive='true' order by Operator_ID", nativeQuery = true)
+	@Query(value = "select * from operator where Isactive='true' order by Operator_ID desc", nativeQuery = true)
 	List<Operator> getAll();
 
 	@Modifying

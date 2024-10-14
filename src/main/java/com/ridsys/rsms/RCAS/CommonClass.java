@@ -45,6 +45,7 @@ import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.DTO.PackageDate;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.PairHistoryDTO;
 import com.ridsys.rsms.DTO.RechargeLogDTO;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SmartcardRechargeDTO;
@@ -2888,12 +2889,16 @@ public class CommonClass {
 			if (checkSmartcard(smartcard)) {
 				System.out.println("smartcardinfo:" + smartcard);
 				smartrecharge = smartcardrechargeRepository.getSmartcardRechargeBySmartcard(smartcard);
+				System.out.println("smartcardrecahrge:***"+smartrecharge);
 				return smartrecharge;
 			} else {
+				System.out.println("else***:" + smartcard);
 				if (InsertSmartcardRechargeNew(smartcard, useragent)) {
 					smartrecharge = smartcardrechargeRepository.getSmartcardRechargeBySmartcard(smartcard);
+					System.out.println("elsesmartcardrecahrge:***"+smartrecharge);
 					return smartrecharge;
 				} else {
+					System.out.println("else insert:***"+smartrecharge);
 					return smartrecharge;
 				}
 			}
@@ -2982,8 +2987,8 @@ public class CommonClass {
 	public boolean checkSmartcard(String smartcard) {
 		boolean result = false;
 		try {
-			int smartcount = smartcardrechargeRepository.checkIsExistsSmartcard(smartcard);
-			if (smartcount > 0)
+			Integer smartcount = smartcardrechargeRepository.checkIsExistsSmartcard(smartcard);
+			if (smartcount > 0 && smartcount!=null)
 				result = true;
 		} catch (Exception e) {
 			System.out.println("Exception in common class check smartcard exists:" + e.getMessage());
@@ -5345,5 +5350,22 @@ for (channel o : channelRepository.getLocalChannelList(brocasterid)) {
 			System.err.println("Exception in common class 7 days subscription: " + e.getMessage());
 		}
 		return responseMap;
+	}
+	public List<String> getPairdSmartcardOrBoxidlist(int type) {
+		// initialize the list
+		List<String> list = new ArrayList<>();
+		try {
+			// get smartcard or boxid  list based on type
+
+List<PairHistoryDTO> slist =type==1?pairhistoryRepository.getSmartcardList():pairhistoryRepository.getBoxidList();		
+			for (PairHistoryDTO o : slist) {
+				list.add(o.getIntendid());
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class get paird smartcard or boxid list:" + e.getMessage());
+
+		}
+		return list;
 	}
 }

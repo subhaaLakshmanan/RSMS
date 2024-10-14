@@ -147,6 +147,10 @@ public class addonpackage {
 	private String broadcaster_name;
 	@Transient
 	private String status;
+	@Transient
+	private double customeramount;
+	@Transient
+	private boolean ispercentage;
 	public addonpackage(String addon_package_name, Double addon_package_rate, int order_id, boolean is_active) {
 		super();
 		this.addon_package_name = addon_package_name;

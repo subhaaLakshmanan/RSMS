@@ -129,7 +129,7 @@ public class smartcardRecharge {
 	@Column(name = "old_balance")
 	private double oldBalance;
 
-	@Column(name = "recharge_amount")
+	@Column(name = "recharge_amout")
 	private double rechargeAmount;
 
 	@Column(name = "new_balance")
@@ -197,7 +197,7 @@ public class smartcardRecharge {
 	@Column(name = "op_name")
 	private String opName;
 
-	@Column(name = "last_recharge_amount")
+	@Column(name = "last_recharge_amout")
 	private double lastRechargeAmount;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

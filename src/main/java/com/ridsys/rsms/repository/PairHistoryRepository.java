@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.PairHistoryDTO;
 import com.ridsys.rsms.models.PairHistory;
 
 import jakarta.transaction.Transactional;
@@ -20,10 +21,10 @@ public interface PairHistoryRepository extends JpaRepository<PairHistory, Intege
 	Integer getMaxId();
 	
 	@Query(nativeQuery = true)
-	List<String>getSmartcardList();
+	List<PairHistoryDTO>getSmartcardList();
 	
 	@Query(nativeQuery = true)
-	List<String>getBoxidList();
+	List<PairHistoryDTO>getBoxidList();
 	
 	@Modifying
 	@Transactional

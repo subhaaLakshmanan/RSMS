@@ -687,13 +687,16 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 
 			// Handle existing smartcard and boxid scenarios
 			if (bcount == 1 && scount == 1) {
-				return ResponseEntity.badRequest().body(new MessageResponse("Smartcard and Box Id already exists"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Smartcard and Box Id already exists"));
+				
 			}
 			if (bcount == 0 && scount == 1) {
-				return ResponseEntity.badRequest().body(new MessageResponse("Smartcard already exists"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Smartcard already exists"));
+				
 			}
 			if (bcount == 1 && scount == 0) {
-				return ResponseEntity.badRequest().body(new MessageResponse("Box Id already exists"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Box Id already exists"));
+				
 			}
 			if (bcount == -1) {
 				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred");
@@ -703,8 +706,8 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 					&& !GetStatusBySmartcardBoxIdCastype(smartcard, BOX_ID, castype);
 
 			if (cardStatus) {
-				return ResponseEntity.badRequest()
-						.body(new MessageResponse("Kindly check smartcard and Box Id length"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Kindly check smartcard and Box Id length"));
+			
 			}
 
 			// Fetch MSO details
@@ -714,16 +717,20 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 
 			// Process allocation if no existing entries and valid card status
 			if (scount == 0 && bcount == 0 && !cardStatus) {
+				System.out.println("operatorid:"+operatorid);
 				String result = a.smartcardallocation(castype, smartcard, BOX_ID, operatorid, msoid, password,
 						is.true_isactive, is.true_isactive, is.false_isactive);
 
 				if (result.contains("Success")) {
-					return ResponseEntity.ok(result);
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+							
 				} else {
-					return ResponseEntity.badRequest().body(new MessageResponse(result));
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+					
 				}
 			} else {
-				return ResponseEntity.badRequest().body(new MessageResponse("Kindly check smartcard and Box Id"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Kindly check smartcard and Box Id"));
+				
 			}
 		} catch (Exception e) {
 			// Log the exception for further diagnosis

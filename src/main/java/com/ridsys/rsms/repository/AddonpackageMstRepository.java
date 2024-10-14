@@ -42,4 +42,7 @@ public interface AddonpackageMstRepository extends JpaRepository<AddonpackageMst
 	@Transactional
 	@Query(value="update addonpackage_mst set is_recuring =:isrecuring where smartcard =:smartcard and expiry_date >now()",nativeQuery = true)
 	Integer UddateIsrecuringAddonPacakgeMst(String smartcard,boolean isrecuring);
+	
+	@Query(value="select count(*) as count from addonpackage_mst where package_id=:packageid and smartcard in(select smartcard from subscriber_accounts where status=1) and expiry_date>=now()  order by smartcard",nativeQuery = true)
+	Integer getAddonCountById(int packageid);
 }

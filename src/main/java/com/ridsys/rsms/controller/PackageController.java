@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,6 +25,7 @@ import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.request.AddonRequest;
 import com.ridsys.rsms.request.ReferenceRequest;
 import com.ridsys.rsms.request.ChannelRequest;
+import com.ridsys.rsms.request.ChannelUpdateRequest;
 import com.ridsys.rsms.request.FileRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.ExcelService;
@@ -88,6 +90,17 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		} else {
 			return packService.getBasePackageByPackageId(packageid);
+		}
+
+	}
+	
+	@GetMapping("/getAddonPackDetailsByAddonId")
+	public ResponseEntity<?> getAddonPackDetailsByAddonId(@RequestParam String role, @RequestParam String username,
+			@RequestParam int packageid) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		} else {
+			return packService.getAddonPackDetailsByAddonId(packageid);
 		}
 
 	}
@@ -182,10 +195,10 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 
 	// adding alacarte channel list
 	@PostMapping("/AddingAlacarteToPackage")
-	public ResponseEntity<?> getaddedalacartelist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam String selectedchannellist, @RequestParam boolean modified) {
+	public ResponseEntity<?> getaddedalacartelist(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must")Integer packageid, @RequestParam @NotEmpty(message = "channel list is must") String selectedchannellist, @RequestParam @NotNull(message = "modified is must") Boolean modified) {
 		if (role != null && username != null && packageid != 0 && selectedchannellist != null && !role.equals("")
-				&& !username.equals("")) {
+				&& !username.equals("") && modified!=null) {
 
 			return packService.AddingdAlacarteToPackage(packageid, selectedchannellist, modified);
 
@@ -399,8 +412,8 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 		}
 	}
 
-	@PostMapping("/updateChannel")
-	public ResponseEntity<?> updatechannel(@Valid ChannelRequest chanreq)
+	@PutMapping("/updateChannel")
+	public ResponseEntity<?> updatechannel(@Valid  @RequestBody ChannelUpdateRequest chanreq)
 //	public ResponseEntity<?> updatechannel(@Validated @RequestParam String channelname,@RequestParam double inramt,@RequestParam int broadcasterid,@RequestParam int serviceid,
 //			@RequestParam int categoryid,@RequestParam int channeltypeid,@RequestParam boolean isactive,@RequestParam int productid,@RequestParam boolean ispercentage,
 //			@RequestParam double customeramount,@RequestParam int channelid,@RequestParam String role,@RequestParam String username)

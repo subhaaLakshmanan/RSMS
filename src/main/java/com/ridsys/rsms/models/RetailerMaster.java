@@ -65,6 +65,6 @@ public class RetailerMaster {
 	    @Column(name = "sublco_discount", nullable = true)
 	    private int sublcoDiscount = 0;
 
-	    @Column(name = "online_sublco",nullable = true)
-	    private Boolean onlineSublco = false;
+//	    @Column(name = "online_sublco",nullable = true)
+//	    private Boolean onlineSublco = false;
 }
