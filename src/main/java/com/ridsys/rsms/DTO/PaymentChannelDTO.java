@@ -2,7 +2,7 @@ package com.ridsys.rsms.DTO;
 
 import java.math.BigDecimal;
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

@@ -2,7 +2,7 @@ package com.ridsys.rsms.DTO;
 
 import java.util.Date;
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

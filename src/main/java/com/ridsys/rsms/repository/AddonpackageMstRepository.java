@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.AddonpackageMst;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface AddonpackageMstRepository extends JpaRepository<AddonpackageMst, Integer> {

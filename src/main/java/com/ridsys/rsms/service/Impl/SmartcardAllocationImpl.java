@@ -27,7 +27,6 @@ import org.hamcrest.core.Is;
 import org.hamcrest.core.IsSame;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -181,7 +180,7 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 				isreception = true;
 			}
 			// Fetch operators based on role
-			for (Operator o : (isreception ? operatorRepository.findByIsactive(pt.active)
+			for (Operator o : (isreception ? operatorRepository.findByIsactive(is.issactivetrue)
 					: operatorRepository.getAll())) {
 				operatorid.put(o.getOperatorname() + "(" + o.getOperatorid() + ")", o.getOperatorid());
 			}
@@ -192,7 +191,7 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 
 			// Fetch allocated smartcards
 			smartcard_allocation_operator = smartcardallocationRepository.getAllocatedSmartcardlist();
-
+System.out.println("operatorsize:"+operatorid.size());
 			map.put("isreception", isreception);
 			map.put("castype", castype_list);
 			map.put("operatorid", operatorid);
@@ -1245,7 +1244,9 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 																													// specific
 																													// type
 			// System.out.println("specificResponse"+specificResponse);
-			HttpStatusCode statusCode = specificResponse.getStatusCode();
+//			HttpStatusCode statusCode = specificResponse.getStatusCode();
+//			MessageResponse body = specificResponse.getBody();
+			HttpStatus statusCode = specificResponse.getStatusCode(); // Use HttpStatus here
 			MessageResponse body = specificResponse.getBody();
 			System.out.println("mesage" + body.getMessage());
 			if (statusCode.is2xxSuccessful()) {

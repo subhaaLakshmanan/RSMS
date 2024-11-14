@@ -8,11 +8,13 @@ import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.DTO.Operator_permissionDTO;
 import com.ridsys.rsms.repository.LcoBusinessRepository;
 import com.ridsys.rsms.request.AreaRequest;
+import com.ridsys.rsms.request.AreaUpdateRequest;
 import com.ridsys.rsms.request.CreateOperatorRequest;
 import com.ridsys.rsms.request.RechargeRequest;
 import com.ridsys.rsms.request.StreetRequest;
+import com.ridsys.rsms.request.StreetUpdateRequest;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 public interface OperatorService {
 
@@ -36,7 +38,7 @@ public interface OperatorService {
 	
 	ResponseEntity<?>createArea(AreaRequest area);
 	
-	ResponseEntity<?>UpdateArea(AreaRequest area);
+	ResponseEntity<?>UpdateArea(AreaUpdateRequest area);
 	
 	ResponseEntity<?>getAreaDetailsById(int id);
 	
@@ -44,7 +46,7 @@ public interface OperatorService {
 	
 	ResponseEntity<?>createStreet(StreetRequest street);
 	
-	ResponseEntity<?>UpdateStreet(StreetRequest street);
+	ResponseEntity<?>UpdateStreet(StreetUpdateRequest street);
 	
 	ResponseEntity<?>getStreetDetailsById(int id);
 	
@@ -75,4 +77,16 @@ public interface OperatorService {
 	ResponseEntity<?>RefundAmount(int id,double amount,String remarks,int operatorid,boolean isenablesmartcard,HttpServletRequest request);
 	
 	ResponseEntity<?>checkMsoCredentials(String userid,String password,String role);
+	
+	ResponseEntity<?>getAllOperatorInvoiceBillByMonthYear(int month,int year);
+	
+	ResponseEntity<?>generateOperatorInvoiceBill(int month,int year);
+	
+	ResponseEntity<?>getAllAreaList();
+	
+	ResponseEntity<?>activeORDeactiveArea(List<Integer> id,boolean type);
+	
+	ResponseEntity<?>getAllStreetList();
+	
+	ResponseEntity<?>activeORDeactiveStreet(List<Integer>id,boolean type);
 }

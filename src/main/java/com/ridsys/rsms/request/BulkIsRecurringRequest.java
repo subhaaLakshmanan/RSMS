@@ -4,16 +4,17 @@ import java.util.List;
 
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class BulkIsRecurringRequest {
 	@NotNull(message = "recurringlist is must")
 	private List<RecurringSubscriberDTO> recurringlist;
-	@NotNull(message = "role is must")
+	@NotBlank(message = "role is must")
 	private String role;
-	@NotNull(message = "username is must")
+	@NotBlank(message = "username is must")
 	private String username;
 	
 

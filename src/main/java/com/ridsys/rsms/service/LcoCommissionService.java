@@ -15,7 +15,7 @@ public interface LcoCommissionService {
 	
 	ResponseEntity<?>getlcoCommissionDetailsById(int id);
 	
-	ResponseEntity<?>updateLcoCommission(int id,boolean istax,boolean ispercentage,double commission);
+	ResponseEntity<?>updateLcoCommission(int id,boolean istax,boolean ispercentage,double commission,double rate);
 	
 	ResponseEntity<?>getproductMembershipList(int producttype,int lcogroupid);
 	
@@ -40,5 +40,27 @@ public interface LcoCommissionService {
 	ResponseEntity<?>getLcoMembershipFUPDetails(int id);
 	
 	ResponseEntity<?>updateLcoMembershipFUPDetails(int id,int sharecount,int lcogroupid);
+	
+	ResponseEntity<?>getDistributorCommissionListByLcoGroupId(int lcogroupid);
+	
+	ResponseEntity<?>updateDistributorCommission(int id,double msoamount);
+	
+	ResponseEntity<?>getDistributroProductMembershipList(int producttype,int lcogroupid);
+	
+	ResponseEntity<?>addDistributorProductMembership(int producttype,int lcogroupid,List<LcoCommissionDTO> id,String role);
+	
+	ResponseEntity<?>GetDistributorGroupDetails();
+	
+	ResponseEntity<?>GetDistributorListNotInDistributor();
+	
+	ResponseEntity<?>createDistributorGroup(int distributorgroupid);
+	
+	ResponseEntity<?>getAvailableAndNotAvailableDistributorList(int distributorid);
+	
+	ResponseEntity<?>updateDistributor(int distributorid,String distributorlist);
+	
+	ResponseEntity<?>getDistributorMembershipDetailsByLcogroupid(int lcogroupid);
+	
+	ResponseEntity<?>updateDistributorMembership(UpdateLcoMembershipRequest lc);
 
 }

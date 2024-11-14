@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.ridsys.rsms.DTO.LcoCommissionDTO;
 import com.ridsys.rsms.DTO.LcoGroupDTO;
@@ -21,6 +22,7 @@ import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.LcoCommissionMaster;
 import com.ridsys.rsms.models.LcoGroupMaster;
+import com.ridsys.rsms.models.Operator;
 import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.operatorMembershipFUP;
 import com.ridsys.rsms.repository.ChannelRepository;
@@ -66,6 +68,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 	@Autowired
 	private operatorMembershipFUPRepository operatormembershipFUPRepository;
 
+	@Override
 	public ResponseEntity<?> getLcogroupmasterList() {
 		Map<String, Integer> responseMap = new HashMap<>();
 		try {
@@ -82,12 +85,12 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 			}
 		} catch (Exception e) {
-			// Log the exception (logging is not shown in this snippet)
-			// For example: logger.error("Error fetching LcoGroupMaster list", e);
+
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getLcocommissionListByLcoGroupid(int lcogroupid) {
 		List<LcoCommissionMaster> list = new ArrayList<>();
 		try {
@@ -108,6 +111,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getlcoCommissionDetailsById(int id) {
 		LcoCommissionMaster lcm = new LcoCommissionMaster();
 		try {
@@ -135,8 +139,10 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 	}
 
-	public ResponseEntity<?> updateLcoCommission(int id, boolean istax, boolean ispercentage, double commission) {
-		boolean result = true;
+	@Override
+	public ResponseEntity<?> updateLcoCommission(int id, boolean istax, boolean ispercentage, double commission,
+			double oldrate) {
+		boolean result = false;
 		try {
 			// Validate inputs
 			if (id <= 0 || commission <= 0) {
@@ -157,30 +163,29 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 			// Calculate tax and commission
 			double tax = taxmasterRepository.gettaxpercentage();
 			double taxAmount = tax * rate;
-			double productRate = istax ? rate + taxAmount : lcm.getRate();
+			double productRate = istax ? rate + taxAmount : oldrate;
 			double lcoCommission = ispercentage ? ((rate + taxAmount) * (commission / 100)) : commission;
 
 			// Check commission validity
-			if (lcoCommission >= productRate) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Commission value exceeds or equals product rate."));
-			}
+			if (lcoCommission < productRate) {
 
-			// Update LcoCommissionMaster
-			if (lcocommissionmasterRepository.updateLcoCommissionValue(commission, ispercentage, id) <= 0) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Failed to update Lco commission."));
-			}
+				System.out.println("testing:+productRate:" + productRate);
 
-			// Update PackageMaster if necessary
-			if (lcm.getLcogroupid() == pt.notinmembership) { // 1 is not a membership
-				System.out.println("productid:" + lcm.getProductid() + "type:" + lcm.getProducttype());
+				// Update LcoCommissionMaster
+				if (lcocommissionmasterRepository.updateLcoCommissionValue(commission, ispercentage, id) <= 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Failed to update Lco commission."));
+				}
+
+				// Update PackageMaster if necessary
+				if (lcm.getLcogroupid() == pt.notinmembership) { // 1 is not a membership
+					System.out.println("productid:" + lcm.getProductid() + "type:" + lcm.getProducttype());
 
 //				
-//				PackageMaster pmd = packagemasterRepository.getbyReferenceCasAndType(lcm.getProductid(), pt.rcastype,
-//						lcm.getProducttype());
-				for (PackageMaster pmd : packagemasterRepository.findallbyReferenceIdAndType(lcm.getProductid(),
-						lcm.getProducttype())) {
+					PackageMaster pmd = packagemasterRepository.getbyReferenceCasAndType(lcm.getProductid(),
+							pt.rcastype, lcm.getProducttype());// default fetching rcastype
+//				for (PackageMaster pmd : packagemasterRepository.findallbyReferenceIdAndType(lcm.getProductid(),
+//						lcm.getProducttype())) {
 
 					if (pmd != null && pmd.getId() > 0) {
 						double customerAmount = rate + taxAmount;
@@ -195,8 +200,13 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 						}
 					}
 
-				}
+//				}
 
+				}
+			} else {
+
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Lco Commission Updation Failed" + lcoCommission));
 			}
 
 //			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -213,6 +223,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getproductMembershipList(int producttype, int lcogroupid) {
 		List<LcoCommissionDTO> list = new ArrayList<>();
 		try {
@@ -246,6 +257,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> addProductMembsership(int producttype, int lcogroupid, List<LcoCommissionDTO> id,
 			String role) {
 		boolean result = false;
@@ -265,7 +277,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 				double rate = getProductRate(commission.getProducttype(), commission.getProductid());
 				double lcoCommission = commission.isIspercentage() ? rate * (commission.getCommission() / 100)
 						: commission.getCommission();
-System.out.println("testing******1");
+				System.out.println("testing******1");
 
 				if (commission.getRate() > 0 && lcoCommission < commission.getRate()) {
 					LcoCommissionMaster lcm = new LcoCommissionMaster(commission.getProductid(),
@@ -277,48 +289,43 @@ System.out.println("testing******1");
 					// Assuming lcm is valid and created successfully
 					if (lcm != null) {
 						System.out.println("testing******2");
-						System.out.println("producttype:"+commission.getProducttype()+"casproductid"+commission.getProductid());
+						System.out.println("producttype:" + commission.getProducttype() + "casproductid"
+								+ commission.getProductid());
 						// Update package master
-						PackageMaster pm=packagemasterRepository
-								.getbyReferenceCasAndType(commission.getProductid(), pt.rcastype,commission.getProducttype());
-					
-						
-							System.out.println("lcogroupid"+lcogroupid+"id"+commission.getLcogroupid());
-							if (pm.getId() > 0 && commission.getLcogroupid() == pt.notinmembership) {
-								System.out.println("testing******3");
-								double tax = taxmasterRepository.gettaxpercentage();
-								double taxAmount = tax * rate;
-								double commissionAmount = lcoCommission;
-								double customerAmount = rate + taxAmount;
-								double msoAmount = customerAmount - commissionAmount;
+						PackageMaster pm = packagemasterRepository.getbyReferenceCasAndType(commission.getProductid(),
+								pt.rcastype, commission.getProducttype());
 
-								if (packagemasterRepository.updateCasProduct_Rate(rate, pm.getCasproductid(),
-										pm.getProductname(), taxAmount, commissionAmount, customerAmount, msoAmount,
-										pm.getReferenceid(), pm.getCastype(), commission.getProducttype()) > 0) {
-									System.out.println("testing******4");
-									System.out.println("updateresult"+rate);
-									result = true;
-								}
+						System.out.println("lcogroupid" + lcogroupid + "id" + commission.getLcogroupid());
+						if (pm.getId() > 0 && commission.getLcogroupid() == pt.notinmembership) {
+							System.out.println("testing******3");
+							double tax = taxmasterRepository.gettaxpercentage();
+							double taxAmount = tax * rate;
+							double commissionAmount = lcoCommission;
+							double customerAmount = rate + taxAmount;
+							double msoAmount = customerAmount - commissionAmount;
+
+							if (packagemasterRepository.updateCasProduct_Rate(rate, pm.getCasproductid(),
+									pm.getProductname(), taxAmount, commissionAmount, customerAmount, msoAmount,
+									pm.getReferenceid(), pm.getCastype(), commission.getProducttype()) > 0) {
+								System.out.println("testing******4");
+								System.out.println("updateresult" + rate);
+								result = true;
 							}
-							else
-							{
-								result=true;
-								
-							}
-						
-						
-						
-						
+						} else {
+							result = true;
+
+						}
+
 					} else {
 //						logger.warn("Lco Commission creation failed for product ID: {}", commission.getProductid());
-						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-								.body(new MessageResponse("Lco Commission creation failed for product ID:"+ commission.getProductid()));
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
+								"Lco Commission creation failed for product ID:" + commission.getProductid()));
 					}
 				} else {
 //					logger.warn("Commission value exceeds or equals product rate for product ID: {}",
 //							commission.getProductid());
-					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-							.body(new MessageResponse("Commission value less than product rate:"+ commission.getProductid()));
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
+							"Commission value less than product rate:" + commission.getProductid()));
 				}
 			}
 		} catch (Exception e) {
@@ -347,6 +354,7 @@ System.out.println("testing******1");
 
 	}
 
+	@Override
 	public ResponseEntity<?> getLcoGroupdetails() {
 		List<LcoGroupDTO> list = new ArrayList<>();
 		try {
@@ -365,11 +373,12 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> createLcoGroup(String groupname) {
 		try {
-			if (groupname == null || groupname.trim().isEmpty()) {
+			if (groupname == null || groupname.trim().isEmpty() || groupname.equals("null")) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Please check your input"));
+						.body(new MessageResponse("Please Enter group name"));
 			}
 
 			if (lcogroupmasterRepository.getCountByGroupName(groupname) > 0) {
@@ -394,6 +403,7 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getMembershipCountForReport() {
 		Map<String, Integer> responseMap = new HashMap<>();
 		try {
@@ -415,6 +425,7 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getOperatorListByLcoGroupId(int lcogroupid) {
 		List<OperatorDTO> list = new ArrayList<>();
 		try {
@@ -438,6 +449,7 @@ System.out.println("testing******1");
 
 	}
 
+	@Override
 	// getting group master list given group id not in list
 	public ResponseEntity<?> getLcogroupmasterListNotInLcogroupId(int lcogroupid) {
 		Map<String, Integer> responseMap = new HashMap<>();
@@ -461,6 +473,7 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> updateLcoMembership(UpdateLcoMembershipRequest updatelcoreq) {
 		try {
 			// Validate inputs
@@ -486,6 +499,7 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getOperatorMembershipFUPList() {
 		List<LcoMembershipFUPDTO> list = new ArrayList<>();
 		try {
@@ -502,6 +516,7 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> createLcoMembershipFUP(int operatorid, int usedcount, int sharecount) {
 		try {
 			if (operatorid == 0 || usedcount == 0 || sharecount == 0) {
@@ -527,6 +542,7 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getLcoMembershipFUPDetails(int id) {
 		operatorMembershipFUP opm = new operatorMembershipFUP();
 		try {
@@ -550,9 +566,10 @@ System.out.println("testing******1");
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> updateLcoMembershipFUPDetails(int id, int sharecount, int lcogroupid) {
 		try {
-			if (id == 0  || sharecount == 0 || lcogroupid == 0) {
+			if (id == 0 || sharecount == 0 || lcogroupid == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}
@@ -564,7 +581,7 @@ System.out.println("testing******1");
 						.body(new MessageResponse("Given operator Membership FUP not available"));
 			}
 			// update the data
-			int updateresult = operatormembershipFUPRepository.updateSharecount(sharecount,opm.getOperatorid());
+			int updateresult = operatormembershipFUPRepository.updateSharecount(sharecount, opm.getOperatorid());
 			int operatorresult = operatorRepository.updateLcogroupId(opm.getOperatorid(), lcogroupid);
 			// based on result put response
 			if (updateresult > 0 && operatorresult > 0) {
@@ -580,4 +597,295 @@ System.out.println("testing******1");
 					.body(new MessageResponse("An error occurred: " + e.getMessage()));
 		}
 	}
+
+	@Override
+	public ResponseEntity<?> getDistributorCommissionListByLcoGroupId(int lcogroupid) {
+		List<LcoCommissionMaster> list = new ArrayList<>();
+		try {
+
+			if (lcogroupid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select lcogroupid"));
+			}
+			// retrieve the lco commission list
+			list = lcocommissionmasterRepository.getDistributorCommissionlistBylcogroupId(lcogroupid);
+
+		} catch (Exception e) {
+
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+		// return the list with status ok if not empty
+		if (!list.isEmpty()) {
+			return ResponseEntity.ok(list);
+		} else {
+			// return no content when list is empty
+			return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> updateDistributorCommission(int id, double msoamount) {
+		try {
+			if (id <= 0 || msoamount <= 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			LcoCommissionMaster lcm = lcocommissionmasterRepository.getLcoCommissionDetailsById(id);
+			if (lcm == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Given Distributor commission is not available"));
+			}
+			double msoamt = packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(lcm.getProductid(),
+					lcm.getProducttype(), pt.rcastype);// default fetching rcas
+			System.out.println("msoamt:" + msoamt + "msoamount:" + msoamount);
+			double lco_commission = msoamount - msoamt;
+
+			if (msoamt < msoamount && lcm.getCustomeramount() > msoamount) {
+
+				if (lcocommissionmasterRepository.updateLcoCommissionValue(lco_commission, lcm.isIspercentage(),
+						id) > 0) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("Distributor commission Updated Successfully"));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Distributor commission Updation Failed"));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+						new MessageResponse("Distributor commission Updation Failed Due to MSO amount Rs." + msoamt));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getDistributroProductMembershipList(int producttype, int lcogroupid) {
+		List<LcoCommissionDTO> list = new ArrayList<>();
+		try {
+			if (producttype == 0 || lcogroupid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			list = getDistributorProductlist(producttype, lcogroupid);
+			if (list.size() > 0) {
+				return ResponseEntity.ok(list);
+			} else {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	private List<LcoCommissionDTO> getDistributorProductlist(int producttype, int lcogroupid) {
+		if (producttype == pt.basetype) {
+			return lcocommissionmasterRepository
+					.getDistributorBaseProductMembsershipDetailsByProductTypeAndLcogroupId(producttype, lcogroupid);
+		} else if (producttype == pt.addontype) {
+			return lcocommissionmasterRepository
+					.getDistributorAddonProductMembsershipDetailsByProductTypeAndLcogroupId(producttype, lcogroupid);
+		} else {
+			return lcocommissionmasterRepository
+					.getDistributorAlacartProductMembershipDetailsByProductTypeAndLcogroupId(producttype, lcogroupid);
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> addDistributorProductMembership(int producttype, int lcogroupid, List<LcoCommissionDTO> id,
+			String role) {
+		boolean result = false;
+
+		try {
+			// Validate inputs
+			if (producttype == 0 || lcogroupid == 0 || id == null || id.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			for (LcoCommissionDTO s : id) {
+				double lco_commission = 0;
+				double msoamt = packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(s.getProductid(),
+						s.getProducttype(), lcogroupid);
+
+				lco_commission = s.getMsoamount() - msoamt;
+				if (msoamt <= s.getMsoamount() && s.getCustomeramount() >= s.getMsoamount()) {
+
+					LcoCommissionMaster lcm = new LcoCommissionMaster(s.getProductid(), lco_commission,
+							is.true_isactive, Dateformat.getCurrentDatetime(), s.getProducttype(), s.getProductname(),
+							lcogroupid, is.true_isactive);
+					lcocommissionmasterRepository.save(lcm);
+					result = is.true_isactive;
+
+				} else {
+					result = is.false_isactive;
+				}
+
+			}
+
+			if (result) {
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Distributor Product Details Added Successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
+						"Commission Value wrong,It must less than Customer Amount and Greater than Mso Amount"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> GetDistributorGroupDetails() {
+		List<Operator> list = new ArrayList<>();
+		try {
+			list = operatorRepository.getAllDistributorList();
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(list);
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> GetDistributorListNotInDistributor() {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			responseMap = c.getDistributorlistNotinOpid(is.initial_integer_value);// for 0 for initally loading all
+																					// distributor
+			if (responseMap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(responseMap);
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> createDistributorGroup(int distributorgroupid) {
+		try {
+			if (distributorgroupid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Distributor id is must"));
+			}
+			if (operatorRepository.UpdateDistributor(is.true_isactive, distributorgroupid) > 0) {
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Distributor Created Successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Distributor Creation Failed"));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getAvailableAndNotAvailableDistributorList(int distributorid) {
+		Map<String, Object> resMap = new HashMap<>();
+		try {
+
+			if (distributorid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Distributor id is must"));
+			}
+			List<Operator> notavailablelist = c.getAllDistributorlistNotinOpid(distributorid);
+
+			List<Operator> availablelist = c.getAvailableDistributorlistById(distributorid);
+			resMap.put("available", notavailablelist);
+			resMap.put("added", availablelist);
+			return ResponseEntity.ok(resMap);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> updateDistributor(int distributorid, String distributorlist) {
+		try {
+			if (distributorid == 0 || distributorlist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			if (operatorRepository.UpdateLcoList(distributorlist, distributorid) > 0) {
+				int lcogroupid = operatorRepository.getLcoGroupIdByOperatorId(distributorid);
+				System.out.println("lcogroupid:" + lcogroupid);
+				if (operatorRepository.UpdateLcoGroupIdByOplistAndLcogroupId(lcogroupid, distributorlist) > 0) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("Distributor Updated Successfully"));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Distributor Updation Failed"));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Distributor Updation Failed"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getDistributorMembershipDetailsByLcogroupid(int lcogroupid) {
+		List<OperatorDTO> list = new ArrayList<>();
+		try {
+
+			if (lcogroupid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select lcogroupid"));
+			}
+			list = operatorRepository.getDistributorMembershipListByLcogroupId(lcogroupid);
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(list);
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+	
+	@Override
+	public ResponseEntity<?> updateDistributorMembership(UpdateLcoMembershipRequest updatelcoreq) {
+		try {
+			// Validate inputs
+			if (updatelcoreq.getLcogroupid() == 0 || updatelcoreq.getLcomembershiplist() == null
+					|| updatelcoreq.getLcomembershiplist().isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			if (c.changeDistributorMembership(updatelcoreq.getLcomembershiplist(), updatelcoreq.getLcogroupid())) {
+
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Distributor Membership changed successfully"));
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Distributor Membership changes Failed"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new MessageResponse("An error occurred: " + e.getMessage()));
+		}
+	}
+
 }

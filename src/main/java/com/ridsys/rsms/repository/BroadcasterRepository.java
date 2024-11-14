@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.ridsys.rsms.models.Broadcaster;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 public interface BroadcasterRepository extends JpaRepository<Broadcaster, Integer> {
 
@@ -17,7 +17,7 @@ public interface BroadcasterRepository extends JpaRepository<Broadcaster, Intege
 	@Query(value = "select count(*) as count from broadcaster_master where id=:id", nativeQuery = true)
 	int existsById(int id);
 
-	@Query(value = "select id from broadcaster_master where broadcaster_name=:broadcastername", nativeQuery = true)
+	@Query(value = "select id from broadcaster_master where broadcaster_name like :broadcastername", nativeQuery = true)
 	int getidbybroadcastername(String broadcastername);
 
 	@Query(value = "select if(count(isactive)=0,'true','false') as value from broadcaster_master where broadcaster_name=:broadcastername and id!=:id", nativeQuery = true)

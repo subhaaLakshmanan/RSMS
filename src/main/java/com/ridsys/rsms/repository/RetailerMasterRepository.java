@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.ridsys.rsms.models.RetailerMaster;
 
-import jakarta.transaction.Transactional;
+import java.util.List;
+
+import javax.transaction.Transactional;
 
 public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,Integer>{
 
@@ -20,9 +22,58 @@ public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,I
 	boolean checkRetailerBalance(int retailerid,double balance);
 	
 	RetailerMaster getByRetailerId(int retailerid);
+	
+	@Query(nativeQuery = true)
+	RetailerMaster getRetailerMasterByRetailerId(int retailerid);
+	
+	@Query(nativeQuery = true)
+	RetailerMaster getRetailerPermissionByRetailerId(int retailerid);
 
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE retailer_master set balance=:amount WHERE retailer_id=:retailerid", nativeQuery = true)
 	void CreditBalance(int retailerid, double amount);
+	
+	@Query(nativeQuery = true)
+	List<RetailerMaster>getAllRetailerByOperatorId(int operatorid);
+	
+	@Query(value="SELECT  CASE WHEN area_id IS NULL OR area_id = '' THEN 0 ELSE area_id  END AS area_id FROM retailer_master WHERE isactive = true AND retailer_id = :retailerid",nativeQuery = true)
+	String getAreaidByRetailerId(int retailerid);
+	
+	@Query(value="select count(contact_no)  as count from retailer_master where contact_no=:contactno",nativeQuery = true)
+	Integer getCountByMobileno(String contactno);
+	
+	@Query(value="select count(password)  as passwordcount from retailer_master where password=:password and retailer_id !=:retailerid",nativeQuery = true)
+	Integer getCountByPasswordRetailerid(String password,int retailerid);
+	
+	@Query(value="select count(password)  as passwordcount from retailer_master where password=:password",nativeQuery = true)
+	Integer getCountByPassword(String password);
+	
+	@Query(value="select max(retailer_id)  as id from retailer_master",nativeQuery = true)
+	Integer getMaxRetailerId();
+	
+	@Query(value="select count(contact_no)  as mobile_count from retailer_master where contact_no =:contactno and retailer_id !=:retailerid",nativeQuery = true)
+	Integer getCountByMobilenoRetailerId(String contactno,int retailerid);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update retailer_master set isactive=:isactive where retailer_id=:retailerid",nativeQuery = true)
+	Integer updateIsactive(int retailerid,boolean isactive);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update retailer_master set area_id=:arealist where retailer_id=:retailerid",nativeQuery = true)
+	Integer UdpateAreaId(String arealist,int retailerid);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update retailer_master set permission=:permission where retailer_id=:retailerid",nativeQuery = true)
+	Integer UpdatePermission(String permission,int retailerid);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update retailer_master set payment_id = :paymentid where retailer_id =:retailerid",nativeQuery = true)
+	Integer UpdatePaymentId(int retailerid,int paymentid);
+	
+	
 }

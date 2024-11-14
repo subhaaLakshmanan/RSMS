@@ -3,17 +3,20 @@ package com.ridsys.rsms.models;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.RechargeLogDTO;
 import com.ridsys.rsms.DTO.StreetDTO;
+import com.ridsys.rsms.DTO.SublcoReportDTO;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
+import java.math.BigDecimal;
+
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -34,6 +37,7 @@ import lombok.NoArgsConstructor;
 		}) })
 
 @NamedNativeQuery(name = "RechargeLog.getRechargeListByFromdateTodate", query = "SELECT rl.id AS id,tg.transaction_group as transactiongroupname,op.operator_name as operatorname,op.operator_id as operatorid, rl.lco_amount as lcoamount,rl.old_balance as oldbalance,rl.current_balance as currentbalance, rl.transaction_date as transactiondate,CASE WHEN rl.is_refund = TRUE THEN rl.is_refund_remarks ELSE rl.transaction_remarks1 END AS transactionremarks FROM recharge_log AS rl JOIN operator AS op ON rl.operator_id = op.operator_id JOIN transaction_group_master AS tg ON tg.id = rl.transaction_group_type WHERE DATE(rl.transaction_date) >= :fromdate AND DATE(rl.transaction_date) <= :todate AND rl.transaction_group_type IN (1, 6) ORDER BY rl.id DESC", resultSetMapping = "Mapping.GetRechargeList")
+//@NamedNativeQuery(name = "RechargeLog.getRechargeListByFromdateTodate", query = "SELECT rl.id AS id,tg.transaction_group as transactiongroupname,op.operator_name as operatorname,op.operator_id as operatorid, rl.lco_amount as lcoamount,rl.old_balance as oldbalance,rl.current_balance as currentbalance, rl.transaction_date as transactiondate FROM recharge_log AS rl JOIN operator AS op ON rl.operator_id = op.operator_id JOIN transaction_group_master AS tg ON tg.id = rl.transaction_group_type", resultSetMapping = "Mapping.GetRechargeList")
 @NamedNativeQuery(name = "RechargeLog.getRechargeListByFromdateTodateOpid", query = " SELECT rl.id AS id,tg.transaction_group as transactiongroupname,op.operator_name as operatorname,op.operator_id as operatorid, rl.lco_amount as lcoamount,rl.old_balance as oldbalance,rl.current_balance as currentbalance, rl.transaction_date as transactiondate,CASE WHEN rl.is_refund = TRUE THEN rl.is_refund_remarks ELSE rl.transaction_remarks1 END AS transactionremarks FROM recharge_log AS rl JOIN operator AS op ON rl.operator_id = op.operator_id JOIN transaction_group_master AS tg ON tg.id = rl.transaction_group_type WHERE DATE(rl.transaction_date) >= :fromdate AND DATE(rl.transaction_date) <= :todate AND rl.transaction_group_type IN (1, 6) and rl.operator_id=:operatorid ORDER BY rl.id DESC", resultSetMapping = "Mapping.GetRechargeList")
 @SqlResultSetMapping(name = "Mapping.GetRechargeList", classes = {
 		@ConstructorResult(targetClass = RechargeLogDTO.class, columns = {
@@ -102,9 +106,29 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
+@NamedNativeQuery(name = "RechargeLog.getRechargeListByFromdateTodateRetailerIdAndOperatorId", query = "SELECT sm.customer_name AS customername, sa.boxid AS boxid,sm.mobile_no AS mobileno, sa.smartcard AS smartcard,rl.castype AS castype,cas.cas_name as casname, rl.transaction_group_type AS transactiongrouptype, rl.old_balance AS oldbalance,rl.current_balance AS currentbalance,rl.transaction_remarks2 AS transactionremarks2,rl.transaction_date AS transactiondate,ROUND(rl.customer_amount, 2) AS customeramount, ROUND(rl.lco_amount, 2) AS lcoamount,rl.days AS days, pm.product_name AS productname,ROUND(rl.tax, 2) AS tax,ROUND(rl.mrp, 2) AS mrp FROM recharge_log AS rl JOIN subscriber_accounts AS sa ON sa.smartcard = rl.reference_id JOIN subscriber_mst AS sm ON sa.sub_id = sm.id JOIN package_master AS pm ON pm.id = rl.package_id join cas_master as cas on cas.id=rl.castype WHERE rl.operator_id = :operatorid AND date(rl.transaction_date) BETWEEN :fromdate AND :todate AND rl.extra1 = :retailerid AND rl.is_refund = 0 ORDER BY  rl.transaction_date DESC", resultSetMapping = "Mapping.GetSublcoReports")
+@NamedNativeQuery(name = "RechargeLog.getRechargeListByMonthYearRetailerIdAndOperatorId", query = "SELECT sm.customer_name AS customername, sa.boxid AS boxid,sm.mobile_no AS mobileno, sa.smartcard AS smartcard,rl.castype AS castype,cas.cas_name as casname, rl.transaction_group_type AS transactiongrouptype, rl.old_balance AS oldbalance,rl.current_balance AS currentbalance,rl.transaction_remarks2 AS transactionremarks2,rl.transaction_date AS transactiondate,ROUND(rl.customer_amount, 2) AS customeramount, ROUND(rl.lco_amount, 2) AS lcoamount,rl.days AS days, pm.product_name AS productname,ROUND(rl.tax, 2) AS tax,ROUND(rl.mrp, 2) AS mrp FROM recharge_log AS rl JOIN subscriber_accounts AS sa ON sa.smartcard = rl.reference_id JOIN subscriber_mst AS sm ON sa.sub_id = sm.id JOIN package_master AS pm ON pm.id = rl.package_id join cas_master as cas on cas.id=rl.castype where   rl.operator_id=:operatorid  and month(rl.transaction_date)=:month and year(rl.transaction_date)=:year and rl.extra1=:retailerid and is_refund=0 order by rl.transaction_date desc", resultSetMapping = "Mapping.GetSublcoReports")
+@SqlResultSetMapping(name = "Mapping.GetSublcoReports", classes = {
+		@ConstructorResult(targetClass = SublcoReportDTO.class, columns = {
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "castype", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "transactiongrouptype", type = Integer.class),
+				@ColumnResult(name = "oldbalance", type = BigDecimal.class),
+				@ColumnResult(name = "currentbalance", type = BigDecimal.class),
+				@ColumnResult(name = "transactionremarks2", type = String.class),
+				@ColumnResult(name = "transactiondate", type = String.class),
+				@ColumnResult(name = "customeramount", type = BigDecimal.class),
+				@ColumnResult(name = "lcoamount", type = BigDecimal.class),
+				@ColumnResult(name = "days", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "tax", type = BigDecimal.class),
+				@ColumnResult(name = "mrp", type = BigDecimal.class),
 
-
-
+		}) })
 
 @Entity
 @Data
@@ -210,7 +234,7 @@ public class RechargeLog {
 	private String transactionId;
 
 	@Column(name = "submsocomission")
-	private double submsocomission;
+	private double submsocommission;
 
 	@Column(name = "subscriber_discount")
 	private Double subscriberDiscount;
@@ -227,5 +251,8 @@ public class RechargeLog {
 
 	@Column(name = "comment", length = 150, columnDefinition = "varchar(150) default 'NO COMMENT'")
 	private String comment;
+
+	@Column(name = "isDistributor")
+	private boolean isdistributor;
 
 }

@@ -2,12 +2,12 @@ package com.ridsys.rsms.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,29 +20,29 @@ public class SmartcardOperatorUpdateHistory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = true, length = 255)
+    @Column(length = 255)
     private String smartcard;
 
-    @Column(nullable = true)
+    @Column(name="sub_id")
     private Integer subId;
 
-    @Column(nullable = true)
+    @Column(name="old_operator_id")
     private Integer oldOperatorId;
 
-    @Column(nullable = true)
+    @Column(name = "new_operator_id")
     private Integer newOperatorId;
 
-    @Column(nullable = true)
+    @Column(name="updated_date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String updatedDate;
 
-    @Column(nullable = true)
+    @Column(name="old_sub_id")
     private Integer oldSubId;
 
-    @Column(nullable = true)
+    @Column(name="old_retailer_id")
     private Integer oldRetailerId;
 
-    @Column(nullable = true)
+    @Column(name="new_retailer_id")
     private Integer newRetailerId;
 
 	public SmartcardOperatorUpdateHistory(String smartcard, Integer subId, Integer oldOperatorId, Integer newOperatorId,

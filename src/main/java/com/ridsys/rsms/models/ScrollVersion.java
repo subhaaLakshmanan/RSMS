@@ -3,22 +3,22 @@ package com.ridsys.rsms.models;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.ChannelDTO;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Lob;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-@NamedNativeQuery(name="ScrollVersion.getLastTenListScroll",query = "select sc.id as id,intend_id as intendid,intend_to as intendto,scroll_msg as scrollmsg,scroll_color as scrollcolor,scroll_bg_color as scrollbgcolor,if(repeat_for is null,'-',repeat_for) as repeatfor,if(transparency is null,'-',transparency) as transparency,if(time_gap is null,'-',time_gap) as timegap,if(duration is null,'-',duration) as duration,c.cas_name as casname,if(is_force is true,'Force','Not Force') as forcemsg,if(is_delete is true,'Delete','Not Delete') as deletemsg,sc.created_date as createddate,sc.is_force as isforce,sc.is_delete as isdelete from scroll_version sc,cas_master c  where is_resend=0 order by sc.id desc limit 10",resultSetMapping = "Mapping.getscrolldetails")
+@NamedNativeQuery(name="ScrollVersion.getLastTenListScroll",query = "select sc.id as id,intend_id as intendid,intend_to as intendto,scroll_msg as scrollmsg,scroll_color as scrollcolor,scroll_bg_color as scrollbgcolor,if(repeat_for is null,'-',repeat_for) as repeatfor,if(transparency is null,'-',transparency) as transparency,if(time_gap is null,'-',time_gap) as timegap,if(duration is null,'-',duration) as duration,c.cas_name as casname,if(is_force is true,'Force','Not Force') as forcemsg,if(is_delete is true,'Delete','Not Delete') as deletemsg,sc.created_date as createddate,sc.is_force as isforce,sc.is_delete as isdelete from scroll_version sc,cas_master c  where sc.is_resend=0 order by sc.id desc limit 10",resultSetMapping = "Mapping.getscrolldetails")
 @NamedNativeQuery(name="ScrollVersion.getById",query = "select sc.id as id,intend_id as intendid,intend_to as intendto,scroll_msg as scrollmsg,scroll_color as scrollcolor,scroll_bg_color as scrollbgcolor,if(repeat_for is null,'-',repeat_for) as repeatfor,if(transparency is null,'-',transparency) as transparency,if(time_gap is null,'-',time_gap) as timegap,if(duration is null,'-',duration) as duration,c.cas_name as casname,if(is_force is true,'Force','Not Force') as forcemsg,if(is_delete is true,'Delete','Not Delete') as deletemsg,sc.created_date as createddate,sc.is_force as isforce,sc.is_delete as isdelete from scroll_version sc,cas_master c  where sc.id=:id and sc.castype=c.id",resultSetMapping = "Mapping.getscrolldetails")
 @SqlResultSetMapping(name = "Mapping.getscrolldetails",classes = {
 		@ConstructorResult(targetClass = ScrollVersion.class,columns = {
@@ -26,6 +26,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name="intendid",type=String.class),
 				@ColumnResult(name="intendto",type=String.class),
 				@ColumnResult(name="scrollmsg",type=String.class),
+				@ColumnResult(name="scrollcolor",type = String.class),
 				@ColumnResult(name="scrollbgcolor",type=String.class),
 				@ColumnResult(name="repeatfor",type = String.class),
 				@ColumnResult(name="transparency",type = String.class),
@@ -106,6 +107,7 @@ public class ScrollVersion {
 			String languagetype, String scrollbgcolor, String transparency, int castype, boolean isforce,
 			boolean isresend, int serviceid, String createddate) {
 		super();
+		System.out.println("forcemsg***:"+id+"inedndid");
 		this.scrollmsg = scrollmsg;
 		this.scrollfontsize = scrollfontsize;
 		this.scrollposition = scrollposition;
@@ -130,6 +132,7 @@ public class ScrollVersion {
 			  String casname, String forcemsg,
 			String deletemsg,String createddate,boolean isforce,boolean isdelete) {
 		super();
+		System.out.println("forcemsg:"+id+"inedndid");
 		this.id=id;
 		this.scrollcolor = scrollcolor;
 		this.intendto = intendto;

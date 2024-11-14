@@ -15,6 +15,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,11 +39,14 @@ import com.ridsys.rsms.repository.UserRoleRepository;
 import com.ridsys.rsms.request.LoginRequest;
 import com.ridsys.rsms.security.jwt.JwtUtils;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.net.ssl.SSLEngineResult.Status;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/auth")
+@Validated
 public class AuthController {
 
 	@Autowired
@@ -70,7 +74,7 @@ public class AuthController {
 	}
 
 	@PostMapping("/signup")
-	public ResponseEntity<?> registerUser(@RequestBody SignupRequest signUpRequest) {
+	public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
 
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
 			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
@@ -134,6 +138,11 @@ public class AuthController {
 							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
 					roles.add(lcorechargeRole);
 					break;
+				case "ROLE_LCO":
+					Role lcoRole = roleRepository.findByName(ERole.ROLE_LCO)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(lcoRole);
+					break;
 				default:
 					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
@@ -178,27 +187,48 @@ public class AuthController {
 		System.out.println("logindetails:" + loginDetails.getId());
 		UserRole user = userroleRepository.findbyid(loginDetails.getId());
 		Role rl = roleRepository.findRoleId(user.getRole_id());
-		System.out.println("role:" + rl.getName());
-
-		UsernamePassword userpass = new UsernamePassword();
-		if (rl.getName().equals(userpass.rolename1) || rl.getName().equals(userpass.rolename2)
-				|| rl.getName().equals(userpass.rolename3)) {
-
-			Integer checkLicense = roleRepository.CheckLicense(rl.getExpiry_date());
-			System.out.println("checklicense--" + checkLicense);
-			if (checkLicense == 0) {
-
-				return ResponseEntity.badRequest().body(new MessageResponse("Login Expired!"));
+		System.out.println("role:****" + rl.getName());
+		
+		Integer checkLicense = 0;
+		for (String s : roles) {
+			if (!ismatch(s)) {
+				System.out.println("checklicense");
+				checkLicense = roleRepository.CheckLicense(rl.getName().toString());
+				System.out.println("checklicense--" + checkLicense);
 			} else {
-				return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
-						userDetails.getEmail(), roles));
+				checkLicense=1;
 			}
 
+		}
+		System.out.println("role:$$$$$$" + rl.getName()+"CHECKLICENSE"+checkLicense);
+		if (checkLicense == 0) {
+
+			return ResponseEntity.badRequest().body(new MessageResponse("License Expired!"));
 		} else {
 			return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
 					userDetails.getEmail(), roles));
 		}
 
+//			return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
+//					userDetails.getEmail(), roles));
+
 //		return ResponseEntity.badRequest().body(new MessageResponse("Login failed!"));
+	}
+
+	private boolean ismatch(String name) {
+		UsernamePassword userpass = new UsernamePassword();
+		System.out.println(
+				"rolename1:" + userpass.rolename1 + "role2" + userpass.rolename2 + "role3:" + userpass.rolename3);
+//		return name.equals(userpass.rolename1) ||name.equals(userpass.rolename2)
+//				|| name.equals(userpass.rolename3);
+
+		boolean isMatch = false;
+		isMatch = name.equals(userpass.rolename1.trim());
+		System.out.println("Comparing with rolename1: " + isMatch);
+		isMatch = name.equals(userpass.rolename2.trim());
+		System.out.println("Comparing with rolename2: " + isMatch);
+		isMatch = name.equals(userpass.rolename3.trim());
+		System.out.println("Comparing with rolename3: " + isMatch);
+		return isMatch;
 	}
 }

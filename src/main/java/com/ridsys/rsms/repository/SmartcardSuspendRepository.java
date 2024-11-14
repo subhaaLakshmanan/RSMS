@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.SmartcardSuspend;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 @Repository
 public interface SmartcardSuspendRepository extends JpaRepository<SmartcardSuspend, Integer>{
 	@Query(value="select * from smartcard_suspend where smartcard=:smartcard and issuspend=1 order by id desc limit 1", nativeQuery = true)

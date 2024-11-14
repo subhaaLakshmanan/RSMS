@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.ridsys.rsms.models.ChannelTypeMaster;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 public interface ChannelTypeRepository extends JpaRepository<ChannelTypeMaster, Integer> {
 	Boolean existsByName(String name);

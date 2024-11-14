@@ -18,14 +18,19 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,13 +45,16 @@ import com.itextpdf.text.Phrase;
 import com.itextpdf.text.Rectangle;
 import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
+import com.ridsys.rsms.DTO.AreaMstDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.DTO.PackageDate;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.PackageModificationDTO;
 import com.ridsys.rsms.DTO.PairHistoryDTO;
 import com.ridsys.rsms.DTO.RechargeLogDTO;
+import com.ridsys.rsms.DTO.SmartcardDTO;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SmartcardRechargeDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
@@ -73,6 +81,7 @@ import com.ridsys.rsms.models.MessageHistory;
 import com.ridsys.rsms.models.MessageLog;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.Operator;
+import com.ridsys.rsms.models.OperatorInvoice;
 import com.ridsys.rsms.models.OperatorUpdateHistory;
 import com.ridsys.rsms.models.PackageLog;
 import com.ridsys.rsms.models.PackageMaster;
@@ -80,8 +89,10 @@ import com.ridsys.rsms.models.PackagePlan;
 import com.ridsys.rsms.models.Packages;
 import com.ridsys.rsms.models.PairHistory;
 import com.ridsys.rsms.models.PaymentChannelRechargeHistory;
+import com.ridsys.rsms.models.PermissionMaster;
 import com.ridsys.rsms.models.PlanType;
 import com.ridsys.rsms.models.RepairSmartcard;
+import com.ridsys.rsms.models.RetailerMaster;
 import com.ridsys.rsms.models.ScrollVersion;
 import com.ridsys.rsms.models.SmartCardUpdateHistory;
 import com.ridsys.rsms.models.SmartcardAllocation;
@@ -114,6 +125,7 @@ import com.ridsys.rsms.repository.ChannelRepository;
 import com.ridsys.rsms.repository.ChannelServiceLogRepository;
 import com.ridsys.rsms.repository.DeactivationLogRepository;
 import com.ridsys.rsms.repository.DiscountMstRepository;
+import com.ridsys.rsms.repository.DistributorCommissionRepository;
 import com.ridsys.rsms.repository.FingerprintRepository;
 import com.ridsys.rsms.repository.ForceTuningRepository;
 import com.ridsys.rsms.repository.MailLogRepository;
@@ -121,14 +133,18 @@ import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MessageHistoryRepository;
 import com.ridsys.rsms.repository.MessageLogRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
+import com.ridsys.rsms.repository.OperatorInvoiceRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
+import com.ridsys.rsms.repository.OperatorRepositoryCustom;
 import com.ridsys.rsms.repository.OperatorUpdateHistoryRepository;
 import com.ridsys.rsms.repository.PackageLogRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.repository.PackagePlanRepository;
+import com.ridsys.rsms.repository.PackageUpdateHistoryRepository;
 import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.repository.PairHistoryRepository;
 import com.ridsys.rsms.repository.PaymentChannelRechargeHistoryRepository;
+import com.ridsys.rsms.repository.PermissionMasterRepository;
 import com.ridsys.rsms.repository.PlanTypeRepository;
 import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.RepairSmartcardRepository;
@@ -281,6 +297,24 @@ public class CommonClass {
 	private BroadcasterRepository broadcasterRepository;
 	@Autowired
 	private PaymentChannelRechargeHistoryRepository paymentchannelrechargehistoryRepository;
+
+	@Autowired
+	private OperatorInvoiceRepository operatorinvoiceRepository;
+
+	@Autowired
+	private PermissionMasterRepository permissionmasterRepository;
+
+	@Autowired
+	private OperatorRepositoryCustom operatorRepositoryCustom;
+
+	@Autowired
+	private DistributorCommissionRepository distributorcommissionRepository;
+
+	@Autowired
+	private PackageUpdateHistoryRepository packageupdatehistoryRepository;
+
+//	@PersistenceContext
+//	private EntityManager entityManager;
 
 	private static final Logger logger = LoggerFactory.getLogger(CommonClass.class);
 	DecimalFormat df2 = new DecimalFormat(".##");
@@ -516,6 +550,7 @@ public class CommonClass {
 		boolean result = false;
 		System.out.println("expirydate:" + expiry_date);
 		try {
+			expiry_date=expiry_date.equals("0")||expiry_date==null?Dateformat.getcurrentdatetime():expiry_date;
 			System.out.println("expiry_date:" + expiry_date);
 			Date ex_date = Dateformat.converttodateymdhms(expiry_date);
 			System.out.println("exdate:" + ex_date);
@@ -646,14 +681,17 @@ public class CommonClass {
 		boolean result = false;
 		try {
 			SubscriberAccounts sc = new SubscriberAccounts(smartcard, customer_id, boxid, castype, subid, pin, isblock,
-					Dateformat.getcurrentdatetime());
+					Dateformat.getcurrentdatetime(), BigDecimal.valueOf(is.initialdayperviewvalue), is.true_isactive,
+					is.initial_integer_value, is.initial_integer_value, is.false_isactive, is.false_isactive,
+					is.initial_integer_value);
 			subscriberaccountsRepository.save(sc);
+			System.out.println("sc:" + sc);
 			if (sc != null) {
 				result = true;
 			}
 		} catch (Exception e) {
 			result = false;
-			System.out.println("Exception in class insert subscriber accounts:" + e.getMessage());
+			System.out.println("Exception in common class insert subscriber accounts:" + e.getMessage());
 		}
 
 		System.out.println("insert smartcard result:" + result);
@@ -733,14 +771,35 @@ public class CommonClass {
 	public Master getmaster(int castype) {
 		Master master = new Master();
 		try {
-			System.out.println("castype:" + castype);
+			System.out.println("castype:****" + castype);
 
 			master = masterRepository.findByCastype(castype);
+			if (master == null) {
+				System.out.println("master is not found for given castype");
+
+			}
+			System.out.println("master*****:" + master);
+
 		} catch (Exception e) {
-			System.out.println("Exception in common class get serverip:" + e.getMessage());
+			System.out.println("Exception in common class get master:" + e.getMessage());
 		}
+		System.out.println("serverip:" + master.getServerIp());
 		return master;
 	}
+
+//	public List<Master> getMasterByCastype(int castype) {
+//	    try {
+//	        String sql = "SELECT server_ip AS serverIp, server_port AS serverPort, sms_ip AS smsIp, smartcard_length AS smartcardLength, box_length AS boxLength, COALESCE(authentication_key, '-') AS authenticationKey, group_id AS groupId FROM master WHERE castype = :castype";
+//	        List<Master> master = entityManager.createNativeQuery(sql, "Mapping.GetMasterDetails")
+//	                                             .setParameter("castype", castype)
+//	                                             .getResultList();
+//	        System.out.println("Master retrieved: " + master.size()+"master:"+master);
+//	        return master;
+//	    } catch (Exception e) {
+//	        e.printStackTrace();
+//	        return null;
+//	    }
+//	}
 
 	public int getcascount(int castype) {
 		int count = 0;
@@ -814,7 +873,7 @@ public class CommonClass {
 	public int getlcogroupid(int opid) {
 		int lcogroupid = 0;
 		try {
-			lcogroupid = operatorRepository.getlcogroupid(opid);
+			lcogroupid = operatorRepository.getGroupid(opid);
 		} catch (Exception e) {
 			System.out.println("Exception:" + e.getMessage());
 		}
@@ -1538,7 +1597,7 @@ public class CommonClass {
 		double amount = 0.00;
 		try {
 			PackageMaster pm = packagemasterRepository.getById(package_id);
-			double product_rate = pm.getRate();
+			double product_rate = pm.getRate().doubleValue();
 			double tax = pm.getTax();
 			double selling_price = product_rate + tax;
 
@@ -1558,7 +1617,7 @@ public class CommonClass {
 		try {
 			PackageMaster pm = packagemasterRepository.getByReferenceIdCastype(refernece_id, castye, type);
 
-			double product_rate = pm.getRate();
+			double product_rate = pm.getRate().doubleValue();
 			double tax = pm.getTax();
 			double lco_commision = pm.getLcocommission();
 			double selling_price = product_rate + tax;
@@ -1580,7 +1639,7 @@ public class CommonClass {
 		try {
 			PackageMaster pm = packagemasterRepository.getById(package_id);
 
-			double product_rate = pm.getRate();
+			double product_rate = pm.getRate().doubleValue();
 			double tax = pm.getTax();
 			double lco_commision = pm.getLcocommission();
 			double selling_price = product_rate + tax;
@@ -1833,9 +1892,14 @@ public class CommonClass {
 				} else if (type == 7)// subscription extend
 				{
 					path = "/var/www/html/bulk_Update_subscription";
-				} else {
+				} else if (type == 8) {// base change
 
 					path = "/var/www/html/bulk_Update_basechange";
+				} else if (type == 9)// cancel subscription optype 9
+				{
+					path = "/var/www/html/bulk_Cancel_subscription";
+				} else {// bulk lco transfer optype is 10
+					path = "/var/www/html/bulk_Lco_Change";
 				}
 				File dirchecking = new File(path);
 				if (!dirchecking.exists()) {
@@ -1844,12 +1908,14 @@ public class CommonClass {
 				} else {
 					System.out.println("Already Created");
 				}
+				System.out.println("contenttype:" + file.getContentType());
 				// validate file type
 				if (file.getContentType().endsWith("ms-excel")) {
 //					if (opid != 0) {
 //						System.out.println("file.getFileName(): " + file.getName() + ", opid: " + opid + ", opid: "
 //								+ opid + ", upload: " + isinsert);
 //						// save file to desired path
+					System.out.println("fileuploadstart***");
 					result = upload(file, type);
 //
 //					} else {
@@ -1900,8 +1966,12 @@ public class CommonClass {
 			} else if (type == 7)// subscription extend
 			{
 				uploadDir = "/var/www/html/bulk_Update_subscription";
-			} else {
+			} else if (type == 8) {// base change
 				uploadDir = "/var/www/html/bulk_Update_basechange";
+			} else if (type == 9) {// cancel subscription optype will be 9
+				uploadDir = "/var/www/html/bulk_Cancel_subscription";
+			} else {// bulk lco transfer optype is 10
+				uploadDir = "/var/www/html/bulk_Lco_Change";
 			}
 			String filepath = uploadDir + "/" + fileName;
 			result = saveFile(uploadDir, fileName, file);
@@ -1949,6 +2019,7 @@ public class CommonClass {
 
 		} catch (IOException ioe) {
 			result = ioe.getMessage();
+			System.out.println("savefileresult:" + result);
 			throw new IOException("Could not save  file: " + fileName, ioe);
 		}
 		return result;
@@ -1975,10 +2046,14 @@ public class CommonClass {
 		return result;
 	}
 
-	public int getPlanDays(int plan) {
+	public int getPlanDays(Integer plan) {
 		int days = 0;
 		try {
-			days = packageplanRepository.getPackagePlan(plan).getDays();
+			if (plan != null) {
+				days = packageplanRepository.getPackagePlan(plan).getDays();
+			} else {
+				days = 0;
+			}
 
 		} catch (Exception e) {
 			System.out.println("Exception:" + e.getMessage());
@@ -2037,9 +2112,14 @@ public class CommonClass {
 					emidays = days + 1;
 					viewableDays = (int) Math.round(amountForPlanType2 / dayPerView);
 				} else {
+					System.out.println("dateoption:");
+					plan = plan + " 00:00:00";
+					System.out.println("plan:" + plan);
 					daysForPlanType2 = get_days(plan, currentDate);
 					amountForPlanType2 = dayPerView * (daysForPlanType2 + 1);
 					viewableDays = (int) Math.round(amountForPlanType2 / dayPerView);
+					System.out.println("dateoption days:" + daysForPlanType2 + "amount:" + amountForPlanType2
+							+ "viewableDays:" + viewableDays);
 				}
 
 				amountcalc.setAmount(amountForPlanType2);
@@ -2082,13 +2162,19 @@ public class CommonClass {
 				break;
 
 			}
-			// Uncomment and implement if necessary
-			// case 4:
-			// double amountForPlanType4 =
-			// getPerDayCustomerAmountByDays(String.valueOf(packageid),
-			// Integer.parseInt(plan));
-			// amountcalc.setAmount(amountForPlanType4);
-			// break;
+
+			case 5:// bulk firsttime activation
+				double amount = getPerDayCustomerAmountByDays(String.valueOf(packageid), Integer.valueOf(plan));
+
+				double newDayPerView = getPerdayCustomerAmount(String.valueOf(packageid));
+
+				int viewableDays = (int) Math.round(amount / newDayPerView);
+				amountcalc.setAmount(amount);
+				amountcalc.setDays(Integer.parseInt(plan));
+				amountcalc.setViewabledays(viewableDays);
+				amountcalc.setDayperview(newDayPerView);
+
+				break;
 
 			default:
 				throw new IllegalArgumentException("Invalid plantype: " + plantype);
@@ -2312,19 +2398,20 @@ public class CommonClass {
 				double commission_value = info.getLcocommission();
 
 				if (info.isIspercentage()) {
-					commission_value = (info.getCustomeramount() / 100) * commission_value;
-					double mso_amount = (info.getCustomeramount() - commission_value) / 30;
-					info.setMsoamount(mso_amount);
+					commission_value = (info.getCustomeramount().doubleValue() / 100) * commission_value;
+					double mso_amount = (info.getCustomeramount().doubleValue() - commission_value) / 30;
+
+					info.setMsoamount(BigDecimal.valueOf(mso_amount));
 				} else {
-					double mso_amount = (info.getCustomeramount() - commission_value) / 30;
-					info.setMsoamount(mso_amount);
+					double mso_amount = (info.getCustomeramount().doubleValue() - commission_value) / 30;
+					info.setMsoamount(BigDecimal.valueOf(mso_amount));
 				}
 
-				double customer_amount = info.getCustomeramount() / 30;
+				double customer_amount = info.getCustomeramount().doubleValue() / 30;
 				commission_value = commission_value / 30;
 
 				info.setDays(days);
-				info.setCustomeramount(customer_amount);
+				info.setCustomeramount(BigDecimal.valueOf(customer_amount));
 				info.setLcocommission(commission_value);
 
 				object = info;
@@ -2416,18 +2503,63 @@ public class CommonClass {
 		double amount = 0.0;
 		try {
 
-			int count = sublcorateRepository.getsublcoPackCount(opId, retailerId, packageId);
+			boolean checkdistributor = false;
+			checkdistributor = operatorRepository.checkIsDistributor(opId) > 0;
+			int count = sublcorateRepository.getSubLcoPackcount(opId, retailerId, packageId);
+			PackageInformation pm;
+			if (checkdistributor) {
+				if (count == 0) {
+					boolean ischecked = packagemasterRepository.checkThisPackIsUnderDistributorGroup(lcoGroupId,
+							pmId) > 0;
+					if (ischecked) {
+						pm = packagemasterRepository.getPackInfoByLcogrupidPackidAndDays(lcoGroupId, pmId, days);
+					} else {
+						pm = packagemasterRepository.getPackInfoByPackidAndDays(pmId, days);
+					}
 
-			if (count == 0) {
-				int isChecked = packagemasterRepository.checkPackUnderLcoGroup(lcoGroupId, pmId);
-				if (isChecked == 1) {
-					amount = packagemasterRepository.findMsoAmountForLcoGroup(pmId, lcoGroupId, days);
 				} else {
-					amount = packagemasterRepository.findMsoAmount(pmId, days);
+					pm = packagemasterRepository.getPackInfoByLcogrouidPackidOpIdRetailerIdAndDays(lcoGroupId,
+							packageId, retailerId, opId, days);
 				}
+
 			} else {
-				amount = packagemasterRepository.findSublcoRate(opId, retailerId, packageId, days, lcoGroupId);
+				if (count == 0) {
+					int ischecked = packagemasterRepository.checkPackUnderLcoGroup(lcoGroupId, pmId);
+					if (ischecked == 1) {
+						pm = packagemasterRepository.getLcoPackInfoByForLcoGroupIdPackIdAndDays(pmId, lcoGroupId, days);
+					} else {
+						pm = packagemasterRepository.getPackInfoByPackidAndDays(pmId, days);
+					}
+				} else {
+					pm = packagemasterRepository.getLcoPackInfoByOpIdRetailerIdPackIdLcogroupIdAndDays(opId, retailerId,
+							packageId, days, lcoGroupId);
+				}
 			}
+
+			boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(opId) > 0;
+
+			double commission = 0.00;
+
+			if (checkdisunderlco) {
+				int distributorid = operatorRepository.getDistributorId(opId);
+
+				int order_id = pm.getCasproductid();
+				int new_pack_id = packagesRepository.getByOrderid(order_id).getPackageid();
+
+				boolean ischecked = distributorcommissionRepository.checkIsUsed(opId, distributorid, new_pack_id) > 0;
+
+				if (ischecked) {
+					commission = distributorcommissionRepository.getDistributorCommission(opId, distributorid,
+							new_pack_id);
+
+					commission = commission / 30;
+					commission = commission * days;
+				}
+			}
+			double mso_amount = 0.00;
+			mso_amount = pm.getMsoamount().doubleValue() + commission;
+			amount = mso_amount;
+
 		} catch (Exception e) {
 			System.out.println("get sublcorate E:" + e.getMessage());
 			return 0.0;
@@ -2437,19 +2569,18 @@ public class CommonClass {
 
 	public double getsublcorateDedecttoLco(int opId, int retailerId, int packageId, int days, int lcoGroupId,
 			int pmId) {
-		double amount = 0.0;
+		double amount = 0.00;
 		try {
-			int count = sublcorateRepository.getsublcoPackCount(opId, retailerId, packageId);
-
-			if (count == 0) {
-				amount = 0.0;
-			} else {
+			Integer count = sublcorateRepository.getSubLcoPackcount(opId, retailerId, packageId);
+			if (count != null && count != 0) {
 				amount = sublcorateRepository.getsublcorateDedecttoLco(opId, retailerId, packageId, days);
+			} else {
+				amount = 0.00;
 			}
 
 		} catch (Exception e) {
-			System.out.println("getsublco rate deduct to lco " + e.getMessage());
-			return 0.0;
+			System.out.println("Exeption in common class getsublco rate deduct to lco: " + e.getMessage());
+			return amount;
 		}
 
 		return amount;
@@ -2519,6 +2650,11 @@ public class CommonClass {
 			int base = sb.getNewBase();
 			String addon = sb.getNewAddon().replaceAll(",$", "");
 			String alacarte = sb.getNewAlacarte().replaceAll(",$", "");
+			System.out.println("base:******"+base+"addonchans******"+ addon+"alacarte:"+alacarte);
+			addon = addon.endsWith(",") ? addon.substring(0, addon.length() - 1) : addon;
+            addon = addon.startsWith(",") ? addon.substring(1, addon.length()) : addon;
+            alacarte = alacarte.endsWith(",") ? alacarte.substring(0, alacarte.length() - 1) : alacarte;
+            alacarte = alacarte.startsWith(",") ? alacarte.substring(1, alacarte.length()) : alacarte;
 			if (base == 0 && addon.equals("0") && alacarte.equals("0") && (smartcardStatus != 0)) {
 				channellist = "0";
 			} else {
@@ -2528,6 +2664,7 @@ public class CommonClass {
 			System.out.println("getcard current channellist" + e.getMessage());
 			channellist = "0";
 		}
+		System.out.println("getcurretchannellsit******"+channellist);
 		return channellist;
 	}
 
@@ -2611,25 +2748,31 @@ public class CommonClass {
 		return result;
 	}
 
-	public boolean subscriber_package_history_log(String smartcard, int packge_id, String expiry_date, int castype,
+	public boolean subscriber_package_history_log(String smartcard, int package_id, String expiry_date, int castype,
 			String remarks, int service_type) {
 		boolean result = false;
 		try {
+			System.out.println("subscriber package history insert **********smartcard:" + smartcard + "packageid:"
+					+ package_id + "expiry_date:" + expiry_date + "castype:" + castype + "remarks:" + remarks + "type:"
+					+ service_type);
 			int sub_id = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard).getSubid();
-			int old_packageid = smartcardpackageRepository.findBySmartcard(smartcard).getPackageid();
+
+			SmartcardPackage smpack = smartcardpackageRepository.findBySmartcard(smartcard);
+			Integer old_packageid = smpack == null || smpack.equals("") ? 0 : smpack.getPackageid();
 			SubscriberPackageHistory sph = new SubscriberPackageHistory();
 			sph.setSubscriberid(sub_id);
 			sph.setOldpackageid(old_packageid);
-			sph.setNewpackageid(packge_id);
+			sph.setNewpackageid(package_id);
 			sph.setExpirydate(expiry_date);
 			sph.setCastype(castype);
+			sph.setMsoid(is.initial_integer_value);
 			sph.setSmartcard(smartcard);
 			subscriberpackagehistoryRepository.save(sph);
 			if (sph != null) {
 				result = true;
 			}
 		} catch (Exception e) {
-			System.out.println("subscriber package update history log" + e.getMessage());
+			System.out.println("Exception in subscriber package  history log:" + e.getMessage());
 		}
 
 		return result;
@@ -2638,8 +2781,8 @@ public class CommonClass {
 	public boolean getCountSmartcardPackid(String smartcard, int packageid) {
 		boolean res = false;
 		try {
-			int count = smartcardpackageRepository.getCountSmartcardPackid(smartcard, packageid);
-			if (count > 0) {
+			Integer count = smartcardpackageRepository.getCountSmartcardPackid(smartcard, packageid);
+			if (count != null && count > 0) {
 				res = true;
 			}
 
@@ -2650,16 +2793,16 @@ public class CommonClass {
 	}
 
 	public boolean updateSmartcardPackage(String smartcard, int packageId, String expiryDate, String transactionId) {
-		int updatedRows = smartcardpackageRepository.updateExpiryDateNew(smartcard, packageId, expiryDate,
+		Integer updatedRows = smartcardpackageRepository.updateExpiryDateNew(smartcard, packageId, expiryDate,
 				transactionId);
-		return updatedRows > 0; // Return true if at least one row was updated, otherwise false
+		return updatedRows != null && updatedRows > 0; // Return true if at least one row was updated, otherwise false
 	}
 
 	public boolean getPackageExpired(String smartcard, int packageid) {
 		boolean res = false;
 		try {
-			int count = smartcardpackageRepository.getPackageExpired(smartcard, packageid);
-			if (count > 0) {
+			Integer count = smartcardpackageRepository.getPackageExpired(smartcard, packageid);
+			if (count != null && count > 0) {
 				res = true;
 			}
 
@@ -2758,7 +2901,7 @@ public class CommonClass {
 
 		} catch (Exception e) {
 			System.out.println("Exception in common class change_group: " + e.getMessage());
-			status = false;
+
 		}
 		return status;
 	}
@@ -2889,16 +3032,16 @@ public class CommonClass {
 			if (checkSmartcard(smartcard)) {
 				System.out.println("smartcardinfo:" + smartcard);
 				smartrecharge = smartcardrechargeRepository.getSmartcardRechargeBySmartcard(smartcard);
-				System.out.println("smartcardrecahrge:***"+smartrecharge);
+				System.out.println("smartcardrecahrge:***" + smartrecharge);
 				return smartrecharge;
 			} else {
 				System.out.println("else***:" + smartcard);
 				if (InsertSmartcardRechargeNew(smartcard, useragent)) {
 					smartrecharge = smartcardrechargeRepository.getSmartcardRechargeBySmartcard(smartcard);
-					System.out.println("elsesmartcardrecahrge:***"+smartrecharge);
+					System.out.println("elsesmartcardrecahrge:***" + smartrecharge);
 					return smartrecharge;
 				} else {
-					System.out.println("else insert:***"+smartrecharge);
+					System.out.println("else insert:***" + smartrecharge);
 					return smartrecharge;
 				}
 			}
@@ -2988,7 +3131,7 @@ public class CommonClass {
 		boolean result = false;
 		try {
 			Integer smartcount = smartcardrechargeRepository.checkIsExistsSmartcard(smartcard);
-			if (smartcount > 0 && smartcount!=null)
+			if (smartcount > 0 && smartcount != null)
 				result = true;
 		} catch (Exception e) {
 			System.out.println("Exception in common class check smartcard exists:" + e.getMessage());
@@ -3029,44 +3172,51 @@ public class CommonClass {
 			double cardBalOld = 0.0;
 
 			// Debug logs
-			logger.debug("Log date: {}", obj.getLogDate());
-			logger.debug("Current date: {}", curDate);
-
+			
+			System.out.println("logdate:"+obj.getLogDate()+"balance:"+obj.getNewBalance());
 			// Set log date if it's null
-			if (obj.getLogDate() == null || obj.getNewExpiryDate() == null || obj.getNewBalance() == null
-					|| obj.getNewDayPerView() == null) {
+			if (obj.getLogDate() == null
+					) {
 				obj.setLogDate(curDate);
-				obj.setNewExpiryDate(curDate);
-				obj.setNewBalance(0.0);
-				obj.setNewDayPerView(0.0);
+//				obj.setNewExpiryDate(curDate);
+//				obj.setNewBalance(0.0);
+//				obj.setNewDayPerView(0.0);
 			}
 
 			// Calculate viewed days
 			int viewedDays = Dateformat.betweenDates_String(obj.getLogDate(), curDate);
-			logger.debug("Viewed days: {}", viewedDays);
-
+			
+			System.out.println("viewedDays:"+viewedDays);
 			// Check if the card is expired
 			boolean isNotExpired = Dateformat.converttodateymdhms(obj.getNewExpiryDate())
 					.after(Dateformat.get_current_ymdhms());
-			viewedDays = isNotExpired ? Math.max(viewedDays, 0) : 0;
-
-			logger.debug("Viewed days (recent): {}", viewedDays);
+			if(isNotExpired)
+			{
+			viewedDays= viewedDays > 0 ? viewedDays : 0;
+			}
+			else
+			{
+				viewedDays=0;
+			}
+			
+			System.out.println("viewedDays**********:"+viewedDays+"dayperview:"+obj.getNewDayPerView());
+			
 
 			// Check if the card is not expired and set old balance
-			cardBalOld = isNotExpired ? obj.getNewBalance() : 0.0;
-
+			cardBalOld = is_not_expired(obj.getNewExpiryDate()) ? obj.getNewBalance() : 0.0;
+			System.out.println("cardbalold:"+cardBalOld);
 			// Calculate viewed amount and final balance
 			double viewedAmount = viewedDays * obj.getNewDayPerView();
 			balance = Double.parseDouble(df2.format(cardBalOld - viewedAmount));
 
-			logger.debug("Viewed days: {} Viewed amount: {} Remaining balance: {} Smartcard: {}", viewedDays,
-					viewedAmount, balance, smartcard);
-
-		} catch (Exception e) {
-			logger.error("Exception in getCardBalance method:", e);
+			System.out.println("balance:"+balance);
+			} catch (Exception e) {
+				System.out.println("Exception in common class get cardbalance****:"+balance);
+			
 		}
 
-		logger.debug("Balance: {}", balance);
+	
+		System.out.println("cardbalance****:"+balance);
 		return balance;
 
 	}
@@ -3083,13 +3233,16 @@ public class CommonClass {
 		return count;
 	}
 
-	public boolean insertOperatorUpdateHistory(String smartcard, int old_opid, int new_opid, int sub_id) {
+	public boolean insertOperatorUpdateHistory(String smartcard, int old_opid, int new_opid, int sub_id, int areaid,
+			int streetid, int oldsubid) {
 		boolean result = false;
 		try {
-			System.out.println(
-					"smartcard:" + smartcard + "old_opid:" + old_opid + "new_opid:" + new_opid + "sub_id:" + sub_id);
+			System.out.println("smartcard********insertoperatorupdatehistory:" + smartcard + "old_opid:" + old_opid
+					+ "new_opid:" + new_opid + "sub_id:" + sub_id);
+			SubscriberMst sub = subscribermstRepository.getSubscriberDetails(oldsubid);
+
 			OperatorUpdateHistory oup = new OperatorUpdateHistory(old_opid, new_opid, sub_id, smartcard,
-					Dateformat.getcurrentdatetime());
+					Dateformat.getcurrentdatetime(), sub.getAreaid(), areaid, sub.getStreetid(), streetid);
 
 			operatorupdatehistoryRepository.save(oup);
 			result = oup != null;
@@ -3125,7 +3278,7 @@ public class CommonClass {
 			if (smartcard == null || smartcard.isEmpty()) {
 				// Perform update when smartcard is null
 				int rowsAffected = smartcardallocationRepository.updateSubidOpId(sub_id, new_opid, is.true_isallocated,
-						new_opid);
+						oldopid);
 				if (rowsAffected > 0) {
 					result = true;
 				}
@@ -3394,13 +3547,8 @@ public class CommonClass {
 		String result = "";
 		try {
 			result = packagemasterRepository.getallBaseChannelsByOperatoridType(operatorid, type);
-			if (result == null || result.isEmpty()) {
-				result = "0";
-			}
-			if (result.endsWith(",")) {
-				result = result.substring(0, result.length() - 1);
-
-			}
+			result = result == null || result.isEmpty() ? "0" : result;
+			result = result.endsWith(",") ? result.substring(0, result.length() - 1) : result;
 
 		} catch (Exception e) {
 			System.out.println("Exception in common class get available prodict details:" + e.getMessage());
@@ -3488,10 +3636,12 @@ public class CommonClass {
 	public boolean updatepackagelog(int package_id, String expiry_date, String smartcard) {
 		boolean result = false;
 		try {
-			int pl_max_subid = packagelogRepository.getMaxId(smartcard);
-			int res = packagelogRepository.updatepackexpirydate(expiry_date, pl_max_subid);
-			if (res > 0) {
-				result = true;
+			Integer pl_max_subid = packagelogRepository.getMaxId(smartcard);
+			if (pl_max_subid != null) {
+				Integer res = packagelogRepository.updatepackexpirydate(expiry_date, pl_max_subid);
+				if (res != null && res > 0) {
+					result = true;
+				}
 			}
 		} catch (Exception e) {
 			System.out.println("Exception in common class update package log:" + e.getMessage());
@@ -3505,7 +3655,7 @@ public class CommonClass {
 		try {
 			SmartcardPackage sp = new SmartcardPackage();
 			sp.setSmartcard(smartcard);
-			sp.setIsactive(true);
+			sp.setIsactive(is.true_isactive);
 			sp.setPackageid(package_id);
 			sp.setExpirydate(expiry_date);
 			sp.setCastype(castype);
@@ -3626,7 +3776,21 @@ public class CommonClass {
 		double amount = 0.0;
 		try {
 			packageid = packageid.endsWith(",") ? packageid.substring(0, packageid.length() - 1) : packageid;
+			packageid=packageid==null?"0":packageid;
 			amount = packagemasterRepository.findSumCustomerAmount(packageid);
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class check get per day customer amount:" + e.getMessage());
+		}
+		return amount;
+
+	}
+	public double getPerDayAmountOfNewProductCustomerPrice(int packageid,String smartcard,int useragent) {
+		double amount = 0.0;
+		try {
+		String channellist=	getnew_channellist(smartcard, packageid, useragent);
+			
+			amount = packagemasterRepository.findSumCustomerAmount(channellist);
 
 		} catch (Exception e) {
 			System.out.println("Exception in common class check get per day customer amount:" + e.getMessage());
@@ -3743,10 +3907,11 @@ public class CommonClass {
 		List<PackageInformation> list = new ArrayList<>();
 		try {
 			productlist = productlist.endsWith(",") ? productlist.substring(0, productlist.length() - 1) : productlist;
+			productlist = productlist == null || productlist.equals("") ? "0" : productlist;
 			String idlist = rechargelogRepository.getMaxIdBySmartcardAndProductList(smartcard, productlist);
-			if (idlist != null) {
-				idlist = idlist.endsWith(",") ? idlist.substring(0, idlist.length() - 1) : idlist;
-			}
+			idlist = idlist == null || idlist.equals("") ? "0" : idlist;
+			idlist = idlist.endsWith(",") ? idlist.substring(0, idlist.length() - 1) : idlist;
+
 			list = packagemasterRepository.getPackInfoRefund(productlist);
 			if (list.size() > 0) {
 				for (PackageInformation p : list) {
@@ -3915,11 +4080,19 @@ public class CommonClass {
 	public double getPerDayAmountMsoRefund(String channellist, String smartcard) {
 		double msoamount = 0.00;
 		try {
+			System.out.println("channellist:**" + channellist);
 			channellist = channellist.replaceAll(",$", "");
-			List<Integer> maxIds = rechargelogRepository.findMaxIdsBySmartcard(smartcard, channellist);
-			msoamount = rechargelogRepository.getperdaymsoamount(maxIds);
+//			List<Integer> maxIds = rechargelogRepository.findMaxIdsBySmartcard(smartcard, channellist);kk
+			String maxIds = rechargelogRepository.getMaxIdBySmartcardAndProductList(smartcard, channellist);
+			maxIds = maxIds == null || maxIds.equals("") ? "0" : maxIds;
+			maxIds = maxIds.endsWith(",") ? maxIds.substring(0, maxIds.length() - 1) : maxIds;
+			System.out.println("maxIds:**" + maxIds);
+			Double msoa = rechargelogRepository.getperdaymsoamount(maxIds);
+			msoamount = msoa == null ? 0.00 : msoa;
+
+			System.out.println("msoamount:" + msoamount);
 		} catch (Exception e) {
-			System.out.println("per day amount refund by mso" + e.getMessage());
+			System.out.println("Exception in commong class per day amount refund by mso:" + e.getMessage());
 		}
 		return msoamount;
 	}
@@ -3989,6 +4162,27 @@ public class CommonClass {
 		return result;
 
 	}
+	public List<PackageInformation> CancelCalculation(int days, int castype,
+			String productlist) {
+		List<PackageInformation> list = new ArrayList<>();
+		try {
+			if (castype != pt.fcastype) {
+				list = packagemasterRepository.CancelCalculationForAll(productlist, days);
+			} else {
+				list = packagemasterRepository.CancelCalculationFcas(productlist, days);
+			}
+			for (PackageInformation p : list) {
+				
+				p.setDays(days);
+				p.setRefundproductrate(p.getMsoamount().doubleValue());
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class get cancel product details:" + e.getMessage());
+		}
+		return list;
+
+	}
 
 	public List<PackageInformation> CancelCalculationBySmartcard(String smartcard, int days, int castype,
 			String productlist) {
@@ -4000,7 +4194,9 @@ public class CommonClass {
 				list = packagemasterRepository.CancelCalculationFcas(productlist, days);
 			}
 			for (PackageInformation p : list) {
-				double mso_refund_amount = getPerDayAmountMsoRefund(String.valueOf(p.getId()), smartcard);
+				double mso_refund_amount = getPerDayAmountMsoRefund(String.valueOf(p.getPackageid()), smartcard);
+				mso_refund_amount = mso_refund_amount * days;
+				System.out.println("msorefundamount:" + mso_refund_amount + "id:" + p.getPackageid());
 				p.setDays(days);
 				p.setRefundproductrate(mso_refund_amount);
 			}
@@ -4017,7 +4213,7 @@ public class CommonClass {
 		try {
 			list = packagemasterRepository.RemoveProdIdList(smartcard, days, productlist);
 			for (PackageInformation p : list) {
-				p.setRefundproductrate(p.getMsoamount());
+				p.setRefundproductrate(p.getMsoamount().doubleValue());
 			}
 		} catch (Exception e) {
 			System.out.println("Exception in common class get remove product details:" + e.getMessage());
@@ -4787,7 +4983,8 @@ public class CommonClass {
 				int month = days / 30;
 				double discount = getDiscountByOperatorPackageidAndMonth(opid, new_pack_id, month);
 
-				base_cus_amt = Double.valueOf(df2.format(((object.getCustomeramount() / 30) * days) - discount));
+				base_cus_amt = Double
+						.valueOf(df2.format(((object.getCustomeramount().doubleValue() / 30) * days) - discount));
 				cus_pay_amt = Double.valueOf(df2.format(getPerDayCustomerAmountByDays(package_list, days) - discount));
 				withoutbase = Double
 						.valueOf(df2.format(getPerdayCustomerAmountWithoutBase(package_list, days) - discount));
@@ -4803,8 +5000,8 @@ public class CommonClass {
 						object.getLcocommission());
 
 				double discount = (month_discount / 30) * viewableDays;
-				base_cus_amt = Double
-						.valueOf(df2.format(((object.getCustomeramount() / 30) * viewableDays) - discount));
+				base_cus_amt = Double.valueOf(
+						df2.format(((object.getCustomeramount().doubleValue() / 30) * viewableDays) - discount));
 				cus_pay_amt = Double
 						.valueOf(df2.format((getPerDayCustomerAmountByDays(package_list, viewableDays)) - discount));
 				withoutbase = Double.valueOf(
@@ -4892,9 +5089,9 @@ public class CommonClass {
 
 		try {
 
-			String channellist = GetCardCurrentChannellist(smartcard, useragent);
-			int basePID = packagemasterRepository.getBasedIdBychannelist(channellist, pt.basetype);
-			String temp[] = channellist.split(",");
+			String channel_list = GetCardCurrentChannellist(smartcard, useragent);
+			int basePID = packagemasterRepository.getBasedIdBychannelist(channel_list, pt.basetype);
+			String temp[] = channel_list.split(",");
 			String newChannellist = newpackageid + ",";
 			for (int i = 0; i < temp.length; i++) {
 				if (Integer.valueOf(temp[i]) != basePID) {
@@ -4904,6 +5101,8 @@ public class CommonClass {
 			newChannellist = newChannellist.replaceAll(",$", "");
 			channelist = newChannellist;
 			channelist = channelist.replaceAll(",$", "");
+			channelist=channelist==null?"0":channelist;
+			channelist=channelist.endsWith(",")?channelist.substring(0, channelist.length()-1):channelist;
 		} catch (Exception e) {
 			System.out.println("Exception in common class getnew_channellist:" + e.getMessage());
 		}
@@ -5026,9 +5225,10 @@ public class CommonClass {
 //		}
 //	}
 
-	public String getAvailableProductByTypeOperatorid(int type, int operatorid) {
+	public String getAvailableProductByTypeOperatorid( int type,int operatorid) {
 		String productlist = "";
 		try {
+			System.out.println("type:***"+type+"operatoid:"+operatorid);
 			if (operatorid == 0) {
 				switch (type) {
 				case 1:
@@ -5054,7 +5254,9 @@ public class CommonClass {
 					productlist = addonpackRepository.getAddonPackageIdOpertorid("%" + operatorid + "%");
 					break;
 				case 3:
+					System.out.println("type:***"+type);
 					productlist = channelRepository.getChannelIdByOperatorid("%" + operatorid + "%");
+					System.out.println("productlistcommon:***"+productlist);
 					break;
 				default:
 					break;
@@ -5077,9 +5279,13 @@ public class CommonClass {
 		List<ChannelDTO> alacartelist = new ArrayList<>();
 		try {
 			String channellist = getAuthorizedChannelListBySubscriber(smartcard);
-			String productid = getAvailableProductByTypeOperatorid(opid, pt.channeltype);
+			channellist=channellist==null?"0":channellist;
+			System.out.println("alacarte channellist**********:"+channellist+"opid:"+opid+"castype:"+castype);
+			String productid = getAvailableProductByTypeOperatorid(pt.channeltype,opid);
+			System.out.println("alacarte productid*********:"+productid);
 			alacartelist = channelRepository.getNotInSubscribedChannelListBySubscribernew(castype, productid,
 					channellist);
+			System.out.println("alacarte size*********:"+alacartelist.size());
 
 		} catch (Exception e) {
 			System.out.println("Exception in getNoinchannellistbysubscriber:" + e.getMessage());
@@ -5197,7 +5403,7 @@ public class CommonClass {
 		try {
 
 			String productlist = GetCardCurrentChannellistExceptBase(smartcard, userAgent);
-			System.out.println("productlist:" + productlist);
+			System.out.println("productlist***:" + productlist);
 			int days = getRemainingCardDays(smartcard);
 
 			if (!productlist.equals("0")) {
@@ -5206,8 +5412,9 @@ public class CommonClass {
 					days++;
 				}
 				System.out.println("days:" + days);
+				System.out.println("productlist:" + productlist);
 				removeproductlist = packagemasterRepository.RemoveProdIdList(smartcard, days, productlist);
-				System.out.println("removeproductlist:" + removeproductlist.size());
+				System.out.println("removeproductlist***:" + removeproductlist.size());
 			}
 
 		} catch (Exception e) {
@@ -5258,9 +5465,9 @@ public class CommonClass {
 		Map<String, Integer> channellist = new HashMap<>();
 		try {
 			// get channellsit list
-			int brocasterid = broadcasterRepository.getidbybroadcastername(pt.localchannelname);
-System.out.println("broadcasterid"+brocasterid);
-for (channel o : channelRepository.getLocalChannelList(brocasterid)) {
+			int brocasterid = broadcasterRepository.getidbybroadcastername("%" + pt.localchannelname + "%");
+			System.out.println("broadcasterid" + brocasterid);
+			for (channel o : channelRepository.getLocalChannelList(brocasterid)) {
 				String key = o.getChannelname() + "(" + o.getChannelid() + ")";
 				channellist.put(key, o.getChannelid());
 			}
@@ -5317,9 +5524,8 @@ for (channel o : channelRepository.getLocalChannelList(brocasterid)) {
 		try {
 			PaymentChannelRechargeHistory ph = new PaymentChannelRechargeHistory(p.getPackageid(),
 					Long.valueOf(p.getProducttype()), operatorid, BigDecimal.valueOf(p.getLcocommission()),
-					BigDecimal.valueOf(p.getMsoamount()), BigDecimal.valueOf(p.getCustomeramount()),
-					Dateformat.getcurrentdatetime(), p.getExpirydate(), p.getUseragent(), p.getDays(),
-					String.valueOf(p.getTax()), p.getRemarks());
+					p.getMsoamount(), p.getCustomeramount(), Dateformat.getcurrentdatetime(), p.getExpirydate(),
+					p.getUseragent(), p.getDays(), String.valueOf(p.getTax()), p.getRemarks());
 			paymentchannelrechargehistoryRepository.save(ph);
 			if (ph != null) {
 				result = true;
@@ -5331,33 +5537,32 @@ for (channel o : channelRepository.getLocalChannelList(brocasterid)) {
 		return result;
 	}
 
-	public Map<String, Integer> getSubscription7daysDetails(int days,boolean isreception,String date)
-	{
-		Map<String, Integer> responseMap=new HashMap<>();
-		try
-		{
-			for(int i=0;i<=days;i++)
-			{
-				int enddays=i+1;
-				
-				SmartcardPackage sm =isreception?smartcardpackageRepository.getSubscribtionBy7DaysReception(i, enddays,date):smartcardpackageRepository.getSubscribtionBy7DaysAll(i, enddays,date);
-				responseMap.put(sm.getSmartcard(), sm.getOperatorid());				
+	public Map<String, Integer> getSubscription7daysDetails(int days, boolean isreception, String date) {
+		Map<String, Integer> responseMap = new HashMap<>();
+		try {
+			for (int i = 0; i <= days; i++) {
+				int enddays = i + 1;
+
+				SmartcardPackage sm = isreception
+						? smartcardpackageRepository.getSubscribtionBy7DaysReception(i, enddays, date)
+						: smartcardpackageRepository.getSubscribtionBy7DaysAll(i, enddays, date);
+				responseMap.put(sm.getSmartcard(), sm.getOperatorid());
 			}
-			
-		}
-		catch(Exception e)
-		{
+
+		} catch (Exception e) {
 			System.err.println("Exception in common class 7 days subscription: " + e.getMessage());
 		}
 		return responseMap;
 	}
+
 	public List<String> getPairdSmartcardOrBoxidlist(int type) {
 		// initialize the list
 		List<String> list = new ArrayList<>();
 		try {
-			// get smartcard or boxid  list based on type
+			// get smartcard or boxid list based on type
 
-List<PairHistoryDTO> slist =type==1?pairhistoryRepository.getSmartcardList():pairhistoryRepository.getBoxidList();		
+			List<PairHistoryDTO> slist = type == 1 ? pairhistoryRepository.getSmartcardList()
+					: pairhistoryRepository.getBoxidList();
 			for (PairHistoryDTO o : slist) {
 				list.add(o.getIntendid());
 			}
@@ -5365,6 +5570,376 @@ List<PairHistoryDTO> slist =type==1?pairhistoryRepository.getSmartcardList():pai
 		} catch (Exception e) {
 			System.out.println("Exception in common class get paird smartcard or boxid list:" + e.getMessage());
 
+		}
+		return list;
+	}
+
+	public List<SmartcardDTO> getSmartcardListBySubid(int subid) {
+		List<SmartcardDTO> list = new ArrayList<>();
+		try {
+			// new smartcard and active smartcard and deactive smartcard is available so
+			// based on status put data
+			System.out.println("subid****:" + subid + "smartcard list size:"
+					+ subscriberaccountsRepository.getSmartcardListForNewSubBySubId(subid).size());
+
+			for (SmartcardDTO s : subscriberaccountsRepository.getSmartcardListForNewSubBySubId(subid)) {
+				SmartcardDTO sd = new SmartcardDTO();
+				System.out.println("smartcard****:" + s.getSmartcard());
+
+				sd.setBoxid(s.getBoxid());
+				sd.setSmartcard(s.getSmartcard());
+				sd.setSubid(s.getSubid());
+				sd.setCasname(s.getCasname());
+				sd.setStatus(s.getStatus());
+				sd.setIsblockbox(s.isIsblockbox());
+				if (s.getStatus() == 1) {
+					SmartcardPackage sp = smartcardpackageRepository.getBySmartcard(s.getSmartcard());
+					sd.setPackagename(
+							packagemasterRepository.getBycas(sp.getPackageid(), s.getCastype()).getProductname());
+					sd.setExpirydate(sp.getExpirydate());
+					if (is_not_expired(Dateformat.ymdhmss(sp.getExpirydate()))) {
+						sd.setBoxstatus("Not Expired");
+
+					} else {
+						sd.setBoxstatus("Expired");
+						sd.setCardbalance(0.00);
+
+					}
+					sd.setBoxstate(0);
+					sd.setStatusdisplay("Active");
+				}
+
+				else if (s.getStatus() == 2 && !s.isIsblockbox()) {
+					SmartcardPackage sp = smartcardpackageRepository.getBySmartcard(s.getSmartcard());
+					sd.setPackagename(
+							packagemasterRepository.getBycas(sp.getPackageid(), s.getCastype()).getProductname());
+					sd.setExpirydate(sp.getExpirydate());
+					if (is_not_expired(Dateformat.ymdhmss(sp.getExpirydate()))) {
+						sd.setBoxstatus("Not Expired");
+
+					} else {
+						sd.setBoxstatus("Expired");
+						sd.setCardbalance(0.00);
+					}
+
+					sd.setStatusdisplay("Deactive");
+				}
+
+				else if (s.getStatus() == 2 && s.isIsblockbox()) {
+					sd.setCardbalance(0.00);
+					sd.setPackagename("N/A");
+					sd.setExpirydate("Blocked");
+//	                    sd.setPackrate(0.0);
+//	                    sd.setCreateddate("N/A");
+					sd.setStatusdisplay("Blocked");
+
+				} else if (s.getStatus() == 0) {
+					sd.setPackagename("N/A");
+					sd.setExpirydate("N/A");
+					sd.setCardbalance(0.00);
+//	                    sd.setPackrate(0.0);
+//	                    sd.setCreateddate("N/A");
+					sd.setStatusdisplay("New");
+
+				}
+				list.add(sd);
+
+			}
+		} catch (Exception e) {
+			System.out.println("Exception in common class get  smartcard  list:" + e.getMessage());
+		}
+		return list;
+	}
+
+	public Integer getMaxInvoice() {
+		Integer res = 0;
+		try {
+			Integer maxinvoice = operatorinvoiceRepository.checkInvoiceDate();
+			res = maxinvoice == null ? 0 : maxinvoice;
+		} catch (Exception e) {
+			System.out.println("Exception in common class get  maxinvoice:" + e.getMessage());
+		}
+		return res;
+	}
+
+	public String generateOperatorInvoiceByMonthAndYear(int month, int year) {
+		String result = "";
+		try {
+			Integer maxinvoice = getMaxInvoice();
+			System.out.println("maxinvoice:" + maxinvoice);
+			long count = 0l;
+
+			if (month <= is.thirdmonth) {
+				if (month == is.firstmonth) {
+					count = operatorinvoiceRepository.getMaxBillNo();
+				} else {
+					count = operatorinvoiceRepository.getMaxBillByMonth(month);
+				}
+
+			} else {
+				count = operatorinvoiceRepository.getMaxBillByYear(year);
+			}
+
+			count = count > 0 ? (maxinvoice == 0 ? count : count + is.countTwenty) : 0;
+			System.out.println("count:***" + count);
+
+			String todate = Dateformat.GetDateUsingMonthNumberByEndDate(year, month);
+			String fromdate = Dateformat.GetDateUsingMonthNumberByStartingDate1(year, month);
+
+			System.out.println("fromdate:" + fromdate + "todate:" + todate + "count:" + count);
+			if (count > Integer.MAX_VALUE || count < Integer.MIN_VALUE) {
+				throw new IllegalArgumentException("Long value is out of int range");
+			}
+			int i = (int) count + 1;
+			for (Operator op : operatorRepository.findByIsactive(is.issactivetrue)) {
+				Integer check = operatorinvoiceRepository.checkReportByOperatorIdMonthAndYear(op.getOperatorid(), month,
+						year);
+				boolean ischeck = check != null && check > 0 ? is.false_isactive : is.true_isactive;
+				System.out.println("ischeck:" + ischeck + "check:" + check);
+				if (ischeck) {
+					double ftaBase = getFtaBaseamount(fromdate, todate, pt.addontype, op.getOperatorid(),
+							is.true_isactive);
+					double msoNet = getFtaBaseamount(fromdate, todate, pt.addontype, op.getOperatorid(),
+							is.false_isactive);
+
+					double addonMsoNet = getFtaBaseamount(fromdate, todate, pt.channeltype, op.getOperatorid(),
+							is.false_isactive);
+
+					double alacarteMsoNet = getFtaBaseamount(fromdate, todate, pt.channellist, op.getOperatorid(),
+							is.false_isactive);
+					System.out.println("operatorid:" + op.getOperatorid() + " BASE   :"
+							+ Double.valueOf(df2.format(msoNet)) + " ADDON  :" + Double.valueOf(df2.format(addonMsoNet))
+							+ "  ALACARTE :" + Double.valueOf(df2.format(alacarteMsoNet)) + "  Invoice no :" + i);
+
+					if (ftaBase > 0 || msoNet > 0 || addonMsoNet > 0 || alacarteMsoNet > 0) {
+
+						OperatorInvoice oi = new OperatorInvoice(op.getOperatorid(), todate, (long) i++,
+								BigDecimal.valueOf(ftaBase), BigDecimal.valueOf(msoNet),
+								BigDecimal.valueOf(addonMsoNet), BigDecimal.valueOf(alacarteMsoNet), is.gst,
+								Dateformat.getcurrentdatetime());
+						operatorinvoiceRepository.save(oi);
+					}
+
+				}
+
+			}
+
+			result = "Invoice Generated Successfully";
+		} catch (Exception e) {
+			System.out.println("Exception in common class get  operator invoice  list:" + e.getMessage());
+			result = e.getMessage();
+		}
+		return result;
+	}
+
+	public double getFtaBaseamount(String fromdate, String todate, int type, int operatorid, boolean isfta) {
+		double ftabase = 0.00;
+		try {
+			if (type == pt.addontype && isfta) {
+				ftabase = rechargelogRepository.getAllFtaBaseAmountByOperatorFromdateTodateIsFtaAndType(operatorid,
+						fromdate, todate, isfta, type);
+			} else {
+				ftabase = rechargelogRepository.getFtaBaseAmountByOperatorFromdateTodateAndType(operatorid, fromdate,
+						todate, type);
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class get  ftabaseamount:" + e.getMessage());
+		}
+		return ftabase;
+	}
+
+	public List<RetailerMaster> getAllRetailerMasterByOperatorId(int operatorid) {
+		List<RetailerMaster> list = new ArrayList<>();
+		try {
+			list = retailermasterRepository.getAllRetailerByOperatorId(operatorid);
+			for (RetailerMaster r : list) {
+				String s = retailermasterRepository.getAreaidByRetailerId(r.getRetailerId());
+				if (s.contains("-1")) {
+
+					s = areamstRepository.getAreaIdByOperatorId(r.getOperatorId());
+				}
+				s = s.endsWith(",") ? s.substring(0, s.length() - 1) : s;
+				int activecount = smartcardpackageRepository.getCountActiveCountByAreaId(s);
+				r.setActivecount(activecount);
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class get  retailermaster by operatorid:" + e.getMessage());
+		}
+		return list;
+	}
+
+	public List<AreaMstDTO> getNotAvailableAreaListByOperatorIdArealist(int operatorid, String arealist) {
+		List<AreaMstDTO> list = new ArrayList<>();
+		try {
+			if (arealist == null || arealist.equals("Null")) {
+
+				list = areamstRepository.getAreaListbyOperatorId(operatorid);
+			} else {
+				list = areamstRepository.getAreaListbyOperatorIdArealistNot(operatorid, arealist);
+			}
+
+		} catch (Exception e) {
+			System.out
+					.println("Exception in common class get  getarealist by operatorid and arealist:" + e.getMessage());
+		}
+		return list;
+	}
+
+	public List<PermissionMaster> getNotAvailablePermissionMasterByRetailerIdPermissionList(String permissionlist) {
+		List<PermissionMaster> list = new ArrayList<>();
+		try {
+			if (permissionlist == null || permissionlist.equals("Null")) {
+				list = permissionmasterRepository.getAllPermissionMasters();
+			} else {
+				list = permissionmasterRepository.getNotAvailablePermissionMasterByPermissionList(permissionlist);
+
+			}
+
+		} catch (Exception e) {
+			System.out
+					.println("Exception in common class getavailable permissionmaster by retailerid:" + e.getMessage());
+		}
+		return list;
+	}
+
+	public Map<String, Integer> getDistributorlistNotinOpid(int id) {
+		Map<String, Integer> operatorlist = new HashMap<>();
+		try {
+			System.out.println("id: " + id);
+			String oplist = operatorRepository.getLcoList().replaceAll("\\s+", ""); // Clean up
+
+//			List<Integer> intList = Arrays.stream(oplist.split(",")).map(Integer::parseInt)
+//					.collect(Collectors.toList());
+//
+////			operatorRepositoryCustom.getDistributorListNotIndOpList(intList);
+//			// Convert to string with commas
+//			String resultString = intList.stream().map(String::valueOf).collect(Collectors.joining(", "));
+//
+//			System.out.println("Processed oplist: " + resultString);
+//			resultString = resultString.replaceAll("\\s+", "").replaceAll(",$", "");
+			System.out.println("Final resultString: " + oplist);
+
+			// Get operator list based on id
+			List<Operator> list = (id == 0) ? operatorRepository.getDistributorListNotIndOpList(oplist)
+					: operatorRepository.getDistributorListNotIndOperatorid(oplist, id);
+
+//			List<Operator> list=(id==0)?operatorRepositoryCustom.getDistributorListNotIndOpList(intList):operatorRepositoryCustom.getDistributorListNotIndOpList(intList);
+
+			System.out.println("List size: " + list.size());
+			for (Operator o : list) {
+				System.out.println("Operator name: " + o.getOperatorname() + ", ID: " + o.getOperatorid());
+				String key = o.getOperatorname() + "(" + o.getOperatorid() + ")";
+				operatorlist.put(key, o.getOperatorid());
+			}
+
+		} catch (Exception e) {
+
+			System.out.println("Exception in getting notdistributorlist" + e.getMessage());
+			e.printStackTrace();
+		}
+		return operatorlist;
+	}
+
+	public List<Operator> getAllDistributorlistNotinOpid(int id) {
+		List<Operator> list = new ArrayList<>();
+		try {
+			System.out.println("id: " + id);
+			String oplist = operatorRepository.getLcoList().replaceAll("\\s+", ""); // Clean up
+
+			System.out.println("Final resultString: " + oplist);
+
+			// Get operator list based on id
+			list = (id == 0) ? operatorRepository.getDistributorListNotIndOpList(oplist)
+					: operatorRepository.getDistributorListNotIndOperatorid(oplist, id);
+
+		} catch (Exception e) {
+
+			System.out.println("Exception in getting notdistributorlist" + e.getMessage());
+			e.printStackTrace();
+		}
+		return list;
+	}
+
+	public List<Operator> getAvailableDistributorlistById(int id) {
+		List<Operator> list = new ArrayList<>();
+		try {
+			System.out.println("id:" + id);
+			String oplist = operatorRepository.getLcoListByOperatorid(id).replaceAll("\\s+", "");
+			oplist = oplist.endsWith(",") ? oplist.substring(1, oplist.length()) : oplist;
+			System.out.println("availableoplist:" + oplist);
+			list = operatorRepository.getAvailableDistributorListByOplist(oplist);
+			System.out.println("listsize:" + list.size());
+		} catch (Exception e) {
+			System.out.println("Exception in getavailabledistributorlist:" + e.getMessage());
+		}
+		return list;
+	}
+
+	public boolean changeDistributorMembership(List<OperatorDTO> op_list, int lcogroupid) {
+		boolean status = is.false_isactive;
+		try {
+
+			for (OperatorDTO o : op_list) {
+				if (operatorRepository.updateLcogroupId(o.getOperatorid(), lcogroupid) > 0) {
+					String oplist = operatorRepository.getLcoListByOperatorid(o.getOperatorid());
+					System.out.println("oplist:" + oplist);
+					if (operatorRepository.UpdateLcoGroupIdByOplistAndLcogroupId(lcogroupid, oplist) > 0) {
+						if (discountmstRepository.ResetDiscount(o.getOperatorid()) > 0) {
+							System.out.println("operatorid:**" + o.getOperatorid());
+
+						}
+					}
+				}
+
+			}
+			status = is.true_isactive;
+		} catch (Exception e) {
+			System.out.println("Exception in change distributor group:" + e.getMessage());
+		}
+		System.out.println("status:" + status);
+		return status;
+	}
+
+	public int getOpertorIdBySmartcard(String smartcard) {
+		int opid = 0;
+		try {
+			Integer operatorid = smartcardallocationRepository.getOperatorIdBySmartcard(smartcard);
+			if (operatorid != null) {
+				opid = operatorid;
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in get operatorid in smartcard allocation:" + e.getMessage());
+		}
+		return opid;
+	}
+
+	public boolean checkIsDistributor(int opid) {
+		boolean result = false;
+		try {
+			result = operatorRepository.checkIsDistributor(opid) > 0;
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class check isdistributor:" + e.getMessage());
+		}
+		return result;
+	}
+
+	public List<PackageModificationDTO> getPackageModificationByFormdateTodate(String fromdate, String todate) {
+		List<PackageModificationDTO> list = new ArrayList<>();
+		try {
+			list = packageupdatehistoryRepository.getPackageModificationByFromdateTodate(fromdate, todate);
+			if (list.size() > 0) {
+				for (PackageModificationDTO p : list) {
+
+				}
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class get package modification report:" + e.getMessage());
 		}
 		return list;
 	}

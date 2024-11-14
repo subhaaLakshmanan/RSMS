@@ -34,9 +34,10 @@ import com.ridsys.rsms.service.PackageService;
 import com.ridsys.rsms.service.ProductTypeService;
 
 import io.jsonwebtoken.io.IOException;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -54,38 +55,43 @@ public class PackageController {
 	ProductTypeService pt;
 
 	@PostMapping("/createPackage")
-	public ResponseEntity<?> createPackage(@Valid @RequestParam("package_name") String package_name,
-			@RequestParam("package_desc") String package_desc, @RequestParam("package_rate") double package_rate,
-			@RequestParam("package_logo") MultipartFile file, @RequestParam("order_id") int order_id,
-			@RequestParam("tax_amount") double tax_amount, @RequestParam("commission") double commission,
-			@RequestParam("customer_amount") double customer_amount, @RequestParam("mso_amount") double mso_amount,
-			@RequestParam("ispercentage") boolean ispercentage, @RequestParam("role") String role,
-			@RequestParam("username") String username) {
-		try
-		{
-		
-System.out.println("file:"+file+"pacakgename"+package_name);
-		if (role != null && username != null && !role.equals("") && !username.equals("") && package_name != null
-				&& !package_name.isEmpty() && package_desc != null && !package_desc.isEmpty() && package_rate != 0
-				&& file != null && !file.isEmpty() && order_id != 0 && customer_amount != 0 && mso_amount != 0) {
+	public ResponseEntity<?> createPackage(
+			@RequestParam("package_name") @NotEmpty(message = "package name is must") String package_name,
+			@RequestParam("package_desc") @NotEmpty(message = "package description is must") String package_desc,
+			@RequestParam("package_rate") @NotNull(message = "package rate is must") Double package_rate,
+			@RequestParam("package_logo") @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam("order_id") @NotNull(message = "order id is must") Integer order_id,
+			@RequestParam("tax_amount") @NotNull(message = "tax amount is must") Double tax_amount,
+			@RequestParam("commission") @NotNull(message = "commission amount is must") Double commission,
+			@RequestParam("customer_amount") @NotNull(message = "customer amount is must") Double customer_amount,
+			@RequestParam("mso_amount") @NotNull(message = "mso amount is must") Double mso_amount,
+			@RequestParam("ispercentage") @NotNull(message = "ispercentage is must") Boolean ispercentage,
+			@RequestParam("role") @NotEmpty(message = "role is must") String role,
+			@RequestParam("username") @NotEmpty(message = "username is must") String username) {
+		try {
 
-			return packService.createpackageservice(package_name, package_desc, package_rate, file, order_id,
-					tax_amount, commission, customer_amount, mso_amount, ispercentage, role, username);
-		} 
-		
-		else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
-		}
-		}
-		catch(Exception e)
-		{
+			System.out.println("file:" + file + "pacakgename" + package_name);
+			if (role != null && username != null && !role.equals("") && !username.equals("") && package_name != null
+					&& !package_name.isEmpty() && package_desc != null && !package_desc.isEmpty() && package_rate != 0
+					&& file != null && !file.isEmpty() && order_id != 0 && customer_amount != 0 && mso_amount != 0) {
+
+				return packService.createpackageservice(package_name, package_desc, package_rate, file, order_id,
+						tax_amount, commission, customer_amount, mso_amount, ispercentage, role, username);
+			}
+
+			else {
+				return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+			}
+		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
 
 	@GetMapping("/getBasePackDetailsByPackageId")
-	public ResponseEntity<?> getbasepackdetailsbypackageid(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid) {
+	public ResponseEntity<?> getbasepackdetailsbypackageid(
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid) {
 		if (role == null || role.isEmpty() || username == null || username.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		} else {
@@ -93,11 +99,12 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 		}
 
 	}
-	
+
 	@GetMapping("/getAddonPackDetailsByAddonId")
-	public ResponseEntity<?> getAddonPackDetailsByAddonId(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid) {
-		if (role == null || role.isEmpty() || username == null || username.isEmpty()) {
+	public ResponseEntity<?> getAddonPackDetailsByAddonId(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty() || packageid == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		} else {
 			return packService.getAddonPackDetailsByAddonId(packageid);
@@ -106,10 +113,16 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/updatePackages")
-	public ResponseEntity<?> updatepackages(@Valid @RequestParam String package_name,
-			@RequestParam String package_desc, @RequestParam double package_rate, @RequestParam int package_id,
-			@RequestParam double commission, @RequestParam boolean ispercentage, @RequestParam int order_id,
-			@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> updatepackages(
+			@RequestParam @NotEmpty(message = "package name is must") String package_name,
+			@RequestParam @NotEmpty(message = "package description is must") String package_desc,
+			@RequestParam @NotNull(message = "package rate is must") Double package_rate,
+			@RequestParam @NotNull(message = "packageid is must") Integer package_id,
+			@RequestParam @NotNull(message = "commission is must") Double commission,
+			@RequestParam @NotNull(message = "ispercentage is must") Boolean ispercentage,
+			@RequestParam @NotNull(message = "orderid is must") Integer order_id,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.equals("") && username != null && !username.equals("") && package_name != null
 				&& !package_name.equals("") && package_desc != null && !package_desc.equals("") && package_id != 0
 				&& package_rate != 0 && commission != 0 && order_id != 0) {
@@ -122,8 +135,9 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/managePackages")
-	public ResponseEntity<?> managepackages(@Valid @RequestParam int packageid, @RequestParam String role,
-			@RequestParam String username) {
+	public ResponseEntity<?> managepackages(@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
 
 			return packService.managepackages(packageid);
@@ -134,9 +148,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/clonePackages")
-	public ResponseEntity<?> createclone(@Valid @RequestParam int packageid, @RequestParam("packagename") String packagename,
-			@RequestParam String package_desc, @RequestParam double package_rate, @RequestParam int order_id,
-			@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> createclone(@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam("packagename") @NotEmpty(message = "packagename is must") String packagename,
+			@RequestParam @NotEmpty(message = "package description is must") String package_desc,
+			@RequestParam @NotNull(message = "package rate is must") Double package_rate,
+			@RequestParam @NotNull(message = "orderid is must") Integer order_id,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && packagename != null && package_desc != null && package_rate != 0
 				&& !role.equals("") && !username.equals("") && !package_desc.equals("") && order_id != 0) {
 			return packService.createclonepackage(packageid, packagename, package_desc, package_rate, order_id, role);
@@ -147,10 +165,12 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/getChannelistbyPackageView")
-	public ResponseEntity<?> getchannellistviewbypackage(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam String type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
-//			System.out.println("result&&&&&:"+packService.getchannellistbyPackage(packageid,type));
+	public ResponseEntity<?> getchannellistviewbypackage(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageis is must") Integer packageid,
+			@RequestParam @NotEmpty(message = "type is must") String type) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != null
+				&& type != null) {
 			return packService.getchannellistbyPackage(packageid, type);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check Your input"));
@@ -158,9 +178,11 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/getChannellistByAddonpackageView")
-	public ResponseEntity<?> getchannelistbyaddonpacakge(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
+	public ResponseEntity<?> getchannelistbyaddonpacakge(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0
+				&& packageid != null) {
 
 			return packService.getchannelistbyAddonpackage(packageid);
 		} else {
@@ -171,9 +193,12 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 
 	// getting addon package list by packages - id
 	@GetMapping("/getaddonlistpackage")
-	public ResponseEntity<?> getaddonlistbypackage(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam int type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0) {
+	public ResponseEntity<?> getaddonlistbypackage(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0
+				&& type != null) {
 			return packService.getaddonlistByPackage(packageid, type);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
@@ -182,10 +207,12 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/getverifyRcasChanlistPackage")
-	public ResponseEntity<?> getrcaschanlist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam int type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0
-				&& type != 0) {
+	public ResponseEntity<?> getrcaschanlist(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && packageid != 0 && type != 0
+				&& type != null) {
 			return packService.getrcaschannelist(packageid, type);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
@@ -195,10 +222,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 
 	// adding alacarte channel list
 	@PostMapping("/AddingAlacarteToPackage")
-	public ResponseEntity<?> getaddedalacartelist(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotNull(message = "packageid is must")Integer packageid, @RequestParam @NotEmpty(message = "channel list is must") String selectedchannellist, @RequestParam @NotNull(message = "modified is must") Boolean modified) {
+	public ResponseEntity<?> getaddedalacartelist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotBlank(message = "channel list is must") String selectedchannellist,
+			@RequestParam @NotNull(message = "modified is must") Boolean modified) {
 		if (role != null && username != null && packageid != 0 && selectedchannellist != null && !role.equals("")
-				&& !username.equals("") && modified!=null) {
+				&& !username.equals("") && modified != null) {
 
 			return packService.AddingdAlacarteToPackage(packageid, selectedchannellist, modified);
 
@@ -209,11 +239,14 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("AddingAlacarteToAddonpackage")
-	public ResponseEntity<?> addingalacartetoAddonpack(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam String selectedchannellist, @RequestParam boolean modified) {
+	public ResponseEntity<?> addingalacartetoAddonpack(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotBlank(message = "selectedchannellist is must") String selectedchannellist,
+			@RequestParam @NotNull(message = "modified is must") Boolean modified) {
 
 		if (role != null && username != null && packageid != 0 && selectedchannellist != null && !role.equals("")
-				&& !username.equals("")) {
+				&& !username.equals("") && packageid != null && modified != null) {
 
 			return packService.AddingdAlacarteToAddonPackage(packageid, selectedchannellist, modified);
 
@@ -224,11 +257,14 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/AddingBouquetToPackage")
-	public ResponseEntity<?> getaddonlist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam String selectedbouquetlist, @RequestParam boolean modified,
-			@RequestParam String removedchannellist) {
+	public ResponseEntity<?> getaddonlist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotBlank(message = "selectedbouquetlist is must") String selectedbouquetlist,
+			@RequestParam @NotNull(message = "Modified is must") Boolean modified,
+			@RequestParam @NotBlank(message = "removedchannellist is must") String removedchannellist) {
 		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
-				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+				&& !username.equals("") && !selectedbouquetlist.equals("") && modified != null) {
 
 			return packService.AddingBouquetToPackage(packageid, selectedbouquetlist, modified, removedchannellist);
 
@@ -241,11 +277,14 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/AddingBouquetToAddonPackage")
-	public ResponseEntity<?> addonbouquettoaddonpack(@RequestParam String role, @RequestParam String username,
-			@RequestParam int packageid, @RequestParam String selectedbouquetlist, @RequestParam boolean modified,
-			@RequestParam String removedchannellist) {
+	public ResponseEntity<?> addonbouquettoaddonpack(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotBlank(message = "selectedbouquetlist is must") String selectedbouquetlist,
+			@RequestParam @NotNull(message = "Modified is must") Boolean modified,
+			@RequestParam @NotBlank(message = "removedchannellist is must") String removedchannellist) {
 		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
-				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+				&& !username.equals("") && !selectedbouquetlist.equals("") && modified != null) {
 
 			return packService.AddingBouquetToAddonPackage(packageid, selectedbouquetlist, modified,
 					removedchannellist);
@@ -259,10 +298,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/targetaddingalacartelistbypackage")
-	public ResponseEntity<?> gettingtargetalacartelist(@RequestParam int packageid,
-			@RequestParam String selectedchanlist, @RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> gettingtargetalacartelist(
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotEmpty(message = "selectedchanlist is must") String selectedchanlist,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && packageid != 0 && selectedchanlist != null && !role.equals("")
-				&& !username.equals("") && !selectedchanlist.equals("")) {
+				&& !username.equals("") && !selectedchanlist.equals("") && packageid != null) {
 
 			return packService.targetaddingalacartelistbypackage(packageid, selectedchanlist);
 
@@ -275,10 +317,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/targetaddingbouquetlistbypackage")
-	public ResponseEntity<?> gettingtargetbouquetlist(@RequestParam int packageid,
-			@RequestParam String selectedbouquetlist, @RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> gettingtargetbouquetlist(
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotEmpty(message = "selectedbouquetlist is must") String selectedbouquetlist,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
-				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+				&& !username.equals("") && !selectedbouquetlist.equals("") && packageid != null) {
 
 			return packService.targetaddingbouquetlistbypackage(packageid, selectedbouquetlist);
 
@@ -291,10 +336,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/targetaddingalacartelistbyAddonpackage")
-	public ResponseEntity<?> gettingtargetalacartelistAddonpackage(@RequestParam int id,
-			@RequestParam String selectedchanlist, @RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> gettingtargetalacartelistAddonpackage(
+			@RequestParam @NotNull(message = "id is must") Integer id,
+			@RequestParam @NotEmpty(message = "selectedchanlist is must") String selectedchanlist,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && id != 0 && selectedchanlist != null && !role.equals("")
-				&& !username.equals("") && !selectedchanlist.equals("")) {
+				&& !username.equals("") && !selectedchanlist.equals("") && id != null) {
 
 			return packService.targetaddingalacartelistbyAddonpackage(id, selectedchanlist);
 
@@ -307,10 +355,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/targetaddingbouquetlistbyAddonpackage")
-	public ResponseEntity<?> gettingtargetbouquetlistAddonpackage(@RequestParam int packageid,
-			@RequestParam String selectedbouquetlist, @RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> gettingtargetbouquetlistAddonpackage(
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotEmpty(message = "selectedbouquetlist is must") String selectedbouquetlist,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && packageid != 0 && selectedbouquetlist != null && !role.equals("")
-				&& !username.equals("") && !selectedbouquetlist.equals("")) {
+				&& !username.equals("") && !selectedbouquetlist.equals("") && packageid != null) {
 
 			return packService.targetaddingbouquetlistbyAddonpackage(packageid, selectedbouquetlist);
 
@@ -323,9 +374,10 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/gettaxdetailsbyRate")
-	public ResponseEntity<?> getpackagerates(@RequestParam("rate") double rate, @RequestParam String role,
-			@RequestParam String username) {
-		if (role != null && rate != 0 && !role.equals("") && username != null && !username.equals("")) {
+	public ResponseEntity<?> getpackagerates(@RequestParam("rate") @NotNull(message = "rate is must") Double rate,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
+		if (role != null && rate != 0 && !role.equals("") && username != null && !username.equals("") && rate != null) {
 			return packService.gettaxdetails(rate);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
@@ -333,10 +385,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/getCommissionvalue")
-	public ResponseEntity<?> getcommissionvalue(@RequestParam double commission, @RequestParam double customer_amount,
-			@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getcommissionvalue(
+			@RequestParam @NotNull(message = "commission is must") Double commission,
+			@RequestParam @NotNull(message = "customer amount is must") Double customer_amount,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.equals("") && username != null && !username.equals("") && commission != 0
-				&& customer_amount != 0) {
+				&& customer_amount != 0 && commission != null && customer_amount != null) {
 			return packService.getcommissionvalue(commission, customer_amount);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
@@ -344,9 +399,13 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/getpercentageValue")
-	public ResponseEntity<?> getpercentage(@RequestParam double commission, @RequestParam boolean ispercentage,
-			@RequestParam double customer_amount, @RequestParam String role, @RequestParam String username) {
-		if (role != null && !role.equals("") && username != null && !username.equals("") && commission != 0) {
+	public ResponseEntity<?> getpercentage(@RequestParam @NotNull(message = "commission is must") Double commission,
+			@RequestParam @NotNull(message = "ispercentage is must") Boolean ispercentage,
+			@RequestParam @NotNull(message = "customer amount is must") Double customer_amount,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
+		if (role != null && !role.equals("") && username != null && !username.equals("") && commission != 0
+				&& commission != null && customer_amount != null && ispercentage != null) {
 			return packService.getpercentagevalue(commission, ispercentage, customer_amount);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
@@ -384,9 +443,10 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/manageAddonpackage")
-	public ResponseEntity<?> addonpackagemanage(@RequestParam String role, @RequestParam String username,
-			@RequestParam int id) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0) {
+	public ResponseEntity<?> addonpackagemanage(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0 && id != null) {
 			return packService.manageaddonpackage(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
@@ -402,8 +462,14 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 //		if(role!=null && username!=null && channelname!=null && file!=null && channeldesc!=null && channelfreq!=0 && tsid!=0 && serviceid!=0 &&
 //				broadcasterrate!=0 && broadcasterid!=0 && categoryid!=0 && channeltypeid!=0 && distributorid!=0 && inramt!=0 && 
 //				productid!=0 && !role.equals("") && !username.equals("") && !channelname.equals("") && !channeldesc.equals("") && !file.equals(""))
-		if (chanreq.getChannel_name()!=null && !chanreq.getChannel_name().isEmpty() && chanreq.getChannel_desc()!=null && !chanreq.getChannel_desc().isEmpty() && chanreq.getInr_amt()!=0 && chanreq.getChannel_logo()!=null && !chanreq.getChannel_logo().isEmpty() && chanreq.getChannel_freq()!=0 && chanreq.getTs_id()!=0 && chanreq.getService_id()!=0 && chanreq.getBroadcaster_id()!=0 && chanreq.getCategory_id()!=0 &&
-				chanreq.getDistributor_id()!=0 && chanreq.getBroadcaster_rate()!=0 && chanreq.getChannel_type_id()!=0 && chanreq.getProduct_id()!=0 && chanreq.getRole()!=null && !chanreq.getRole().isEmpty()) {
+		if (chanreq.getChannel_name() != null && !chanreq.getChannel_name().isEmpty()
+				&& chanreq.getChannel_desc() != null && !chanreq.getChannel_desc().isEmpty()
+				&& chanreq.getInr_amt() != 0 && chanreq.getChannel_logo() != null
+				&& !chanreq.getChannel_logo().isEmpty() && chanreq.getChannel_freq() != 0 && chanreq.getTs_id() != 0
+				&& chanreq.getService_id() != 0 && chanreq.getBroadcaster_id() != 0 && chanreq.getCategory_id() != 0
+				&& chanreq.getDistributor_id() != 0 && chanreq.getBroadcaster_rate() != 0
+				&& chanreq.getChannel_type_id() != 0 && chanreq.getProduct_id() != 0 && chanreq.getRole() != null
+				&& !chanreq.getRole().isEmpty()) {
 //			return packService.createchannelservice(channelname,file,channeldesc,channelfreq,tsid,serviceid,broadcasterrate,broadcasterid,categoryid,distributorid,channeltypeid,
 //					inramt,ispaid,ispercentage,productid,customeramount,role);
 			return packService.createchannelservice(chanreq);
@@ -413,7 +479,7 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PutMapping("/updateChannel")
-	public ResponseEntity<?> updatechannel(@Valid  @RequestBody ChannelUpdateRequest chanreq)
+	public ResponseEntity<?> updatechannel(@Valid @RequestBody ChannelUpdateRequest chanreq)
 //	public ResponseEntity<?> updatechannel(@Validated @RequestParam String channelname,@RequestParam double inramt,@RequestParam int broadcasterid,@RequestParam int serviceid,
 //			@RequestParam int categoryid,@RequestParam int channeltypeid,@RequestParam boolean isactive,@RequestParam int productid,@RequestParam boolean ispercentage,
 //			@RequestParam double customeramount,@RequestParam int channelid,@RequestParam String role,@RequestParam String username)
@@ -432,8 +498,9 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@DeleteMapping("/deleteChannel")
-	public ResponseEntity<?> deletechannel(@RequestParam List<Integer> id, @RequestParam String role,
-			@RequestParam String username) {
+	public ResponseEntity<?> deletechannel(@RequestParam @NotEmpty(message = "ID is must") List<Integer> id,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && id != null) {
 			return packService.deletechannels(role, username, id);
 		} else {
@@ -442,8 +509,9 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/multiselectChannelActive")
-	public ResponseEntity<?> multiselectchannelactive(@RequestParam List<Integer> id, @RequestParam String role,
-			@RequestParam String username) {
+	public ResponseEntity<?> multiselectchannelactive(@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && id != null && !role.isEmpty() && !username.equals("")
 				&& !id.equals("")) {
 			return packService.multiSelectChannelActive(id);
@@ -453,9 +521,10 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@GetMapping("/getChannelbyId")
-	public ResponseEntity<?> getchanneldetails(@RequestParam int chanid, @RequestParam String role,
-			@RequestParam String username) {
-		if (role != null && username != null && chanid != 0) {
+	public ResponseEntity<?> getchanneldetails(@RequestParam @NotNull(message = "chanid is must") Integer chanid,
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
+		if (role != null && username != null && chanid != 0 && chanid != null) {
 			return packService.getchanneldetailsbyChanid(chanid);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check your input"));
@@ -464,28 +533,31 @@ System.out.println("file:"+file+"pacakgename"+package_name);
 	}
 
 	@PostMapping("/uploadChannellist")
-public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file is required") MultipartFile file,@RequestParam @NotEmpty(message = "role is required") String role,@RequestParam @NotEmpty(message = "username is required") String username)
-{
+	public ResponseEntity<?> uploadchannellist(@RequestParam @NotNull(message = "file is required") MultipartFile file,
+			@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username) {
 //	public ResponseEntity<?> uploadchannellist(@Valid @RequestBody FileRequest filereq) {
 
 //		if (filereq.getFile() != null && !filereq.getFile().equals("") && filereq.getRole() != null
 //				&& filereq.getUsername() != null && !filereq.getRole().equals("") && !filereq.getUsername().equals(""))
 //
 //		{
-		
-		if (!isValidXlsFile(file)) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid file type. Only .xls files are allowed"));
-           
-        }
 
-        // Validate content type
-        if (!isValidContentType(file)) {
-        	return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid content type. Only application/vnd.ms-excel is allowed"));
-           
-        }
-			
-			if(file!=null && !file.equals("") && role!=null && username!=null && !role.equals("") && !username.equals(""))
-			{
+		if (!isValidXlsFile(file)) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Invalid file type. Only .xls files are allowed"));
+
+		}
+
+		// Validate content type
+		if (!isValidContentType(file)) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Invalid content type. Only application/vnd.ms-excel is allowed"));
+
+		}
+
+		if (file != null && !file.equals("") && role != null && username != null && !role.equals("")
+				&& !username.equals("")) {
 			String filepath = packService.savechannellistfile(file);
 			System.out.println("filepath" + filepath);
 			try {
@@ -501,25 +573,27 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 			}
 
 			return ResponseEntity.ok(new MessageResponse("File Uploaded Successfully"));
-			
-			
+
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please select valid file"));
 		}
 
 	}
-	private boolean isValidXlsFile(MultipartFile file) {
-        String fileName = file.getOriginalFilename();
-        return fileName != null && fileName.toLowerCase().endsWith(".xls");
-    }
 
-    private boolean isValidContentType(MultipartFile file) {
-        String contentType = file.getContentType();
-        return contentType != null && contentType.equals("application/vnd.ms-excel");
-    }
+	private boolean isValidXlsFile(MultipartFile file) {
+		String fileName = file.getOriginalFilename();
+		return fileName != null && fileName.toLowerCase().endsWith(".xls");
+	}
+
+	private boolean isValidContentType(MultipartFile file) {
+		String contentType = file.getContentType();
+		return contentType != null && contentType.equals("application/vnd.ms-excel");
+	}
+
 	@PostMapping("/saveUploadchannellist")
-	public ResponseEntity<?> saveuploadchannel(@RequestParam String role, @RequestParam String username,
-			@RequestParam String filepath) {
+	public ResponseEntity<?> saveuploadchannel(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotEmpty(message = "filepath is must") String filepath) {
 		if (role != null && username != null && filepath != null && !role.equals("") && !username.equals("")
 				&& !filepath.equals("")) {
 			return packService.saveuploadchannelist(filepath);
@@ -529,8 +603,9 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getallChannellist")
-	public ResponseEntity<?> getallchannelist(@RequestParam String role, @RequestParam String username,
-			@RequestParam String type) {
+	public ResponseEntity<?> getallchannelist(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotEmpty(message = "type is must") String type) {
 
 		if (role != null && username != null && type != null && !role.equals("") && !username.equals("")
 				&& !type.equals("")) {
@@ -543,7 +618,8 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getpackageList")
-	public ResponseEntity<?> getpackageList(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getpackageList(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null) {
 			return packService.getpackagelist(role, username);
 		} else {
@@ -552,7 +628,8 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getaddonpackageList")
-	public ResponseEntity<?> getaddonpackageList(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getaddonpackageList(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null) {
 			return packService.getaddonpackagelist(role, username);
 		} else {
@@ -561,7 +638,8 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getpackagemasterList")
-	public ResponseEntity<?> getpackagemasterlist(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getpackagemasterlist(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null) {
 			return packService.getpackagemasterdetails(role, username);
 		} else {
@@ -570,11 +648,20 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getpackagemasterBaseList")
-	public ResponseEntity<?> getpackagemasterbaselist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int type, @RequestParam int castype) {
-		if (role != null && username != null) {
+	public ResponseEntity<?> getpackagemasterbaselist(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotNull(message = "castype is must") Integer castype) {
+		if (role != null && username != null && type != null) {
 			if (type == 0) {
+//				if(castype==0)
+//				{
 				return packService.getpackagemasterdetails(role, username);
+//				}
+//				else
+//				{
+//					return packService.getPackageMasterDetailsByCastype(castype);
+//				}
 			} else {
 				return packService.getpackagemasterbasedetails(role, username, type, castype);
 			}
@@ -585,18 +672,21 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@PostMapping("/updatepackagemaster")
-	public ResponseEntity<?> updatepackageMaster(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
+	public ResponseEntity<?> updatepackageMaster(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
 
 		if (role != null && username != null) {
-			return packService.updatePackageMaster(role, username, id);
+			return packService.updatePackageMaster(role, username, id, type);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
 		}
 	}
 
 	@GetMapping("/getAllSubscriptionDetails")
-	public ResponseEntity<?> getbasesubscriptiondetails(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getbasesubscriptiondetails(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.isEmpty() && username != null && !username.isEmpty()) {
 			return packService.getAllsubscriptionDetails();
 		} else {
@@ -605,7 +695,8 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/GetcasListforPacakge")
-	public ResponseEntity<?> getcaslistforpackage(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getcaslistforpackage(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 
 		if (role != null && !role.isEmpty() && username != null && !username.isEmpty()) {
 			return packService.getCasListforPackage();
@@ -615,10 +706,13 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/GetAllProductReferenceDetails")
-	public ResponseEntity<?> getBaseProductReference(@RequestParam String role, @RequestParam String username,
-			@RequestParam int castype, @RequestParam int type) {
+	public ResponseEntity<?> getBaseProductReference(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "castype is must") Integer castype,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
 
-		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && castype != 0 && type != 0) {
+		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && castype != 0 && type != 0
+				&& type != null && castype != null) {
 			if (type == pt.basetype) {
 				return packService.getBaseProductReferenceDetails(castype);
 			} else if (type == pt.addontype) {
@@ -635,7 +729,8 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	public ResponseEntity<?> savebaseproductreference(@Valid @RequestBody ReferenceRequest rq) {
 
 		if (rq.getRole() != null && !rq.getRole().isEmpty() && rq.getUsername() != null && !rq.getUsername().isEmpty()
-				&& rq.getCastype() != 0 && rq.getType() != 0 && rq.getBaselist() != null) {
+				&& rq.getCastype() != 0 && rq.getType() != 0 && rq.getBaselist() != null && rq.getCastype() != null
+				&& rq.getType() != null) {
 			return packService.saveReferenceDetails(rq.getBaselist(), rq.getCastype(), rq.getType());
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
@@ -643,7 +738,8 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getProductTypeList")
-	public ResponseEntity<?> getProducttypeList(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getProducttypeList(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role == null || role.isEmpty() || username == null || username.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 
@@ -655,9 +751,12 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/getProductListForOperatorByType")
-	public ResponseEntity<?> getproductlistforoperatorybytype(@RequestParam String role, @RequestParam String username,
-			@RequestParam int producttype) {
-		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0) {
+	public ResponseEntity<?> getproductlistforoperatorybytype(
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "producttype is must") Integer producttype) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0
+				|| producttype == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 
 		} else {
@@ -668,10 +767,13 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@PostMapping("/getOperatorProductListByTypeAndProductId")
-	public ResponseEntity<?> getoperatorproductlistbytypeandproductid(@RequestParam String role,
-			@RequestParam String username, @RequestParam int producttype, @RequestParam int referenceid) {
+	public ResponseEntity<?> getoperatorproductlistbytypeandproductid(
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "producttype is must") Integer producttype,
+			@RequestParam @NotNull(message = "referenceid is must") Integer referenceid) {
 		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0
-				|| referenceid == 0) {
+				|| producttype == null || referenceid == null || referenceid == 0) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 
 		} else {
@@ -681,12 +783,16 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@PostMapping("/AddingOperatorForProduct")
-	public ResponseEntity<?> targetAddingOperatorlistForProduct(@RequestParam String role,
-			@RequestParam String username, @RequestParam int producttype, @RequestParam int referenceid,
-			@RequestParam String selectedoplist) {
+	public ResponseEntity<?> targetAddingOperatorlistForProduct(
+			@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "producttype is must") Integer producttype,
+			@RequestParam @NotNull(message = "referenceid is must") Integer referenceid,
+			@RequestParam @NotEmpty(message = "selectedoplist is must") String selectedoplist) {
 
 		if (role == null || role.isEmpty() || username == null || username.isEmpty() || producttype == 0
-				|| referenceid == 0 || selectedoplist == null || selectedoplist.isEmpty()) {
+				|| producttype == null || referenceid == null || referenceid == 0 || selectedoplist == null
+				|| selectedoplist.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please Check your input"));
 
 		} else {
@@ -696,9 +802,11 @@ public ResponseEntity<?>uploadchannellist(@RequestParam @NotNull(message = "file
 	}
 
 	@GetMapping("/GetServicelist")
-	public ResponseEntity<?> getservicelist(@RequestParam @NotNull(message = "role is required")@NotEmpty(message = "role is must") String role,@RequestParam @NotNull(message = "username is required")@NotEmpty(message = "username is must") String username) {
-		
+	public ResponseEntity<?> getservicelist(
+			@RequestParam @NotNull(message = "role is required") @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotNull(message = "username is required") @NotEmpty(message = "username is must") String username) {
+
 		return packService.getServiceList();
 	}
-	
+
 }

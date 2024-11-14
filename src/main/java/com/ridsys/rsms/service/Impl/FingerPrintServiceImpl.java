@@ -37,26 +37,27 @@ import com.ridsys.rsms.service.ProductTypeService;
 public class FingerPrintServiceImpl implements FingerPrintService {
 
 	@Autowired
-	FingerprintRepository fingerprintRepository;
+	private FingerprintRepository fingerprintRepository;
 	@Autowired
-	OperatorRepository operatorRespository;
+	private OperatorRepository operatorRespository;
 	@Autowired
-	ChannelRepository channelRepository;
+	private ChannelRepository channelRepository;
 	@Autowired
-	MsoMasterRepository msomasterRepository;
+	private MsoMasterRepository msomasterRepository;
 	@Autowired
-	MasterRepository masterRepository;
+	private MasterRepository masterRepository;
 	@Autowired
-	CommonClass cc;
-//	@Autowired
-//	RSMSAPI a;
+	private CommonClass cc;
+	
+	@Autowired
+	private differentcastype dc;
 	private final RSMSAPI a;
 
 	@Autowired
 	public FingerPrintServiceImpl(RSMSAPI a) {
 		this.a = a;
 	}
-
+@Override
 	public ResponseEntity<?> sendfingerprint(FingerprintRequest fp) {
 		System.out.println("testing***");
 //		RSMSAPI a = new RSMSAPI();
@@ -67,8 +68,12 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 		System.out.println("pt:" + pt);
 		String result = "";
 		try {
-			if (fp != null) {
-				differentcastype dc = new differentcastype();
+			if (fp != null && !fp.equals("") && fp.getType() != null && fp.getRepeatfor() != null
+					&& fp.getIntendto() != null && fp.getIntendid() != null && fp.getFptype() != null
+					&& fp.getPositiontype() != null && fp.getCastype() != null && fp.getMm() != null
+					&& fp.getHh() != null && fp.getSs() != null && fp.getTransparancy() != null
+					&& fp.getDuration() != null && fp.getPosition() != null && fp.getTimegap() != null) {
+//				differentcastype dc = new differentcastype();
 
 				String intend_id = "";
 				String intend_to = "";
@@ -172,6 +177,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 							fp.getFptype(), show_style, fp.isIsforce(), false, transaperancy, fp.getFontsize(),
 							fp.getPositiontype(), fp.getType(), fp.getServiceid(), s_date, e_date, positiontype, false,
 							x, y, msoid, password);
+					return ResponseEntity.ok(new MessageResponse(result));
 
 				} else if (intend_to.equals("cardonly")) {
 					System.out.println("CARD WISE:" + fp.getType() + " Repeat for :" + fp.getRepeatfor()
@@ -182,7 +188,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 							fp.getMessage(), fp.getFptype(), show_style, fp.isIsforce(), false, transaperancy,
 							fp.getFontsize(), fp.getPositiontype(), fp.getType(), fp.getServiceid(), s_date, e_date,
 							positiontype, false, x, y, msoid, password);
-
+					return ResponseEntity.ok(new MessageResponse(result));
 				} else {
 					System.out.println("MSO WISE" + fp.getTransparancy());
 					result = a.sendFingerPrintByMSO(fp.getCastype(), Integer.parseInt(fp.getIntendto()), intend_id, x,
@@ -190,6 +196,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 							fp.getFptype(), show_style, fp.isIsforce(), false, transaperancy, fp.getFontsize(),
 							fp.getPositiontype(), fp.getType(), fp.getServiceid(), s_date, e_date, positiontype, false,
 							x, y, msoid, password);
+					return ResponseEntity.ok(new MessageResponse(result));
 				}
 
 			} else {
@@ -201,16 +208,15 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 
-		return ResponseEntity.ok(new MessageResponse(result));
 	}
-
+@Override
 	public ResponseEntity<?> loadinitialfingerprint() {
 		ProductTypeService pt = new ProductTypeService();
 		IsactiveService iss = new IsactiveService();
 		Map<String, Integer> operatorlist = new HashMap<>();
 		Map<String, Integer> channellist = new HashMap<>();
 		Map<String, Integer> caslist = new HashMap<>();
-		Fingerprint fpt = new Fingerprint();
+//		Fingerprint fpt = new Fingerprint();
 		List<Map<String, Object>> list = new ArrayList<>();
 		Map<String, Object> map = new HashMap<>();
 
@@ -222,7 +228,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 			}
 			System.out.println("Position type: " + fingerprint.getCastype());
 			if (fingerprint.getCastype() == pt.telecastype) {
-				fpt.setPosition(fingerprint.getPositiontype());
+				fingerprint.setPosition(fingerprint.getPositiontype());
 			}
 			Date d = Dateformat.converttodateymdhms(fingerprint.getStartdate());
 			Date d1 = Dateformat.converttodateymdhms(fingerprint.getEnddate());
@@ -235,10 +241,10 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 			} else {
 				display_status = "SERVICE IS NOT RUNNING";
 			}
-			fpt.setDisplay_status(display_status);
+			fingerprint.setDisplay_status(display_status);
 			Date cdate = d2;
 			int sid = Integer.valueOf(fingerprint.getServiceid());
-			fpt.setServiceid(sid);
+			fingerprint.setServiceid(sid);
 			System.out.println("Position type: " + fingerprint.getServiceid());
 			for (Operator o : operatorRespository.findByIsactive(iss.issactivetrue)) {
 				System.out.println("testing&&&&");
@@ -246,31 +252,32 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 			}
 			System.out.println("testingafteroperatorloop");
 			String position_type = fingerprint.getPositiontype();
-			fpt.setPositiontype(position_type);
+			fingerprint.setPositiontype(position_type);
 			if (fingerprint.getFptype().equals("ecm")) {
 				visib = true;
 				System.out.println("ECM False");
 
-				for (ChannelDTO c : channelRepository.getallchannels()) {
-					channellist.put(c.getChannel_name() + "(" + c.getService_id() + ")", c.getService_id());
-				}
+			}
+			for (ChannelDTO c : channelRepository.getallchannels()) {
+				channellist.put(c.getChannel_name() + "(" + c.getService_id() + ")", c.getService_id());
 			}
 			if (fingerprint.getFptype().equals("emm")) {
 				visib = false;
 				System.out.println("EMM TRUE");
 			}
-			fpt.setVisible(visib);
+			fingerprint.setVisible(visib);
 			String hh = "0";
 			String mm = "0";
 			String ss = "0";
-			fpt.setHh(hh);
-			fpt.setMm(mm);
-			fpt.setSs(ss);
-			List<Fingerprint> fplist = fingerprintRepository.getlasttenrecord(iss.false_isactive);
+			fingerprint.setHh(hh);
+			fingerprint.setMm(mm);
+			fingerprint.setSs(ss);
+//			List<Fingerprint> fplist = fingerprintRepository.getlasttenrecord(iss.false_isactive);
 			map.put("caslist", caslist);
 			map.put("arealist", operatorlist);
 			map.put("servicelist", channellist);
-			map.put("fplist", fplist);
+			map.put("fp", fingerprint);
+//			map.put("fplist", fplist);
 			list.add(map);
 
 		} catch (Exception e) {
@@ -278,97 +285,103 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 		}
 		return new ResponseEntity<List<Map<String, Object>>>(list, HttpStatus.OK);
 	}
-
+@Override
 	public ResponseEntity<?> stopfingerprint(FingerprintRequest fingerprint) {
 		String result = "";
 		try {
 			System.out.println("Stopped");
-//			RSMSAPI a = new RSMSAPI();
-			String font_color = "";
-			String service_id = "";
-			String display_status = "";
-			if (fingerprint.getFontcolor() != null) {
-				font_color = fingerprint.getFontcolor();
+			if (fingerprint != null && !fingerprint.equals("")) {
+				String font_color = "";
+				String service_id = "";
+				String display_status = "";
+				if (fingerprint.getFontcolor() != null) {
+					font_color = fingerprint.getFontcolor();
+				} else {
+					font_color = "0";
+				}
+				String background_color = fingerprint.getBgcolor();// fingerprint.getBgcolor();
+				String sdate = Dateformat.getcurrentdatetime();
+				String edate = Dateformat.getcurrentdatetime();
+				String intend_to = "0";
+				String coverttype = fingerprint.getType();
+
+				String type = coverttype;
+
+				if (coverttype.equals("1")) {
+					coverttype = "0";
+					type = "1";
+				}
+				if (coverttype.equals("2")) {
+					coverttype = "0";
+					type = "0";
+				}
+				if (coverttype.equals("3")) {
+					coverttype = "1";
+					type = "0";
+				}
+
+				if (fingerprint.getFptype().equals("ecm")) {
+					service_id = String.valueOf(fingerprint.getServiceid());
+				} else {
+					service_id = "0";
+				}
+
+				System.out.println("----FORCE TYPE----:" + fingerprint.isIsforce());
+
+				String message = "1";
+				String intendid = "";
+
+				if (fingerprint.getIntendto().equals("3")) {
+					intend_to = "lco";
+					intendid = fingerprint.getIntendid();
+
+				}
+
+				if (fingerprint.getIntendto().equals("2")) {
+					intend_to = "cardonly";
+					intendid = fingerprint.getIntendid();
+
+				}
+
+				if (fingerprint.getIntendto().equals("1")) {
+					intend_to = "mso";
+					intendid = "1";
+
+				}
+
+				String font_size = fingerprint.getFontsize();
+
+				boolean isf = false;
+				boolean idf = true;
+
+				display_status = "SERVICE IS NOT RUNNING";
+				MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+				String msoid = mm.getMsoUserid();
+				String password = mm.getMsoMasterPassword();
+				result = a.stopfingerprint(fingerprint.getCastype(), intendid, intend_to, fingerprint.getRepeatfor(),
+						fingerprint.getDuration(), fingerprint.getFptype(), type, coverttype, font_size,
+						fingerprint.getPosition(), fingerprint.getTransparancy(), fingerprint.getBgcolor(),
+						fingerprint.getFontcolor(), service_id, sdate, edate, fingerprint.getPositiontype(),
+						fingerprint.isIsforce(), idf, String.valueOf(fingerprint.getX()),
+						String.valueOf(fingerprint.getY()), fingerprint.getTimegap(), msoid, password);
+				System.out.println("resurl:" + result);
+				if (result.contains("Success")) {
+					result = "Stoped Successfully";
+
+				} else {
+					result = result;
+
+				}
+				return ResponseEntity.ok(new MessageResponse(result));
 			} else {
-				font_color = "0";
-			}
-			String background_color = fingerprint.getBgcolor();// fingerprint.getBgcolor();
-			String sdate = Dateformat.getcurrentdatetime();
-			String edate = Dateformat.getcurrentdatetime();
-			String intend_to = "0";
-			String coverttype = fingerprint.getType();
-
-			String type = coverttype;
-
-			if (coverttype.equals("1")) {
-				coverttype = "0";
-				type = "1";
-			}
-			if (coverttype.equals("2")) {
-				coverttype = "0";
-				type = "0";
-			}
-			if (coverttype.equals("3")) {
-				coverttype = "1";
-				type = "0";
-			}
-
-			if (fingerprint.getFptype().equals("ecm")) {
-				service_id = String.valueOf(fingerprint.getServiceid());
-			} else {
-				service_id = "0";
-			}
-
-			System.out.println("----FORCE TYPE----:" + fingerprint.isIsforce());
-
-			String message = "1";
-			String intendid = "";
-
-			if (fingerprint.getIntendto().equals("3")) {
-				intend_to = "lco";
-				intendid = fingerprint.getIntendid();
-
-			}
-
-			if (fingerprint.getIntendto().equals("2")) {
-				intend_to = "cardonly";
-				intendid = fingerprint.getIntendid();
-
-			}
-
-			if (fingerprint.getIntendto().equals("1")) {
-				intend_to = "mso";
-				intendid = "1";
-
-			}
-
-			String font_size = fingerprint.getFontsize();
-
-			boolean isf = false;
-			boolean idf = true;
-
-			display_status = "SERVICE IS NOT RUNNING";
-			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
-			String msoid = mm.getMsoUserid();
-			String password = mm.getMsoMasterPassword();
-			result = a.stopfingerprint(fingerprint.getCastype(), intendid, intend_to, fingerprint.getRepeatfor(),
-					fingerprint.getDuration(), fingerprint.getFptype(), type, coverttype, font_size,
-					fingerprint.getPosition(), fingerprint.getTransparancy(), fingerprint.getBgcolor(),
-					fingerprint.getFontcolor(), service_id, sdate, edate, fingerprint.getPositiontype(),
-					fingerprint.isIsforce(), idf, String.valueOf(fingerprint.getX()),
-					String.valueOf(fingerprint.getY()), fingerprint.getTimegap(), msoid, password);
-			System.out.println("resurl:" + result);
-			if (result.contains("Success")) {
-				result = "Stoped Successfully";
-
-			} else {
-				result = result;
-
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
 			}
 
 		} catch (Exception e) {
 			System.out.println("Exception in stop finger print:" + e.getMessage());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
-		return ResponseEntity.ok(new MessageResponse(result));
+
 	}
 }

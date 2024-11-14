@@ -1,7 +1,7 @@
 package com.ridsys.rsms.DTO;
 
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -65,6 +65,7 @@ public RechargeLogDTO(int operatorid,String operatorname, double amount, String 
 	this.transactionremarks = transactionremarks;
 	this.address = address;
 	this.contactnumber = contactnumber;
+	this.operatorid=operatorid;
 }
 public RechargeLogDTO(int id, int operatorid,int transactiongrouptype,String transactiondate,String transactionremarks,  String transactionremarks1,int castype,double amount, int days, int packageid, String referenceid, String packagename,double balance 
 		
@@ -105,7 +106,19 @@ public RechargeLogDTO(int id,int packageid, String referenceid, int transactiong
 	this.expirydate = expirydate;
 	this.packageid=packageid;
 }
-
+public RechargeLogDTO(int id,String transactiongroupname,String operatorname, int operatorid, double lcoamount,double oldbalance,double currentbalance, 
+		String transactiondate, String transactionremarks) {
+	super();
+	this.operatorname = operatorname;
+	this.operatorid = operatorid;
+	this.lcoamount = lcoamount;
+	this.currentbalance = currentbalance;
+	this.oldbalance = oldbalance;
+	this.transactiondate = transactiondate;
+	this.transactionremarks = transactionremarks;
+	this.id = id;
+	this.transactiongroupname=transactiongroupname;
+}
 
 
 }

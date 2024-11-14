@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.DTO.LcoCommissionDTO;
 import com.ridsys.rsms.models.LcoCommissionMaster;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissionMaster, Integer> {
@@ -52,8 +52,23 @@ public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissi
 	@Query(nativeQuery = true)
 	List<LcoCommissionDTO> getAlacartProductMembershipDetailsByProductTypeAndLcogroupId(int producttype,
 			int lcogroupid);
-	
+
 	@Query(value = "select * from lco_commission_master where product_id=:productid and product_type=:producttype and lco_group_id=:lcogroupid", nativeQuery = true)
-	LcoCommissionMaster getLcoCommissionByProductIdProductTypeGroupId(int productid, int producttype,int lcogroupid);
+	LcoCommissionMaster getLcoCommissionByProductIdProductTypeGroupId(int productid, int producttype, int lcogroupid);
+
+	@Query(nativeQuery = true)
+	List<LcoCommissionMaster> getDistributorCommissionlistBylcogroupId(int lcogroupid);
+
+	@Query(nativeQuery = true)
+	List<LcoCommissionDTO> getDistributorBaseProductMembsershipDetailsByProductTypeAndLcogroupId(int producttype,
+			int lcogroupid);
+
+	@Query(nativeQuery = true)
+	List<LcoCommissionDTO> getDistributorAddonProductMembsershipDetailsByProductTypeAndLcogroupId(int producttype,
+			int lcogroupid);
+
+	@Query(nativeQuery = true)
+	List<LcoCommissionDTO> getDistributorAlacartProductMembershipDetailsByProductTypeAndLcogroupId(int producttype,
+			int lcogroupid);
 
 }

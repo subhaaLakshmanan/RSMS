@@ -8,16 +8,18 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
+import com.ridsys.rsms.request.UpdateAreaChangeRequest;
+import com.ridsys.rsms.request.UpdateLcoChangeRequest;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 @Service
 public interface BulkService {
 	ResponseEntity<?> getBulkOperationFilterlist(String remarks, String date,int optype);
 	
 	ResponseEntity<?>getBulkOperationRefreshList(String remarks,int optype);
-	
-	ResponseEntity<?>uploadFirsttimeActivation(MultipartFile file,int packageid,int days,int type,String role,String plan,HttpServletRequest httprequest);
+
+	ResponseEntity<?>uploadFirsttimeActivation(MultipartFile file,int packageid,int type,int plantype,String role,String plan,HttpServletRequest httprequest);
 	
 	ResponseEntity<?>getPackageListForFirstTimeActivation(int type);
 	
@@ -55,5 +57,21 @@ public interface BulkService {
 	ResponseEntity<?>uploadFileForSubscriptionExtend(MultipartFile file,String role,int days,int type,int optype,boolean iscollected,int retailerid,HttpServletRequest httprequest);
 	
 	ResponseEntity<?>uploadFileForBaseChange(MultipartFile file,String role,int packageid,int type,int optype,int billtype,int retailerid,double paidamount,double dueamount,HttpServletRequest httprequest);
+	
+	ResponseEntity<?>getBulkPackageServiceStatus();
+	
+	ResponseEntity<?>StartOrStopBulkPackageService(boolean type);
+	
+	ResponseEntity<?>getLcochangeSubscriberList(int operatorid,int areaid,int streetid);
+	
+	ResponseEntity<?>updateLcoChangeSubscriber(UpdateLcoChangeRequest lc,HttpServletRequest httprequest);
+	
+	ResponseEntity<?>getAreaChangeSubscriberList(int operatorid);
+	
+	ResponseEntity<?>updateAreaChangeSubscriber(UpdateAreaChangeRequest ac);
+	
+	ResponseEntity<?>uploadFileForSubscriptionCancel(MultipartFile file,String role,int type, int retailerid,int optype,HttpServletRequest httprequest);
+	
+	ResponseEntity<?>uploadFileForBulkLcoTransfer(MultipartFile file,int operatorid,int areaid,int streetid,String role, int type, int retailerid, int optype, HttpServletRequest httprequest);
 	
 }

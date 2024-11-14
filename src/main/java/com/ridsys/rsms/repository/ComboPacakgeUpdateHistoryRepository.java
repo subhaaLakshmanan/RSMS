@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.ComboPackages;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 import com.ridsys.rsms.models.ComboPackageUpdateHistory;
 
@@ -32,6 +32,8 @@ public interface ComboPacakgeUpdateHistoryRepository extends JpaRepository<Combo
 	@Query(value = "select count(id) as count from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype and date(log_date)=date(now()) and (old_reference_id='NULL' or old_reference_id='0') and (new_reference_id='NULL' or new_reference_id='0')", nativeQuery = true)
 	int getemptycount(int packagetype, int producttype, int packageid);
 
+	@Modifying
+	@Transactional
 	@Query(value = "delete from combopackage_update_history where id=:id", nativeQuery = true)
-	int deletelastid(int id);
+	Integer deletelastid(int id);
 }

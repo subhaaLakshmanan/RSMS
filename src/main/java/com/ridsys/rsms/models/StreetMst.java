@@ -8,31 +8,45 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.AreaMstDTO;
 import com.ridsys.rsms.DTO.StreetDTO;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.OneToOne;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "StreetMst.getAllStreetListByAreaId", query = "select am.name as areaname,sm.id,sm.area_id as areaid,sm.name,sm.is_active as isactive,if(sm.is_active,'Active','Deactive') as statusdisplay from street_mst as sm,area_mst as am where am.id = sm.area_id and sm.area_id=:areaid", resultSetMapping = "Mapping.GetAllStreetListByArea")
-@NamedNativeQuery(name = "StreetMst.getStreetById", query = "select am.name as areaname,sm.id,sm.area_id as areaid,sm.name,sm.is_active as isactive,if(sm.is_active,'Active','Deactive') as statusdisplay from street_mst as sm,area_mst as am where am.id = sm.area_id and sm.id=:id", resultSetMapping = "Mapping.GetAllStreetListByArea")
+@NamedNativeQuery(name = "StreetMst.getAllStreetListByAreaId", query = "select am.name as areaname,sm.id,sm.area_id as areaid,sm.name,sm.is_active as isactive,if(sm.is_delete,'Deactive','Active') as statusdisplay,sm.is_delete as isdelete from street_mst as sm,area_mst as am where am.id = sm.area_id and sm.area_id=:areaid", resultSetMapping = "Mapping.GetAllStreetListByArea")
+@NamedNativeQuery(name = "StreetMst.getStreetById", query = "select am.name as areaname,sm.id,sm.area_id as areaid,sm.name,sm.is_active as isactive,if(sm.is_delete,'Deactive','Active') as statusdisplay,sm.is_delete as isdelete from street_mst as sm,area_mst as am where am.id = sm.area_id and sm.id=:id", resultSetMapping = "Mapping.GetAllStreetListByArea")
 @SqlResultSetMapping(name = "Mapping.GetAllStreetListByArea", classes = {
 		@ConstructorResult(targetClass = StreetDTO.class, columns = {
 
-				@ColumnResult(name = "areaname", type = String.class), @ColumnResult(name = "id", type = Integer.class),
-				@ColumnResult(name = "areaid", type = Integer.class), @ColumnResult(name = "name", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class), 
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "areaid", type = Integer.class), 
+				@ColumnResult(name = "name", type = String.class),
 				@ColumnResult(name = "isactive", type = Boolean.class),
+				@ColumnResult(name = "statusdisplay", type = String.class),
+				@ColumnResult(name="isdelete",type = Boolean.class)
+
+		}) })
+
+@NamedNativeQuery(name = "StreetMst.getAllStreetList", query = "select sm.id,sm.name as name,am.name as areaname,op.Operator_Name as opertorname,sm.is_delete as isdelete,if(sm.is_delete,'Deactive','Active') as statusdisplay from street_mst sm join area_mst am on am.id=sm.area_id join operator op on op.operator_id=am.operator_id where sm.is_delete=false", resultSetMapping = "Mapping.AllStreetList")
+@SqlResultSetMapping(name = "Mapping.AllStreetList", classes = {
+		@ConstructorResult(targetClass = StreetDTO.class, columns = { @ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "name", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "opertorname", type = String.class),
+				@ColumnResult(name = "isdelete", type = Boolean.class),
 				@ColumnResult(name = "statusdisplay", type = String.class),
 
 		}) })

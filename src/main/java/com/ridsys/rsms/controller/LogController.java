@@ -19,7 +19,7 @@ public class LogController {
 	ClientIP clientIP;
 	
 	@GetMapping("/IP")
-	public String Index(jakarta.servlet.http.HttpServletRequest request) {
+	public String Index(javax.servlet.http.HttpServletRequest request) {
 
 		String ClintIpAddress = clientIP.getClientIpAddress(request);
 		System.out.println(request.getLocalAddr());
@@ -36,7 +36,7 @@ public class LogController {
 	}
 
 	@GetMapping("/IP1")
-	public String Index1(jakarta.servlet.http.HttpServletRequest request) {
+	public String Index1(javax.servlet.http.HttpServletRequest request) {
 		String remoteAddr = "";
 		if (request != null) {
 			remoteAddr = request.getHeader("X-FORWARDED-FOR");

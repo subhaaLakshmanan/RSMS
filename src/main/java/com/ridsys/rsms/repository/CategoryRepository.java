@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.ridsys.rsms.models.CategoryMaster;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 public interface CategoryRepository extends JpaRepository<CategoryMaster, Integer> {
 	Boolean existsByName(String name);

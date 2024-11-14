@@ -41,7 +41,7 @@ public interface PackService {
 
 	ResponseEntity<?> getpackagemasterbasedetails(String role, String username, int type, int castype);
 
-	ResponseEntity<?> updatePackageMaster(String role, String username, List<Integer> id);
+	ResponseEntity<?> updatePackageMaster(String role, String username, List<Integer> id,boolean type);
 
 	ResponseEntity<?> createpackageservice(String package_name, String package_desc, double package_rate,
 			MultipartFile file, int order_id, double tax_amount, double commission, double customer_amount,
@@ -124,6 +124,8 @@ public interface PackService {
 	ResponseEntity<?>getAddonPackDetailsByAddonId(int packageid);
 	
 	ResponseEntity<?>getServiceList();
+	
+//	ResponseEntity<?>getPackageMasterDetailsByCastype(int castype);
 	
 
 }

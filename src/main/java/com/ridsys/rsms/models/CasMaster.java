@@ -1,95 +1,90 @@
 package com.ridsys.rsms.models;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.persistence.UniqueConstraint;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.Transient;
+import javax.persistence.UniqueConstraint;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name="CasMaster.getallByIsactiveWithFCAS",query = "select cm.id,cm.cas_name as casname from cas_master as cm ,master as m where cm.isactive=true and m.castype=cm.id",resultSetMapping = "Mapping.GetFcasDetails")
-@NamedNativeQuery(name="CasMaster.getallByIsactiveLimitedCas",query = "",resultSetMapping = "Mapping.GetFcasDetails")
-@SqlResultSetMapping(name="Mapping.GetFcasDetails",classes = {
-		@ConstructorResult(targetClass =CasMaster.class,columns = {
-				
-				@ColumnResult(name="id",type=Integer.class),
-				@ColumnResult(name="casname",type = String.class),
-			
-		})
-})
+@NamedNativeQuery(name = "CasMaster.getallByIsactiveWithFCAS", query = "select cm.id,cm.cas_name as casname from cas_master as cm ,master as m where cm.isactive=true and m.castype=cm.id", resultSetMapping = "Mapping.GetFcasDetails")
+@NamedNativeQuery(name = "CasMaster.getallByIsactiveLimitedCas", query = "", resultSetMapping = "Mapping.GetFcasDetails")
+@SqlResultSetMapping(name = "Mapping.GetFcasDetails", classes = {
+		@ConstructorResult(targetClass = CasMaster.class, columns = {
 
-//@NamedNativeQuery(name="CasMaster.getallByIsactiveIcas",query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id NOT IN (1, 8) AND cm.isactive = TRUE",resultSetMapping = "Mapping.GetIcasDetails")
-@NamedNativeQuery(name="CasMaster.getallByIsactiveIcas",query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id  IN (1, 8) AND cm.isactive = TRUE",resultSetMapping = "Mapping.GetIcasDetails")
-@NamedNativeQuery(name="CasMaster.getallCasForUnpair",query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id NOT IN (1, 8,6) AND cm.isactive = TRUE",resultSetMapping = "Mapping.GetIcasDetails")
-@SqlResultSetMapping(name="Mapping.GetIcasDetails",classes = {
-		@ConstructorResult(targetClass =CasMaster.class,columns = {
-				
-				@ColumnResult(name="isactive",type=Boolean.class),
-				@ColumnResult(name="email",type = String.class),
-				@ColumnResult(name="contactno",type = String.class),
-				@ColumnResult(name="createddate",type = String.class),
-				@ColumnResult(name="vendor",type = String.class),
-				@ColumnResult(name="website",type=String.class),
-				@ColumnResult(name="address",type = String.class),
-				@ColumnResult(name="casname",type = String.class),
-				@ColumnResult(name="casid",type=Integer.class),
-				@ColumnResult(name="serverip",type = String.class),
-				@ColumnResult(name="serverport",type = String.class),
-				@ColumnResult(name="referenceurl",type = String.class),
-				@ColumnResult(name="smsip",type = String.class),
-				@ColumnResult(name="smartcardlength",type = String.class),
-				@ColumnResult(name="boxlength",type = String.class),
-				@ColumnResult(name="smsversion",type = String.class)
-				
-					
-			
-		})
-})
+				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "casname", type = String.class),
+
+		}) })
+
+//@NamedNativeQuery(name="CasMaster.getallByIsactive",query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.isactive = TRUE",resultSetMapping = "Mapping.GetIcasDetails")
+@NamedNativeQuery(name = "CasMaster.getallByIsactiveIcas", query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id  IN (1, 8) AND cm.isactive = TRUE", resultSetMapping = "Mapping.GetIcasDetails")
+@NamedNativeQuery(name = "CasMaster.getallCasForUnpair", query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id NOT IN (1, 8,6) AND cm.isactive = TRUE", resultSetMapping = "Mapping.GetIcasDetails")
+@SqlResultSetMapping(name = "Mapping.GetIcasDetails", classes = {
+		@ConstructorResult(targetClass = CasMaster.class, columns = {
+
+				@ColumnResult(name = "isactive", type = Boolean.class),
+				@ColumnResult(name = "email", type = String.class),
+				@ColumnResult(name = "contactno", type = String.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "vendor", type = String.class),
+				@ColumnResult(name = "website", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "casid", type = Integer.class),
+				@ColumnResult(name = "serverip", type = String.class),
+				@ColumnResult(name = "serverport", type = String.class),
+				@ColumnResult(name = "referenceurl", type = String.class),
+				@ColumnResult(name = "smsip", type = String.class),
+				@ColumnResult(name = "smartcardlength", type = String.class),
+				@ColumnResult(name = "boxlength", type = String.class),
+				@ColumnResult(name = "smsversion", type = String.class)
+
+		}) })
 
 @Entity
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="cas_master",uniqueConstraints = {@UniqueConstraint(columnNames = "cas_name")})
+@Table(name = "cas_master", uniqueConstraints = { @UniqueConstraint(columnNames = "cas_name") })
 
 public class CasMaster {
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@Column(name="cas_name")
+	@Column(name = "cas_name")
 	private String casname;
-	@Column(name="username")
+	@Column(name = "username")
 	private String username;
-	@Column(name="password")
+	@Column(name = "password")
 	private String password;
-	@Column(name="reference_url")
+	@Column(name = "reference_url")
 	private String referenceurl;
-	@Column(name="isactive")
+	@Column(name = "isactive")
 	private boolean isactive;
-	@Column(name="created_date")
+	@Column(name = "created_date")
 	private String createddate;
-	@Column(name="updated_date")
+	@Column(name = "updated_date")
 	private String updateddate;
-	@Column(name="vendor")
+	@Column(name = "vendor")
 	private String vendor;
-	@Column(name="address")
+	@Column(name = "address")
 	private String address;
-	@Column(name="website")
+	@Column(name = "website")
 	private String website;
-	@Column(name="email")
+	@Column(name = "email")
 	private String email;
-	@Column(name="contact_no")
+	@Column(name = "contact_no")
 	private String contactno;
-	@Column(name="ppid")
+	@Column(name = "ppid")
 	private String ppid;
 	@Transient
 	private String serverip;
@@ -103,19 +98,21 @@ public class CasMaster {
 	private String boxlength;
 	@Transient
 	private String smsversion;
+
 	public CasMaster(int id, String casname) {
 		super();
 		this.id = id;
 		this.casname = casname;
 	}
-	public CasMaster(boolean isactive,String email, String contactno,String createddate,String vendor,String website,String address, String casname, 
-			int id,  String serverip, String serverport,String referenceurl,  String smsip, String smartcardlength,
-			String boxlength, String smsversion) {
+
+	public CasMaster(boolean isactive, String email, String contactno, String createddate, String vendor,
+			String website, String address, String casname, int id, String serverip, String serverport,
+			String referenceurl, String smsip, String smartcardlength, String boxlength, String smsversion) {
 		super();
 		this.id = id;
 		this.casname = casname;
-		this.isactive=isactive;
-		this.createddate=createddate;
+		this.isactive = isactive;
+		this.createddate = createddate;
 		this.referenceurl = referenceurl;
 		this.vendor = vendor;
 		this.address = address;
@@ -130,5 +127,23 @@ public class CasMaster {
 		this.smsversion = smsversion;
 	}
 
+	public CasMaster(String casname, String username, String password, String referenceurl, String vendor,
+			String address, String website, String email, String contactno, boolean isactive, String createddate,
+			int id) {
+		super();
+		this.casname = casname;
+		this.username = username;
+		this.password = password;
+		this.referenceurl = referenceurl;
+		this.isactive = isactive;
+		this.createddate = createddate;
+		this.vendor = vendor;
+		this.address = address;
+		this.website = website;
+		this.email = email;
+		this.contactno = contactno;
+		this.id = id;
+
+	}
 
 }

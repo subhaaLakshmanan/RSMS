@@ -1,20 +1,21 @@
 package com.ridsys.rsms.request;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import lombok.Data;
 
 @Data
 public class SmartcardMessageRequest {
-	@NotEmpty(message = "role is must")
+	@NotBlank(message = "role is must")
 	private String role;
-	@NotEmpty(message = "username is must")
+	@NotBlank(message = "username is must")
 	private String username;
-	@NotEmpty(message = "message is must")
+	@NotBlank(message = "message is must")
 	@Size(max = 120)
 	private String message;
-	@NotEmpty(message = "duration is must")
+	@NotBlank(message = "duration is must")
 	private String duration;
 	@NotEmpty(message = "repeat for is must")
 	private String repeatfor;

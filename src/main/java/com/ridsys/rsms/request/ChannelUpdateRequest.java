@@ -2,7 +2,7 @@ package com.ridsys.rsms.request;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
@@ -12,8 +12,6 @@ public class ChannelUpdateRequest {
 	private String channel_name;
 	@NotNull(message="service id is must")
 	private int service_id;
-	@NotNull(message="broadcaster rate is must")
-	private int broadcaster_rate;
 	@NotNull(message="broadcaster id is must")
 	private int broadcaster_id;
 	@NotNull(message="distributor id is must")

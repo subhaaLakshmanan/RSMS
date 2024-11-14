@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.DTO.BulkServiceDTO;
 import com.ridsys.rsms.models.BulkServiceHistory;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceHistory, Integer> {

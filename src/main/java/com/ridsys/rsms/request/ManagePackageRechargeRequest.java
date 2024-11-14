@@ -4,22 +4,23 @@ import java.util.List;
 
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 @Data
 public class ManagePackageRechargeRequest {
-	@NotEmpty(message = "role is must")
+	@NotBlank(message = "role is must")
 	private String role;
-	@NotEmpty(message = "username is must")
+	@NotBlank(message = "username is must")
 	private String username;
 	@NotNull(message = "plan type is must")
 	private Integer plantype;
 	@NotNull(message = "type is must")
 	private Integer type;
-	@NotNull(message = "plan  is must")
+	@NotBlank(message = "plan  is must")
 	private String plan;
-	@NotEmpty(message = "smartcard is must")
+	@NotBlank(message = "smartcard is must")
 	private String smartcard;
 	@NotNull(message = "retailerid is must")
 	private Integer retailerid;

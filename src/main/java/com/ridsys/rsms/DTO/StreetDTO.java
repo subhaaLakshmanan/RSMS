@@ -1,6 +1,6 @@
 package com.ridsys.rsms.DTO;
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,16 +13,30 @@ public class StreetDTO {
 	private String areaname;
 	private String statusdisplay;
 	private boolean isactive;
-	public StreetDTO(String areaname,int id,int areaid,  String name,Boolean isactive, String statusdisplay) {
+	private boolean isdelete;
+	private String operatorname;
+
+	public StreetDTO(String areaname, int id, int areaid, String name, Boolean isactive, String statusdisplay,
+			boolean isdelete) {
 		super();
 		this.id = id;
 		this.name = name;
 		this.areaid = areaid;
 		this.areaname = areaname;
 		this.statusdisplay = statusdisplay;
-		this.isactive=isactive;
+		this.isactive = isactive;
+		this.isdelete = isdelete;
 	}
 
-		
-	
+	public StreetDTO(int id, String name, String areaname, String operatorname, boolean isdelete,
+			String statusdisplay) {
+		super();
+		this.id = id;
+		this.name = name;
+		this.areaname = areaname;
+		this.statusdisplay = statusdisplay;
+		this.isdelete = isdelete;
+		this.operatorname = operatorname;
+	}
+
 }

@@ -2,13 +2,13 @@ package com.ridsys.rsms.models;
 
 import org.springframework.data.repository.cdi.Eager;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -29,6 +29,15 @@ public class PackagePlan {
 	private String updateddate;
 	private boolean isactive;
 	private boolean isdefaultplan;
+	public PackagePlan(String planname, int days, boolean isactive, String createddate, boolean isdefaultplan) {
+		super();
+		this.planname = planname;
+		this.days = days;
+		this.createddate = createddate;
+		this.isactive = isactive;
+		this.isdefaultplan = isdefaultplan;
+	}
 	
 
+	
 }

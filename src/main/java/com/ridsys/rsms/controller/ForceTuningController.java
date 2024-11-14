@@ -1,5 +1,7 @@
 package com.ridsys.rsms.controller;
 
+import javax.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -16,12 +18,13 @@ import com.ridsys.rsms.service.ForceTuningService;
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/force")
+@Validated
 public class ForceTuningController {
 	@Autowired
 	ForceTuningService forcetuningService;
 
 	@PostMapping("/sendforce")
-	public ResponseEntity<?> sendforce(@Validated @RequestBody ForceTuning ft) {
+	public ResponseEntity<?> sendforce(@Valid @RequestBody ForceTuning ft) {
 		if (ft.getRole() != null && ft.getUsername() != null && ft.getIntendid() != null && ft.getIntendto() != null
 				&& !ft.getRole().equals("") && !ft.getUsername().equals("") && !ft.getIntendid().equals("")
 				&& !ft.getIntendto().equals("")) {

@@ -51,9 +51,11 @@ public int notinmembership=1;
 public String chanuploadfilepath = "/var/www/html/channel/";
 public String smartrechargeRemarks="Firstime Card insert";
 public int activestatus=1;
+public int deactivestatus=2;
 public int expirystatus=0;
 public String transferremarks="LCO TRANSFER";
-public int islog=1;
+public int islog1=1;
+public int islog0=0;
 public String isenabled="1";
 public int packageauthenticationtype=1;//for mso
 public int packageauthenticationtypelco=2;//for lco
@@ -79,7 +81,16 @@ public String bulkSubscriptionExtendFilterRemarks="update_subscription";
 public String bulkSubscriptionExtendRemarks="Subscription Extend";
 public String bulkBaseChangeFilterRemarks="Bulk Base Change";
 public String bulkBaseChangeRemarks="Base Change B@";
+public String bulkSubscriptionCancelFilterRemarks="cancel_supscription";
+public String bulkSubscriptionCancelRemarks="AS PER THE CLIENT REQUEST";
 public String localchannelname="local";
+public int userAgent4=4;
+public int commandid6=6;
+public int commandid10=10;
+public int commandid0=0;
+public int commandid3=3;
+public byte areacode=1;
+public String ppid="180501";
 
 
 }

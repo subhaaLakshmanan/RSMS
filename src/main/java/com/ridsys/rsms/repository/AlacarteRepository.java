@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.Alacarte;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface AlacarteRepository extends JpaRepository<Alacarte, Integer> {

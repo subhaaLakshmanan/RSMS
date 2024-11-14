@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.ridsys.rsms.models.DistributorMaster;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 public interface DistributorRepository extends JpaRepository<DistributorMaster, Integer> {
 	Boolean existsByName(String name);

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.DTO.LcoMembershipFUPDTO;
 import com.ridsys.rsms.models.operatorMembershipFUP;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 @Repository
 public interface operatorMembershipFUPRepository extends JpaRepository<operatorMembershipFUP, Integer>{
 operatorMembershipFUP findByOperatorid(int operatorid);

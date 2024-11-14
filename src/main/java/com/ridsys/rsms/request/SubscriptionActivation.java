@@ -2,8 +2,9 @@ package com.ridsys.rsms.request;
 
 
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.constraints.NotNull;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 //import javax.validation.constraints.NotBlank;
 //import javax.validation.constraints.NotNull;
 import lombok.Data;
@@ -13,10 +14,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SubscriptionActivation {
 
-	@NotNull(message = "role is required")
+	@NotBlank(message = "role is required")
 	private String role;
 
-	@NotNull(message = "username is required")
+	@NotBlank(message = "username is required")
 	private String username;
 	@NotNull(message = "packageid is required")
 	private Integer packageid;
@@ -24,17 +25,17 @@ public class SubscriptionActivation {
 	@NotNull(message = "Recharge Type name cannot be empty")
 	private Integer plantype;
 
-	@NotNull(message = "plan is required")
+	@NotBlank(message = "plan is required")
 	private String plan;
 
-	@NotNull(message = "smartcard is required")
+	@NotBlank(message = "smartcard is required")
 	private String smartcard;
 	@NotNull(message = "billtype is required")
 	private Integer billtype;
 	@NotNull(message = "due amount is required")
-	private double dueamt;
+	private Double dueamt;
 	@NotNull(message = "paid amount is required")
-	private double paidamt;
+	private Double paidamt;
 	@NotNull(message = "type is required")
 	private Integer type;//get subscriber information type
 	private Integer retailerid = 0;

@@ -4,14 +4,19 @@ import org.antlr.v4.runtime.misc.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.persistence.UniqueConstraint;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Transient;
+import javax.persistence.UniqueConstraint;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.Size;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,13 +25,13 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "distributor_master",uniqueConstraints = {@UniqueConstraint(columnNames = "distributor_name"),@UniqueConstraint(columnNames = "email")})
+@Table(name = "distributor_master",uniqueConstraints = {@UniqueConstraint(columnNames = "distributor_name"),@UniqueConstraint(columnNames = "distributor_email")})
 public class DistributorMaster {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@NotNull
+	@NotBlank(message = "distributor name is must")
 	@Column(name="distributor_name")
 	private String name;
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -39,11 +44,11 @@ public class DistributorMaster {
 	private String updateddate;
 	@Column(name="distributor_address")
 	private String address;
-	@NotNull
 	@Column(name="distributor_email")
+	@Email(message = "email should be email format")
 	private String email;
-	@NotNull
 	@Column(name="distributor_contact")
+	@Size(min = 10,max = 10,message = "contact no should be 10 digits")
 	private String contact;
 	@Column(name="mso_id")
 	private int msoid;

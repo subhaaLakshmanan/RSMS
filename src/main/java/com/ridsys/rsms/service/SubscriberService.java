@@ -14,8 +14,8 @@ import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.request.SubscriberCreateRequest;
 import com.ridsys.rsms.request.SubscriberEditRequest;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 @Service
 public interface SubscriberService {
@@ -57,7 +57,7 @@ public interface SubscriberService {
 
 	ResponseEntity<?> addSmartcardToSubscriber(int operatorid, int castype, String smartcard, String boxid, int subid);
 
-	ResponseEntity<?> transferLcoToSmartcard(int operatorid, int areaid, int streetid, int subid,
+	ResponseEntity<?> transferLcoToSubscriber(int operatorid, int areaid, int streetid, int subid,
 			boolean withsubscription, String role, int retailerid, int type, HttpServletRequest httprequest);
 
 	ResponseEntity<?> getNotInOperatorList(int operatorid);
@@ -117,7 +117,7 @@ public interface SubscriberService {
 	ResponseEntity<?> LcoTransferSmartcard(String role, int operatorid, int newsubid, int oldsubid,
 			boolean withsubscription, String smartcard, int retailerid, int type, HttpServletRequest httprequest);
 
-	ResponseEntity<?> BoxidChange(String smartcard, String boxid, String role, int retailerid, int type,
+	ResponseEntity<?> BoxidChange(String smartcard, String boxid, String role, Integer retailerid, Integer type,
 			HttpServletRequest httprequest);
 
 	ResponseEntity<?> SmartcardSuspend(String smartcard, String role, int retailerid, int type, String reason,
@@ -188,5 +188,7 @@ public interface SubscriberService {
 	ResponseEntity<?>getDashboardProductDetails();
 	
 	ResponseEntity<?>getDashboardSubscribtionBarChartDetails(String role,String date);
+	
+	
 	
 }

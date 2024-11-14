@@ -2,18 +2,33 @@ package com.ridsys.rsms.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Lob;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@NamedNativeQuery(name = "PaymentGatewayMaster.getPaymentGateWayList", query = "select id,gateway_name as gatewayname from payment_gateway_master where is_active=true", resultSetMapping = "Mapping.GetPaymentGatwayList")
+@SqlResultSetMapping(name = "Mapping.GetPaymentGatwayList", classes = {
+		@ConstructorResult(targetClass = PaymentGatewayMaster.class, columns = {
+				@ColumnResult(name = "id", type = Long.class),
+				@ColumnResult(name = "gatewayname", type = String.class),
+
+		}) })
+
 
 @Entity
 @Data
+@NoArgsConstructor
 @Table(name = "payment_gateway_master", uniqueConstraints = { @UniqueConstraint(columnNames = "gateway_name") })
 public class PaymentGatewayMaster {
 	@Id
@@ -57,5 +72,12 @@ public class PaymentGatewayMaster {
 	private String msoreturnurl;
 	@Column(name = "sub_return_url")
 	private String subreturnurl;
+	
+	public PaymentGatewayMaster(Long id, String gatewayname) {
+		super();
+		this.id = id;
+		this.gatewayname = gatewayname;
+	}
 
+	
 }

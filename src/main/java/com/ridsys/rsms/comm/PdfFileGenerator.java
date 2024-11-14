@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import javax.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -31,10 +33,12 @@ import com.lowagie.text.pdf.PdfWriter;
 import com.lowagie.text.pdf.draw.VerticalPositionMark;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.RechargeLogDTO;
+import com.ridsys.rsms.DTO.SublcoReportDTO;
 import com.ridsys.rsms.DTO.SubscriberPackageDTO;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.Operator;
+import com.ridsys.rsms.models.RetailerMaster;
 import com.ridsys.rsms.models.SubBill;
 import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
@@ -46,7 +50,6 @@ import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.SmartcardPackageRepository;
 import com.ridsys.rsms.repository.addonpackageRepository;
 
-import jakarta.servlet.http.HttpServletResponse;
 
 @Service
 public class PdfFileGenerator {
@@ -1759,4 +1762,183 @@ public class PdfFileGenerator {
 	        cell.setBorder(Rectangle.NO_BORDER);
 	        return cell;
 	    }
+	    
+	    public void SublcoMonthwisePDFReport(MsoMaster msoobj,String ip,int month,int year,Operator operatorObject,RetailerMaster retailerobject,List<SublcoReportDTO> list,HttpServletResponse response) {
+	        try {
+	        	
+	            Document pdf = new Document(PageSize.A4);
+	        	PdfWriter.getInstance(pdf, response.getOutputStream());
+
+	        	Image im1 = Image.getInstance(msoobj.getMsoLogo());
+	     	    im1.scaleAbsoluteHeight(23);
+	            im1.scaleAbsoluteWidth(55);
+	            Chunk mc = new Chunk(im1, 0, -10);
+	           
+	            String logo = "http://"+ip+"/resources/image/checkbox.png";
+	            Image im = Image.getInstance(logo);
+	            im.scaleAbsoluteHeight(20);
+	            im.scaleAbsoluteWidth(55);
+	            Chunk c = new Chunk(im, 0, -10);
+	            Chunk g = new Chunk(new VerticalPositionMark());
+	            Chunk gg = new Chunk(new VerticalPositionMark());
+	            Font ff1 = new Font();
+	            ff1.setSize(9f);
+	            Paragraph ph = new Paragraph("", ff1);
+	            ph.add(new Phrase(mc));
+	            ph.add(new Chunk(g));
+	            ph.add("MONTHWISE RETAILER RECHARGE REPORT");
+	            ph.add(new Chunk(gg));
+	            ph.add(msoobj.getMsoName());
+	            ph.add("\n");
+	            ph.add("\n");
+	            HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+	            header.setBorder(Rectangle.NO_BORDER);
+	            pdf.setHeader(header);
+	            Date d = new Date();
+	            String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+	            Paragraph ph1 = new Paragraph("", ff1);
+	            ph1.add("Generated on : " + cd);
+	            ph1.add(g);
+	            ph1.add(g);
+	            ph1.add("Powered by : Ridsys");
+//	            ph1.add(new Phrase(c));
+	            ph1.add("\n");
+	            HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+	            footer.setBorder(Rectangle.NO_BORDER);
+	            footer.setAlignment(Element.ALIGN_CENTER);
+	            pdf.setFooter(footer);
+	            pdf.open();
+	            pdf.add(new Paragraph(Chunk.NEWLINE));
+
+	            Paragraph ps = new Paragraph();
+
+	            Font ff = new Font();
+	            ff.setSize(9);
+	            Paragraph address = new Paragraph("", ff);
+	            address.add(g);
+	            Font af = new Font();
+	            af.setColor(Color.decode("#a03b8a"));
+	            af.setStyle(Font.BOLD);
+	            af.setSize(10f);
+	            address.add(g);
+
+	            address.add(g);
+	            address.add(new Phrase("MSO ADDRESS", af));
+	            address.add("\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoName() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoStreet() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoArea() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoState() + String.valueOf(msoobj.getMsoPincode()) + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoContact() + "\n");
+	            address.add(g);
+	            address.add("DATE" + "");
+	            address.add("Year" + "");
+	            address.add(g);
+	            address.add(msoobj.getMsoEmail());
+
+	            // pdf.add(address);
+	            PdfPTable table2 = new PdfPTable(8);
+	            PdfPCell cell = new PdfPCell();
+	            cell.setColspan(2);
+	            cell.setBorder(Rectangle.NO_BORDER);
+	            table2.setWidthPercentage(100);
+//	            table2.addCell(getCell6d("From Date", from_date, "To Date", to_date));
+
+//	            table2.addCell(getCell8dup2("RETAILER DETAILS", retailerobject.getRetailer_name(), String.valueOf(retailerobject.getRetailer_id()), retailerobject.getArea_name(), retailerobject.getContact_no()));
+	            table2.addCell(getCell8dup("OPERATOR DETAILS", operatorObject.getOperatorname(), String.valueOf(operatorObject.getOperatorid()), operatorObject.getArea(), operatorObject.getState() + "-" + String.valueOf(operatorObject.getPincode()), String.valueOf(operatorObject.getContactnumber1()), operatorObject.getMail()));
+	            table2.addCell(cell);
+	            table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(), msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()), String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+	            pdf.add(table2);
+
+	            PdfPTable table = new PdfPTable(3);
+	            table.setHorizontalAlignment(Element.ALIGN_CENTER);
+	            table.setWidthPercentage(80);
+
+	            Font font14 = new Font();
+	            font14.setColor(Color.decode("#a03b8a"));
+	            Paragraph p4 = new Paragraph("______________________________________________________________________________", font14);
+	            pdf.add(p4);
+	            pdf.add(Chunk.NEWLINE);
+	            Font f = new Font();
+	            f.setColor(Color.MAGENTA);
+	            Paragraph pa = new Paragraph(new Phrase("MONTHWISE RETAILER RECHARGE REPORT " + Dateformat.getmonth1(month).toUpperCase() + "- " + year, af));
+	            pa.setAlignment(Element.ALIGN_CENTER);
+	            pdf.add(pa);
+	            pdf.add(Chunk.NEWLINE);
+
+	            PdfPTable table3 = new PdfPTable(new float[]{1f, 1f, 1f, 1f, 1f, 1f});
+	            table3.setWidthPercentage(100);
+	            table3.addCell(getCell1("Retailer Name", PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell(retailerobject.getRetailerName(), PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell1("Retailer Area", PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell(retailerobject.getAreaname(), PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell1("Retailer Contact_no", PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell(retailerobject.getContactNo(), PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell1("Address", PdfPCell.ALIGN_CENTER));
+	            table3.addCell(getCell1t(retailerobject.getAddress().toUpperCase(), PdfPCell.ALIGN_LEFT));
+
+	            pdf.add(table3);
+	            pdf.add(Chunk.NEWLINE);
+
+	            PdfPTable table1 = new PdfPTable(new float[]{.5f, 1, 1.5f, 1, 1, 1});
+	            table1.setWidthPercentage(100);
+
+	            table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Customer Name", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Smartcard", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Box Id", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Package", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("MRP", PdfPCell.ALIGN_CENTER));
+//	            table1.addCell(getCell1("Operator Name", PdfPCell.ALIGN_CENTER));
+	            table1.setHeaderRows(1);
+	            int i = 1;
+	            for (SublcoReportDTO p : list) {
+
+	                System.out.println("cust " + p.getCustomername() + " smart " + p.getSmartcard() + " box " + p.getBoxid() + " pack" + p.getProductname() + " mrp " + p.getMrp());
+	                table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+	                table1.addCell(getCell(p.getCustomername().toUpperCase(), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(p.getSmartcard(), PdfPCell.ALIGN_CENTER));
+	                table1.addCell(getCell(p.getBoxid(), PdfPCell.ALIGN_CENTER));
+	                table1.addCell(getCell(p.getProductname(), PdfPCell.ALIGN_CENTER));
+	                table1.addCell(getCell(String.valueOf(p.getMrp()), PdfPCell.ALIGN_CENTER));
+	                i++;
+
+	            }
+
+	            System.out.println("size :" + list.size());
+
+	            pdf.add(table1);
+	            pdf.close();
+
+	           	            
+	        } catch (Exception e) {
+	            System.out.println("EXCEPTION IN MONTHWISE SUBLCO RECHARGE PDF REPORT:" + e.getMessage());
+	        }
+	    }
+	    public PdfPCell getCell(String text, int alignment) {
+	        Font f = new Font();
+	        f.setSize(8f);
+	        PdfPCell cell = new PdfPCell(new Phrase(text, f));
+	        cell.setPadding(7);
+	        cell.setHorizontalAlignment(alignment);
+	        cell.setBorder(Rectangle.BOX);
+	        return cell;
+	    }
+	    public PdfPCell getCell1t(String text, int align) {
+	        Font f = new Font();
+	        f.setSize(8f);
+	        PdfPCell cell = new PdfPCell(new Phrase(text, f));
+	        cell.setPadding(7);
+	        cell.setColspan(5);
+	        cell.setHorizontalAlignment(align);
+	        cell.setBorder(Rectangle.BOX);
+	        return cell;
+	    }
+
 }

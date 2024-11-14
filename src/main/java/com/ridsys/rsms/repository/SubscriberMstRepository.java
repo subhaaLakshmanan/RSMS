@@ -7,11 +7,13 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.AreaChangeDTO;
+import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
 import com.ridsys.rsms.models.SubscriberMst;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, Integer> {
@@ -24,6 +26,18 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 
 	@Query(value = "select count(id) as count from subscriber_mst where mobile_no=:mobile", nativeQuery = true)
 	int getCountByMobile(String mobile);
+	
+	@Query(value="select count(id) as count from subscriber_mst where area_id=:areaid",nativeQuery = true)
+	Integer getCountByAreaId(int areaid);
+	
+	@Query(value="select count(id) as count from subscriber_mst where street_id=:streetid",nativeQuery = true)
+	Integer getCountByStreetId(int streetid);
+	
+	@Query(value="select count(id) as count from subscriber_mst where address_proof_type_id=:addressproofid",nativeQuery = true)
+	Integer getCountByAddressProofId(int addressproofid);
+	
+	@Query(value="select count(id) as count from subscriber_mst where id_proof_type_id=:idproofid",nativeQuery = true)
+	Integer getCountByIdProofId(int idproofid);
 
 	@Query(value = "select count(id) as count from subscriber_mst where id_proof=:idproof", nativeQuery = true)
 	int getCountByIdProof(String idproof);
@@ -127,4 +141,19 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	@Transactional
 	@Query(value="update subscriber_mst set balance=(balance - :amount) where id =:subid",nativeQuery = true)
 	Integer debitBalanceSubscriber(double amount,int subid);
+	
+	@Query(value="select*from subscriber_mst where operator_id=:operatorid limit 1",nativeQuery = true)
+	SubscriberMst getbyOperatorid(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatorid(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaId(int operatorid,int areaid);
+	
+	@Query(nativeQuery = true)
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(int operatorid,int areaid,int streetid);
+	
+	@Query(nativeQuery = true)
+	List<AreaChangeDTO>getAreaChangeListByOperatorId(int operatorid);
 }

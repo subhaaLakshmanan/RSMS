@@ -71,5 +71,34 @@ public class IsactiveService {
 	public String basechangeremarks="BASE CHANGE AFTER EXPIRY";
 	public String BaseAddonAddRemarks="BASE ADDON ADD";
 	public int dashboardsubscribtiondays=7;
+	public double initialdayperviewvalue=0.00;
+	public String bulkPackagePath="/tmp/BULK_PACKAGE-pid";
+	public String bulkRunningStatus="SERVICE RUNNING";
+	public String bulkStopStatus="SERVICE STOPPED";
+	public int sharepaidtype=1;
+	public int noOfDays=30;
+	public int targetlevel=1;
+	public int sublcorate=1;
+	public String pausedremarks="paused";
+	public String isenable="1";
+	public int boxidlength=16;
+	public String gst="GST";
+	public int firstmonth=01;
+	public int thirdmonth=03;
+	public int countTwenty=20;
+	public String msologopath="/var/www/html/msologo";
+	public String masterpassword="ridsys_12345";
+	public String groupid="10000";
+	public int duration=200;
+	public int repeatfor=5;//repeat for and nooftime same value
+	public String xmlpath="/home/user";
+	public String defaultareaid="-1";
+	public String month="month";
+	public String localproductpath="/var/www/html/local_channel_image";
+	public int maximumlocalproductsize=2000000;
+	public String http="http://";
+	public String localchannelimage="/local_channel_image/";
+	public String ircasChanListPort="8080";
+
 
 }

@@ -1,6 +1,6 @@
 package com.ridsys.rsms.DTO;
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.Data;
 
 @Data

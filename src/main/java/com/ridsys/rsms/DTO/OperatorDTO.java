@@ -1,9 +1,9 @@
 package com.ridsys.rsms.DTO;
 
-import jakarta.persistence.ColumnResult;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import javax.persistence.ColumnResult;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.NonFinal;
@@ -32,15 +32,15 @@ public class OperatorDTO {
 	@Size(min = 2, max = 4, message = "name header size should be 3 or 4")
 	private String nameheader;
 	@NotNull(message = "lcobusinessid not empty")
-	private int lcobusinessid;
+	private Integer lcobusinessid;
 	@NotNull(message = "payment id not empty")
-	private int paymentid;
+	private Integer paymentid;
 	private String businessname;
 	@NotNull(message = "userid not empty")
 	private String userid;
 	@NotNull(message = "password not empty")
 	private String password;
-	private boolean isactive;
+	private String isactive;
 	private double balance;
 	private boolean isonlinepayment;
 	private boolean enableforce;
@@ -73,7 +73,7 @@ public class OperatorDTO {
 
 	public OperatorDTO(int operatorid, String operatorname, String address, String area, String state, String pincode,
 			String contactnumber1, String mail, String nameheader, String business_name, String userid, String password,
-			boolean isactive) {
+			String isactive) {
 		super();
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
@@ -94,25 +94,74 @@ public class OperatorDTO {
 	}
 
 	
-	public OperatorDTO(int operatorid, String operatorname, String area, double balance, String state,
-			String contactnumber1, String userid, String password, boolean isonlinepayment, boolean enableforce,
-			boolean sublcorecharge, String businessname, int connectioncount, int activecount, int expiredcount,
-			int newcount, int blockcount, int boxinhand, int totalbox,String address,String pincode,String mail,int lcobusinessid,String nameheader,int paymentid,
-			boolean islabel,boolean offlinepaymentsublco,boolean walletshare,boolean bulk,boolean recurring,boolean iscancel,boolean fullrefund,boolean isridpay,boolean plan,boolean date,
-			boolean datetodate,boolean subscriberlock,boolean isactive) {
+//	public OperatorDTO(int operatorid, String operatorname, String area, double balance, String state,
+//			String contactnumber1, String userid, String password, boolean isonlinepayment, boolean enableforce,
+//			boolean sublcorecharge, String businessname, int connectioncount, int activecount, int expiredcount,
+//			int newcount, int blockcount, int boxinhand, int totalbox,String address,String pincode,String mail,int lcobusinessid,String nameheader,int paymentid,
+//			boolean islabel,boolean offlinepaymentsublco,boolean walletshare,boolean bulk,boolean recurring,boolean iscancel,boolean fullrefund,boolean isridpay,boolean plan,boolean date,
+//			boolean datetodate,boolean subscriberlock,boolean isactive) {
+//		super();
+//		System.out.println("operatorid:"+operatorid+"pincode:"+pincode);
+//		this.operatorid = operatorid;
+//		this.operatorname = operatorname;
+//		this.area = area;
+//		this.state = state;
+//		this.contactnumber1 = contactnumber1;
+//		this.businessname = businessname;
+//		this.userid = userid;
+//		this.password = password;
+//		this.balance = balance;
+//		this.isonlinepayment = isonlinepayment;
+//		this.enableforce = enableforce;
+//		this.sublcorecharge = sublcorecharge;
+//		this.connectioncount = connectioncount;
+//		this.activecount = activecount;
+//		this.expiredcount = expiredcount;
+//		this.newcount = newcount;
+//		this.blockcount = blockcount;
+//		this.boxinhand = boxinhand;
+//		this.totalbox = totalbox;
+//		this.address=address;
+//		this.state=state;
+//		this.pincode=pincode;
+//		this.mail=mail;
+//		this.lcobusinessid=lcobusinessid;
+//		this.nameheader=nameheader;
+//		this.paymentid=paymentid;
+//		this.islabel=islabel;
+//		this.offlinepaymentsublco=offlinepaymentsublco;
+//		this.walletshare=walletshare;
+//		this.bulk=bulk;
+//		this.recurring=recurring;
+//		this.iscancel=iscancel;
+//		this.fullrefund=fullrefund;
+//		this.isridpay=isridpay;
+//		this.plan=plan;
+//		this.date=date;
+//		this.datetodate=datetodate;
+//		this.subscriberlock=subscriberlock;
+//		this.isactive=isactive;
+//		
+//	}
+
+	public OperatorDTO(int operatorid, String operatorname, String area, double balance,String contactnumber1,String userid,String password,boolean isonlinepayment,boolean enableforce,boolean sublcorecharge,
+			String businessname,int connectioncount,int activecount,int expiredcount,int newcount,int blockcount,int boxinhand,int totalbox,String address,String state,String pincode,String mail,int lcobusinessid,
+			String nameheader,int paymentid,boolean islabel,boolean offlinepaymentsublco,boolean walletshare,boolean bulk,boolean recurring,boolean iscancel,boolean fullrefund,boolean isridpay,
+			boolean plan,boolean date,boolean datetodate,boolean subscriberlock,String isactive) {
 		super();
+		System.out.println("operatorid:"+operatorid+"boxinhand:"+boxinhand+"totalbox:"+totalbox+"connectioncount:"+connectioncount);
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
 		this.area = area;
-		this.state = state;
+//		this.state = state;
 		this.contactnumber1 = contactnumber1;
-		this.businessname = businessname;
 		this.userid = userid;
 		this.password = password;
 		this.balance = balance;
 		this.isonlinepayment = isonlinepayment;
 		this.enableforce = enableforce;
 		this.sublcorecharge = sublcorecharge;
+		this.businessname = businessname;
 		this.connectioncount = connectioncount;
 		this.activecount = activecount;
 		this.expiredcount = expiredcount;
@@ -142,8 +191,6 @@ public class OperatorDTO {
 		this.isactive=isactive;
 		
 	}
-
-
 	public OperatorDTO(int operatorid, String operatorname,
 			int lcogroupid, String lcogroupupdateddate) {
 		super();

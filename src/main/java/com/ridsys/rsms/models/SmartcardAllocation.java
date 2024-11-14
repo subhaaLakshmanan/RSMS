@@ -2,18 +2,18 @@ package com.ridsys.rsms.models;
 
 import com.ridsys.rsms.DTO.SmartcardAllocationDTO;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Lob;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -211,7 +211,7 @@ public class SmartcardAllocation {
 		this.castype = castype;
 		this.operatorid = operatorid;
 	}
-
+	
 	public SmartcardAllocation(int id, String smartcard, String boxid, String cottonbox, String casname,
 			String allocationstatus, String defectivedisplay, String emidisplay) {
 		super();
@@ -238,8 +238,24 @@ public class SmartcardAllocation {
 		this.castype = castype;
 		this.operatorid=operatorid;
 	}
-
-	public SmartcardAllocation(int id, String smartcard, String boxid, String cottonbox, String casname,
+	
+	
+	public SmartcardAllocation(int id, String smartcard, String boxid, String operatorname, String cottonbox,String casname,
+			String allocationstatus, String defectivedisplay, String emidisplay) {
+		super();
+		this.id = id;
+		this.smartcard = smartcard;
+		this.boxid = boxid;
+		this.cottonbox = cottonbox;
+		this.operatorname=operatorname;
+		this.casname = casname;
+		this.defectivedisplay = defectivedisplay;
+		this.emidisplay = emidisplay;
+		this.allocationstatus = allocationstatus;
+	
+	}
+	
+	public SmartcardAllocation(int id, String smartcard, String boxid,String operatorname, String cottonbox, String casname,
 			String allocationstatus, String defectivedisplay, String emidisplay, String deallocateddisplay,
 			boolean isdelete) {
 		super();
@@ -253,5 +269,6 @@ public class SmartcardAllocation {
 		this.allocationstatus = allocationstatus;
 		this.deallocateddisplay = deallocateddisplay;
 		this.isdelete = isdelete;
+		this.operatorname=operatorname;
 	}
 }

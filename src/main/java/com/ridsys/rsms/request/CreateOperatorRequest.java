@@ -2,8 +2,8 @@ package com.ridsys.rsms.request;
 
 
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data

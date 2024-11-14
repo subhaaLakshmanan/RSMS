@@ -2,7 +2,10 @@ package com.ridsys.rsms.repository;
 
 import java.util.List;
 
+import javax.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -28,5 +31,34 @@ public interface CasMasterRepository extends JpaRepository<CasMaster, Integer> {
 
 	@Query(value = "select*from cas_master where id=:castype", nativeQuery = true)
 	CasMaster getByCasType(int castype);
+	
+	@Query(value="select count(id) as count from cas_master where username=:username",nativeQuery = true)
+	Integer getCountByUsername(String username);
+	
+	@Query(value="select count(id) as count from cas_master where cas_name=:casname",nativeQuery = true)
+	Integer getCountByCasname(String casname);
+	
+	@Query(value="select Max(id) from cas_master",nativeQuery = true)
+	Integer getMaxId();
+	
+	@Query(value="select count(id) as count from cas_master where username=:username and id!=:id",nativeQuery = true)
+	Integer getCountByUsernameAndId(String username,int id);
+	
+	@Query(value="select count(id) as count from cas_master where cas_name=:casname and id!=:id",nativeQuery = true)
+	Integer getCountByCasnameAndId(String casname,int id);
+	
+	@Query(value = "select count(id) as count from cas_master where  id=:castype", nativeQuery = true)
+	int getCountByCasId(int castype);
+	
+	@Query(value = "select*from cas_master", nativeQuery = true)
+	List<CasMaster> findAllCasMaster();
+	
+	@Modifying
+	@Transactional
+	@Query(value="update cas_master set isactive=:isactive where id=:id",nativeQuery = true)
+	Integer updateIsactive(int id,boolean isactive);
+	
+//	@Query(nativeQuery = true)
+//	List<CasMaster>getallByIsactive();
 
 }

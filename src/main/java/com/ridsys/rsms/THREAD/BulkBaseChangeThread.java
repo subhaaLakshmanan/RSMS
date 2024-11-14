@@ -13,7 +13,7 @@ import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.service.ProductTypeService;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 public class BulkBaseChangeThread implements Runnable {
 

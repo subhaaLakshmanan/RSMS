@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import com.ridsys.rsms.models.User;
 import com.ridsys.rsms.repository.UserRepository;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {

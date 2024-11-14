@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.ScrollVersion;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 @Repository
 public interface ScrollVersionRepository extends JpaRepository<ScrollVersion, Integer>{
 @Query(value="select max(id) as id from scroll_version",nativeQuery = true)

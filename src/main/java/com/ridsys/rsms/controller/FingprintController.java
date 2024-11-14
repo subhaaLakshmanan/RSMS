@@ -1,5 +1,8 @@
 package com.ridsys.rsms.controller;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -12,13 +15,14 @@ import com.ridsys.rsms.service.FingerPrintService;
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/fingerprint")
+@Validated
 public class FingprintController {
 	@Autowired
 	FingerPrintService fingerprintService;
 
 	@PostMapping("/sendFingerPrint")
-	public ResponseEntity<?> sendfingerpirnt(@Validated @RequestBody FingerprintRequest fp) {
-		if (fp != null) {
+	public ResponseEntity<?> sendfingerpirnt(@Valid @RequestBody FingerprintRequest fp) {
+		if (fp != null && !fp.equals("null")) {
 
 			return fingerprintService.sendfingerprint(fp);
 		} else {
@@ -29,8 +33,8 @@ public class FingprintController {
 	}
 
 	@PostMapping("/stopFingerPrint")
-	public ResponseEntity<?> stopfingerpirnt(@Validated @RequestBody FingerprintRequest fp) {
-		if (fp != null) {
+	public ResponseEntity<?> stopfingerpirnt(@Valid @RequestBody FingerprintRequest fp) {
+		if (fp != null && !fp.equals("")) {
 			return fingerprintService.stopfingerprint(fp);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
@@ -38,7 +42,7 @@ public class FingprintController {
 	}
 
 	@GetMapping("/getfingerprint")
-	public ResponseEntity<?> initialloadfingerprint(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> initialloadfingerprint(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.equals("") && !username.equals("") && username != null) {
 			return fingerprintService.loadinitialfingerprint();
 		} else {

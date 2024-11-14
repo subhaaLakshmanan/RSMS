@@ -1,23 +1,23 @@
 package com.ridsys.rsms.models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityResult;
-import jakarta.persistence.FieldResult;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import javax.persistence.Entity;
+import javax.persistence.EntityResult;
+import javax.persistence.FieldResult;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.SmartcardRechargeDTO;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
+import javax.persistence.Column;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
 
 @NamedNativeQuery(name = "smartcardRecharge.getBaseAddonAlacarte", query = "SELECT COALESCE(GROUP_CONCAT(CASE WHEN type = 1 THEN id ELSE NULL END ORDER BY id SEPARATOR ','), '0') AS base,COALESCE(GROUP_CONCAT(CASE WHEN type = 2 THEN id ELSE NULL END ORDER BY id SEPARATOR ','),'0') AS addon,COALESCE(GROUP_CONCAT(CASE WHEN type = 3 THEN id ELSE NULL END ORDER BY id SEPARATOR ','),'0') AS alacarte FROM package_master WHERE find_in_set(id,:channellist)", resultSetMapping = "Mapping.SmartcardRechargeDTO")
 @SqlResultSetMapping(name = "Mapping.SmartcardRechargeDTO", classes = {

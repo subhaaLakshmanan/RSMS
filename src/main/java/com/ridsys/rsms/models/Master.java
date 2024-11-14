@@ -1,34 +1,38 @@
 package com.ridsys.rsms.models;
 
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.ChannelDTO;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
+import java.math.BigDecimal;
+
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.OneToOne;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-@NamedNativeQuery(name="Master.findByCastype",query = "select server_ip,server_port,sms_ip,smartcard_length,box_length,authentication_key,group_id from master where castype=:castype",resultSetMapping = "Mapping.GetMasterDetails")
+@NamedNativeQuery(name="Master.findByCastype",query = "select server_ip as serverIp,server_port as serverPort,sms_ip as smsIp,smartcard_length as smartcardLength,box_length as boxLength,coalesce(authentication_key,'-') as authenticationKey,group_id as groupId,minimum_recharge as minimumRecharge from master where castype=:castype",resultSetMapping = "Mapping.GetMasterDetails")
 @SqlResultSetMapping(name = "Mapping.GetMasterDetails",classes = {
 		@ConstructorResult(targetClass = Master.class,columns = {
-				@ColumnResult(name="server_ip",type=String.class),
-				@ColumnResult(name="server_port",type=String.class),
-				@ColumnResult(name="sms_ip",type=String.class),
-				@ColumnResult(name="smartcard_length",type=Integer.class),
-				@ColumnResult(name="box_length",type = Integer.class),
-				@ColumnResult(name="authentication_key",type = String.class),
-				@ColumnResult(name="group_id",type=String.class)
+				@ColumnResult(name="serverIp",type=String.class),
+				@ColumnResult(name="serverPort",type=String.class),
+				@ColumnResult(name="smsIp",type=String.class),
+				@ColumnResult(name="smartcardLength",type=Integer.class),
+				@ColumnResult(name="boxLength",type = Integer.class),
+				@ColumnResult(name="authenticationKey",type = String.class),
+				@ColumnResult(name="groupId",type=String.class),
+				@ColumnResult(name="minimumRecharge",type = BigDecimal.class)
 				
 				
 		})
@@ -39,13 +43,13 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @Table(name="master")
 public class Master {
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	
+	@Column(name = "pword", nullable = false)
 	private String pword;
+	@Column(name="updated_At")
+	@JsonFormat(pattern = "yyyy-MM-dd")
     private String updatedAt;
     @Column(name="server_ip")
     private String serverIp;
@@ -76,14 +80,16 @@ public class Master {
     @Column(name="sms_version")
     private String smsVersion;
     @Column(name="minimum_balance")
-    private double minimumBalance;
-    @Column(name="minimumRecharge")
-    private double minimumRecharge;
+    private BigDecimal minimumBalance;
+    @Column(name="minimum_recharge")
+    private BigDecimal minimumRecharge;
     @Column(name="authentication_key")
     private String authenticationKey;
+    
 	public Master(String serverIp, String serverPort, String smsIp,int smartcardLength,  int boxLength,
-			String authenticationKey,String groupId) {
+			String authenticationKey,String groupId,BigDecimal minimumRecharge) {
 		super();
+		System.out.println("serverip:"+serverIp+"*****");
 		this.serverIp = serverIp;
 		this.serverPort = serverPort;
 		this.smartcardLength = smartcardLength;
@@ -91,7 +97,24 @@ public class Master {
 		this.smsIp = smsIp;
 		this.authenticationKey = authenticationKey;
 		this.groupId=groupId;
+		this.minimumRecharge=minimumRecharge;
+	}
+	public Master(String pword, String updatedAt, String serverIp, String serverPort, String groupId, int duration,
+			int noOfGroup, int repeatPeriod, String xmlPath, Boolean isXmlWrite, int castype) {
+		super();
+		System.out.println("password:"+pword);
+		this.pword = pword;
+		this.updatedAt = updatedAt;
+		this.serverIp = serverIp;
+		this.serverPort = serverPort;
+		this.groupId = groupId;
+		this.duration = duration;
+		this.noOfGroup = noOfGroup;
+		this.repeatPeriod = repeatPeriod;
+		this.xmlPath = xmlPath;
+		this.isXmlWrite = isXmlWrite;
+		this.castype = castype;
 	}
 
-    
+	
 }

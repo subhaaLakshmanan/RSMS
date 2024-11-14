@@ -1,6 +1,8 @@
 package com.ridsys.rsms.DTO;
 
-import jakarta.persistence.ColumnResult;
+import java.math.BigDecimal;
+
+import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -15,9 +17,9 @@ public class PackageMasterDTO {
 	private int casproductid;
 	private String ptype;
 	private int type;
-	private double rate;
+	private BigDecimal rate;
 	private double tax;
-	private double customeramount;
+	private BigDecimal customeramount;
 	private double lcocommission;
     private boolean ispercentage;
     private int referenceid;
@@ -34,7 +36,7 @@ public class PackageMasterDTO {
     private int noofdays;
     private int castype;
     private String expirystatus;
-	public PackageMasterDTO(int packageid,int referenceid, String expirydate, boolean isrecurring,String productname, double customeramount,  String ptype,
+	public PackageMasterDTO(int packageid,int referenceid, String expirydate, boolean isrecurring,String productname, BigDecimal customeramount,  String ptype,
 			int type, int casproductid,double rate,  double lcocommission, double tax,
 			double lcoamount) {
 		super();
@@ -113,6 +115,22 @@ public class PackageMasterDTO {
 		this.casproductid = casproductid;
 		this.referenceid = referenceid;
 	}
+	public PackageMasterDTO(int packageid, String productname, int casproductid, int type, BigDecimal rate, double tax,
+			BigDecimal customeramount, double lcocommission, boolean ispercentage, int referenceid) {
+		super();
+		this.packageid = packageid;
+		this.productname = productname;
+		this.casproductid = casproductid;
+		this.type = type;
+		this.rate = rate;
+		this.tax = tax;
+		this.customeramount = customeramount;
+		this.lcocommission = lcocommission;
+		this.ispercentage = ispercentage;
+		this.referenceid = referenceid;
+	}
+	
 		
-   
+	
+
 }

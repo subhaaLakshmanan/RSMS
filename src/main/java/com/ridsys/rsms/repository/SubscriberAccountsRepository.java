@@ -12,8 +12,8 @@ import com.ridsys.rsms.DTO.SmartcardDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 import com.ridsys.rsms.models.SubscriberAccounts;
 
-import jakarta.annotation.Resource;
-import jakarta.transaction.Transactional;
+import javax.annotation.Resource;
+import javax.transaction.Transactional;
 
 @Repository
 public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAccounts, Integer> {
@@ -88,8 +88,11 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	@Query(value = "select count(smartcard) as count from subscriber_accounts where smartcard=:smartcard and status=1 and suspend_status=0 and isblock_box=0", nativeQuery = true)
 	Integer checksmartcard(String smartcard);
 
+//	@Query(nativeQuery = true)
+//	List<SmartcardDTO> getSmartcardListBySubId(int subid);
+	
 	@Query(nativeQuery = true)
-	List<SmartcardDTO> getSmartcardListBySubId(int subid);
+	List<SmartcardDTO>getSmartcardListForNewSubBySubId(int subid);
 
 	@Query(nativeQuery = true)
 	List<SubscriberAccountsDTO> getSearchDetailsForAll(String searchname);

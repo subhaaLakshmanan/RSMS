@@ -1,6 +1,6 @@
 package com.ridsys.rsms.DTO;
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -68,9 +68,10 @@ public class ChannelDTO {
 		this.isactive=isactive;
 		this.ispaid=ispaid;
 	}
-
-	public ChannelDTO(int channel_id, String channel_name, String channel_desc, double channel_freq, int t_id,
-			int service_id, double inr_amt, String statusdisplay, int product_id, String paidstatus,
+	
+	
+	public ChannelDTO(int channel_id, String channel_name, double channel_freq,String channel_desc, int t_id,
+			int service_id,double inr_amt,  String statusdisplay,String paidstatus, int product_id, 
 			String created_date, int chancount, String packagename, double packagerate, int subcount) {
 		super();
 		System.out.println("channeltypename*******:" + channel_name + "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&");
@@ -90,6 +91,25 @@ public class ChannelDTO {
 		this.packagerate = packagerate;
 		this.subcount = subcount;
 	}
+//	public ChannelDTO(int channel_id, String channel_name, String channel_desc, double channel_freq) {
+//		super();
+//		System.out.println("channeltypename*******:" + channel_name + "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&");
+//		this.channel_id = channel_id;
+//		this.channel_name = channel_name;
+//		this.channel_desc = channel_desc;
+//		this.channel_freq = channel_freq;
+////		this.t_id = t_id;
+////		this.service_id = service_id;
+////		this.inr_amt = inr_amt;
+////		this.statusdisplay = statusdisplay;
+////		this.product_id = product_id;
+////		this.paidstatus = paidstatus;
+////		this.created_date = created_date;
+////		this.chancount = chancount;
+////		this.packagename = packagename;
+////		this.packagerate = packagerate;
+////		this.subcount = subcount;
+//	}
 
 	public ChannelDTO(int channel_id, String channel_name, int service_id, int product_id, double inr_amt) {
 		super();
@@ -110,6 +130,7 @@ public class ChannelDTO {
 		this.product_id = product_id;
 		this.broadcastername = broadcastername;
 	}
+	
 
 	public ChannelDTO(String categoryname, String channeltypename, int categoryid, int channeltypeid, int pid,
 			int channel_id, int product_id, int casproductid, int service_id, int broadcasterid, String broadcastername,

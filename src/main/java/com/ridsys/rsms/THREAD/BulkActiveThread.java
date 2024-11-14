@@ -13,7 +13,7 @@ import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.request.SubscriptionActivation;
 import com.ridsys.rsms.service.IsactiveService;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 public class BulkActiveThread implements Runnable {
 
@@ -75,7 +75,10 @@ public class BulkActiveThread implements Runnable {
 					sa.setRole(role);
 					sa.setType(type);
 					sublist.add(sa);
+					
 					result = ca.FirsttimeActivation(sublist, ip);
+					
+					
 //					result = ca.FirsttimeActivation_6_6(smartcard, base_package_id, amount, 1,"Firsttime Activation @B", "0", 0, 0, days, 0, "0", "NO COMMEMT");
 
 					System.out.println("Activation: " + result);

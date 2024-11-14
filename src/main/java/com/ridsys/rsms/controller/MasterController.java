@@ -3,9 +3,17 @@ package com.ridsys.rsms.controller;
 import java.io.IOException;
 import java.util.List;
 
+import javax.validation.Valid;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+
 //import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -18,24 +26,30 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ridsys.rsms.models.Broadcaster;
 import com.ridsys.rsms.models.CategoryMaster;
 import com.ridsys.rsms.models.ChannelTypeMaster;
 import com.ridsys.rsms.models.DistributorMaster;
+import com.ridsys.rsms.request.AddNewUserRequest;
+import com.ridsys.rsms.request.TaxMasterCreateRequest;
+import com.ridsys.rsms.request.TaxMasterUpdateRequest;
+import com.ridsys.rsms.request.UpdateUserRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.MasterService;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/master")
+@Validated
 public class MasterController {
 
 	@Autowired
 	MasterService masterService;
 
 	@PostMapping("/broadcaster")
-	public ResponseEntity<?> setBroadcaster( @RequestBody Broadcaster brodcaster) throws IOException {
+	public ResponseEntity<?> setBroadcaster(@Valid @RequestBody Broadcaster brodcaster) throws IOException {
 		System.out.println("broadcastername:" + brodcaster.getBroadcastername());
 		if (brodcaster != null && brodcaster.getBroadcastername() != null && !brodcaster.getBroadcastername().equals("")
 				&& brodcaster.getRole() != null && !brodcaster.getRole().equals("") && brodcaster.getUsername() != null
@@ -47,7 +61,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/category")
-	public ResponseEntity<?> setCategory( @RequestBody CategoryMaster category) throws IOException {
+	public ResponseEntity<?> setCategory(@Valid @RequestBody CategoryMaster category) throws IOException {
 		if (category != null && category.getName() != null && !category.getName().equals("")
 				&& category.getRole() != null && !category.getRole().equals("") && category.getUsername() != null
 				&& !category.getUsername().equals("")) {
@@ -58,7 +72,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/channeltype")
-	public ResponseEntity<?> setChanneltype( @RequestBody ChannelTypeMaster channeltype) throws IOException {
+	public ResponseEntity<?> setChanneltype(@Valid @RequestBody ChannelTypeMaster channeltype) throws IOException {
 		if (channeltype != null && channeltype.getName() != null && !channeltype.getName().equals("")
 				&& channeltype.getRole() != null && !channeltype.getRole().equals("")
 				&& channeltype.getUsername() != null && !channeltype.getUsername().equals("")) {
@@ -69,7 +83,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/distributor")
-	public ResponseEntity<?> setDistributor( @RequestBody DistributorMaster distributor) throws IOException {
+	public ResponseEntity<?> setDistributor(@Valid @RequestBody DistributorMaster distributor) throws IOException {
 		if (distributor != null && distributor.getName() != null && !distributor.getName().equals("")
 				&& distributor.getRole() != null && !distributor.getRole().equals("")
 				&& distributor.getUsername() != null && !distributor.getUsername().equals("")
@@ -83,7 +97,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/updateDistributor")
-	public ResponseEntity<?> updateDistributor( @RequestBody DistributorMaster dis) {
+	public ResponseEntity<?> updateDistributor(@Valid @RequestBody DistributorMaster dis) {
 		if (dis != null && dis.getName() != null && !dis.getName().equals("") && dis.getRole() != null
 				&& dis.getUsername() != null && !dis.getRole().equals("") && !dis.getUsername().equals("")
 				&& dis.getAddress() != null && !dis.getAddress().equals("") && dis.getContact() != null
@@ -96,7 +110,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/updateChanneltype")
-	public ResponseEntity<?> updateChanneltype( @RequestBody ChannelTypeMaster channeltype) {
+	public ResponseEntity<?> updateChanneltype(@Valid @RequestBody ChannelTypeMaster channeltype) {
 		if (channeltype != null && channeltype.getName() != null && !channeltype.getName().equals("")
 				&& channeltype.getRole() != null && channeltype.getUsername() != null
 				&& !channeltype.getRole().equals("") && !channeltype.getUsername().equals("")) {
@@ -108,7 +122,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/updateCategory")
-	public ResponseEntity<?> updateCategory( @RequestBody CategoryMaster category) {
+	public ResponseEntity<?> updateCategory(@Valid @RequestBody CategoryMaster category) {
 		if (category != null && category.getName() != null && !category.getName().equals("")
 				&& category.getRole() != null && category.getUsername() != null && !category.getRole().equals("")
 				&& !category.getUsername().equals("")) {
@@ -120,7 +134,7 @@ public class MasterController {
 	}
 
 	@PostMapping("/updateBroadcaster")
-	public ResponseEntity<?> updateBroadcasterdata(@Validated @RequestBody Broadcaster broadcaster) {
+	public ResponseEntity<?> updateBroadcasterdata(@Valid @RequestBody Broadcaster broadcaster) {
 
 		if (broadcaster != null && broadcaster.getBroadcastername() != null
 				&& !broadcaster.getBroadcastername().equals("") && broadcaster.getRole() != null
@@ -136,132 +150,346 @@ public class MasterController {
 	}
 
 	@DeleteMapping("/deleteCategory")
-	public ResponseEntity<?> deletecategory(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")) {
-			return masterService.deleteCategory(role, username, id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
-		}
+	public ResponseEntity<?> deletecategory(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
+
+		return masterService.deleteCategory(role, username, id);
+
 	}
 
 	@DeleteMapping("/deleteBroadcaster")
-	public ResponseEntity<?> deleteBroadcaster(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")) {
-			return masterService.deleteBroadcaster(role, username, id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
-		}
+	public ResponseEntity<?> deleteBroadcaster(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
+
+		return masterService.deleteBroadcaster(role, username, id);
+
 	}
 
 	@DeleteMapping("/deleteChannelType")
-	public ResponseEntity<?> deleteChannelType(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")) {
-			return masterService.deleteChanneltype(role, username, id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
-		}
+	public ResponseEntity<?> deleteChannelType(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
+
+		return masterService.deleteChanneltype(role, username, id);
+
 	}
 
 	@DeleteMapping("/deleteDistributor")
-	public ResponseEntity<?> deleteDistributor(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")) {
-			return masterService.deleteDistributor(role, username, id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+	public ResponseEntity<?> deleteDistributor(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
 
-		}
+		return masterService.deleteDistributor(role, username, id);
+
 	}
 
 	@PostMapping("/multiselectDistributorActive")
-	public ResponseEntity<?> multiselectdistributoractive(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")
-				&& !id.isEmpty()) {
-			return masterService.multiSelectActiveForDistributor(id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+	public ResponseEntity<?> multiselectdistributoractive(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
 
-		}
+		return masterService.multiSelectActiveForDistributor(id);
+
 	}
 
 	@PostMapping("/multiselectChanneltypeActive")
-	public ResponseEntity<?> multiselectchanneltypeactive(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")
-				&& !id.isEmpty()) {
-			return masterService.multiSelectActiveForChannelType(id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+	public ResponseEntity<?> multiselectchanneltypeactive(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
 
-		}
+		return masterService.multiSelectActiveForChannelType(id);
+
 	}
 
 	@PostMapping("/multiselectBroadcasterActive")
-	public ResponseEntity<?> multiselectbroadcasteractive(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")
-				&& !id.isEmpty()) {
-			return masterService.multiSelectActiveForBroadcaster(id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+	public ResponseEntity<?> multiselectbroadcasteractive(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
 
-		}
+		return masterService.multiSelectActiveForBroadcaster(id);
+
 	}
 
 	@PostMapping("/multiselectCategoryActive")
-	public ResponseEntity<?> multiselectcategoryactive(@RequestParam String role, @RequestParam String username,
-			@RequestParam List<Integer> id) {
-		if (role != null && username != null && id != null && !role.equals("") && !username.equals("")
-				&& !id.isEmpty()) {
-			return masterService.multiSelectCategoryActive(id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+	public ResponseEntity<?> multiselectcategoryactive(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id not empty") @NotEmpty(message = "id is must") List<Integer> id) {
 
-		}
+		return masterService.multiSelectCategoryActive(id);
+
 	}
 
 	@GetMapping("/broadcasterList")
-	public ResponseEntity<?> getbroadcasterlist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("")) {
-			return masterService.getbroadcasterlist(role, username, type);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
-		}
+	public ResponseEntity<?> getbroadcasterlist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+
+		return masterService.getbroadcasterlist(role, username, type);
+
 	}
 
 	@GetMapping("/categoryList")
-	public ResponseEntity<?> getcategorylist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("")) {
-			return masterService.getcategorylist(role, username, type);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+	public ResponseEntity<?> getcategorylist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
 
-		}
+		return masterService.getcategorylist(role, username, type);
+
 	}
 
 	@GetMapping("/distributorList")
-	public ResponseEntity<?> getdistributorlist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("")) {
-			return masterService.getdistributorlist(role, username, type);
+	public ResponseEntity<?> getdistributorlist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+
+		return masterService.getdistributorlist(role, username, type);
+
+	}
+
+	@GetMapping("/channeltypeList")
+	public ResponseEntity<?> getchanneltypelist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+
+		return masterService.getchanneltypelist(role, username, type);
+
+	}
+
+	@GetMapping("/getAllPackagePlanList")
+	public ResponseEntity<?> getAllPackagePlanList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		return masterService.getAllPackagePlanList();
+
+	}
+
+	@PostMapping("/createPackagePlan")
+	public ResponseEntity<?> createPackagePlan(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "days is must") @Min(1) @Max(12) Integer months) {
+		if (months != 0) {
+			return masterService.createPackagePlan(months);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+
+		}
+	}
+
+	@PostMapping("/updatePackagePlan")
+	public ResponseEntity<?> updatePackagePlan(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "days is must") Integer days,
+			@RequestParam @NotNull(message = "isactive is must") Boolean isactive,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		if (id != 0) {
+			return masterService.updatePackagePlan(days, isactive, id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+
+		}
+	}
+
+	@PostMapping("/activeORDeactivePackagePlan")
+	public ResponseEntity<?> activeORDeactivePackagePlan(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "selected packageplanid is must") @NotEmpty(message = "id is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
+
+		return masterService.activeORDeactivePackagePlan(id, type);
+
+	}
+
+	@GetMapping("/getLocalChannelList")
+	public ResponseEntity<?> getLocalChannelList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return masterService.getLocalChannelList();
+
+	}
+
+	@PostMapping("/createLocalChannel")
+	public ResponseEntity<?> createLocalChannel(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "channel name is must") String channelname,
+			@RequestParam @NotBlank(message = "url is must") String url,
+			@RequestParam @NotNull(message = "logo is must") MultipartFile logo,
+			@RequestParam @NotNull(message = "categoryid is must") Integer categoryid) {
+		if (categoryid != 0) {
+			return masterService.createLocalChannel(channelname, url, logo, categoryid);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
 		}
 	}
 
-	@GetMapping("/channeltypeList")
-	public ResponseEntity<?> getchanneltypelist(@RequestParam String role, @RequestParam String username,
-			@RequestParam int type) {
-		if (role != null && username != null && !role.equals("") && !username.equals("")) {
-			return masterService.getchanneltypelist(role, username, type);
+	@PostMapping("/updateLocalChannel")
+	public ResponseEntity<?> updateLocalChannel(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "channel name is must") String channelname,
+			@RequestParam @NotBlank(message = "url is must") String url,
+			@RequestParam @NotNull(message = "logo is must") MultipartFile logo,
+			@RequestParam @NotNull(message = "categoryid is must") Integer categoryid,
+			@RequestParam @NotNull(message = "isactive is must") Boolean isactive,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		if (categoryid != 0 && id != 0) {
+			return masterService.updateLocalChannel(channelname, url, logo, categoryid, isactive, id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+
 		}
+	}
+
+	@GetMapping("/getAllAdMasterList")
+	public ResponseEntity<?> getAllAdMasterList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return masterService.getAllAdMasterList();
+
+	}
+
+	@PostMapping("/createAdMaster")
+	public ResponseEntity<?> createAdMaster(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "adname is must") String adname,
+			@RequestParam @NotBlank(message = "adurl is must") String adurl,
+			@RequestParam @NotBlank(message = "siteurl is must") String siteurl) {
+
+		return masterService.createAdMaster(adname, adurl, siteurl);
+
+	}
+
+	@PostMapping("/updateAdmaster")
+	public ResponseEntity<?> updateAdmaster(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "adname is must") String adname,
+			@RequestParam @NotBlank(message = "adurl is must") String adurl,
+			@RequestParam @NotBlank(message = "siteurl is must") String siteurl,
+			@RequestParam @NotNull(message = "isactive is must") Boolean isactive,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		if (id != 0) {
+			return masterService.updateAdmaster(adname, adurl, siteurl, isactive, id);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Check Your Input"));
+
+		}
+	}
+
+	@GetMapping("/getAllRoles")
+	public ResponseEntity<?> getAllRoles(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+		return masterService.getAllRoles();
+
+	}
+
+	@GetMapping("/getAllIdProofList")
+	public ResponseEntity<?> getAllIdProofList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+		return masterService.getAllIdProofList();
+
+	}
+
+	@PostMapping("/createIdProof")
+	public ResponseEntity<?> createIdProof(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "idproofname is must") String idproofname) {
+		return masterService.createIdProof(idproofname);
+
+	}
+
+	@PostMapping("/updateIdProof")
+	public ResponseEntity<?> updateIdProof(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "idproofname is must") String idproofname,
+			@RequestParam @NotNull(message = "isdelete is must") Boolean isdelete,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		return masterService.updateIdProof(idproofname, isdelete, id);
+
+	}
+
+	@PostMapping("/activeORDeactiveIdProof")
+	public ResponseEntity<?> activeORDeactiveIdProof(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "id is must") @NotEmpty(message = "selectedidproof list is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
+		return masterService.activeORDeactiveIdProof(id, type);
+
+	}
+
+	@GetMapping("/getAllAddressProofList")
+	public ResponseEntity<?> getAllAddressProofList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+		return masterService.getAllAddressProofList();
+
+	}
+
+	@PostMapping("/createAddressProof")
+	public ResponseEntity<?> createAddressProof(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "addressproofname is must") String addressproofname) {
+		return masterService.createAddressProof(addressproofname);
+
+	}
+
+	@PostMapping("/updateAddressProof")
+	public ResponseEntity<?> updateAddressProof(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "addressproofname is must") String addressproofname,
+			@RequestParam @NotNull(message = "isdelete is must") Boolean isdelete,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		return masterService.updateAddressProof(addressproofname, isdelete, id);
+
+	}
+
+	@PostMapping("/activeORDeactiveAddressProof")
+	public ResponseEntity<?> activeORDeactiveAddressProof(
+			@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "id is must") @NotEmpty(message = "selectedaddressproof list is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
+		return masterService.activeORDeactiveAddressProof(id, type);
+
+	}
+
+	@GetMapping("/getAllTaxList")
+	public ResponseEntity<?> getAllTaxList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+		return masterService.getAllTaxList();
+
+	}
+
+	@PostMapping("/createTax")
+	public ResponseEntity<?> createTax(@Valid @RequestBody TaxMasterCreateRequest tq) {
+		return masterService.createTax(tq);
+	}
+
+	@PostMapping("/updateTax")
+	public ResponseEntity<?> updateTax(@Valid @RequestBody TaxMasterUpdateRequest tq) {
+		return masterService.updateTax(tq);
+	}
+
+	@PostMapping("/activeORDeactiveTax")
+	public ResponseEntity<?> activeORDeactiveTax(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "id is must") @NotEmpty(message = "selectedaddressproof list is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
+		return masterService.activeORDeactiveTax(id, type);
+
+	}
+
+	@GetMapping("/getAllLoginList")
+	public ResponseEntity<?> getAllLoginList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+		return masterService.getAllLoginList();
+
+	}
+
+	@PostMapping("/addNewUser")
+	public ResponseEntity<?> addNewUser(@Valid @RequestBody AddNewUserRequest ar) {
+		return masterService.addNewUser(ar);
+	}
+
+	@PostMapping("/updateUser")
+	public ResponseEntity<?> updateUser(@Valid @RequestBody UpdateUserRequest ur) {
+		return masterService.updateUser(ur);
 	}
 }

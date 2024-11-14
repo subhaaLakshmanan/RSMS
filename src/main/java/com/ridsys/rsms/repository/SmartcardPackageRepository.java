@@ -16,8 +16,8 @@ import com.ridsys.rsms.DTO.SubscriberPackageDTO;
 import com.ridsys.rsms.models.SmartcardPackage;
 import com.ridsys.rsms.models.smartcardRecharge;
 
-import jakarta.persistence.Transient;
-import jakarta.transaction.Transactional;
+import javax.persistence.Transient;
+import javax.transaction.Transactional;
 
 @Repository
 public interface SmartcardPackageRepository extends JpaRepository<SmartcardPackage, BigInteger> {
@@ -86,12 +86,12 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	int getDifferenceInDays(@Param("expiry_date") String expiryDate, @Param("slab_date") String slabDate);
 
 	@Query(value = "SELECT COUNT(id) as count FROM smartcard_package sp WHERE sp.package_id =:packageId AND sp.smartcard =:smartcard", nativeQuery = true)
-	int getCountSmartcardPackid(String smartcard, int packageId);
+	Integer getCountSmartcardPackid(String smartcard, int packageId);
 
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE smartcard_package sp SET sp.updated_date =now(), sp.package_id = :packageId,sp.expiry_date = :expiryDate, sp.transaction_id = :transactionId WHERE sp.smartcard = :smartcard", nativeQuery = true)
-	int updateExpiryDateNew(@Param("smartcard") String smartcard, @Param("packageId") int packageId,
+	Integer updateExpiryDateNew(@Param("smartcard") String smartcard, @Param("packageId") int packageId,
 			@Param("expiryDate") String expiryDate, @Param("transactionId") String transactionId);
 
 	@Query(value = "SELECT CASE WHEN COUNT(sp.id) > 0 THEN true ELSE false END FROM smartcard_package sp WHERE sp.package_id =:packageId AND sp.smartcard =:smartcard and expiry_date<=now()", nativeQuery = true)
@@ -156,6 +156,9 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	
 	@Query(nativeQuery = true)
 	SmartcardPackage getSubscribtionBy7DaysAll(int days,int enddays,String date);
+	
+	@Query(value="SELECT COUNT(sp.smartcard) AS count FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sa.smartcard = sp.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id  WHERE sp.expiry_date > NOW() AND sa.isblock_box = false AND sa.suspend_status = 0 AND sa.status = 1 AND find_in_set(sm.area_id,:areaid)",nativeQuery = true)
+	Integer getCountActiveCountByAreaId(String areaid);
 	
 
 }

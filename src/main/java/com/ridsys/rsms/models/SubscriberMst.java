@@ -2,30 +2,35 @@ package com.ridsys.rsms.models;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.DTO.AreaChangeDTO;
+import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Lob;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select sm.id, sm.balance,sm.customer_name AS customername,sm.user_name AS username,sm.password,sm.is_lock AS islock,sm.area_id AS areaid,IF(sm.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,sm.verification_status AS verificationstatus,sm.operator_id AS operatorid,sm.street_id AS streetid,sm.email,sm.address,sm.mobile_no AS mobileno,sm.employee_id AS employeeid,st.name AS streetname,o.Operator_Name AS operatorname,am.name AS areaname from subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN operator o ON o.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts sa ON sa.sub_id = sm.id  WHERE sm.is_delete = FALSE  AND (sa.sub_id IS NULL OR (sa.sub_id IS NOT NULL AND sa.status = 0))  ORDER BY sm.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+//@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+//@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where operator.isfcas=0 and subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id  not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "SELECT sm.id, sm.balance,sm.customer_name AS customername,sm.user_name AS username,sm.password,sm.is_lock AS islock,sm.area_id AS areaid,IF(sm.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,sm.verification_status AS verificationstatus,sm.operator_id AS operatorid,sm.street_id AS streetid,sm.email,sm.address,sm.mobile_no AS mobileno,sm.employee_id AS employeeid,st.name AS streetname,o.Operator_Name AS operatorname,am.name AS areaname FROM subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN operator o ON o.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts sa ON sa.sub_id = sm.id  WHERE o.isfcas = 0 AND sm.is_delete = FALSE  AND (sa.sub_id IS NULL OR (sa.sub_id IS NOT NULL AND sa.status = 0))  ORDER BY sm.customer_name", resultSetMapping = "Mapping.GetSubDetails")
 
-@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
-@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where operator.isfcas=0 and subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
 @SqlResultSetMapping(name = "Mapping.GetSubDetails", classes = {
 		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
-				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "balance", type = Double.class),
+				@ColumnResult(name = "id", type = Integer.class), 
+				@ColumnResult(name = "balance", type = Double.class),
 				@ColumnResult(name = "customername", type = String.class),
 				@ColumnResult(name = "username", type = String.class),
 				@ColumnResult(name = "password", type = String.class),
@@ -153,7 +158,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "employeeid", type = Integer.class),
 				@ColumnResult(name = "disconnectiondate", type = String.class),
 				@ColumnResult(name = "reconnectiondate", type = String.class),
-				@ColumnResult(name="reconnectionamount",type = Double.class),
+				@ColumnResult(name = "reconnectionamount", type = Double.class),
 				@ColumnResult(name = "openingbalance", type = Double.class),
 				@ColumnResult(name = "currentstatus", type = Integer.class),
 				@ColumnResult(name = "createdby", type = Integer.class),
@@ -193,16 +198,42 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "boxid", type = String.class),
 				@ColumnResult(name = "isrecurring", type = Boolean.class),
-				@ColumnResult(name="customername",type = String.class),
-				@ColumnResult(name="address",type = String.class),
-				@ColumnResult(name="expirydate",type = String.class),
-				@ColumnResult(name="packageid",type = Integer.class)
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class)
 
 		}) })
 
+@NamedNativeQuery(name = "SubscriberMst.getLcoChangeSubscriberListByOperatorid", query = "SELECT sm.id,am.name AS areaname,sm.customer_name as customername,st.name AS streetname, sa.smartcard, sa.boxid, sm.mobile_no as mobileno,sp.expiry_date  as expirydate,sm.operator_id as operatorid FROM subscriber_mst sm JOIN subscriber_accounts sa ON sm.id = sa.sub_id JOIN smartcard_package sp ON sa.smartcard = sp.smartcard JOIN street_mst st ON sm.street_id = st.id JOIN area_mst am ON am.id = sm.area_id WHERE sm.operator_id =:operatorid", resultSetMapping = "Mapping.getLcoChangeSubscriberList")
+@NamedNativeQuery(name = "SubscriberMst.getLcoChangeSubscriberListByOperatoridAreaId", query = " SELECT am.name AS areaname,sm.id,sm.customer_name as customername,st.name AS streetname, sa.smartcard, sa.boxid, sm.mobile_no as mobileno,sp.expiry_date  as expirydate,sm.operator_id as operatorid from subscriber_mst  sm JOIN subscriber_accounts sa ON sm.id = sa.sub_id JOIN smartcard_package sp ON sa.smartcard = sp.smartcard JOIN street_mst st ON sm.street_id = st.id JOIN area_mst am ON am.id = sm.area_id where sm.operator_id= :operatorid and sm.area_id=:areaid", resultSetMapping = "Mapping.getLcoChangeSubscriberList")
+@NamedNativeQuery(name = "SubscriberMst.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId", query = " SELECT am.name AS areaname,sm.id,sm.customer_name as customername,st.name AS streetname, sa.smartcard, sa.boxid, sm.mobile_no as mobileno,sp.expiry_date  as expirydate,sm.operator_id as operatorid from subscriber_mst  sm JOIN subscriber_accounts sa ON sm.id = sa.sub_id JOIN smartcard_package sp ON sa.smartcard = sp.smartcard JOIN street_mst st ON sm.street_id = st.id JOIN area_mst am ON am.id = sm.area_id where sm.operator_id=:operatorid and sm.area_id=:areaid  and st.id=:streetid", resultSetMapping = "Mapping.getLcoChangeSubscriberList")
+@SqlResultSetMapping(name = "Mapping.getLcoChangeSubscriberList", classes = {
+		@ConstructorResult(targetClass = LcoChangeDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "streetname", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class)
 
+		}) })
 
+@NamedNativeQuery(name = "SubscriberMst.getAreaChangeListByOperatorId", query = "SELECT sm.id,sa.smartcard AS smartcard,sm.customer_name as customername,coalesce(sm.father_name,'-') as fathername,am.name AS areaname,st.name AS streetname,sm.address,sm.mobile_no as mobileno FROM subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN subscriber_accounts sa ON sm.id = sa.sub_id WHERE sm.operator_id = :operatorid", resultSetMapping = "Mapping.getAreaChangeSubscriberList")
+@SqlResultSetMapping(name = "Mapping.getAreaChangeSubscriberList", classes = {
+		@ConstructorResult(targetClass = AreaChangeDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "fathername", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "streetname", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
 
+		}) })
 
 @Entity
 @Data
@@ -320,6 +351,10 @@ public class SubscriberMst {
 	private String prooftypename;
 	@Transient
 	private String addresstypename;
+	@Transient
+	private String expirydate;
+	@Transient
+	private String operatorcontact;
 
 	public SubscriberMst(String casformid, String customername, String customernamelast, String fathername,
 			String dateofbirth, int areaid, int streetid, String address, String mobileno, String idproof,
@@ -356,6 +391,9 @@ public class SubscriberMst {
 		this.balance = balance;
 	}
 
+	
+	
+	
 	public SubscriberMst(int id, double balance, String customername, String username, String password, boolean islock,
 			int areaid, String vstatus_display, int verificationstatus, int operatorid, int streetid, String email,
 			String address, String mobileno, int employeeid, String streetname, String operatorname, String areaname) {
@@ -380,6 +418,8 @@ public class SubscriberMst {
 		this.address = address;
 	}
 
+	
+	
 	public SubscriberMst(int id, double balance, String smartcard, String customername, String username,
 			String password, boolean islock, int areaid, String vstatus_display, int verificationstatus, int operatorid,
 			int streetid, String email, String address, String mobileno, int employeeid, String streetname,
@@ -433,19 +473,18 @@ public class SubscriberMst {
 		this.streetid = streetid;
 	}
 
-	
-	
 	public SubscriberMst(int id, String customername, String customerid, String customernamelast, String fathername,
 			String dateofbirth, String email, String address, String installaddress, String mobileno, String landlineno,
 			String photo, String idproof, int idprooftypeid, int addressprooftypeid, String connectiondate,
-			double connectionamount, double dueamount, int employeeid,String disconnectiondate,String reconnectiondate,double reconnectionamount,double openingbalance,
-			int currentstatus, int createdby,
-			String activationdate, boolean isdelete, boolean isactive,   String addressproof,
-			int disconnectionreason,
-			int reconnectionreason,int msoid, int areaid, int streetid, String updateddate,int operatorid, String casformid, String formsubmissiondate, int verificationstatus, double balance,
-			String username, String password, boolean islock, boolean islivetv,	 String areaname, String streetname,String operatorname,String prooftypename,String addresstypename
-			
-			) {
+			double connectionamount, double dueamount, int employeeid, String disconnectiondate,
+			String reconnectiondate, double reconnectionamount, double openingbalance, int currentstatus, int createdby,
+			String activationdate, boolean isdelete, boolean isactive, String addressproof, int disconnectionreason,
+			int reconnectionreason, int msoid, int areaid, int streetid, String updateddate, int operatorid,
+			String casformid, String formsubmissiondate, int verificationstatus, double balance, String username,
+			String password, boolean islock, boolean islivetv, String areaname, String streetname, String operatorname,
+			String prooftypename, String addresstypename
+
+	) {
 		super();
 		this.id = id;
 		this.customername = customername;
@@ -494,8 +533,8 @@ public class SubscriberMst {
 		this.areaname = areaname;
 		this.streetname = streetname;
 		this.operatorname = operatorname;
-		this.prooftypename=prooftypename;
-		this.addresstypename=addresstypename;
+		this.prooftypename = prooftypename;
+		this.addresstypename = addresstypename;
 	}
 
 }

@@ -96,7 +96,7 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 		try {
 			responseMap = c.getLocalChannellist();
 			if (responseMap.isEmpty()) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No Content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
 			} else {
 				return ResponseEntity.ok(responseMap);
 			}

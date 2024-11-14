@@ -2,9 +2,11 @@ package com.ridsys.rsms.DTO;
 
 import org.springframework.http.ResponseEntity;
 
-import jakarta.persistence.ColumnResult;
+import javax.persistence.ColumnResult;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 @Data
+@NoArgsConstructor
 public class SmartcardDTO {
 private String smartcard;
 private String boxid;
@@ -17,10 +19,11 @@ private String boxstatus;
 private double cardbalance;
 private boolean isblockbox;
 private String statusdisplay;
+private int castype;
+private int boxstate;
 
 
-public SmartcardDTO(String casname,int status,int subid,  String statusdisplay,boolean isblockbox,String smartcard, String boxid,   String packagename,
-		String expirydate, String boxstatus, double cardbalance) {
+public SmartcardDTO(String casname,int status,int subid,  String statusdisplay,boolean isblockbox,String smartcard, String boxid,int castype) {
 	super();
 	System.out.println("casname"+casname+"status"+status+"smartcard:"+smartcard);
 	this.smartcard = smartcard;
@@ -28,10 +31,11 @@ public SmartcardDTO(String casname,int status,int subid,  String statusdisplay,b
 	this.casname = casname;
 	this.subid = subid;
 	this.status = status;
-	this.packagename = packagename;
-	this.expirydate = expirydate;
-	this.boxstatus = boxstatus;
-	this.cardbalance = cardbalance;
+	this.castype=castype;
+//	this.packagename = packagename;
+//	this.expirydate = expirydate;
+//	this.boxstatus = boxstatus;
+//	this.cardbalance = cardbalance;
 	this.isblockbox = isblockbox;
 	this.statusdisplay = statusdisplay;
 }

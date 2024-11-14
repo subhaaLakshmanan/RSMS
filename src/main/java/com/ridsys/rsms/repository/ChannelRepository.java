@@ -11,7 +11,7 @@ import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.models.channel;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface ChannelRepository extends JpaRepository<channel, Integer> {

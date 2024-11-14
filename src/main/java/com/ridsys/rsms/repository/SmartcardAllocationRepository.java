@@ -13,7 +13,7 @@ import com.ridsys.rsms.DTO.SmartcardAllocationDTO;
 import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.smartcard_allocation;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAllocation, Integer> {
@@ -270,5 +270,8 @@ public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAl
 	
 	@Query(value="select count(sa.id) as count from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join smartcard_package sp on sp.smartcard=sa.smartcard where sa.status=2 and sa.isblock_box=false and sal.castype!=8",nativeQuery = true)
 	Integer getTotalDeactiveCountAll();
+	
+	@Query(value = "select operator_id from smartcard_allocation where smartcard=:smartcard",nativeQuery = true)
+	Integer getOperatorIdBySmartcard(String smartcard);
 	
 }

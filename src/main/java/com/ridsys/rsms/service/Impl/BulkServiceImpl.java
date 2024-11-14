@@ -1,5 +1,6 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,17 +19,22 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.codec.multipart.PartHttpMessageWriter;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ridsys.rsms.DTO.AreaChangeDTO;
 import com.ridsys.rsms.DTO.BulkOperationDTO;
 import com.ridsys.rsms.DTO.BulkPackageDTO;
 import com.ridsys.rsms.DTO.BulkServiceDTO;
+import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
+import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.RCAS.CASAPI;
 import com.ridsys.rsms.RCAS.CommonClass;
+import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.THREAD.BulkActiveThread;
 import com.ridsys.rsms.THREAD.BulkAddonActivationThread;
 import com.ridsys.rsms.THREAD.BulkAddonRemoveThread;
@@ -36,13 +42,19 @@ import com.ridsys.rsms.THREAD.BulkAlacarteActivationThread;
 import com.ridsys.rsms.THREAD.BulkAlacarteRemoveThread;
 import com.ridsys.rsms.THREAD.BulkBaseChangeThread;
 import com.ridsys.rsms.THREAD.BulkDeactiveThread;
+import com.ridsys.rsms.THREAD.BulkLcoChangeThread;
+import com.ridsys.rsms.THREAD.BulkServiceStart;
+import com.ridsys.rsms.THREAD.BulkSubscriptionCancelThread;
 import com.ridsys.rsms.THREAD.BulkSubscriptionExtendThread;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.BulkOperation;
+import com.ridsys.rsms.models.BulkPackageUpdationServiceStatus;
 import com.ridsys.rsms.models.BulkServiceHistory;
+import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.RechargeLog;
 import com.ridsys.rsms.models.SmartcardPackage;
+import com.ridsys.rsms.models.SubscriberMst;
 import com.ridsys.rsms.repository.BulkOperationRepository;
 import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
@@ -50,12 +62,14 @@ import com.ridsys.rsms.repository.SmartcardAllocationRepository;
 import com.ridsys.rsms.repository.SmartcardPackageRepository;
 import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
+import com.ridsys.rsms.request.UpdateAreaChangeRequest;
+import com.ridsys.rsms.request.UpdateLcoChangeRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.BulkService;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 @Service
 public class BulkServiceImpl implements BulkService {
@@ -81,8 +95,16 @@ public class BulkServiceImpl implements BulkService {
 
 	@Autowired
 	private SubscriberMstRepository subscribermstRepository;
+
 	@Autowired
 	private ProductTypeService pt;
+
+	@Autowired
+	private RSMSAPI a;
+
+	@Autowired
+	private PackageManage pm;
+
 	DecimalFormat df2 = new DecimalFormat(".##");
 
 //	private final int bulkFirsttimeactivationlisttype = 1;
@@ -94,6 +116,7 @@ public class BulkServiceImpl implements BulkService {
 //	private final int bulkalacarteremovelist=7;
 //	private final int bulksubscriptionlistype=8;
 //	private final int bulkBasechangefilterlist=9;
+//	private final int bulkRefreshfilterlist=10;
 
 	private int bulkoperationaddontype = 3;
 	private int bulkopertionalacartetype = 4;
@@ -105,7 +128,7 @@ public class BulkServiceImpl implements BulkService {
 		List<BulkServiceDTO> list = new ArrayList<>();
 		try {
 
-			date = date == null ? Dateformat.getTodayDate() : date;
+			date = date == null || date.equals("null") ? Dateformat.getcurrentdate_ymd() : date;
 			switch (type) {
 			case 1:// firsttimeactivation
 
@@ -148,10 +171,20 @@ public class BulkServiceImpl implements BulkService {
 				list = bulkservicehistoryRepository.getBulkSubscriberExtendFilterList(remarks, date);
 				break;
 			}
-			case 9: {
+			case 9: {// base change
 				list = bulkservicehistoryRepository.getBulkSubscriberExtendFilterList(remarks, date);
 				break;
 			}
+			case 10: {
+				list = bulkservicehistoryRepository.getFirstimeActivationFilterlist(remarks, date);
+				break;
+			}
+			case 11:// cancel subscription
+			{
+				list = bulkservicehistoryRepository.getFirstimeActivationFilterlist(remarks, date);
+				break;
+			}
+
 			default:
 				break;
 
@@ -206,12 +239,21 @@ public class BulkServiceImpl implements BulkService {
 				list = bulkservicehistoryRepository.getBulkAddonAlacareRemoveRefreshList(remarks);
 				break;
 			}
-			case 8: {
+			case 8: {// subscription extend
 				list = bulkservicehistoryRepository.getBulkSubscriberExtendRefreshList(remarks);
 				break;
 			}
-			case 9: {
+			case 9: {// base change
 				list = bulkservicehistoryRepository.getBulkSubscriberExtendRefreshList(remarks);
+				break;
+			}
+			case 10: {
+				list = bulkservicehistoryRepository.getFirstTimeActivationRefresh(remarks);
+				break;
+			}
+			case 11:// cancel subscription
+			{
+				list = bulkservicehistoryRepository.getFirstTimeActivationRefresh(remarks);
 				break;
 			}
 			default:
@@ -250,7 +292,7 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	@Override
-	public ResponseEntity<?> uploadFirsttimeActivation(MultipartFile file, int packageid, int plantype, int type,
+	public ResponseEntity<?> uploadFirsttimeActivation(MultipartFile file, int packageid, int type, int plantype,
 			String role, String plan, HttpServletRequest httprequest) {
 		String result = "";
 		if (file != null && !file.isEmpty()) {
@@ -259,7 +301,7 @@ public class BulkServiceImpl implements BulkService {
 			result = readBulkActivationData(filepath, packageid, type, plantype, plan, role, httprequest);
 
 		}
-		if (result.contains("Success")) {
+		if (result.contains("BULK ACTIVATION STARTED")) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
@@ -349,7 +391,7 @@ public class BulkServiceImpl implements BulkService {
 						System.out.println("last digit  " + WithoutLastDigit);
 						ensmartcard = WithoutLastDigit.substring(7, WithoutLastDigit.length());
 						int casid = smartcardallocationRepository.getCastype(ensmartcard);
-						if (casid == 7) {
+						if (casid == pt.enscurity) {
 							smartcard = ensmartcard;
 						} else {
 							smartcard = smartcard;
@@ -357,10 +399,11 @@ public class BulkServiceImpl implements BulkService {
 					} else {
 						smartcard = smartcard;
 					}
-					System.out.println("smartcard is ----" + smartcard);
+					System.out.println(
+							"smartcard is ----" + smartcard + "type:" + type + "plantype:" + plantype + "plan:" + plan);
 
 					if (type == 1) {
-
+						System.out.println("type1start***");
 						if (c.checksmartcardnew(smartcard)) {
 							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
 							// CHECK MANDATORY FIELDS ARE AVAILABLE
@@ -484,7 +527,7 @@ public class BulkServiceImpl implements BulkService {
 			result = readBulkActivationData(filepath, userAgent, type, force_status, reason, role, httprequest);
 
 		}
-		if (result.contains("Success")) {
+		if (result.contains("BULK DEACTIVATION STARTED")) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
@@ -504,7 +547,7 @@ public class BulkServiceImpl implements BulkService {
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
@@ -517,6 +560,7 @@ public class BulkServiceImpl implements BulkService {
 		List<BulkOperationDTO> list = new ArrayList<>();
 		try {
 			if (status == 0) {
+
 				list = bulkoperationRepository.getAllPackageBulkListByCreatedDateAndStatus(fromdate, todate, status);
 			} else {
 				list = bulkoperationRepository.getPackageBulkListByCreatedDateAndStatus(fromdate, todate, status);
@@ -524,7 +568,7 @@ public class BulkServiceImpl implements BulkService {
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
@@ -544,7 +588,7 @@ public class BulkServiceImpl implements BulkService {
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
@@ -598,7 +642,7 @@ public class BulkServiceImpl implements BulkService {
 				}
 
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 
 		} catch (Exception e) {
@@ -636,7 +680,7 @@ public class BulkServiceImpl implements BulkService {
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
@@ -677,7 +721,7 @@ public class BulkServiceImpl implements BulkService {
 				}
 
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 
 		} catch (Exception e) {
@@ -691,7 +735,7 @@ public class BulkServiceImpl implements BulkService {
 		List<SubscriberDetails> list = new ArrayList<>();
 		try {
 
-			if (fromdate == null || todate == null) {
+			if (fromdate == null || todate == null || fromdate.equals("undefined") || todate.equals("undefined")) {
 				fromdate = Dateformat.getCurrentDatetime();
 				todate = Dateformat.getCurrentDatetime();
 			}
@@ -703,7 +747,7 @@ public class BulkServiceImpl implements BulkService {
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 
 		} catch (Exception e) {
@@ -812,7 +856,7 @@ public class BulkServiceImpl implements BulkService {
 			if (!rl_list.isEmpty()) {
 				return ResponseEntity.ok(rl_list);
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			}
 
 		} catch (Exception e) {
@@ -977,7 +1021,8 @@ public class BulkServiceImpl implements BulkService {
 					retailerid, optype, httprequest);
 
 		}
-		if (result.contains("Success")) {
+		System.out.println("bulkalacarte or addon:***" + result);
+		if (result.contains("BULK PRODUCT REMOVE STARTED") || result.contains("BULK PRODUCT ACTIVATION STARTED")) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
@@ -994,7 +1039,7 @@ public class BulkServiceImpl implements BulkService {
 
 			Sheet sheet = workbook.getSheetAt(0);
 			System.out.println("filepath" + filepath);
-			if (optype == 3 || optype == 4) {
+			if (optype == bulkoperationaddontype || optype == bulkopertionalacartetype) {
 				result = processRowsForBulkAddonAlacarteActivation(sheet, addonlist, type, castype, role, userAgent,
 						iscollected, retailerid, optype, httprequest);
 			} else {
@@ -1303,7 +1348,7 @@ public class BulkServiceImpl implements BulkService {
 					}
 				}
 
-				result = "BULK PRODUCT REMOVE STARTED It will update on Background!....";
+				result = "BULK PRODUCT REMOVE STARTED, It will update on Background!....";
 
 			} else {
 				result = "Please select product";
@@ -1331,7 +1376,7 @@ public class BulkServiceImpl implements BulkService {
 						iscollected, retailerid);
 
 			}
-			if (result.contains("Success")) {
+			if (result.contains("BULK UPDATE SUBSCRIPTION EXTEND STARTED")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
@@ -1352,8 +1397,8 @@ public class BulkServiceImpl implements BulkService {
 			Sheet sheet = workbook.getSheetAt(0);
 			System.out.println("filepath" + filepath);
 			result = processRowsForBulkSubscriptionExtend(sheet, type, optype, days, userAgent,
-							httprequest.getRemoteAddr(), iscollected, retailerid);
-					
+					httprequest.getRemoteAddr(), iscollected, retailerid);
+
 			System.out.println("process:" + result);
 
 		} catch (IOException e) {
@@ -1441,7 +1486,7 @@ public class BulkServiceImpl implements BulkService {
 				System.out.println("row number 1 :  " + smartcardlist.size());
 				smartcardlist = new ArrayList<>();
 			}
-			result = "BULK UPDATE RECHARGE STARTED,It will update on background!...";
+			result = "BULK UPDATE SUBSCRIPTION EXTEND STARTED,It will update on background!...";
 
 		} catch (Exception e) {
 			result = e.getMessage();
@@ -1452,20 +1497,21 @@ public class BulkServiceImpl implements BulkService {
 
 	@Override
 	public ResponseEntity<?> uploadFileForBaseChange(MultipartFile file, String role, int packageid, int type,
-			int optype, int billtype, int retailerid,double paidamount,double dueamount, HttpServletRequest httprequest) {
+			int optype, int billtype, int retailerid, double paidamount, double dueamount,
+			HttpServletRequest httprequest) {
 		try {
-			
+
 			String result = "";
 			if (file != null && !file.isEmpty()) {
 
 				String filepath = c.uploadFileCommon(file, optype);
 				int userAgent = c.getUseragentByRole(role);
 
-				result = readBulkBaseChangeData(filepath, type,userAgent, optype,packageid,httprequest, billtype, retailerid,
-					paidamount,dueamount);
-						
+				result = readBulkBaseChangeData(filepath, type, userAgent, optype, packageid, httprequest, billtype,
+						retailerid, paidamount, dueamount);
+
 			}
-			if (result.contains("Success")) {
+			if (result.contains("BULK UPDATE BASE CHANGE STARTED")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
@@ -1475,20 +1521,20 @@ public class BulkServiceImpl implements BulkService {
 			System.out.println("Exception in upload file bulk base change:" + e.getMessage());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
-		
+
 	}
 
 	private String readBulkBaseChangeData(String filepath, int type, int userAgent, int optype, int packageid,
-			HttpServletRequest httprequest, int billtype, int retailerid,double paidamount,double dueamount) {
+			HttpServletRequest httprequest, int billtype, int retailerid, double paidamount, double dueamount) {
 		String result = "";
 		try (InputStream inputStream = new FileInputStream(filepath);
 				Workbook workbook = WorkbookFactory.create(inputStream)) {
 
 			Sheet sheet = workbook.getSheetAt(0);
 			System.out.println("filepath" + filepath);
-			
-					result=processRowsForBulkBaseChange(sheet, type, optype, packageid, userAgent, httprequest.getRemoteAddr(),
-							billtype, retailerid,paidamount,dueamount);
+
+			result = processRowsForBulkBaseChange(sheet, type, optype, packageid, userAgent,
+					httprequest.getRemoteAddr(), billtype, retailerid, paidamount, dueamount);
 
 			System.out.println("process:" + result);
 
@@ -1502,8 +1548,9 @@ public class BulkServiceImpl implements BulkService {
 
 		return result;
 	}
+
 	private String processRowsForBulkBaseChange(Sheet sheet, int type, int optype, int packageid, int userAgent,
-			String ip, int billtype, int retailerid,double paidamount,double dueamount) {
+			String ip, int billtype, int retailerid, double paidamount, double dueamount) {
 		String result = "";
 		try {
 			Iterator<Row> rowIterator = sheet.iterator();
@@ -1540,7 +1587,8 @@ public class BulkServiceImpl implements BulkService {
 						if ((rownum % 10) == 0) {
 							BulkBaseChangeThread Update_base_subscription_thread = new BulkBaseChangeThread(
 									"Activethread_set :: " + (rownum / 10), smartcardlist, packageid, userAgent,
-									retailerid, billtype, ip, type, paidamount,dueamount,bulkservicehistoryRepository, pt, c, casapi);
+									retailerid, billtype, ip, type, paidamount, dueamount, bulkservicehistoryRepository,
+									pt, c, casapi);
 							System.out.println("row num === 10  " + smartcardlist.size());
 							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
 							smartcardlist = new ArrayList<>();
@@ -1558,7 +1606,7 @@ public class BulkServiceImpl implements BulkService {
 
 				BulkBaseChangeThread Update_base_subscription_thread = new BulkBaseChangeThread(
 						"Activethread_set :: " + (rownum / 10), smartcardlist, packageid, userAgent, retailerid,
-						billtype, ip, type, paidamount,dueamount,bulkservicehistoryRepository, pt, c, casapi);
+						billtype, ip, type, paidamount, dueamount, bulkservicehistoryRepository, pt, c, casapi);
 				System.out.println("row number 1 :  " + smartcardlist.size());
 				smartcardlist = new ArrayList<>();
 			}
@@ -1568,6 +1616,424 @@ public class BulkServiceImpl implements BulkService {
 		} catch (Exception e) {
 			result = e.getMessage();
 		}
-return result;
+		return result;
 	}
+
+	@Override
+	public ResponseEntity<?> getBulkPackageServiceStatus() {
+
+		BulkPackageUpdationServiceStatus bps = new BulkPackageUpdationServiceStatus();
+		try {
+
+			File f = new File(is.bulkPackagePath);
+			boolean result = (f.exists() && f.isFile());
+			if (result) {
+				bps.setServiceStatus(is.bulkRunningStatus);
+				bps.setServiceState(is.true_isactive);
+			} else {
+				bps.setServiceStatus(is.bulkStopStatus);
+				bps.setServiceState(is.false_isactive);
+
+			}
+
+			return ResponseEntity.ok(bps);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> StartOrStopBulkPackageService(boolean type) {
+		String result = "";
+		try {
+			BulkServiceStart b = new BulkServiceStart();
+			result = type ? b.bulk_service_start() : b.bulk_service_stop();
+			return ResponseEntity.ok(result);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getLcochangeSubscriberList(int operatorid, int areaid, int streetid) {
+		List<LcoChangeDTO> list = new ArrayList<>();
+		try {
+			if (operatorid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select operatorid"));
+			}
+
+			if (areaid == 0) {
+				list = subscribermstRepository.getLcoChangeSubscriberListByOperatorid(operatorid);
+
+			} else if (areaid > 0 && streetid == 0) {
+				list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaId(operatorid, areaid);
+			} else if (areaid > 0 && streetid > 0) {
+				list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(operatorid,
+						areaid, streetid);
+			}
+
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			} else {
+				return ResponseEntity.ok(list);
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> updateLcoChangeSubscriber(UpdateLcoChangeRequest lc, HttpServletRequest httprequest) {
+		int res = 0;
+		try {
+			if (lc.getSubscriberlist().isEmpty() || lc.getSubscriberlist() == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select atleast one subscriber"));
+			}
+			if (lc.getOperatorid() == 0 || lc.getAreaid() == 0 || lc.getStreetid() == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select operator or area or street"));
+			}
+			MsoMaster msoMaster = c.getMsoMaster();
+			if (msoMaster == null) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("MSO Master not found."));
+			}
+			String msoId = msoMaster.getMsoUserid();
+			String password = msoMaster.getMsoMasterPassword();
+			String remarks = lc.getRole() + httprequest.getRemoteAddr();
+			int userAgent = c.getUseragentByRole(lc.getRole());
+			for (LcoChangeDTO s : lc.getSubscriberlist()) {
+				String into = is.intendto;
+				String smartcard = s.getSmartcard();
+
+				SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, lc.getRole(), lc.getRetailerid(), lc.getType(),
+						httprequest.getRemoteAddr(), remarks);
+
+				String result = a.changeLco(smartcard, lc.getAreaid(), lc.getStreetid(), into, lc.getOperatorid(),
+						s.getOperatorid(), s.getId(), s.getId(), userAgent, msoId, password, subinfo);
+
+				if (result.contains("Success")) {
+					res++;
+				}
+
+			}
+			if (res > 0) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Lco Updated Successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Lco Updation Failed"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getAreaChangeSubscriberList(int operatorid) {
+		List<AreaChangeDTO> list = new ArrayList<>();
+		try {
+
+			if (operatorid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select atleast one Operator"));
+			}
+			list = subscribermstRepository.getAreaChangeListByOperatorId(operatorid);
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			}
+			return ResponseEntity.ok(list);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> updateAreaChangeSubscriber(UpdateAreaChangeRequest ac) {
+		int res = 0;
+		try {
+			if (ac.getSubscriberlist().isEmpty() || ac.getSubscriberlist() == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select atleast one subscriber"));
+			}
+			if (ac.getOperatorid() == 0 || ac.getAreaid() == 0 || ac.getStreetid() == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select operator or area or street"));
+			}
+
+			for (AreaChangeDTO a : ac.getSubscriberlist()) {
+				if (subscribermstRepository.updateubscribermstOperator(ac.getOperatorid(), ac.getAreaid(),
+						ac.getStreetid(), a.getId()) > 0) {
+					c.insertOperatorUpdateHistory(a.getSmartcard(), ac.getOperatorid(), ac.getOperatorid(), a.getId(),ac.getAreaid(),ac.getStreetid(),a.getId());
+					res++;
+				}
+			}
+			if (res > 0) {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Area Updated Successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Area Updation Failed"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> uploadFileForSubscriptionCancel(MultipartFile file, String role, int type, int retailerid,
+			int optype, HttpServletRequest httprequest) {
+		try {
+
+			String result = "";
+			if (file != null && !file.isEmpty() && type != 0 && optype != 0) {
+
+				String filepath = c.uploadFileCommon(file, optype);
+				int userAgent = c.getUseragentByRole(role);
+
+				result = readBulkCancelSubscribtionData(filepath, type, userAgent, httprequest, retailerid, role);
+
+				if (result.contains("BULK UPDATE CANCELLATION STARTED")) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Please check your input"));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	private String readBulkCancelSubscribtionData(String filepath, int type, int userAgent,
+			HttpServletRequest httprequest, int retailerid, String role) {
+		String result = "";
+		try (InputStream inputStream = new FileInputStream(filepath);
+				Workbook workbook = WorkbookFactory.create(inputStream)) {
+
+			Sheet sheet = workbook.getSheetAt(0);
+			System.out.println("filepath" + filepath);
+
+			result = processRowsForCancelSubscribtion(sheet, type, userAgent, httprequest.getRemoteAddr(), retailerid,
+					role);
+
+			System.out.println("process:" + result);
+
+		} catch (IOException e) {
+			result = "IO Exception: " + e.getMessage();
+			System.err.println("IOException: " + e.getMessage());
+		} catch (Exception e) {
+			result = "Exception in read bulk cancel subscription data: " + e.getMessage();
+			System.err.println("Exception: " + e.getMessage());
+		}
+
+		return result;
+	}
+
+	private String processRowsForCancelSubscribtion(Sheet sheet, int type, int userAgent, String ip, int retailerid,
+			String role) {
+		String result = "";
+		try {
+			Iterator<Row> rowIterator = sheet.iterator();
+			int z = 1;
+			int rownum = 0;
+			String remarks = pt.bulkSubscriptionCancelRemarks;
+
+			List<String> smartcardlist = new ArrayList<>();
+			while (rowIterator.hasNext()) {
+				Row row = rowIterator.next();
+				rownum = row.getRowNum();
+				if (rownum > 0) {
+
+					String smartcard = "";
+
+					try {
+						switch (row.getCell(0).getCellType()) {
+						case STRING:
+							smartcard = row.getCell(0).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							smartcard = String.valueOf((long) row.getCell(0).getNumericCellValue());
+							break;
+						default:
+							smartcard = "";
+							break;
+						}
+
+					} catch (Exception e) {
+						System.out.println(e.getMessage());
+					} finally {
+					}
+					if (!smartcard.isEmpty()) {
+						smartcardlist.add(smartcard);
+
+						if ((rownum % 10) == 0) {
+
+							BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
+									"Activethread_set :: " + (rownum / 10), smartcardlist, userAgent, retailerid, type,
+									ip, bulkservicehistoryRepository, pt, c, casapi, pm, role, remarks);
+							System.out.println("row num === 10  " + smartcardlist.size());
+							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
+							smartcardlist = new ArrayList<>();
+							Thread.sleep(50);
+
+						}
+					}
+
+					z++;
+
+				}
+
+			}
+			if (smartcardlist.size() > 0) {
+
+				BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
+						"Activethread_set :: " + (rownum / 10), smartcardlist, userAgent, retailerid, type, ip,
+						bulkservicehistoryRepository, pt, c, casapi, pm, role, remarks);
+				System.out.println("row number 1 :  " + smartcardlist.size());
+				smartcardlist = new ArrayList<>();
+			}
+
+			result = "BULK UPDATE CANCELLATION STARTED,It will update on background!...";
+
+		} catch (Exception e) {
+			result = e.getMessage();
+		}
+		return result;
+	}
+
+	@Override
+	public ResponseEntity<?> uploadFileForBulkLcoTransfer(MultipartFile file, int operatorid, int areaid, int streetid,
+			String role, int type, int retailerid, int optype, HttpServletRequest httprequest) {
+		try {
+			String result = "";
+			System.out.println("file:" + file.getContentType());
+			if (file != null && !file.isEmpty() && operatorid != 0 && areaid != 0 && streetid != 0 && role != null
+					&& type != 0 && optype != 0) {
+
+				String filepath = c.uploadFileCommon(file, optype);
+				int userAgent = c.getUseragentByRole(role);
+
+				result = readBulkLcoTransferData(filepath, type, userAgent, httprequest, retailerid, role, operatorid,
+						areaid, streetid);
+
+				if (result.contains("BULK LCO CHANGE STARTED")) {
+					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	private String readBulkLcoTransferData(String filepath, int type, int userAgent, HttpServletRequest httprequest,
+			int retailerid, String role, int operatorid, int areaid, int streetid) {
+		String result = "";
+		try (InputStream inputStream = new FileInputStream(filepath);
+				Workbook workbook = WorkbookFactory.create(inputStream)) {
+
+			Sheet sheet = workbook.getSheetAt(0);
+			System.out.println("filepath" + filepath);
+
+			result = processRowsForBulkLcoTransfer(sheet, type, userAgent, httprequest.getRemoteAddr(), retailerid,
+					role, operatorid, areaid, streetid);
+
+			System.out.println("process:" + result);
+
+		} catch (IOException e) {
+			result = "IO Exception: " + e.getMessage();
+			System.err.println("IOException: " + e.getMessage());
+		} catch (Exception e) {
+			result = "Exception in read bulk lco transfer data: " + e.getMessage();
+			System.err.println("Exception: " + e.getMessage());
+		}
+
+		return result;
+	}
+
+	private String processRowsForBulkLcoTransfer(Sheet sheet, int type, int userAgent, String ip, int retailerid,
+			String role, int operatorid, int areaid, int streetid) {
+		String result = "";
+		try {
+			Iterator<Row> rowIterator = sheet.iterator();
+			int z = 1;
+			int rownum = 0;
+			String remarks = pt.transferremarks;
+			MsoMaster msoMaster = c.getMsoMaster();
+
+			String msoId = msoMaster.getMsoUserid();
+			String password = msoMaster.getMsoMasterPassword();
+			List<String> smartcardlist = new ArrayList<>();
+			while (rowIterator.hasNext()) {
+				Row row = rowIterator.next();
+				rownum = row.getRowNum();
+				if (rownum > 0) {
+
+					String smartcard = "";
+
+					try {
+						switch (row.getCell(0).getCellType()) {
+						case STRING:
+							smartcard = row.getCell(0).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							smartcard = String.valueOf((long) row.getCell(0).getNumericCellValue());
+							break;
+						default:
+							smartcard = "";
+							break;
+						}
+
+					} catch (Exception e) {
+						System.out.println(e.getMessage());
+					} finally {
+					}
+					if (!smartcard.isEmpty()) {
+						smartcardlist.add(smartcard);
+
+						if ((rownum % 10) == 0) {
+
+							BulkLcoChangeThread lcochange = new BulkLcoChangeThread(
+									"Activethread_set :: " + (rownum / 10), smartcardlist, operatorid, areaid, streetid,
+									userAgent, msoId, password, type, retailerid, role, ip, remarks, c, a, is,
+									subscriberaccountsRepository, pm);
+							System.out.println("row num === 10  " + smartcardlist.size());
+							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
+							smartcardlist = new ArrayList<>();
+							Thread.sleep(50);
+
+						}
+					}
+
+					z++;
+
+				}
+
+			}
+			if (smartcardlist.size() > 0) {
+
+				BulkLcoChangeThread lcochange = new BulkLcoChangeThread("Activethread_set :: " + (rownum / 10),
+						smartcardlist, operatorid, areaid, streetid, userAgent, msoId, password, type, retailerid, role,
+						ip, remarks, c, a, is, subscriberaccountsRepository, pm);
+				System.out.println("row number 1 :  " + smartcardlist.size());
+				smartcardlist = new ArrayList<>();
+			}
+
+			result = "BULK LCO CHANGE STARTED,It will update on background!...";
+
+		} catch (Exception e) {
+			result = e.getMessage();
+		}
+		return result;
+	}
+
 }

@@ -11,7 +11,7 @@ import com.ridsys.rsms.models.BulkServiceHistory;
 import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.service.IsactiveService;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 public class BulkDeactiveThread implements Runnable {
 	Thread t;

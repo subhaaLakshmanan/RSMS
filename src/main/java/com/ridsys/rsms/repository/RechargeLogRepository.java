@@ -8,9 +8,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.ridsys.rsms.DTO.RechargeLogDTO;
+import com.ridsys.rsms.DTO.SublcoReportDTO;
 import com.ridsys.rsms.models.RechargeLog;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 public interface RechargeLogRepository extends JpaRepository<RechargeLog, Integer> {
 
@@ -77,7 +78,7 @@ public interface RechargeLogRepository extends JpaRepository<RechargeLog, Intege
 	@Query(value = "update recharge_log set is_refund=:isrefund,is_refund_type=:isrefundtype ,is_refund_remarks=:refundremarks,refund_date=now()  where id =:id", nativeQuery = true)
 	int UpdateRechargeLogIsRefundAmount(boolean isrefund, String isrefundtype, String refundremarks, int id);
 
-	@Query(value = "SELECT rl.expiry_date FROM recharge_log rl JOIN package_master pm ON pm.id = rl.package_id WHERE rl.reference_id = :smartcard  AND pm.type = 1 AND rl.days > 0 AND rl.extra2 > 0 ORDER BY rl.id DESC LIMIT 1", nativeQuery = true)
+	@Query(value = "SELECT coalesce(rl.expiry_date,'0') FROM recharge_log rl JOIN package_master pm ON pm.id = rl.package_id WHERE rl.reference_id = :smartcard  AND pm.type = 1 AND rl.days > 0 AND rl.extra2 > 0 ORDER BY rl.id DESC LIMIT 1", nativeQuery = true)
 	String getExpiryDateBySmartcard(String smartcard);
 
 	@Query(value = "select rl.extra1 from recharge_log rl,package_master pm where rl.reference_id=:smartcard and pm.id=rl.package_id and pm.type=:type and days > 0 order by rl.id desc limit 1", nativeQuery = true)
@@ -86,7 +87,7 @@ public interface RechargeLogRepository extends JpaRepository<RechargeLog, Intege
 	@Query(value = "SELECT GROUP_CONCAT(max_id ORDER BY max_id ASC SEPARATOR ',') AS idlist FROM (SELECT MAX(id) AS max_id FROM recharge_log WHERE  reference_id = :referenceid AND package_id IN (:productlist) GROUP BY package_id) AS subquery", nativeQuery = true)
 	String getMaxIdBySmartcardAndProductList(String referenceid, String productlist);
 
-	@Query(value = "SELECT max(rl.id) as id FROM recharge_log rl WHERE rl.reference_id = :smartcard AND rl.package_id IN (:channellist) and rl.is_refund=false GROUP BY rl.package_id", nativeQuery = true)
+	@Query(value = "SELECT max(rl.id) as id FROM recharge_log rl WHERE rl.reference_id = :smartcard AND find_in_set(rl.package_id,:channellist) and rl.is_refund=false GROUP BY rl.package_id", nativeQuery = true)
 	List<Integer> findMaxIdsBySmartcard(String smartcard, String channellist);
 
 	@Query(value = "select sum(lco_amount/days) as msoamount from recharge_log where id in (:idList)", nativeQuery = true)
@@ -122,7 +123,19 @@ public interface RechargeLogRepository extends JpaRepository<RechargeLog, Intege
 	@Query(value="SELECT r.reference_id, r.package_id, r.lco_amount,ROUND(SUM(r.customer_amount), 2) AS customeramount FROM recharge_log r WHERE r.reference_id = :smartcard AND MONTH(r.transaction_date) = :month AND YEAR(r.transaction_date) = :year AND r.transaction_group_type = 4 GROUP BY r.reference_id, r.package_id, r.lco_amount",nativeQuery = true)
 	RechargeLog getTotalAlacarteamountByMonthYearSmartcard(int month,int year,String smartcard);
 	
+	@Query(value="SELECT coalesce(ROUND(SUM(rl.customer_amount)),0.00) AS mso_net_amount FROM recharge_log AS rl JOIN package_master AS pm ON rl.package_id = pm.id JOIN packages AS pk ON pm.reference_id = pk.order_id WHERE DATE(rl.transaction_date) >= :fromdate AND DATE(rl.transaction_date) <= :todate AND rl.transaction_group_type = :type AND rl.is_refund = 0 AND rl.operator_id = :operatorid AND pk.is_fta =:isfta",nativeQuery = true)
+	Double getAllFtaBaseAmountByOperatorFromdateTodateIsFtaAndType(int operatorid,String fromdate,String todate,boolean isfta,int type);
 	
+	@Query(value="select coalesce(round(sum(lco_amount)),0.00) as mso_net_amount from recharge_log as rl where  date(rl.transaction_date)>=:fromdate and date(rl.transaction_date)<=:todate and rl.transaction_group_type =:type and rl.is_refund=0  and rl.operator_id=:operatorid",nativeQuery = true)
+	Double getFtaBaseAmountByOperatorFromdateTodateAndType(int operatorid,String fromdate,String todate,int type);
 	
+	@Query(nativeQuery = true)
+	List<SublcoReportDTO> getRechargeListByFromdateTodateRetailerIdAndOperatorId(String fromdate,String todate,int retailerid,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<SublcoReportDTO> getRechargeListByMonthYearRetailerIdAndOperatorId(int month,int year,int retailerid,int operatorid);
+	
+	@Query(value = "select sum(lco_amount/days) as msoamount from recharge_log where find_in_set(id,:idList)", nativeQuery = true)
+	Double getperdaymsoamount(String idList);
 
 }

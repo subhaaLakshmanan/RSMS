@@ -1,7 +1,10 @@
 package com.ridsys.rsms.controller;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Role;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -19,12 +22,13 @@ import com.ridsys.rsms.service.MailService;
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/mail")
+@Validated
 public class MailController {
 	@Autowired
 	MailService mailService;
 
 	@PostMapping("/sendMail")
-	public ResponseEntity<?> sendmail(@Validated @RequestBody MailRequest mq) {
+	public ResponseEntity<?> sendmail(@Valid @RequestBody MailRequest mq) {
 		if (mq != null) {
 			return mailService.sendmail(mq);
 		} else {
@@ -33,7 +37,7 @@ public class MailController {
 	}
 
 	@GetMapping("/getMailList")
-	public ResponseEntity<?> getMailList(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getMailList(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.equals("") && username != null && !username.equals("")) {
 			return mailService.getMailList();
 		} else {
@@ -43,8 +47,8 @@ public class MailController {
 	}
 
 	@GetMapping("/getMail")
-	public ResponseEntity<?> getMail(@RequestParam String role, @RequestParam String username, @RequestParam Long id) {
-		if (role != null && !role.equals("") && username != null && !username.equals("") && id != 0) {
+	public ResponseEntity<?> getMail(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username, @RequestParam @NotNull(message = "id is must") Long id) {
+		if (role != null && !role.equals("") && username != null && !username.equals("") && id != 0 && id!=null) {
 			return mailService.getMail(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
@@ -53,7 +57,7 @@ public class MailController {
 	}
 
 	@PostMapping("/resendMail")
-	public ResponseEntity<?> resendmail(@RequestParam String role, @RequestParam String username,
+	public ResponseEntity<?> resendmail(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username,
 			@RequestParam Long id) {
 		if (role != null && !role.equals("") && username != null && !username.equals("") && id != 0) {
 			return mailService.resendmail(id);

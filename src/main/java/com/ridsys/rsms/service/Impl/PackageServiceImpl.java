@@ -3,6 +3,7 @@ package com.ridsys.rsms.service.Impl;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,7 +23,6 @@ import java.util.Set;
 import org.apache.poi.ss.formula.ptg.Ptg;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -90,14 +91,14 @@ import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.PackService;
 import com.ridsys.rsms.service.ProductTypeService;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityNotFoundException;
+import javax.persistence.Entity;
+import javax.persistence.EntityNotFoundException;
 
 @Service
 public class PackageServiceImpl implements PackService {
 	@Autowired
 	private PackagesRepository packageRepository;
-	
+
 	@Autowired
 	private ChannelRepository channelRepository;
 	@Autowired
@@ -150,12 +151,11 @@ public class PackageServiceImpl implements PackService {
 	private AddonpackageMstRepository addonpackagemstRepository;
 
 	public ResponseEntity<?> getpackagelist(String role, String username) {
-		
+
 		try {
 			List<Packages> list = new ArrayList<>();
 			list = packageRepository.getallactivelist();
 
-		
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
 //			return new ResponseEntity<List<Packages>>(list, HttpStatus.OK);
@@ -170,7 +170,7 @@ public class PackageServiceImpl implements PackService {
 	public ResponseEntity<?> createpackageservice(String package_name, String package_desc, double package_rate,
 			MultipartFile file, int order_id, double tax_amount, double commission, double customer_amount,
 			double mso_amount, boolean ispercentage, String role, String username) {
-		
+
 		boolean result = false;
 
 		if (file == null || file.equals("")) {
@@ -218,7 +218,7 @@ public class PackageServiceImpl implements PackService {
 				// insert into packages
 
 				Packages pk = new Packages(Dateformat.getCurrentDatetime(), iss.true_isactive, order_id, package_desc,
-						package_name, package_rate,iss.initial_value);
+						package_name, package_rate, iss.initial_value);
 //				pk.setPackage_desc(package_desc);
 //				pk.setPackage_name(package_name);
 //				pk.setPackage_rate(package_rate);
@@ -265,10 +265,13 @@ public class PackageServiceImpl implements PackService {
 								}
 								if (casrefcount == 0) {
 									// insert into package master
-									PackageMaster pm = new PackageMaster(package_name, order_id, package_rate,
-											iss.true_isactive, datef.getCurrentDatetime(), c.getId(), pt.basetype,
-											order_id, cm.getTax_amount(), cm.getCommission_amount(),
-											cm.getCustomer_amount(), cm.getMso_amount());
+
+									PackageMaster pm = new PackageMaster(package_name, order_id,
+											BigDecimal.valueOf(package_rate), iss.true_isactive,
+											datef.getCurrentDatetime(), c.getId(), pt.basetype, order_id,
+											cm.getTax_amount(), cm.getCommission_amount(),
+											BigDecimal.valueOf(cm.getCustomer_amount()),
+											BigDecimal.valueOf(cm.getMso_amount()));
 									packagemasterRepository.save(pm);
 									if (pm.getId() != 0) {
 
@@ -324,7 +327,7 @@ public class PackageServiceImpl implements PackService {
 	public ResponseEntity<?> createaddonpackservice(AddonRequest addonreq) {
 		boolean result = false;
 		try {
-			
+
 			Dateformat datef = new Dateformat();
 
 			int ordercount = addonpackrespository.getcountbyOrderId(addonreq.getOrder_id());// checking order id count
@@ -363,7 +366,8 @@ public class PackageServiceImpl implements PackService {
 //				Long userid = userRepository.finduseridbyUsername(addonreq.getUsername());
 				addonpackage ap = new addonpackage(addonreq.getAddon_package_name(), addonreq.getAddon_package_rate(),
 						addonreq.getAddon_package_description(), Dateformat.getCurrentDatetime(),
-						addonreq.getOrder_id(), addonreq.getBroadcaster_id(), iss.initial_integer_value, iss.true_isactive);
+						addonreq.getOrder_id(), addonreq.getBroadcaster_id(), iss.initial_integer_value,
+						iss.true_isactive);
 				addonpackrespository.save(ap);
 
 				if (ap != null) {
@@ -399,11 +403,13 @@ public class PackageServiceImpl implements PackService {
 																														// calculation
 
 								// insert into package master
+
 								PackageMaster pm = new PackageMaster(addonreq.getAddon_package_name(),
-										addonreq.getOrder_id(), addonreq.getAddon_package_rate(), iss.true_isactive,
-										datef.getCurrentDatetime(), c.getId(), pt.addontype, addonreq.getOrder_id(),
-										cm.getTax_amount(), cm.getCommission_amount(), cm.getCustomer_amount(),
-										cm.getMso_amount());
+										addonreq.getOrder_id(), BigDecimal.valueOf(addonreq.getAddon_package_rate()),
+										iss.true_isactive, datef.getCurrentDatetime(), c.getId(), pt.addontype,
+										addonreq.getOrder_id(), cm.getTax_amount(), cm.getCommission_amount(),
+										BigDecimal.valueOf(cm.getCustomer_amount()),
+										BigDecimal.valueOf(cm.getMso_amount()));
 
 								packagemasterRepository.save(pm);
 								if (pm != null) {
@@ -455,7 +461,7 @@ public class PackageServiceImpl implements PackService {
 
 		boolean result = false;
 		try {
-			
+
 			Dateformat datef = new Dateformat();
 			if (addonreq.getAddon_package_name() != null && addonreq.getAddon_package_description() != null
 					&& addonreq.getAddon_package_rate() != 0.0 && addonreq.getCustomer_amount() != 0.0
@@ -526,40 +532,65 @@ public class PackageServiceImpl implements PackService {
 		List<addonpackage> combolist = addonpackrespository.getReferenceById(packageid, pt.basetype, pt.basetype);
 		int combocount = combolist.size();
 		String existingchanlist = pk.getChannellist();
+		existingchanlist = existingchanlist == null || existingchanlist.equals("") ? "0" : existingchanlist;
 		String exitaddonlist = combopackageRepository.getByPackIdType(packageid, pt.basetype, pt.basetype);
+		exitaddonlist = exitaddonlist == null || exitaddonlist.equals("") ? "0" : exitaddonlist;
 		String existaddonchannellist = addonpackrespository.getaddonchanlist(exitaddonlist);
-		List<ChannelDTO> available_channellist = new ArrayList<>();
-		List<ChannelDTO> added_channellist = new ArrayList<>();
+		existaddonchannellist = existaddonchannellist == null || existaddonchannellist.equals("") ? "0"
+				: existaddonchannellist;
+//		List<ChannelDTO> available_channellist = new ArrayList<>();
+//		List<ChannelDTO> added_channellist = new ArrayList<>();
 
-		int broadcasterid = 0;
+//		int broadcasterid = 0;
+
+//		System.out.println("existingchanlist" + existingchanlist);
+//		System.out.println("exitaddonlist" + exitaddonlist);
+//		System.out.println("existaddonchannellist" + existaddonchannellist);
 		String shoulnot_show_list = "0";
-		String alllist = existingchanlist + "," + existaddonchannellist + "," + shoulnot_show_list;
-		List<ChannelDTO> existalacarte = new ArrayList<>();
-		if (broadcasterid == 0) {
-//					System.out.println("testing"+available_channellist);
-			available_channellist = channelRepository.getalacartelistbychan(alllist);
-			System.out.println("available_channellist" + available_channellist);
-		} else {
-//					System.out.println("testing222"+available_channellist);
-			available_channellist = channelRepository.getalacarteList(alllist, broadcasterid);
+		String listvalue = existingchanlist + "," + existaddonchannellist + "," + shoulnot_show_list;
+		Set<String> uniqueValues = new LinkedHashSet<>(Arrays.asList(listvalue.split(",")));
+//		Set<String> uniqueValues = new HashSet<>(Arrays.asList(listvalue.split(",")));
+		String alllist = String.join(",", uniqueValues);
+//		System.out.println("alllist:" + alllist + "size:" + alllist.length());
+//		List<ChannelDTO> existalacarte = new ArrayList<>();
+//		if (broadcasterid == 0) {
+		System.out.println("alllist:" + alllist);
+		List<ChannelDTO> available_channellist = channelRepository.getalacartelistbychan(alllist);
+//		System.out.println("available_channellist count:" + available_channellist);
+//		} else {
+//			available_channellist = channelRepository.getalacarteList(alllist, broadcasterid);
+//
+//		}
 
-		}
+		existingchanlist = existingchanlist.endsWith(",") ? existingchanlist.substring(0, existingchanlist.length() - 1)
+				: existingchanlist;
+		existingchanlist = existingchanlist.startsWith(",") ? existingchanlist.substring(1, existingchanlist.length())
+				: existingchanlist;
+		existaddonchannellist = existaddonchannellist.endsWith(",")
+				? existaddonchannellist.substring(0, existaddonchannellist.length() - 1)
+				: existaddonchannellist;
+		existaddonchannellist = existaddonchannellist.startsWith(",")
+				? existaddonchannellist.substring(1, existaddonchannellist.length())
+				: existaddonchannellist;
 
-//				System.out.println("testing***"+available_channellist);
-		added_channellist = channelRepository.getAddedalacartelistbychan(existingchanlist, existaddonchannellist);
-		System.out.println("testing" + added_channellist);
+		List<ChannelDTO> added_channellist = channelRepository.getAddedalacartelistbychan(existingchanlist,
+				existaddonchannellist);
+//		System.out.println("added_channellist***"+added_channellist);
+//		System.out.println("addedchanellist:" + added_channellist);
 		int available_chan_count = available_channellist.size();
 		int added_chan_count = added_channellist.size();
+//		System.out.println("available_chan_count***" + available_chan_count + "added_chan_count:" + added_chan_count);
+//		List<addonpackage> availableaddonlist = new ArrayList<>();
+//		if (broadcasterid == 0) {
+		List<addonpackage> availableaddonlist = addonpackrespository.getavilablechan(existingchanlist, exitaddonlist,
+				pt.addontype);
+//		}
+//		else {
+//			availableaddonlist = addonpackrespository.getavilablechanbyChAddBroad(existingchanlist, exitaddonlist,
+//					broadcasterid, pt.addontype);
+//		}
 
-		List<addonpackage> availableaddonlist = new ArrayList<>();
-		if (broadcasterid == 0) {
-			availableaddonlist = addonpackrespository.getavilablechan(existingchanlist, exitaddonlist, pt.addontype);
-		} else {
-			availableaddonlist = addonpackrespository.getavilablechanbyChAddBroad(existingchanlist, exitaddonlist,
-					broadcasterid, pt.addontype);
-		}
-
-		List<addonpackage> addedaddonlist = addonpackrespository.getaddedaddonlist(packageid, pt.basetype, pt.basetype);
+		List<addonpackage> addedaddonlist = addonpackrespository.getAddedaddonlist(packageid, pt.basetype, pt.basetype);
 
 		int availablebouquetcount = availableaddonlist.size();
 		int bouquetcount = addedaddonlist.size();
@@ -593,30 +624,57 @@ public class PackageServiceImpl implements PackService {
 		try {
 
 			addonpackage ap = addonpackrespository.getById(id);
-			String existingchanlist = addonpackrespository.getaddonchanlistByid(id);
-			String existingaddonlist = combopackageRepository.getByPackIdType(pt.basetype, pt.addontype, id);// package
+			String existingchanlist = addonpackrespository.getAddonChanListById(id);
+			existingchanlist = existingchanlist == null || existingchanlist.equals("") ? "0" : existingchanlist;
+		
+			String existingaddonlist = combopackageRepository.getByPackIdType(id, pt.addontype, pt.basetype);// package
 																												// type
 																												// 1,product
 																												// type
 																												// 2
-			String existingaddonchanlist = addonpackrespository.getaddonchanlist(existingaddonlist);
-			String should_not_show_list = addonpackrespository.getnotshownlist(id, pt.basetype, pt.addontype);
 
-			String alllist = existingchanlist + "," + existingaddonchanlist + "," + should_not_show_list;
+			
+			existingaddonlist = existingaddonlist == null || existingaddonlist.equals("") ? "0" : existingaddonlist;
+			String existingaddonchanlist = addonpackrespository.getAddonChanList(existingaddonlist);
+			existingaddonchanlist = existingaddonchanlist == null || existingaddonchanlist.equals("") ? "0"
+					: existingaddonchanlist;
+			System.out.println("existingchanlist:" + existingchanlist);
+			System.out.println("existingaddonlist:" + existingaddonlist);
+			System.out.println("existingaddonchanlist:" + existingaddonchanlist);
+			String should_not_show_list = addonpackrespository.getnotshownlist(id, pt.basetype, pt.addontype);
+			should_not_show_list = should_not_show_list == null || should_not_show_list.equals("") ? "0" : should_not_show_list;
+			System.out.println("should_not_show_list:****" + should_not_show_list);
+			String listvalue = existingchanlist + "," + existingaddonchanlist + "," + should_not_show_list;
+			Set<String> uniqueValues = new LinkedHashSet<>(Arrays.asList(listvalue.split(",")));
+//			Set<String> uniqueValues = new HashSet<>(Arrays.asList(listvalue.split(",")));
+			String alllist = String.join(",", uniqueValues);
 
 			List<ChannelDTO> available_channellist = new ArrayList<>();
-//		  System.out.println("testing");
+			System.out.println("testing");
 			if (ap.getBroadcaster_id() == 0) {
-//			  System.out.println("tesitn");
+				System.out.println("tesitn");
 				available_channellist = channelRepository.getalacartelistbychan(alllist);
 			} else {
 //			  System.out.println("tesitnbr");
-				available_channellist = channelRepository.getalacarteList(alllist, id);
+				available_channellist = channelRepository.getalacarteList(alllist, ap.getBroadcaster_id());
 			}
 			System.out.println("available_channellist" + available_channellist);
 
-			List<ChannelDTO> added_channellist = new ArrayList<>();
-			added_channellist = channelRepository.getAddedalacartelistbychan(existingchanlist, existingaddonchanlist);
+			existingchanlist = existingchanlist.endsWith(",")
+					? existingchanlist.substring(0, existingchanlist.length() - 1)
+					: existingchanlist;
+			existingchanlist = existingchanlist.startsWith(",")
+					? existingchanlist.substring(1, existingchanlist.length())
+					: existingchanlist;
+			existingaddonchanlist = existingaddonchanlist.endsWith(",")
+					? existingaddonchanlist.substring(0, existingaddonchanlist.length() - 1)
+					: existingaddonchanlist;
+			existingaddonchanlist = existingaddonchanlist.startsWith(",")
+					? existingaddonchanlist.substring(1, existingaddonchanlist.length())
+					: existingaddonchanlist;
+//			List<ChannelDTO> added_channellist = new ArrayList<>();
+			List<ChannelDTO> added_channellist = channelRepository.getAddedalacartelistbychan(existingchanlist,
+					existingaddonchanlist);
 			int available_channel_count = available_channellist.size();
 			int added_channel_count = added_channellist.size();
 			List<addonpackage> available_addonlist = new ArrayList<>();
@@ -627,19 +685,20 @@ public class PackageServiceImpl implements PackService {
 				available_addonlist = addonpackrespository.getaddonavilablechanbyChAddBroad(existingchanlist,
 						existingaddonlist, ap.getBroadcaster_id(), pt.addontype, id);
 			}
-
+System.out.println("availableaddonlist:***"+available_addonlist);
 			List<addonpackage> added_addonlist = addonpackrespository.getAddedaddonlist(id, pt.basetype, pt.addontype);
 			int available_addon_count = available_addonlist.size();
 			int added_addon_count = added_addonlist.size();
-			if (existingchanlist.endsWith(",")) {
-				existingchanlist = existingchanlist.substring(0, existingchanlist.length() - 1);
-			}
-			if (existingchanlist.length() == 0 || existingchanlist.contentEquals("NULL")) {
-				existingchanlist = "0";
-			}
+//			if (existingchanlist.endsWith(",")) {
+//				existingchanlist = existingchanlist.substring(0, existingchanlist.length() - 1);
+//			}
+//			if (existingchanlist.length() == 0 || existingchanlist.contentEquals("NULL")) {
+//				existingchanlist = "0";
+//			}
 			int alacarte_count = channelRepository.getcountbychanlist(existingchanlist, iss.ratecheck);// pay channel
 																										// count
 			int fta_count = channelRepository.getcountbyFtachanlist(existingchanlist, iss.ratecheck);
+
 			map.put("Addon_Package_Name", ap.getAddon_package_name());
 			map.put("Addon_Package_Rate", ap.getAddon_package_rate());
 			map.put("Pay_Channel_Count", alacarte_count);
@@ -735,7 +794,7 @@ public class PackageServiceImpl implements PackService {
 			boolean channelmodified) {
 		boolean result = false;
 		try {
-			
+
 			int packagetype = pt.addontype;// package type for alacarte is 2
 			int producttype = pt.basetype;// product type of base is 1
 			if (channelmodified) {
@@ -750,7 +809,7 @@ public class PackageServiceImpl implements PackService {
 				if (!combolist.isEmpty()) {
 					for (ComboPackages cp : combolist) {
 						if (cp.getPackagetype() == pt.basetype) {
-							String bchannels = addonpackrespository.getaddonchanlistByid(cp.getReferenceid());
+							String bchannels = addonpackrespository.getAddonChanListById(cp.getReferenceid());
 							pre_added_channel += bchannels + ",";
 						}
 
@@ -881,22 +940,23 @@ public class PackageServiceImpl implements PackService {
 
 		boolean result = false;
 		try {
-			
+
 			int packagetype = pt.addontype;// package type for alacarte is 2
-			int producttype = pt.addontype;// product type of base is 1
+			int producttype = pt.addontype;// product type of addon is 2
 			if (channelmodified) {
 				selectedchannellist = selectedchannellist.endsWith(",")
 						? selectedchannellist.substring(0, selectedchannellist.length() - 1)
 						: selectedchannellist;
-//		System.out.println("selectedchannellist"+selectedchannellist);
+				selectedchannellist=selectedchannellist==null || selectedchannellist.equals("")?"0":selectedchannellist;
+		System.out.println("selectedchannellist:***********"+selectedchannellist+"packagetype:"+packagetype+"producttype:"+producttype+"packageid:"+packageid);
 				List<ChannelDTO> selectedchannels = channelRepository.getchanneldetails(selectedchannellist);
-//		System.out.println("selectedchannels"+selectedchannels.size());
+		System.out.println("selectedchannels"+selectedchannels.size());
 				List<ComboPackages> combolist = combopackageRepository.getListByPackId(packageid, producttype);
 				String pre_added_channel = "";
 				if (!combolist.isEmpty()) {
 					for (ComboPackages cp : combolist) {
 						if (cp.getPackagetype() == pt.basetype) {
-							String bchannels = addonpackrespository.getaddonchanlistByid(cp.getReferenceid());
+							String bchannels = addonpackrespository.getAddonChanListById(cp.getReferenceid());
 							pre_added_channel += bchannels + ",";
 						}
 
@@ -906,7 +966,7 @@ public class PackageServiceImpl implements PackService {
 				}
 				// delete old combo package data
 				int combo_data_count = combopackageRepository.getcombocount(packagetype, producttype, packageid);
-				String old_reference_id = "";
+				String old_reference_id = "0";
 				if (combo_data_count != 0) {
 					old_reference_id = combopackageRepository.getByPackIdType(packageid, packagetype, producttype);
 					System.out.println("old data delete");
@@ -930,16 +990,13 @@ public class PackageServiceImpl implements PackService {
 				}
 
 				// removing last ',' from collected channellist
-				if (new_pay_alacarte.endsWith(",")) {
-					new_pay_alacarte = new_pay_alacarte.substring(0, new_pay_alacarte.length() - 1);
-					new_all_alacarte = new_all_alacarte.endsWith(",")
-							? new_all_alacarte.substring(0, new_all_alacarte.length() - 1)
-							: "0";
-				} else {
-					new_pay_alacarte = "0";
-					new_all_alacarte = "0";
-
-				}
+				
+				new_pay_alacarte=new_pay_alacarte.endsWith(",")?new_pay_alacarte.substring(0, new_pay_alacarte.length()-1):new_pay_alacarte;
+				new_all_alacarte=new_all_alacarte.endsWith(",")?new_all_alacarte.substring(0, new_all_alacarte.length()-1):new_all_alacarte;
+				new_pay_alacarte=new_pay_alacarte==null || new_pay_alacarte.equals("")?"0":new_pay_alacarte;
+				new_all_alacarte=new_all_alacarte==null || new_all_alacarte.equals("")?"0":new_all_alacarte;
+				
+								
 				pre_added_channel = pre_added_channel.endsWith(",")
 						? pre_added_channel.substring(0, pre_added_channel.length() - 1)
 						: pre_added_channel;
@@ -1006,7 +1063,7 @@ public class PackageServiceImpl implements PackService {
 						pk.getAddon_package_rate(), pk.getBroadcaster_id(), pk.getBroadcaster_id(),
 						Dateformat.getCurrentDatetime(), all_channels, pk.getAddon_channel_list());
 				addonpackageupdatehistoryRepository.save(puh);
-
+System.out.println("all_channels:"+all_channels);
 				// update package channels
 				if (puh != null) {
 					if (addonpackrespository.updatechannellist(all_channels, packageid) > 0) {
@@ -1020,7 +1077,7 @@ public class PackageServiceImpl implements PackService {
 				result = false;
 			}
 		} catch (Exception e) {
-			System.out.println("Exeption:" + e.getMessage());
+			System.out.println("Exeption in package service adding alacarte to addonpackage:" + e.getMessage());
 		}
 		if (result) {
 			return ResponseEntity.ok(new MessageResponse("Alacarte Channels Added Successfully"));
@@ -1032,14 +1089,26 @@ public class PackageServiceImpl implements PackService {
 
 	public ResponseEntity<?> AddingBouquetToPackage(int packageid, String selectedbouquetlist, boolean addonmodified,
 			String removedaddonchannellist) {
-		
+
 		boolean result = false;
 		int packagetype = pt.basetype;// bouquet package type 1;
 		int producttype = pt.basetype;// bouquet product type 1
 		boolean channelmodified = false;
+		
+		removedaddonchannellist = removedaddonchannellist.endsWith(",")
+				? removedaddonchannellist.substring(0, removedaddonchannellist.length())
+				: removedaddonchannellist;
+		removedaddonchannellist=removedaddonchannellist==null || removedaddonchannellist.equals("")?"0":removedaddonchannellist;
+		String existaddonlist = combopackageRepository.getByPackIdType(packageid, producttype, packagetype);
+		existaddonlist = existaddonlist == null || existaddonlist.equals("") ? "0" : existaddonlist;
+
 		selectedbouquetlist = selectedbouquetlist.endsWith(",")
 				? selectedbouquetlist.substring(0, selectedbouquetlist.length() - 1)
 				: selectedbouquetlist;
+		selectedbouquetlist=selectedbouquetlist==null || selectedbouquetlist.equals("")?"0":selectedbouquetlist;
+		String idlist = addonpackrespository.getIdListByOrderId(selectedbouquetlist);
+		idlist=idlist==null|| idlist.equals("")?"0":idlist;
+		removedaddonchannellist = removeelements(idlist, existaddonlist);
 		System.out.println("selectedbouquetlist" + selectedbouquetlist);
 		List<addonpackage> selectedbouquet = addonpackrespository.getaddoniddetails(selectedbouquetlist);
 		if (addonmodified) {
@@ -1069,7 +1138,7 @@ public class PackageServiceImpl implements PackService {
 			} else {
 				int res = combopackageRepository.deletealldata(packagetype, producttype, packageid);
 				for (addonpackage ad : selectedbouquet) {
-					String channels = addonpackrespository.getaddonchanlistByid(ad.getId());
+					String channels = addonpackrespository.getAddonChanListById(ad.getId());
 					new_bouquet_channels += channels + ",";
 					new_reference_id += ad.getId() + ",";
 					ComboPackages cp = new ComboPackages(pk.getPackagename(), packageid, pt.addon, packagetype,
@@ -1086,9 +1155,11 @@ public class PackageServiceImpl implements PackService {
 			new_reference_id = new_reference_id.endsWith(",")
 					? new_reference_id.substring(0, new_reference_id.length() - 1)
 					: new_reference_id;
+			new_reference_id=new_reference_id==null || new_reference_id.equals("")?"0":new_reference_id;
 			new_bouquet_channels = new_bouquet_channels.endsWith(",")
 					? new_bouquet_channels.substring(0, new_bouquet_channels.length() - 1)
 					: new_bouquet_channels;
+			new_bouquet_channels=new_bouquet_channels==null || new_bouquet_channels.equals("")?"0":new_bouquet_channels;
 			pre_added_channel = pre_added_channel.endsWith(",")
 					? pre_added_channel.substring(0, pre_added_channel.length() - 1)
 					: pre_added_channel;
@@ -1177,14 +1248,21 @@ public class PackageServiceImpl implements PackService {
 		boolean result = false;
 		try {
 
-		
 			int packagetype = pt.basetype;// bouquet package type 1;
 			int producttype = pt.addontype;// bouquet product type 1
 			boolean channelmodified = false;
 			selectedbouquetlist = selectedbouquetlist.endsWith(",")
 					? selectedbouquetlist.substring(0, selectedbouquetlist.length() - 1)
 					: selectedbouquetlist;
-//		System.out.println("selectedbouquetlist"+selectedbouquetlist);
+			removedaddonchannellist = removedaddonchannellist.endsWith(",")
+					? removedaddonchannellist.substring(0, removedaddonchannellist.length() - 1)
+					: removedaddonchannellist;
+			String existaddonlist = combopackageRepository.getByPackIdType(packageid, producttype, packagetype);
+			existaddonlist = existaddonlist == null || existaddonlist.equals("") ? "0" : existaddonlist;
+			String idlist = addonpackrespository.getIdListByOrderId(removedaddonchannellist);
+			removedaddonchannellist = removeelements(idlist, existaddonlist);
+			
+		System.out.println("selectedbouquetlist"+selectedbouquetlist+"existaddonlist:"+existaddonlist+"idlist:"+idlist+"removedaddonchannellist:"+removedaddonchannellist);
 			List<addonpackage> selectedbouquet = addonpackrespository.getaddoniddetails(selectedbouquetlist);
 			if (addonmodified) {
 				List<ComboPackages> combolist = combopackageRepository.getListByPackId(packageid, producttype);
@@ -1293,12 +1371,14 @@ public class PackageServiceImpl implements PackService {
 					int emptycount = combopackageupdatehistoryRespository.getemptycount(packagetype, producttype,
 							packageid);
 					if (emptycount == 1) {
+						System.out.println("delete before:");
 						int res = combopackageupdatehistoryRespository.deletelastid(lastid);
+						System.out.println("delete after:");
 
 					}
 
 				}
-
+				System.out.println("delete after:1");
 				// insert package update history
 				AddonPackageUpdateHistory puh = new AddonPackageUpdateHistory(pk.getAddon_package_name(),
 						pk.getAddon_package_name(), pk.getAddon_package_description(),
@@ -1342,81 +1422,125 @@ public class PackageServiceImpl implements PackService {
 	}
 
 	public ResponseEntity<?> getrcaschannelist(int packageid, int producttype) {
-		
-		List<Map<String, Object>> list = new ArrayList<>();
-		Map<String, Object> map = new HashMap();
+		// Initialize a map to hold the results
+		Map<String, Object> map = new HashMap<>();
 
 		if (packageid != 0 && producttype != 0) {
-			int orderid = 0;
-			if (producttype == pt.basetype) {
-				orderid = packageRepository.getById(packageid).getOrderid();
-
-			} else {
-				orderid = addonpackrespository.getaddonbyid(packageid).getOrder_id();
-			}
-			int product_id = packagemasterRepository.getbyReferenceCasAndType(orderid, pt.rcastype, producttype)
-					.getCasproductid();
-			System.out.println("casproductid:"+product_id);
-			Master ms = masterRepository.findByCastype(pt.rcastype);
-			RcasVerify rv = new RcasVerify();
-
-			List<channel> productchanlist = rv.virifyproductinfo(ms.getServerIp(), ms.getServerPort(), product_id,
-					producttype);
-			List<channel> casproductinfo = productchanlist;
-
-			List<Packages> packagelist = new ArrayList<>();
-//			List<addonpackage> addonpackagelist = new ArrayList<>();
-			List<PackageInformation> availablelist = new ArrayList<>();
-			List<PackageInformation> unavailablelist = new ArrayList<>();
-
-			String rcasChanlist = "";
-			String rsmsChanlist = "";
-			String smscasProductlist = "";
-			if (!casproductinfo.isEmpty()) {
-				for (channel obj : casproductinfo) {
-					rcasChanlist += obj.getChannelid() + ",";
-				}
-			} else {
-				rcasChanlist = "0";
-			}
-			rcasChanlist = rcasChanlist.endsWith(",") == true ? rcasChanlist.substring(0, rcasChanlist.length() - 1)
-					: "0";
-
-			if (producttype == 1) {
-				packagelist = packageRepository.getBypackageid(packageid);
-				for (Packages pack : packagelist) {
-					rsmsChanlist += pack.getChannellist() + ",";
+			try {
+				int orderid = 0;
+				if (producttype == pt.basetype) {
+					orderid = packageRepository.getById(packageid).getOrderid();
+				} else {
+					orderid = addonpackrespository.getaddonbyid(packageid).getOrder_id();
 				}
 
-				rsmsChanlist = rsmsChanlist.endsWith(",") == true ? rsmsChanlist.substring(0, rsmsChanlist.length() - 1)
-						: "0";
+				// Get product_id based on orderid and producttype
+				int product_id = packagemasterRepository.getbyReferenceCasAndType(orderid, pt.rcastype, producttype)
+						.getCasproductid();
+				System.out.println("casproductid:" + product_id);
 
-			} else {
-				rsmsChanlist = addonpackrespository.getById(packageid).getAddon_channel_list();
+				Master ms = masterRepository.findByCastype(pt.rcastype);
+				RcasVerify rv = new RcasVerify();
+
+				String status = rv.checkServerStatus("http://" + ms.getServerIp() + ":" + iss.ircasChanListPort);
+				System.out.println("status:" + status);
+				if (status.contains("Server responded successfully")) {
+					// Call the method to verify the product info
+					ResponseEntity<?> responseEntity = rv.virifyproductinfo(ms.getServerIp(), iss.ircasChanListPort,
+							product_id, producttype);
+
+					// If the response is OK (200)
+					if (responseEntity.getStatusCode() == HttpStatus.OK) {
+						// Get the channel list from the response body
+						List<channel> productchanlist = (List<channel>) responseEntity.getBody();
+						List<channel> casproductinfo = productchanlist;
+
+						List<Packages> packagelist = new ArrayList<>();
+						List<PackageInformation> availablelist = new ArrayList<>();
+						List<PackageInformation> unavailablelist = new ArrayList<>();
+
+						// Initialize strings to hold channel lists
+						StringBuilder rcasChanlist = new StringBuilder();
+						String rsmsChanlist = "";
+						String smscasProductlist = "";
+
+						// Build rcasChanlist
+						if (!casproductinfo.isEmpty()) {
+							for (channel obj : casproductinfo) {
+								rcasChanlist.append(obj.getChannelid()).append(",");
+							}
+						} else {
+							rcasChanlist.append("0");
+						}
+
+						// Remove trailing comma if exists
+						if (rcasChanlist.length() > 0 && rcasChanlist.charAt(rcasChanlist.length() - 1) == ',') {
+							rcasChanlist.setLength(rcasChanlist.length() - 1);
+						} else {
+							rcasChanlist.append("0");
+						}
+
+						// Handle rsmsChanlist based on producttype
+						if (producttype == 1) {
+							packagelist = packageRepository.getBypackageid(packageid);
+							for (Packages pack : packagelist) {
+								rsmsChanlist += pack.getChannellist() + ",";
+							}
+							rsmsChanlist = rsmsChanlist.endsWith(",")
+									? rsmsChanlist.substring(0, rsmsChanlist.length() - 1)
+									: rsmsChanlist;
+							rsmsChanlist=rsmsChanlist==null || rsmsChanlist.equals("")?"0":rsmsChanlist;
+						} else {
+							rsmsChanlist = addonpackrespository.getById(packageid).getAddon_channel_list();
+							
+							rsmsChanlist = rsmsChanlist.endsWith(",")
+									? rsmsChanlist.substring(0, rsmsChanlist.length() - 1)
+									: rsmsChanlist;
+							rsmsChanlist=rsmsChanlist==null || rsmsChanlist.equals("")?"0":rsmsChanlist;
+						}
+						System.out.println("channellistrcas:***"+rsmsChanlist);
+						// Get the list of cas products
+						smscasProductlist = packagemasterRepository.getListByPackCasType(rsmsChanlist, pt.alacartetype,
+								pt.rcastype);
+						smscasProductlist=smscasProductlist==null || smscasProductlist.equals("")?"0":smscasProductlist;
+						String availableChannel = makeuniquechannels(smscasProductlist, rcasChanlist.toString());
+						String unavailableChannel = removecommonchannels(smscasProductlist, rcasChanlist.toString());
+System.out.println("availablechannel:*******"+availableChannel+"unavailablechannel:****"+unavailableChannel);
+						// Get available and unavailable package information
+						availablelist = packagemasterRepository.getListByCastype(availableChannel, pt.rcastype,
+								pt.alacartetype);
+						unavailablelist = packagemasterRepository.getListByCastype(unavailableChannel, pt.rcastype,
+								pt.alacartetype);
+
+						// Put results in map
+						map.put("availablechannellist", availablelist);
+						map.put("unavailablechannellist", unavailablelist);
+
+						// Return results if available, otherwise return no content status
+						if (map.isEmpty()) {
+							return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+						}
+
+						return ResponseEntity.ok(map);
+
+					} else {
+						return ResponseEntity.badRequest().body(responseEntity.getBody());
+					}
+
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(status));
+				}
+
+			} catch (Exception e) {
+				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+						.body(new MessageResponse("Error: " + e.getMessage()));
 			}
-			smscasProductlist = packagemasterRepository.getListByPackCasType(rsmsChanlist, pt.alacartetype,
-					pt.rcastype);
-
-//               System.out.println("rcaslist"+smscasProductlist);
-			String availableChannel = makeuniquechannels(smscasProductlist, rcasChanlist);
-			String unavailableChannel = removecommonchannels(smscasProductlist, rcasChanlist);
-//               System.out.println("avilable"+availableChannel+"unavailab"+unavailableChannel);
-			availablelist = packagemasterRepository.getListByCastype(availableChannel, pt.rcastype, pt.alacartetype);
-			unavailablelist = packagemasterRepository.getListByCastype(unavailableChannel, pt.rcastype,
-					pt.alacartetype);
-
-//               System.out.println("testing");
-			map.put("availablechannellist", availablelist);
-			map.put("unavailablechannellist", unavailableChannel);
-			list.add(map);
-
-			return new ResponseEntity<List<Map<String, Object>>>(list, HttpStatus.OK);
 		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 	}
 
-	public String makeuniquechannels(String c_channel, String p_channel) {
+	private String makeuniquechannels(String c_channel, String p_channel) {
 		System.out.println("c_channel***" + c_channel + "p_channel" + p_channel);
 		Set<String> p = convertArrayToSet(p_channel.split(","));
 		Set<String> c = convertArrayToSet(c_channel.split(","));
@@ -1433,7 +1557,7 @@ public class PackageServiceImpl implements PackService {
 		return channels;
 	}
 
-	public static <T> Set<T> convertArrayToSet(T array[]) {
+	private static <T> Set<T> convertArrayToSet(T array[]) {
 		// Create an empty Set
 		Set<T> set = new HashSet<>();
 		// Iterate through the array
@@ -1445,7 +1569,7 @@ public class PackageServiceImpl implements PackService {
 		return set;
 	}
 
-	public String removecommonchannels(String new_bouquet_channels, String addon_channellist) {
+	private String removecommonchannels(String new_bouquet_channels, String addon_channellist) {
 		String channels = "";
 		Set<String> nbcl = convertArrayToSet(new_bouquet_channels.split(","));
 		Set<String> acl = convertArrayToSet(addon_channellist.split(","));
@@ -1462,7 +1586,7 @@ public class PackageServiceImpl implements PackService {
 		return channels;
 	}
 
-	public String removeelements(String remove_list, String remove_from) {
+	private String removeelements(String remove_list, String remove_from) {
 		String channels = "";
 		Set<String> rl = convertArrayToSet(remove_list.split(","));
 		Set<String> rf = convertArrayToSet(remove_from.split(","));
@@ -1477,7 +1601,7 @@ public class PackageServiceImpl implements PackService {
 		return channels;
 	}
 
-	public String eniquevalue(String valuel) {
+	private String eniquevalue(String valuel) {
 		Set<String> v = convertArrayToSet(valuel.split(","));
 		HashSet<String> hSetNumbers = new HashSet(v);
 		String channels = "";
@@ -1495,7 +1619,7 @@ public class PackageServiceImpl implements PackService {
 
 	public ResponseEntity<?> createclonepackage(int packageid, String packagename, String package_desc,
 			double package_rate, int order_id, String role) {
-			boolean result = false;
+		boolean result = false;
 
 		int ordercount = packageRepository.getcountbyorderid(order_id);
 		if (ordercount == 0) {
@@ -1585,9 +1709,8 @@ public class PackageServiceImpl implements PackService {
 				LcoCommissionMaster lcm = lcocommissionmasterRepository.getcommissionvalue(pt.basetype, pk.getOrderid(),
 						lcogroupmasterReposiory.getOneGroupId());
 				LcoCommissionMaster lm = new LcoCommissionMaster(order_id, lcm.getCommissionvalue(),
-						lcm.getPercentagevalue(), iss.true_isactive, Dateformat.getCurrentDatetime(), role,
-						pt.basetype, packagename, lcm.isIspercentage(), lcm.getLcogroupid(),
-						iss.initial_integer_value);
+						lcm.getPercentagevalue(), iss.true_isactive, Dateformat.getCurrentDatetime(), role, pt.basetype,
+						packagename, lcm.isIspercentage(), lcm.getLcogroupid(), iss.initial_integer_value);
 				lcocommissionmasterRepository.save(lm);
 
 				List<PackageMaster> pmlist = packagemasterRepository
@@ -1599,10 +1722,10 @@ public class PackageServiceImpl implements PackService {
 						CommissionCalculation cc = getcommissioncalculation(package_rate, pt.basetype,
 								lcogroupmasterReposiory.getOneGroupId(), order_id);
 
-						PackageMaster pkm = new PackageMaster(packagename, order_id, package_rate, iss.true_isactive,
-								Dateformat.getCurrentDatetime(), pm.getCastype(), pm.getType(), order_id,
-								cc.getTax_amount(), cc.getCommission_amount(), cc.getCustomer_amount(),
-								cc.getMso_amount());
+						PackageMaster pkm = new PackageMaster(packagename, order_id, BigDecimal.valueOf(package_rate),
+								iss.true_isactive, Dateformat.getCurrentDatetime(), pm.getCastype(), pm.getType(),
+								order_id, cc.getTax_amount(), cc.getCommission_amount(),
+								BigDecimal.valueOf(cc.getCustomer_amount()), BigDecimal.valueOf(cc.getMso_amount()));
 						packagemasterRepository.save(pkm);
 
 						int lastid = packagemasterRepository.getPMlastid();
@@ -1649,7 +1772,7 @@ public class PackageServiceImpl implements PackService {
 	public ResponseEntity<?> getchannellistbyPackage(int packageid, String type) {
 
 //	System.out.println("*********");
-		
+
 //	List<Map<String,Object>> lis= new ArrayList<>();
 
 //				Packages pk=packageRepository.getById(packageid);
@@ -1665,7 +1788,8 @@ public class PackageServiceImpl implements PackService {
 		}
 //				System.out.println("sizeservice1**"+list.size());
 		if (type.equals(iss.chanpaytype)) {
-//					list=channelRepository.getallPaidchannels(iss.true_isactive,channelist,iss.ratecheck);
+			System.out.println("paidchannelist:" + type);
+			// list=channelRepository.getallPaidchannels(iss.true_isactive,channelist,iss.ratecheck);
 			list = channelRepository.getallPaidchannels(iss.true_isactive, iss.ratecheck, packageid);
 		}
 		if (type.equals(iss.chanalltype)) {
@@ -1711,7 +1835,7 @@ public class PackageServiceImpl implements PackService {
 
 	public ResponseEntity<?> updatepackages(String package_name, String package_desc, double package_rate,
 			double commission, int package_id, boolean ispercentage, int order_id) {
-				boolean result = false;
+		boolean result = false;
 		int packcount = packageRepository.getcountbypacknameId(package_name, package_id);
 		int ordercount = packageRepository.getcountbyorderidAndId(order_id, package_id);
 		System.out.println("ordercount" + ordercount + "order_id" + order_id + "packageid" + package_id);
@@ -1761,7 +1885,8 @@ public class PackageServiceImpl implements PackService {
 					lcm.setCommissionvalue(commission);
 					lcm.setUpdateddate(Dateformat.getCurrentDatetime());
 					lcm.setProductname(package_name);
-					lcm.setIspercentage(ispercentage);;
+					lcm.setIspercentage(ispercentage);
+					;
 					lcocommissionmasterRepository.save(lcm);
 
 					if (lcm != null) {
@@ -1791,8 +1916,8 @@ public class PackageServiceImpl implements PackService {
 		for (PackageMaster pm : packagemasterRepository.findallbyReferenceIdAndType(productid, type)) {
 			PackageMaster pkm = packagemasterRepository.getbyReferenceCasAndType(productid, pm.getCastype(), type);
 			PackageMasterUpdateHistory pmuh = new PackageMasterUpdateHistory(pkm.getProductname(), packagename,
-					pkm.getReferenceid(), productid, pkm.getRate(), rate, pkm.getCastype(), pkm.getCastype(),
-					pkm.getType(), type, pkm.isIsdefault_package(), pkm.isIsdefault_package(),
+					pkm.getReferenceid(), productid, pkm.getRate().doubleValue(), rate, pkm.getCastype(),
+					pkm.getCastype(), pkm.getType(), type, pkm.isIsdefault_package(), pkm.isIsdefault_package(),
 					datef.getCurrentDatetime(), pkm.getId(), pkm.getCasproductid(), productid, pkm.getTax(),
 					cm.getTax_amount(), pkm.getLcocommission(), cm.getCommission_amount());
 			packagemasterupdatehistoryRepository.save(pmuh);
@@ -1805,9 +1930,9 @@ public class PackageServiceImpl implements PackService {
 				pkm.setReferenceid(productid);
 				pkm.setTax(cm.getTax_amount());
 				pkm.setLcocommission(cm.getCommission_amount());
-				pkm.setCustomeramount(cm.getCustomer_amount());
-				pkm.setMsoamount(cm.getMso_amount());
-				pkm.setRate(rate);
+				pkm.setCustomeramount(BigDecimal.valueOf(cm.getCustomer_amount()));
+				pkm.setMsoamount(BigDecimal.valueOf(cm.getMso_amount()));
+				pkm.setRate(BigDecimal.valueOf(rate));
 				pkm.setCasproductid(productid);
 				packagemasterRepository.save(pkm);// updating data
 				if (pkm.getProductname() != null) {
@@ -1870,40 +1995,67 @@ public class PackageServiceImpl implements PackService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> getpackagemasterdetails(String role, String username) {
-		if (packagemasterRepository.findAll().size() > 0) {
-			return new ResponseEntity<List<PackageMaster>>(packagemasterRepository.findAll(), HttpStatus.OK);
+		List<PackageMaster> list = packagemasterRepository.getPackageMasterList();
+		if (list.size() > 0) {
+			return new ResponseEntity<List<PackageMaster>>(list, HttpStatus.OK);
 		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("No Content"));
+			return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
 		}
 
 	}
 
-	public ResponseEntity<?> getpackagemasterbasedetails(String role, String username, int type, int castype) {
-		if (packagemasterRepository.getpackagemasterdetailsbyTypeCastype(type, castype).size() > 0) {
-
-			return new ResponseEntity<List<PackageMaster>>(
-					packagemasterRepository.getpackagemasterdetailsbyTypeCastype(type, castype), HttpStatus.OK);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("No Content"));
-		}
-
-	}
-
-	public ResponseEntity<?> updatePackageMaster(String role, String username, List<Integer> id) {
 	
+	public ResponseEntity<?> getpackagemasterbasedetails(String role, String username, int type, int castype) {
+		List<PackageMaster> list = new ArrayList<>();
+		if (castype == 0) {
+			list = packagemasterRepository.getPackageMasterListByType(type);
+			if (list.size() > 0) {
+
+				System.out.println("packagesise:" + list.size());
+				return new ResponseEntity<List<PackageMaster>>(
+
+						list, HttpStatus.OK);
+			} else {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+		} else {
+			list = packagemasterRepository.getPackageMasterListByTypeAndCastype(type, castype);
+			if (list.size() > 0) {
+
+				System.out.println("packagesise:" + list.size());
+				return new ResponseEntity<List<PackageMaster>>(
+
+						list, HttpStatus.OK);
+			} else {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+
+		}
+
+	}
+
+	// update pacakge master active and deactive
+	@Override
+	public ResponseEntity<?> updatePackageMaster(String role, String username, List<Integer> id, boolean type) {
+
+		boolean isdelete = type ? iss.false_isactive : iss.true_isactive;
+		System.out.println("isdelete:***" + isdelete);
 		if (id.size() > 0) {
+
 			for (int i = 0; i < id.size(); i++) {
-				packagemasterRepository.updatepackage(id.get(i), iss.true_isdelete);
+				packagemasterRepository.updatepackage(id.get(i), isdelete);
 				PackageMaster pm = packagemasterRepository.getById(id.get(i));
 				PackageMasterUpdateHistory pmuh = new PackageMasterUpdateHistory(pm.getProductname(),
 						pm.getProductname(), pm.getCastype(), pm.getCastype(), pm.isIsdefault_package(),
-						pm.isIsdefault_package(), pm.getRate(), pm.getRate(), pm.getCasproductid(),
-						pm.getCasproductid(), pm.getReferenceid(), pm.getReferenceid(), pm.getType(), pm.getType(),
-						pm.getId(), Dateformat.getCurrentDatetime());
+						pm.isIsdefault_package(), pm.getRate().doubleValue(), pm.getRate().doubleValue(),
+						pm.getCasproductid(), pm.getCasproductid(), pm.getReferenceid(), pm.getReferenceid(),
+						pm.getType(), pm.getType(), pm.getId(), Dateformat.getCurrentDatetime());
 				packagemasterupdatehistoryRepository.save(pmuh);
 
 			}
+
 			return ResponseEntity.ok(new MessageResponse("Package Master Updated Successfully"));
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
@@ -1911,7 +2063,7 @@ public class PackageServiceImpl implements PackService {
 	}
 
 	public ResponseEntity<?> deletechannels(String role, String username, List<Integer> id) {
-	
+
 		if (id.size() > 0) {
 			for (int i = 0; i < id.size(); i++) {
 				if (channelRepository.getcountChannelId(id.get(i)) > 0) {
@@ -1929,7 +2081,7 @@ public class PackageServiceImpl implements PackService {
 
 	public ResponseEntity<?> multiSelectChannelActive(List<Integer> id) {
 		try {
-		
+
 			if (id.size() > 0) {
 				for (int i = 0; i < id.size(); i++) {
 					if (channelRepository.getcountChannelId(id.get(i)) > 0) {
@@ -1975,7 +2127,7 @@ public class PackageServiceImpl implements PackService {
 		}
 
 		if (chanreq.getChannel_name() != null && chanreq.getProduct_id() != 0 && chanreq.getBroadcaster_id() != 0
-				&& chanreq.getBroadcaster_rate() != 0.0 && chanreq.getDistributor_id() != 0
+				&& chanreq.getBroadcaster_rate() != 0 && chanreq.getDistributor_id() != 0
 				&& chanreq.getChannel_type_id() != 0 && chanreq.getInr_amt() != 0.0) {
 			int pdtcount = channelRepository.getcountbyProductid(chanreq.getProduct_id());
 			int chancount = channelRepository.getcountbychanname(chanreq.getChannel_name());
@@ -2021,7 +2173,7 @@ public class PackageServiceImpl implements PackService {
 						chanreq.getService_id(), chanreq.getBroadcaster_id(), chanreq.getCategory_id(),
 						chanreq.getDistributor_id(), chanreq.getInr_amt(), chanreq.getChannel_type_id(),
 						iss.true_isactive, datef.getCurrentDatetime(), chanreq.getProduct_id(),
-						chanreq.getChannel_desc(), chanreq.isIspaid());
+						chanreq.getChannel_desc(), chanreq.getIspaid());
 
 				channelRepository.save(chan);
 				System.out.println("channelid" + chan.getChannelid());
@@ -2041,14 +2193,14 @@ public class PackageServiceImpl implements PackService {
 							iss.initial_double_value, chanreq.getInr_amt(), iss.initial_integer_value,
 							chanreq.getChannel_type_id(), datef.getCurrentDatetime(), iss.initial_value,
 							chanreq.getChannel_name(), iss.false_isactive, iss.true_isactive, iss.false_isactive,
-							chanreq.isIspaid(), iss.initial_integer_value, chanreq.getProduct_id(), lastid);
+							chanreq.getIspaid(), iss.initial_integer_value, chanreq.getProduct_id(), lastid);
 
 					channelupdatehistoryRepository.save(cuh);
 
 					if (cuh != null) {
 						LcoCommissionMaster lcm = new LcoCommissionMaster(lastid, chanreq.getCustomer_amount(),
 								iss.initial_double_value, iss.true_isactive, datef.getCurrentDatetime(),
-								chanreq.getRole(), pt.channeltype, chanreq.getChannel_name(), chanreq.isIspercentage(),
+								chanreq.getRole(), pt.channeltype, chanreq.getChannel_name(), chanreq.getIspercentage(),
 								lcogroupmasterReposiory.getOneGroupId());
 
 						lcocommissionmasterRepository.save(lcm);
@@ -2077,9 +2229,11 @@ public class PackageServiceImpl implements PackService {
 //                  double mso_amount = customer_amount - lco_commission;
 
 								PackageMaster pm = new PackageMaster(chanreq.getChannel_name(), chanreq.getProduct_id(),
-										chanreq.getInr_amt(), iss.true_isactive, datef.getCurrentDatetime(), c.getId(),
-										pt.channeltype, chanreq.getProduct_id(), cc.getTax_amount(),
-										cc.getCommission_amount(), cc.getCustomer_amount(), cc.getMso_amount());
+										BigDecimal.valueOf(chanreq.getInr_amt()), iss.true_isactive,
+										datef.getCurrentDatetime(), c.getId(), pt.channeltype, chanreq.getProduct_id(),
+										cc.getTax_amount(), cc.getCommission_amount(),
+										BigDecimal.valueOf(cc.getCustomer_amount()),
+										BigDecimal.valueOf(cc.getMso_amount()));
 
 								packagemasterRepository.save(pm);
 
@@ -2276,10 +2430,10 @@ public class PackageServiceImpl implements PackService {
 			PackageMaster pm = packagemasterRepository.getbyReferenceCasAndType(productid, p.getCastype(), type);
 			System.out.println("test");
 			PackageMasterUpdateHistory pmuh = new PackageMasterUpdateHistory(pm.getProductname(), packagename,
-					pm.getReferenceid(), pm.getReferenceid(), pm.getRate(), rate, pm.getCastype(), pm.getCastype(),
-					pm.getType(), type, pm.isIsdefault_package(), pm.isIsdefault_package(), datef.getCurrentDatetime(),
-					pm.getId(), pm.getCasproductid(), productid, pm.getTax(), tax_amount, pm.getLcocommission(),
-					commission_amount);
+					pm.getReferenceid(), pm.getReferenceid(), pm.getRate().doubleValue(), rate, pm.getCastype(),
+					pm.getCastype(), pm.getType(), type, pm.isIsdefault_package(), pm.isIsdefault_package(),
+					datef.getCurrentDatetime(), pm.getId(), pm.getCasproductid(), productid, pm.getTax(), tax_amount,
+					pm.getLcocommission(), commission_amount);
 
 			packagemasterupdatehistoryRepository.save(pmuh);
 			if (pmuh != null) {
@@ -2306,7 +2460,7 @@ public class PackageServiceImpl implements PackService {
 
 	public String savelogo(MultipartFile file, int packageid, int type) {
 		String filepath = "";
-	
+
 		try {
 			String fileName = StringUtils.cleanPath(file.getOriginalFilename());
 			System.out.println("fileName" + fileName + "packageid" + packageid);
@@ -2492,13 +2646,13 @@ public class PackageServiceImpl implements PackService {
 	public ResponseEntity<?> saveuploadchannelist(String path) {
 		boolean result = false;
 		try {
-			path=pt.chanuploadfilepath+path;
-			System.out.println("savepath:"+path);
-			
+			path = pt.chanuploadfilepath + path;
+			System.out.println("savepath:" + path);
+
 			Dateformat datef = new Dateformat();
 
 			List<channel> chan = new ExcelService().readexcelfile(path);
-			System.out.println("chansize:"+chan.size());
+			System.out.println("chansize:" + chan.size());
 			int cc = 0;
 
 			for (channel c : chan) {
@@ -2512,7 +2666,7 @@ public class PackageServiceImpl implements PackService {
 				}
 //			int namecount=channelRepository.getcountbychanname(c.getChannelname());
 				if (checkcount == 1) {
-					System.out.println("Product Id already exists"+c.getProduct_id());
+					System.out.println("Product Id already exists" + c.getProduct_id());
 //					return ResponseEntity.badRequest().body(new MessageResponse("Product Id Already Exists"));
 				}
 				if (checkcount == 0) {
@@ -2568,7 +2722,7 @@ public class PackageServiceImpl implements PackService {
 									datef.getCurrentDatetime(), c.getRole(), pt.channeltype, c.getChannelname(),
 									iss.false_ispercentage, lcogroupmasterReposiory.getOneGroupId());
 							lcocommissionmasterRepository.save(lcm);
-							System.out.println("lcm:"+lcm);
+							System.out.println("lcm:" + lcm);
 							if (lcm.getId() != 0) {
 								for (CasMaster cm : casmasterRepository.findallisactive()) {
 									double rate = c.getInramount();
@@ -2576,16 +2730,18 @@ public class PackageServiceImpl implements PackService {
 											.getcommissionvalue(pt.channeltype, c.getProduct_id(),
 													lcogroupmasterReposiory.getOneGroupId())
 											.getCommissionvalue();
-									
+
 									double tax = taxmasterRepository.gettaxpercentage();
 									double tax_amount = tax * rate;
 									double commission_amount = lco_commission;
 									double customer_amount = rate + tax_amount;
 									double mso_amount = customer_amount - lco_commission;
 
-									PackageMaster pkm = new PackageMaster(c.getChannelname(), lastid, c.getInramount(),
-											iss.true_isactive, datef.getCurrentDatetime(), cm.getId(), pt.channeltype,
-											c.getProduct_id(), tax, lco_commission, customer_amount, mso_amount);
+									PackageMaster pkm = new PackageMaster(c.getChannelname(), lastid,
+											BigDecimal.valueOf(c.getInramount()), iss.true_isactive,
+											datef.getCurrentDatetime(), cm.getId(), pt.channeltype, c.getProduct_id(),
+											tax, lco_commission, BigDecimal.valueOf(customer_amount),
+											BigDecimal.valueOf(mso_amount));
 									packagemasterRepository.save(pkm);
 									if (pkm.getId() != 0) {
 										int packlastid = packagemasterRepository.getlastid().getId();
@@ -2598,7 +2754,7 @@ public class PackageServiceImpl implements PackService {
 												c.getProduct_id(), iss.initial_double_value, tax,
 												iss.initial_double_value, commission_amount);
 										packagemasterupdatehistoryRepository.save(pmuh);
-										System.out.println("channelname:"+c.getChannelname());
+										System.out.println("channelname:" + c.getChannelname());
 										result = true;
 
 									}
@@ -2630,13 +2786,14 @@ public class PackageServiceImpl implements PackService {
 									chanl.getChannelid());
 							channelupdatehistoryRepository.save(cuh);
 							if (cuh.getId() != 0) {
-								System.out.println("channelname:"+chanl.getChannelname()+"serviceid"+c.getServiceid());
-								if (channelRepository.updaterateServiceId(c.getServiceid(), c.getInramount())>0) {
+								System.out.println(
+										"channelname:" + chanl.getChannelname() + "serviceid" + c.getServiceid());
+								if (channelRepository.updaterateServiceId(c.getServiceid(), c.getInramount()) > 0) {
 									if (packagemasterRepository.getcountbyReferenceType(chanl.getChannelid(),
 											pt.channeltype) > 0) {
 										result = updatepackagemaster(chanl.getChannelid(), pt.channeltype,
 												c.getInramount(), chanl.getChannelname());
-										result=true;
+										result = true;
 									}
 
 								}
@@ -2650,10 +2807,7 @@ public class PackageServiceImpl implements PackService {
 				}
 
 			}
-			
-			
-			
-			
+
 		} catch (Exception e) {
 			System.out.println("Exception:" + e.getMessage());
 		}
@@ -2848,10 +3002,11 @@ public class PackageServiceImpl implements PackService {
 						if (pa != null) {
 							// Create and save package master update history
 							PackageMasterUpdateHistory pmuh = new PackageMasterUpdateHistory(pa.getProductname(),
-									productName, pa.getReferenceid(), referenceId, pa.getRate(), rate, pa.getCastype(),
-									castype, pa.getType(), type, pa.isIsdefault_package(), pa.isIsdefault_package(),
-									Dateformat.getcurrentdatetime(), pa.getId(), pa.getCasproductid(), casProductId,
-									pa.getTax(), cc.getTax_amount(), pa.getLcocommission(), cc.getCommission_amount());
+									productName, pa.getReferenceid(), referenceId, pa.getRate().doubleValue(), rate,
+									pa.getCastype(), castype, pa.getType(), type, pa.isIsdefault_package(),
+									pa.isIsdefault_package(), Dateformat.getcurrentdatetime(), pa.getId(),
+									pa.getCasproductid(), casProductId, pa.getTax(), cc.getTax_amount(),
+									pa.getLcocommission(), cc.getCommission_amount());
 
 							packagemasterupdatehistoryRepository.save(pmuh);
 
@@ -3083,13 +3238,13 @@ public class PackageServiceImpl implements PackService {
 		try {
 			if (packageid != 0) {
 				Packages pm = packageRepository.getById(packageid);
-				System.out.println("packageid:"+pm.getPackageid());
-				LcoCommissionMaster lcm=lcocommissionmasterRepository.getLcoCommissionByProductIdProductTypeGroupId(pm.getOrderid(),pt.basetype, lcogroupmasterReposiory.getOneGroupId());
-			if(lcm!=null)
-			{
-				pm.setCustomeramount(lcm.getCommissionvalue());
-				pm.setIspercentage(lcm.isIspercentage());
-			}
+				System.out.println("packageid:" + pm.getPackageid());
+				LcoCommissionMaster lcm = lcocommissionmasterRepository.getLcoCommissionByProductIdProductTypeGroupId(
+						pm.getOrderid(), pt.basetype, lcogroupmasterReposiory.getOneGroupId());
+				if (lcm != null) {
+					pm.setCustomeramount(lcm.getCommissionvalue());
+					pm.setIspercentage(lcm.isIspercentage());
+				}
 				int count = smartcardpackageRepository.getCountByPacakgeid(packageid);
 				if (pm != null) {
 					map.put("Package", pm);
@@ -3110,25 +3265,22 @@ public class PackageServiceImpl implements PackService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
-	
-	
+
 	@Override
-	public ResponseEntity<?>getAddonPackDetailsByAddonId(int packageid)
-	{
+	public ResponseEntity<?> getAddonPackDetailsByAddonId(int packageid) {
 		Map<String, Object> map = new HashMap<>();
-		try
-		{
+		try {
 			if (packageid != 0) {
 				addonpackage pm = addonpackrespository.getById(packageid);
-				System.out.println("packageid:"+pm.getId());
-				LcoCommissionMaster lcm=lcocommissionmasterRepository.getLcoCommissionByProductIdProductTypeGroupId(pm.getOrder_id(),pt.addontype, lcogroupmasterReposiory.getOneGroupId());
-			if(lcm!=null)
-			{
-				pm.setCustomeramount(lcm.getCommissionvalue());
-				pm.setIspercentage(lcm.isIspercentage());
-			}
+				System.out.println("packageid:" + pm.getId());
+				LcoCommissionMaster lcm = lcocommissionmasterRepository.getLcoCommissionByProductIdProductTypeGroupId(
+						pm.getOrder_id(), pt.addontype, lcogroupmasterReposiory.getOneGroupId());
+				if (lcm != null) {
+					pm.setCustomeramount(lcm.getCommissionvalue());
+					pm.setIspercentage(lcm.isIspercentage());
+				}
 				int count = addonpackagemstRepository.getAddonCountById(packageid);
-						
+
 				if (pm != null) {
 					map.put("Package", pm);
 					map.put("count", count);
@@ -3143,23 +3295,17 @@ public class PackageServiceImpl implements PackService {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}
-		}
-		catch(Exception e)
-		{
+		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
-		
+
 	}
-	
-	public ResponseEntity<?>getServiceList()
-	{
-		Map<String, Integer>responsemap=new HashMap<>();
-		try
-		{
-			responsemap=c.getServicelist();
-		}
-		catch(Exception e)
-		{
+
+	public ResponseEntity<?> getServiceList() {
+		Map<String, Integer> responsemap = new HashMap<>();
+		try {
+			responsemap = c.getServicelist();
+		} catch (Exception e) {
 			System.out.println(e.getMessage());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}

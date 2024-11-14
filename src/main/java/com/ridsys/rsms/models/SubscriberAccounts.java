@@ -4,18 +4,20 @@ import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SmartcardDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import java.math.BigDecimal;
+
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Lob;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -71,7 +73,8 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "SubscriberAccounts.getSmartcardListBySubId", query = "SELECT A.cas_name as casname,SA.status,SA.sub_id as subid,  CASE WHEN SA.status = 0 THEN 'New' WHEN SA.status = 1 THEN 'Active' WHEN SA.status = 2 AND SA.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay,SA.isblock_box AS isblockbox,IF(SA.smartcard IS NULL, 0, SA.smartcard) AS smartcard,IF(SA.boxid IS NULL, 0, SA.boxid) AS boxid,pm.product_name AS packagename,sp.expiry_date AS expirydate,IF(sp.expiry_date > NOW(), 'Not Expired', 'Expired') AS boxstatus,0 as cardbalance FROM subscriber_accounts AS SA JOIN cas_master AS A ON A.id = SA.castype JOIN smartcard_package sp ON sp.smartcard = SA.smartcard JOIN package_master pm ON pm.id = sp.package_id WHERE SA.sub_id = :subid", resultSetMapping = "Mapping.GetSmartcardList")
+//@NamedNativeQuery(name = "SubscriberAccounts.getSmartcardListBySubId", query = "SELECT A.cas_name as casname,SA.status,SA.sub_id as subid,  CASE WHEN SA.status = 0 THEN 'New' WHEN SA.status = 1 THEN 'Active' WHEN SA.status = 2 AND SA.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay,SA.isblock_box AS isblockbox,IF(SA.smartcard IS NULL, 0, SA.smartcard) AS smartcard,IF(SA.boxid IS NULL, 0, SA.boxid) AS boxid,pm.product_name AS packagename,sp.expiry_date AS expirydate,IF(sp.expiry_date > NOW(), 'Not Expired', 'Expired') AS boxstatus,0 as cardbalance FROM subscriber_accounts AS SA JOIN cas_master AS A ON A.id = SA.castype JOIN smartcard_package sp ON sp.smartcard = SA.smartcard JOIN package_master pm ON pm.id = sp.package_id WHERE SA.sub_id = :subid", resultSetMapping = "Mapping.GetSmartcardList")
+@NamedNativeQuery(name = "SubscriberAccounts.getSmartcardListForNewSubBySubId", query = "SELECT CA.cas_name as casname,coalesce(SA.status,0) as status,SA.sub_id as subid,  CASE WHEN SA.status = 0 THEN 'New' WHEN SA.status = 1 THEN 'Active' WHEN SA.status = 2 AND SA.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay,SA.isblock_box AS isblockbox,IF(SA.smartcard IS NULL, 0, SA.smartcard) AS smartcard,IF(SA.boxid IS NULL, 0, SA.boxid) AS boxid,SA.castype from subscriber_accounts as SA join cas_master as CA on SA.castype=CA.id where SA.sub_id=:subid", resultSetMapping = "Mapping.GetSmartcardList")
 @SqlResultSetMapping(name = "Mapping.GetSmartcardList", classes = {
 		@ConstructorResult(targetClass = SmartcardDTO.class, columns = {
 				@ColumnResult(name = "casname", type = String.class),
@@ -81,10 +84,11 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isblockbox", type = Boolean.class),
 				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "boxid", type = String.class),
-				@ColumnResult(name = "packagename", type = String.class),
-				@ColumnResult(name = "expirydate", type = String.class),
-				@ColumnResult(name = "boxstatus", type = String.class),
-				@ColumnResult(name = "cardbalance", type = Double.class)
+				@ColumnResult(name="castype",type = Integer.class)
+//				@ColumnResult(name = "packagename", type = String.class),
+//				@ColumnResult(name = "expirydate", type = String.class),
+//				@ColumnResult(name = "boxstatus", type = String.class),
+//				@ColumnResult(name = "cardbalance", type = Double.class)
 
 		}) })
 @NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForAll", query = "SELECT sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,COALESCE(sm.casform_id, '--') as casformid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard JOIN cas_master AS ca ON ca.id = sal.castype WHERE ca.isactive = 1 AND sa.isactive = TRUE AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR COALESCE(sm.casform_id, '') LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
@@ -173,7 +177,7 @@ public class SubscriberAccounts {
 	private String expirydate;
 
 	@Column(name = "day_per_view")
-	private String dayperview;
+	private BigDecimal dayperview;
 
 	@Lob
 	@Column(name = "current_product_list")
@@ -218,7 +222,7 @@ public class SubscriberAccounts {
 	private boolean iscollected;
 
 	public SubscriberAccounts(String smartcard, String customerid, String boxid, Integer castype, Integer subid,
-			String pin, Boolean isblockbox, String createddate) {
+			String pin, Boolean isblockbox, String createddate,BigDecimal dayperview,boolean isactive,int status,int customerno,boolean suspendstatus,boolean isrecurring,int dummyarea) {
 		super();
 		this.smartcard = smartcard;
 		this.boxid = boxid;
@@ -228,6 +232,13 @@ public class SubscriberAccounts {
 		this.pin = pin;
 		this.customerid = customerid;
 		this.createddate = createddate;
+		this.dayperview=dayperview;
+		this.isactive=isactive;
+		this.status=status;
+		this.customerno=customerno;
+		this.suspendstatus=suspendstatus;
+		this.isrecurring=isrecurring;
+		this.dummyarea=dummyarea;
 	}
 
 	public SubscriberAccounts(Long id, String customerid, String smartcard, String boxid, Integer status,

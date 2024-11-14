@@ -822,4 +822,47 @@ public class Dateformat {
 
 	        return dat1;
 	    }
+	 public static String GetDateUsingMonthNumberByStartingDate1(int year, int month) {
+	        String date = "";
+	        try {
+	            Calendar gc = new GregorianCalendar();
+	            gc.set(Calendar.YEAR, year);
+//	            year = year;
+
+	            gc.set(Calendar.MONTH, month - 1);
+	            gc.set(Calendar.DAY_OF_MONTH, 1);
+
+	            Date monthStart = gc.getTime();
+	            SimpleDateFormat format1 = new SimpleDateFormat("yyyy-MM-dd");
+	            date = format1.format(monthStart);
+//	            System.out.println("start date : " + date + "-01");
+	        } catch (Exception e) {
+	            System.out.println("Exception In Dateformat class GetDateUsingMonthNumber Method : " + e.getMessage());
+	        }
+	        return date;
+	    }
+	  public static String GetDateUsingMonthNumberByEndDate(int year, int month) {
+	        String date = "";
+	        try {
+	            Calendar gc = new GregorianCalendar();
+	            gc.set(Calendar.YEAR, year);
+//	            year = year;
+
+	            gc.set(Calendar.MONTH, month);
+	            gc.set(Calendar.DAY_OF_MONTH, 1);
+	            gc.add(Calendar.DATE, -1);
+
+	            Date monthStart = gc.getTime();
+	            gc.add(Calendar.MONTH, -1);
+	            gc.set(Calendar.DAY_OF_MONTH, gc.getActualMaximum(Calendar.DAY_OF_MONTH));
+	            Date monthEnd = gc.getTime();
+	            SimpleDateFormat format1 = new SimpleDateFormat("yyyy-MM-dd");
+	            date = format1.format(monthStart);
+	            System.out.println("End Date :" + date);
+	        } catch (Exception e) {
+	            System.out.println("Exception In Dateformat class GetDateUsingMonthNumber Method : " + e.getMessage());
+	        }
+	        return date;
+	    }
+
 }

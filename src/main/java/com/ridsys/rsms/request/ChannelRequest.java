@@ -2,48 +2,51 @@ package com.ridsys.rsms.request;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class ChannelRequest {
 private int channel_id;
-@NotNull(message="channel name is must")
+@NotBlank(message="channel name is must")
 private String channel_name;
 @NotNull(message="channel logo is must")
 private MultipartFile channel_logo;
 @NotNull(message="channel freq not empty")
 private double channel_freq;
-@NotNull(message="channel desc is must")
+@NotBlank(message="channel desc is must")
 private String channel_desc;
 @NotNull(message="ts id is must")
-private int ts_id;
+private Integer ts_id;
 @NotNull(message="service id is must")
-private int service_id;
+private Integer service_id;
 @NotNull(message="broadcaster rate is must")
-private int broadcaster_rate;
+private Integer broadcaster_rate;
 @NotNull(message="broadcaster id is must")
-private int broadcaster_id;
+private Integer broadcaster_id;
 @NotNull(message="distributor id is must")
-private int distributor_id;
+private Integer distributor_id;
 @NotNull(message="category id is must")
-private int category_id;
+private Integer category_id;
 @NotNull(message="inr amount is must")
-private double inr_amt;
+private Double inr_amt;
 @NotNull(message="channel type id is must")
-private int channel_type_id;
+private Integer channel_type_id;
 private boolean isactive;
-private boolean ispaid;
+@NotNull(message = "ispaid is must")
+private Boolean ispaid;
 @NotNull(message="product id is must")
-private int product_id;
+private Integer product_id;
 @NotNull(message="customer amount is must")
-private double customer_amount;//commission
-@NotNull(message="role is must")
+private Double customer_amount;//commission
+@NotBlank(message="role is must")
 private String role;
-@NotNull(message="Username is must")
+@NotBlank(message="Username is must")
 private String username;
-private boolean ispercentage;
+@NotNull(message = "ispercentage is must")
+private Boolean ispercentage;
 
 
 	

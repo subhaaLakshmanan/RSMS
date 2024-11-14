@@ -25,18 +25,21 @@ import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.DTO.Operator_permissionDTO;
 import com.ridsys.rsms.repository.LcoBusinessRepository;
 import com.ridsys.rsms.request.AreaRequest;
+import com.ridsys.rsms.request.AreaUpdateRequest;
 import com.ridsys.rsms.request.CreateOperatorRequest;
 import com.ridsys.rsms.request.RechargeRequest;
 import com.ridsys.rsms.request.StreetRequest;
+import com.ridsys.rsms.request.StreetUpdateRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.OperatorService;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.ConstraintViolationException;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -50,7 +53,11 @@ public class OperatorController {
 	public ResponseEntity<?> createOperator(@Valid @RequestBody CreateOperatorRequest requestobject)
 			throws IOException {
 		System.out.println("req:" + requestobject);
-		return opertorService.createOperators(requestobject);
+		if (requestobject != null) {
+			return opertorService.createOperators(requestobject);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@PostMapping("/EditOperator")
@@ -78,7 +85,11 @@ public class OperatorController {
 			@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username) {
 
-		return opertorService.createLcoBusiness(businessname);
+		if (role != null && username != null && businessname != null) {
+			return opertorService.createLcoBusiness(businessname);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -86,7 +97,11 @@ public class OperatorController {
 	public ResponseEntity<?> getoperatorlist(@RequestParam @NotNull(message = "role is required") String role,
 			@RequestParam @NotNull(message = "username is required") String username) {
 
-		return opertorService.getOperatorList();
+		if (role != null && username != null) {
+			return opertorService.getOperatorList();
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -96,7 +111,11 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "username is required") String username,
 			@RequestParam @NotNull(message = "operatorid is required") Integer operatorid) {
 
-		return opertorService.getOperatorDetails(role, operatorid);
+		if (role != null && operatorid != null) {
+			return opertorService.getOperatorDetails(role, operatorid);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -121,7 +140,11 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "username is required") String username,
 			@RequestParam @NotNull(message = "operator id is required") Integer operatorid) {
 
-		return opertorService.getAreaListByOperatorId(operatorid);
+		if (operatorid != null) {
+			return opertorService.getAreaListByOperatorId(operatorid);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -138,7 +161,7 @@ public class OperatorController {
 	}
 
 	@PostMapping("/UpdateArea")
-	public ResponseEntity<?> updatearea(@Valid @RequestBody AreaRequest area) {
+	public ResponseEntity<?> updatearea(@Valid @RequestBody AreaUpdateRequest area) {
 		if (area.getRole() == null || area.getRole().isEmpty() || area.getUsername() == null
 				|| area.getUsername().isEmpty() || area.getOperatorid() == null || area.getOperatorid() == 0
 				|| area.getName() == null || area.getName().isEmpty() || area.getPincode() == null
@@ -151,8 +174,9 @@ public class OperatorController {
 
 	@GetMapping("/getAreaDetailsById")
 	public ResponseEntity<?> getareadetailsbyid(@RequestParam @NotNull(message = "role is required") String role,
-			@RequestParam @NotNull(message = "username is required") String username, @RequestParam int id) {
-		if (role == null || role.isEmpty() || username == null || username.isEmpty() || id == 0) {
+			@RequestParam @NotNull(message = "username is required") String username,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+		if (role == null || role.isEmpty() || username == null || username.isEmpty() || id == 0 || id == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		} else {
 			return opertorService.getAreaDetailsById(id);
@@ -161,7 +185,8 @@ public class OperatorController {
 
 	@GetMapping("/GetStreetListByAreaId")
 	public ResponseEntity<?> getstreetlistbyareaid(@RequestParam @NotNull(message = "role is required") String role,
-			@RequestParam @NotNull(message = "username is required") String username, @RequestParam Integer areaid) {
+			@RequestParam @NotNull(message = "username is required") String username,
+			@RequestParam @NotNull(message = "areaid is must") Integer areaid) {
 		if (role == null || role.isEmpty() || username == null || username.isEmpty() || areaid == 0 || areaid == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		} else {
@@ -181,7 +206,7 @@ public class OperatorController {
 	}
 
 	@PostMapping("/UpdateStreet")
-	public ResponseEntity<?> updatestreet(@Valid @RequestBody StreetRequest street) {
+	public ResponseEntity<?> updatestreet(@Valid @RequestBody StreetUpdateRequest street) {
 		if (street.getRole() == null || street.getRole().isEmpty() || street.getUsername() == null
 				|| street.getUsername().isEmpty() || street.getAreaid() == null || street.getAreaid() == 0
 				|| street.getStreetname() == null || street.getStreetname().isEmpty() || street.getId() == 0) {
@@ -197,7 +222,11 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "username is required") @NotEmpty(message = "Username is must") String username,
 			@RequestParam @NotNull(message = "ID is required") @Positive(message = "ID must be positive") Integer id) {
 
-		return opertorService.getStreetDetailsById(id);
+		if (id != null) {
+			return opertorService.getStreetDetailsById(id);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -208,7 +237,11 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "ID is required") @Positive(message = "ID must be positive") Integer packageid,
 			@RequestParam @NotNull(message = "Operator ID is required") @Positive(message = "Operator Id must be positive") Integer operatorid) {
 
-		return opertorService.getrechargeDetailsforPieChart(packageid, operatorid);
+		if (packageid != null && operatorid != null) {
+			return opertorService.getrechargeDetailsforPieChart(packageid, operatorid);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -218,7 +251,11 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "username is required") @NotEmpty(message = "Username is must") String username,
 			@RequestParam @NotNull(message = "opertor ID is required") @Positive(message = "operator ID must be positive") Integer operatorid) {
 
-		return opertorService.getrechargeDetailsforBarChart(operatorid);
+		if (operatorid != null) {
+			return opertorService.getrechargeDetailsforBarChart(operatorid);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -228,7 +265,13 @@ public class OperatorController {
 			@RequestParam @NotEmpty(message = "userid is required") String userid,
 			@RequestParam @NotEmpty(message = "password is required") String password,
 			@RequestParam @NotNull(message = "type is must") Integer type) {
-		return opertorService.checkRechargeCredentials(userid, password, role,type);
+
+		if (role != null && username != null && type != null && password != null && userid != null) {
+			return opertorService.checkRechargeCredentials(userid, password, role, type);
+		} else {
+
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@GetMapping("/GetRechargeDetailsByFdTdOpid")
@@ -237,17 +280,25 @@ public class OperatorController {
 			@RequestParam @NotEmpty(message = "fromdate is required") String fromdate,
 			@RequestParam @NotEmpty(message = "todate is required") String todate,
 			@RequestParam @NotNull(message = "Operator id is required") Integer operatorid) {
-		return opertorService.getRechargeDetailsByFromDateTodateOperatorid(fromdate, todate, operatorid, role);
+		if (role != null && fromdate != null && todate != null && operatorid != null && username != null) {
+			return opertorService.getRechargeDetailsByFromDateTodateOperatorid(fromdate, todate, operatorid, role);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@PostMapping("/bulkOperatorRecharge")
 	public ResponseEntity<?> bulkoperatorrecharge(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username,
-			@RequestParam @NotNull(message = "Opertor is required") @NotEmpty(message = "Operator is must") List<Integer> operatorlist,
+			@RequestParam @NotNull(message = "operatorlist is required") @NotEmpty(message = "Operatorlist is must") List<Integer> operatorlist,
 			@RequestParam @NotNull(message = "Amount is required") Double amount,
 			@RequestParam @NotNull(message = "remarks is required") String remarks) {
 
-		return opertorService.BulkOperatorRecharge(operatorlist, amount, remarks);
+		if (role != null && username != null && operatorlist != null && amount != null && remarks != null) {
+			return opertorService.BulkOperatorRecharge(operatorlist, amount, remarks);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -255,7 +306,11 @@ public class OperatorController {
 	public ResponseEntity<?> singleoperatorrecharge(@Valid @RequestBody RechargeRequest recharge,
 			HttpServletRequest request) {
 
-		return opertorService.singleOperatorRecharge(recharge, request);
+		if (recharge != null) {
+			return opertorService.singleOperatorRecharge(recharge, request);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 
 	}
 
@@ -263,7 +318,11 @@ public class OperatorController {
 	public ResponseEntity<?> getRechargeDetaisByDate(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "date is must") @NotEmpty(message = "date is required") String date) {
-		return opertorService.getRechargeDetailsByDate(date);
+		if (role != null && username != null && date != null) {
+			return opertorService.getRechargeDetailsByDate(date);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@GetMapping("/getRecharegDetailsByYearAndMonth")
@@ -272,14 +331,22 @@ public class OperatorController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "month is must") Integer month,
 			@RequestParam @NotNull(message = "Year is must") Integer year) {
-		return opertorService.getRechargeDetailsByYearAndMonth(month, year);
+		if (role != null && username != null && month != null && year != null) {
+			return opertorService.getRechargeDetailsByYearAndMonth(month, year);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@GetMapping("/getRechargeDetailsByYear")
 	public ResponseEntity<?> getrechargedetailsbyyear(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "Year is must") Integer year) {
-		return opertorService.getRechargeDetailsByYear(year);
+		if (role != null && year != null && username != null) {
+			return opertorService.getRechargeDetailsByYear(year);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@GetMapping("/getRefundListByOperatorId")
@@ -288,7 +355,11 @@ public class OperatorController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "isenablesmartcard is must") Boolean isenablesmartcard) {
-		return opertorService.getRefundDetailsByOperatorId(operatorid,isenablesmartcard);
+		if (role != null && username != null && operatorid != null && isenablesmartcard != null) {
+			return opertorService.getRefundDetailsByOperatorId(operatorid, isenablesmartcard);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@GetMapping("/getRefundListByOperatorIdAndSmartcard")
@@ -297,21 +368,26 @@ public class OperatorController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "smartcard is must") @NotEmpty(message = "smartcard is must") String smartcard) {
-		return opertorService.getRefundDetailsByOperatoridSmartcard(operatorid, smartcard);
-
+		if (role != null && username != null && operatorid != null && operatorid!=0 && smartcard != null) {
+			return opertorService.getRefundDetailsByOperatoridSmartcard(operatorid, smartcard);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
 
 	@GetMapping("/getRechargeDetailsById")
-	public ResponseEntity<?> getrechargedetailsbyid(
-			@RequestParam @NotEmpty(message = "role is required") String role,
+	public ResponseEntity<?> getrechargedetailsbyid(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "id is must") Integer id) {
-		return opertorService.getRechargeDetailsById(id);
+		if (id != null) {
+			return opertorService.getRechargeDetailsById(id);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
 	}
-	
+
 	@PostMapping("/refundAmount")
-	public ResponseEntity<?> refundamount(
-			@RequestParam @NotEmpty(message = "role is required") String role,
+	public ResponseEntity<?> refundamount(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "id is must") Integer id,
 			@RequestParam @NotNull(message = "amount is required") Double amount,
@@ -319,7 +395,91 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "isenable smartcard is required") Boolean isenablesmartcard,
 			HttpServletRequest request) {
-		return opertorService.RefundAmount(id,amount,remarks,operatorid,isenablesmartcard,request);
+
+		if (role != null && id != null && amount != null && remarks != null && operatorid != null
+				&& isenablesmartcard != null) {
+			return opertorService.RefundAmount(id, amount, remarks, operatorid, isenablesmartcard, request);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	// getting operator invoice bill
+
+	@GetMapping("/getAllOperatorInvoiceBillByMonthYear")
+	public ResponseEntity<?> getAllOperatorInvoiceBillByMonthYear(
+			@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username,
+			@RequestParam @NotNull(message = "month is must") Integer month,
+			@RequestParam @NotNull(message = "year is must") Integer year) {
+		if (role != null && username != null && month != null && year != null) {
+			return opertorService.getAllOperatorInvoiceBillByMonthYear(month, year);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	// operator invoice bill generation
+	@PostMapping("/generateOperatorInvoiceBill")
+	public ResponseEntity<?> getrechargedetailsbyid(@RequestParam @NotEmpty(message = "role is required") String role,
+			@RequestParam @NotEmpty(message = "username is required") String username,
+			@RequestParam @NotNull(message = "month is must") Integer month,
+			@RequestParam @NotNull(message = "year is must") Integer year) {
+		if (role != null && username != null && month != null && year != null) {
+			return opertorService.generateOperatorInvoiceBill(month, year);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getAllAreaList")
+	public ResponseEntity<?> getAllAreaList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		if (role != null && username != null && !role.equals("") && !username.equals("")) {
+			return opertorService.getAllAreaList();
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
+		}
+
+	}
+
+	@PostMapping("/activeORDeactiveArea")
+	public ResponseEntity<?> activeORDeactiveArea(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "selectedareaid is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
+
+		if (role != null && username != null && !role.equals("") && !username.equals("") && id != null && type!=null) {
+			return opertorService.activeORDeactiveArea(id,type);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
+		}
+
+	}
+	@GetMapping("/getAllStreetList")
+	public ResponseEntity<?> getAllStreetList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		if (role != null && username != null && !role.equals("") && !username.equals("")) {
+			return opertorService.getAllStreetList();
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
+		}
+
+	}
+	@PostMapping("/activeORDeactiveStreet")
+	public ResponseEntity<?> activeORDeactiveStreet(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "selectedstreetid is must") List<Integer> id,
+			@RequestParam @NotNull(message = "type is must") Boolean type) {
+
+		if (role != null && username != null && !role.equals("") && !username.equals("") && id != null && type!=null) {
+			return opertorService.activeORDeactiveStreet(id,type);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
+		}
+
 	}
 
 }

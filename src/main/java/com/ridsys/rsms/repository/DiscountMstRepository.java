@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.DiscountMst;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface DiscountMstRepository extends JpaRepository<DiscountMst, Integer> {
@@ -40,7 +40,7 @@ public interface DiscountMstRepository extends JpaRepository<DiscountMst, Intege
 	@Modifying
 	@Transactional
 	@Query(value = "update discount_mst set discount_value=0,updated_date =now() where operator_id =:operatorid", nativeQuery = true)
-	int ResetDiscount(int operatorid);
+	Integer ResetDiscount(int operatorid);
 
 	@Query(value = "select count(id) as count from discount_mst where operator_id=:operatorid and package_id=:packageid and sub_discount_type=:discounttype and no_of_month=:month", nativeQuery = true)
 	Integer getCountByOperatoridPackAndPlan(int operatorid, int discounttype, int month);

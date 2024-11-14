@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.AddonpackageLog;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface AddonpackageLogRepository extends JpaRepository<AddonpackageLog, Integer> {

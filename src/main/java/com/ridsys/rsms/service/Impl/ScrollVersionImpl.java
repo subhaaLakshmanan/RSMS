@@ -65,10 +65,10 @@ public class ScrollVersionImpl implements ScrollVersionService {
 
 				if (scroll_version.getIntendto().equals("2")) {
 
-					msglenth = scroll_version.isIsforce() == true ? 120 : 220;
+					msglenth = scroll_version.getIsforce() == true ? 120 : 220;
 
 				} else {
-					msglenth = scroll_version.isIsforce() == true ? 120 : 220;
+					msglenth = scroll_version.getIsforce() == true ? 120 : 220;
 
 				}
 			} else if (scroll_version.getCastype() == 2) {
@@ -106,7 +106,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 
 			}
 			String force = "0";
-			if (scroll_version.isIsforce()) {
+			if (scroll_version.getIsforce()) {
 				force = "1";
 			} else {
 				force = "0";
@@ -123,7 +123,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),
 						scroll_version.getScrollfontsize(), scroll_version.getScrollposition(), 1, transaperancy,
-						scroll_version.getScrollbgcolor(), scroll_version.isIsforce(), false,
+						scroll_version.getScrollbgcolor(), scroll_version.getIsforce(), false,
 						scroll_version.getServiceid(), String.valueOf(scroll_version.getE_date()), scrollid,
 						scroll_version.getMarque(), msoid, password);
 
@@ -135,7 +135,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),
 						scroll_version.getScrollfontsize(), scroll_version.getScrollposition(), 1, transaperancy,
-						scroll_version.getScrollbgcolor(), scroll_version.isIsforce(), false,
+						scroll_version.getScrollbgcolor(), scroll_version.getIsforce(), false,
 						scroll_version.getServiceid(), String.valueOf(scroll_version.getE_date()), scrollid,
 						scroll_version.getMarque(), msoid, password);
 
@@ -147,7 +147,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),
 						scroll_version.getScrollfontsize(), scroll_version.getScrollposition(), 1, transaperancy,
-						scroll_version.getScrollbgcolor(), scroll_version.isIsforce(), false,
+						scroll_version.getScrollbgcolor(), scroll_version.getIsforce(), false,
 						scroll_version.getServiceid(), String.valueOf(scroll_version.getE_date()), scrollid,
 						scroll_version.getMarque(), msoid, password);
 
@@ -174,9 +174,9 @@ public class ScrollVersionImpl implements ScrollVersionService {
 		List<ScrollVersion> list = new ArrayList<>();
 		try {
 			list = scrollverisonRepository.getLastTenListScroll();
-
+System.out.println("size:"+list.size());
 		} catch (Exception e) {
-			System.out.println("Exception:" + e.getMessage());
+			System.out.println("Exception in get scroll version list:" + e.getMessage());
 		}
 		if (list.size() > 0) {
 			return new ResponseEntity<List<ScrollVersion>>(list, HttpStatus.OK);

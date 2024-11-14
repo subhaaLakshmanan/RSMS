@@ -7,5 +7,6 @@ public class UsernamePassword {
 	public String rolename2="ROLE_RECEPTION";
 	public String rolename3="ROLE_SPECIAL";
 	
+	
 
 }

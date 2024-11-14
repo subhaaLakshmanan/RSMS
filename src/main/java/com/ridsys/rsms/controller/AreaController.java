@@ -1,5 +1,7 @@
 package com.ridsys.rsms.controller;
 
+import javax.validation.constraints.NotEmpty;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -19,7 +21,7 @@ public class AreaController {
 	AreaMstService areamstService;
 
 	@GetMapping("/getallactivearea")
-	public ResponseEntity<?> getallarealist(@RequestParam String role, @RequestParam String username) {
+	public ResponseEntity<?> getallarealist(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null && !role.equals("") && !username.equals("")) {
 			return areamstService.getallarealist();
 		} else {

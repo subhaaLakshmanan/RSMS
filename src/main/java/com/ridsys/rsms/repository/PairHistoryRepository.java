@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.ridsys.rsms.DTO.PairHistoryDTO;
 import com.ridsys.rsms.models.PairHistory;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 
 @Repository
 public interface PairHistoryRepository extends JpaRepository<PairHistory, Integer> {

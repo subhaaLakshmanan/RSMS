@@ -23,13 +23,14 @@ public interface RoleRepository extends JpaRepository<Role, Integer> {
 
 	@Query(value = "select count(id) from roles where role_name=:role and expiry_date > now()", nativeQuery = true)
 	Integer CheckLicense(String role);
-	
-	@Query(value="select id from roles where role_name=:rolename",nativeQuery = true)
+
+	@Query(value = "select id from roles where role_name=:rolename", nativeQuery = true)
 	int getRoleidByRoleName(String rolename);
-	
-	@Query(value="select useragent from roles where role_name=:rolename",nativeQuery = true)
+
+	@Query(value = "select useragent from roles where role_name=:rolename", nativeQuery = true)
 	Integer getUseragentByRolename(String rolename);
-	
-	
+
+	@Query(nativeQuery = true)
+	List<Role> FindAllRoles();
 
 }

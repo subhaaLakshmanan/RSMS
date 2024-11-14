@@ -1,16 +1,16 @@
 package com.ridsys.rsms.models;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 @NamedNativeQuery(name="MailLog.getLastTenList",query = "select ml.id as id,intend_id as intendid,intend_to as intendto,sender,mail_title as mailtitle,message,expiry_date as expirydate,if(is_resend is true,'No Send','Resend') as resenddis,is_resend as isresend,c.cas_name as casname from mail_log ml,cas_master c  where is_resend=0 order by ml.id desc limit 10",resultSetMapping = "Mapping.getMailetails")

@@ -1,20 +1,22 @@
 package com.ridsys.rsms.models;
 
-import jakarta.persistence.SqlResultSetMapping;
+import javax.persistence.SqlResultSetMapping;
 
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 
-import jakarta.annotation.Generated;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.persistence.UniqueConstraint;
+import javax.annotation.Generated;
+import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Lob;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.Table;
+import javax.persistence.Transient;
+import javax.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,30 +32,34 @@ import lombok.NoArgsConstructor;
 				
 		})
 })
-@NamedNativeQuery(name="addonpackage.getaddoniddetails",query = " select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where find_in_set(order_id,:addonlist)",resultSetMapping = "Mapping.GetaddonIdDetails")
-@SqlResultSetMapping(name = "Mapping.GetaddonIdDetails",classes = {
-				@ConstructorResult(targetClass = addonpackage.class,columns = {
-				@ColumnResult(name="id",type = Integer.class),
-				@ColumnResult(name="addon_package_name",type = String.class),
-				@ColumnResult(name="addon_package_rate",type=Double.class),
-				@ColumnResult(name="order_id",type=Integer.class),
-				@ColumnResult(name="is_active",type = Boolean.class),
-							
-				
-		})
-})
+//@NamedNativeQuery(name="addonpackage.getaddoniddetails",query = " select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where find_in_set(order_id,:addonlist)",resultSetMapping = "Mapping.GetaddonIdDetails")
+//@SqlResultSetMapping(name = "Mapping.GetaddonIdDetails",classes = {
+//				@ConstructorResult(targetClass = addonpackage.class,columns = {
+//				@ColumnResult(name="id",type = Integer.class),
+//				@ColumnResult(name="addon_package_name",type = String.class),
+//				@ColumnResult(name="order_id",type=Integer.class),
+//				@ColumnResult(name="addon_package_rate",type=Double.class),
+//				@ColumnResult(name="is_active",type = Boolean.class),
+//							
+//				
+//		})
+//})
 
 
-
-@NamedNativeQuery(name="addonpackage.getavilablechan",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and id not in(:addonlist) and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null",resultSetMapping = "Mapping.Getaddondetail")
-@NamedNativeQuery(name="addonpackage.getavilablechanbyChAddBroad",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and id not in(:addonlist) and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",resultSetMapping = "Mapping.Getaddondetail")
-@NamedNativeQuery(name="addonpackage.getaddonavilablechanbyChAddBroad",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist)  and product_type=:producttype group by package_id) and id not in(:addonlist) and id!=:id and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",resultSetMapping = "Mapping.Getaddondetail")
-@NamedNativeQuery(name="addonpackage.getaddedaddonlist",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id in(select cp.reference_id from combo_packages cp,addonpackage ap where cp.package_id=:packageid and cp.package_type=:packagetype and cp.reference_id=ap.id  and cp.product_type=:producttype order by addon_package_name) and addon_channel_list is not null",resultSetMapping = "Mapping.Getaddondetail")
+@NamedNativeQuery(name="addonpackage.getaddoniddetails",query = " select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where find_in_set(order_id,:addonlist)",resultSetMapping = "Mapping.Getaddondetail")
+//@NamedNativeQuery(name="addonpackage.getavilablechan",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and id not in(:addonlist) and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null",resultSetMapping = "Mapping.Getaddondetail")
+@NamedNativeQuery(name="addonpackage.getavilablechan",query = "select a.id,a.addon_package_name,a.order_id,a.addon_package_rate,a.is_active from addonpackage a left join(select id from addonpackage where find_in_set(id,:addonlist)) excluded on excluded.id=a.id where a.id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and excluded.id is null  and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null",resultSetMapping = "Mapping.Getaddondetail")
+//@NamedNativeQuery(name="addonpackage.getavilablechanbyChAddBroad",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and id not in(:addonlist) and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",resultSetMapping = "Mapping.Getaddondetail")
+@NamedNativeQuery(name="addonpackage.getavilablechanbyChAddBroad",query = "select a.id,a.addon_package_name,a.order_id,a.addon_package_rate,a.is_active from addonpackage a left join(select id from addonpackage where find_in_set(id,:addonlist)) excluded on excluded.id=a.id where a.id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and excluded.id is null and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",resultSetMapping = "Mapping.Getaddondetail")
+//@NamedNativeQuery(name="addonpackage.getaddonavilablechanbyChAddBroad",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist)  and product_type=:producttype group by package_id) and id not in(:addonlist) and id!=:id and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",resultSetMapping = "Mapping.Getaddondetail")
+@NamedNativeQuery(name="addonpackage.getaddonavilablechanbyChAddBroad",query = "select a.id,a.addon_package_name,a.order_id,a.addon_package_rate,a.is_active from addonpackage a left join(select id from addonpackage where find_in_set(id,:addonlist)) excluded on excluded.id=a.id where a.id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist)  and product_type=:producttype group by package_id) and excluded.id is null and a.id!=:id and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",resultSetMapping = "Mapping.Getaddondetail")
+//@NamedNativeQuery(name="addonpackage.getaddedaddonlist",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id in(select cp.reference_id from combo_packages cp,addonpackage ap where cp.package_id=:packageid and cp.package_type=:packagetype and cp.reference_id=ap.id  and cp.product_type=:producttype order by addon_package_name) and addon_channel_list is not null",resultSetMapping = "Mapping.Getaddondetail")
 @NamedNativeQuery(name="addonpackage.getAddedaddonlist",query = "select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id in(select cp.reference_id from combo_packages cp,addonpackage ap where cp.package_id=:packageid and cp.package_type=:packagetype and cp.reference_id=ap.id  and cp.product_type=:producttype order by addon_package_name) and addon_channel_list is not null",resultSetMapping = "Mapping.Getaddondetail")
 @SqlResultSetMapping(name = "Mapping.Getaddondetail",classes = {
 				@ConstructorResult(targetClass = addonpackage.class,columns = {
 						@ColumnResult(name="id",type = Integer.class),
 						@ColumnResult(name="addon_package_name",type = String.class),
+						@ColumnResult(name="order_id",type=Integer.class),
 				@ColumnResult(name="addon_package_rate",type=Double.class),
 					@ColumnResult(name="is_active",type = Boolean.class),
 							
@@ -136,8 +142,12 @@ public class addonpackage {
 	private String updated_date;
 	private int created_by;
 	private boolean is_active;
+	@Lob
+	@Column(name="addon_channel_list")
 	private String addon_channel_list;
 	private int mso_id;
+	@Lob
+	@Column(name="operator_list")
 	private String operator_list;
 	@Transient
 	private String role;
@@ -161,7 +171,7 @@ public class addonpackage {
 	
 	
 	
-	public addonpackage(int id,String addon_package_name, Double addon_package_rate, int order_id, boolean is_active) {
+	public addonpackage(int id,String addon_package_name,int order_id,  Double addon_package_rate, boolean is_active) {
 		super();
 		this.id=id;
 		this.addon_package_name = addon_package_name;

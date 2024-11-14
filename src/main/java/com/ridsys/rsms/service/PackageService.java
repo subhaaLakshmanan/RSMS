@@ -59,7 +59,7 @@ import com.ridsys.rsms.request.ChannelRequest;
 import com.ridsys.rsms.request.PackageRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 
-import jakarta.transaction.Transactional;
+import javax.transaction.Transactional;
 @Service
 public class PackageService {
 	

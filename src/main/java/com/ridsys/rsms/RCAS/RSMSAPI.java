@@ -86,6 +86,9 @@ public class RSMSAPI {
 	private AreaMstRepository areamstRepository;
 	@Autowired
 	private SubscriptionType subtype;
+	
+	@Autowired
+	private IsactiveService is;
 //	private RSMSAPI a;
 
 	@Autowired
@@ -3245,13 +3248,14 @@ public class RSMSAPI {
 		String result = "";
 		try {
 
+		
 			int checksmartcard = smartcardpackageRepository.checkSmartcardCount(smartcard);
 
 			int castype = smartcardallocationRepository.getBySmartcard(smartcard).getCastype();
 
 			int count = smartcardallocationRepository.checkCountBySmartcard(smartcard);
 
-			System.out.println("CHANGE LCO : castye:" + castype);
+			System.out.println("CHANGE LCO : castye:" + castype+"checksmartcard:"+checksmartcard);
 			if (count == 0) {
 				if (castype == dc.rcas) {
 					result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
@@ -3297,13 +3301,14 @@ public class RSMSAPI {
 			} else {
 				result = "Success";
 			}
-
+System.out.println("result:"+result);
 			if (result.contains("Success")) {
-				c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id);
+				System.out.println("areaid********:"+area_id+"streetid:"+street_id+"newopid:"+new_opid+"oldopid:"+old_op_id+"newsubid:"+new_sub_id+"oldusbi:"+old_sub_id);
+				c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id,area_id,street_id,old_sub_id);
 				c.insertSmarctardOperatorUpdateHistory(smartcard, new_sub_id, old_op_id, new_opid, old_sub_id,
 						pt.transferremarks);
 				c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_opid,old_op_id);
-				c.updateSubMstChangeLco(new_opid, area_id, street_id, new_sub_id);
+				c.updateSubMstChangeLco(new_opid, area_id, street_id, old_sub_id);
 				c.updateSubscriberAccounts(new_sub_id, smartcard);
 
 				if (checksmartcard > 0) {
@@ -3326,7 +3331,7 @@ public class RSMSAPI {
 									p_list.add(pi.getCasproductid());
 								});
 
-								result = gs.F_CAS_PACKAGE_ADD(8, smartcard, "cardonly", p_list,
+								result = gs.F_CAS_PACKAGE_ADD(pt.fcastype, smartcard, is.intendto, p_list,
 										subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
 							}
 						}

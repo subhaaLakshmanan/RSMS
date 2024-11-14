@@ -17,9 +17,9 @@ import com.ridsys.rsms.request.MessageRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.LocalChannelService;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController

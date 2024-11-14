@@ -1,10 +1,13 @@
 package com.ridsys.rsms.DTO;
 
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ColumnResult;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+
+import java.math.BigDecimal;
+
+import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,11 +23,11 @@ public class PackageInformation {
 	    private int casproductid;
 	    private int referenceid;
 	    private String productname;
-	    private double rate;
+	    private BigDecimal rate;
 	    private double tax;
 	    private double lcocommission;
-	    private double msoamount;
-	    private double customeramount;
+	    private BigDecimal msoamount;
+	    private BigDecimal customeramount;
 	    private int days;
 	    private int rechargetype;
 	    private String base;
@@ -52,9 +55,9 @@ public class PackageInformation {
 			this.channelid = channelid;
 			this.productid = productid;
 		}
-		public PackageInformation(int id,String productname,int casproductid,double msoamount,int producttype,double rate,double tax,double customeramount,double lcocommission,boolean ispercentage,int referenceid) {
+		public PackageInformation(int packageid,String productname,int casproductid,BigDecimal msoamount,int producttype,BigDecimal rate,double tax,BigDecimal customeramount,double lcocommission,boolean ispercentage,int referenceid) {
 			super();
-			this.id = id;
+			this.packageid = packageid;
 			this.productname = productname;
 			this.casproductid = casproductid;
 			this.msoamount=msoamount;
@@ -68,10 +71,10 @@ public class PackageInformation {
 		}
 		
 		
-		public PackageInformation(String productname,int id, double msoamount, double tax,double rate,double lcocommission, int casproductid,  int referenceid, 
-				 double customeramount,int type,String ptype) {
+		public PackageInformation(String productname,int packageid, BigDecimal msoamount, double tax,BigDecimal rate,double lcocommission, int casproductid,  int referenceid, 
+				BigDecimal customeramount,int type,String producttypename) {
 			super();
-			this.id = id;
+			this.packageid = packageid;
 			this.productname = productname;
 			this.referenceid = referenceid;
 			this.rate = rate;
@@ -81,7 +84,7 @@ public class PackageInformation {
 			this.msoamount = msoamount;
 			this.customeramount = customeramount;
 			this.producttype=type;
-			this.producttypename=ptype;
+			this.producttypename=producttypename;
 			
 		}
 		public PackageInformation(String base, String addon, String alacarte) {
@@ -90,9 +93,9 @@ public class PackageInformation {
 			this.addon = addon;
 			this.alacarte = alacarte;
 		}
-		public PackageInformation(int id,int producttype,String productname,double msoamount,double rate,double tax,double customeramount,double lcocommission,int referenceid,int useragent,int retailerid,String producttypename) {
+		public PackageInformation(int packageid,int producttype,String productname,BigDecimal msoamount,BigDecimal rate,double tax,BigDecimal customeramount,double lcocommission,int referenceid,int useragent,int retailerid,String producttypename) {
 			super();
-			this.id = id;
+			this.packageid = packageid;
 			this.producttype = producttype;
 			this.productname = productname;
 			this.msoamount=msoamount;
@@ -107,11 +110,11 @@ public class PackageInformation {
 		}
 		
 		
-		public PackageInformation(String productname,int id,int casproductid,double customeramount, double lcoamount,double msoamount,int referenceid, int producttype,  String producttypename,int days
+		public PackageInformation(String productname,int packageid,int casproductid,BigDecimal customeramount, double lcoamount,BigDecimal msoamount,int referenceid, int producttype,  String producttypename,int days
 				 ) {
 			super();
 			System.out.println("priductname:"+productname);
-			this.id = id;
+			this.packageid = packageid;
 			this.producttype = producttype;
 			this.casproductid = casproductid;
 			this.referenceid = referenceid;
@@ -123,9 +126,9 @@ public class PackageInformation {
 			this.days=days;
 		}
 				
-		public PackageInformation(double sublcorate,int id,int producttype,String productname,int casproductid,double msoamount,double customeramount,double tax,int referenceid) {
+		public PackageInformation(double sublcorate,int packageid,int producttype,String productname,int casproductid,BigDecimal msoamount,BigDecimal customeramount,double tax,int referenceid) {
 			super();
-			this.id = id;
+			this.packageid = packageid;
 			this.producttype = producttype;
 			this.sublcorate = sublcorate;
 			this.productname = productname;
@@ -134,6 +137,11 @@ public class PackageInformation {
 			this.customeramount = customeramount;
 			this.tax=tax;
 			this.referenceid = referenceid;
+		}
+		public PackageInformation(int casproductid, BigDecimal msoamount) {
+			super();
+			this.casproductid = casproductid;
+			this.msoamount = msoamount;
 		}
 		
 }

@@ -5,18 +5,18 @@ import org.antlr.v4.runtime.misc.NotNull;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ConstructorResult;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedNativeQuery;
-import jakarta.persistence.SqlResultSetMapping;
-import jakarta.persistence.ColumnResult;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.persistence.UniqueConstraint;
+import javax.persistence.Column;
+import javax.persistence.ConstructorResult;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
+import javax.persistence.ColumnResult;
+import javax.persistence.Table;
+import javax.persistence.Transient;
+import javax.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -52,6 +52,7 @@ import lombok.NoArgsConstructor;
 //@NamedNativeQuery(name="channel.getallFtachannels",query = "select cha.channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,inr_amt,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid=0,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,(select count(*) as chancount from channel c where find_in_set(c.channel_id,:channelist) and inr_amt=:rate and isactive=:active) as chancount from channel cha where find_in_set(cha.channel_id,:channelist) and inr_amt=:rate and isactive=:active",resultSetMapping = "Mapping.GetChanDetails")
 @NamedNativeQuery(name = "channel.getallFtachannels", query = "select cha.channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,inr_amt,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid=0,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,(select count(*) as chancount from channel c where find_in_set(c.channel_id,pk.channel_list)>0 and inr_amt=:rate and isactive=:active) as chancount,pk.package_name as packagename,pk.package_rate as packagerate,(select count(*) as subcount from smartcard_package where package_id=:packageid and smartcard in(select smartcard from subscriber_accounts where status=1) and expiry_date>=now() order by smartcard) as subcount from channel cha join packages pk on find_in_set(cha.channel_id,pk.channel_list)>0 where find_in_set(cha.channel_id,pk.channel_list) and inr_amt=:rate and cha.isactive=:active and pk.package_id=:packageid", resultSetMapping = "Mapping.GetChanDetails")
 @NamedNativeQuery(name = "channel.getallPaidchannels", query = "select cha.channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,inr_amt,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid=0,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,(select count(*) as chancount from channel c where find_in_set(c.channel_id,pk.channel_list)>0 and inr_amt>:rate and isactive=:active) as chancount,pk.package_name as packagename,pk.package_rate as packagerate,(select count(*) as subcount from smartcard_package where package_id=:packageid and smartcard in(select smartcard from subscriber_accounts where status=1) and expiry_date>=now() order by smartcard) as subcount from channel cha join packages pk on find_in_set(cha.channel_id,pk.channel_list)>0 where find_in_set(cha.channel_id,pk.channel_list) and inr_amt>:rate and cha.isactive=:active and pk.package_id=:packageid", resultSetMapping = "Mapping.GetChanDetails")
+//@NamedNativeQuery(name = "channel.getallPaidchannels", query = "select cha.channel_id,channel_name,channel_freq,channel_desc  from channel cha join packages pk on find_in_set(cha.channel_id,pk.channel_list)>0 where find_in_set(cha.channel_id,pk.channel_list) and inr_amt>:rate and cha.isactive=:active and pk.package_id=:packageid", resultSetMapping = "Mapping.GetChanDetails")
 @NamedNativeQuery(name = "channel.getallChannels", query = "select cha.channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,inr_amt,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid=0,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,(select count(*) as chancount from channel c where find_in_set(c.channel_id,pk.channel_list)>0  and isactive=:active) as chancount,pk.package_name as packagename,pk.package_rate as packagerate,(select count(*) as subcount from smartcard_package where package_id=:packageid and smartcard in(select smartcard from subscriber_accounts where status=1) and expiry_date>=now() order by smartcard) as subcount from channel cha join packages pk on find_in_set(cha.channel_id,pk.channel_list)>0 where find_in_set(cha.channel_id,pk.channel_list)  and cha.isactive=:active and pk.package_id=:packageid", resultSetMapping = "Mapping.GetChanDetails")
 @SqlResultSetMapping(name = "Mapping.GetChanDetails", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
@@ -73,8 +74,10 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "channel.getalacartelistbychan", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where channel_id not in(:alllist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
-@NamedNativeQuery(name = "channel.getalacarteList", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where broadcaster_id=:broadcasterid and channel_id not in(:alllist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
+@NamedNativeQuery(name = "channel.getalacartelistbychan", query = "select c.channel_id,c.channel_name,c.service_id,c.product_id,c.inr_amt from channel c left join(select channel_id from channel where find_in_set(channel_id,:alllist)) excluded on excluded.channel_id=c.channel_id where c.isactive=1  and excluded.channel_id is null", resultSetMapping = "Mapping.GetalacartechanDetails")
+//@NamedNativeQuery(name = "channel.getalacartelistbychan", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where channel_id not in(:alllist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
+//@NamedNativeQuery(name = "channel.getalacarteList", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where broadcaster_id=:broadcasterid and channel_id not in(:alllist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
+@NamedNativeQuery(name = "channel.getalacarteList", query = "select c.channel_id,c.channel_name,c.service_id,c.product_id,c.inr_amt from channel c left join(select channel_id from channel where find_in_set(channel_id,:alllist)) excluded on excluded.channel_id=c.channel_id where broadcaster_id=:broadcasterid  and isactive=1 and excluded.channel_id is null", resultSetMapping = "Mapping.GetalacartechanDetails")
 @NamedNativeQuery(name = "channel.getchanneldetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:chanlist)", resultSetMapping = "Mapping.GetalacartechanDetails")
 @NamedNativeQuery(name = "channel.getChannelDetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:chanlist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
 @SqlResultSetMapping(name = "Mapping.GetalacartechanDetails", classes = {
@@ -87,7 +90,8 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "channel.getAddedalacartelistbychan", query = "select ch.channel_id,ch.channel_name,ch.service_id,ch.product_id,ch.inr_amt,bm.broadcaster_name as broadcastername from channel ch,broadcaster_master  bm where bm.id=ch.broadcaster_id and find_in_set(ch.channel_id,:chanlist) and ch.channel_id not in (:addonlist)", resultSetMapping = "Mapping.GetDetails")
+//@NamedNativeQuery(name = "channel.getAddedalacartelistbychan", query = "select ch.channel_id,ch.channel_name,ch.service_id,ch.product_id,ch.inr_amt,bm.broadcaster_name as broadcastername from channel ch,broadcaster_master  bm where bm.id=ch.broadcaster_id and find_in_set(ch.channel_id,:chanlist) and ch.channel_id not in (:addonlist)", resultSetMapping = "Mapping.GetDetails")
+@NamedNativeQuery(name = "channel.getAddedalacartelistbychan", query = "select ch.channel_id,ch.channel_name,ch.service_id,ch.product_id,ch.inr_amt,bm.broadcaster_name as broadcastername from channel ch join broadcaster_master bm on bm.id=ch.broadcaster_id  left join (select channel_id from channel where find_in_set(channel_id,:addonlist)) excluded on ch.channel_id=excluded.channel_id where excluded.channel_id is null and find_in_set(ch.channel_id,:chanlist)", resultSetMapping = "Mapping.GetDetails")
 @SqlResultSetMapping(name = "Mapping.GetDetails", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "channel_id", type = Integer.class),
@@ -115,7 +119,8 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channel_id, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id WHERE c.channel_id NOT IN (:channellist) AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = :castype AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name;", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
+//@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channel_id, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id WHERE c.channel_id NOT IN (:channellist) AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = :castype AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
+@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channel_id, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id left join (select channel_id from channel where find_in_set(channel_id,:channellist)) excluded on excluded.channel_id=c.channel_id WHERE excluded.channel_id is null  AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = 1 AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
 @SqlResultSetMapping(name = "Mapping.getNotInSubscribedChannelListBySubscriber", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "categoryname", type = String.class),
@@ -230,7 +235,7 @@ public class channel {
 			int categoryid, int distributorid, double inramount, int channeltypeid, boolean isactive,
 			String createddate, int product_id, String channeldescription) {
 		super();
-		System.out.println("testing((((((((((((((((((((((((" + channelname);
+//		System.out.println("testing((((((((((((((((((((((((" + channelname);
 		this.channelname = channelname;
 		this.channelfrequency = channelfrequency;
 		this.tsid = tsid;
@@ -250,7 +255,7 @@ public class channel {
 			int categoryid, int distributorid, double inramount, int channeltypeid, boolean isactive,
 			String createddate, int product_id, String channeldescription, boolean ispaid) {
 		super();
-		System.out.println("testing______" + channelname);
+//		System.out.println("testing______" + channelname);
 		this.channelname = channelname;
 		this.channelfrequency = channelfrequency;
 		this.tsid = tsid;
@@ -271,7 +276,7 @@ public class channel {
 			int categoryid, int distributorid, double inramount, int channeltypeid, boolean isactive,
 			String createddate, int product_id, String channeldescription, int channelid) {
 		super();
-		System.out.println("testing((((((((((((((((((((((((" + channelname);
+//		System.out.println("testing((((((((((((((((((((((((" + channelname);
 		this.channelname = channelname;
 		this.channelfrequency = channelfrequency;
 		this.tsid = tsid;
