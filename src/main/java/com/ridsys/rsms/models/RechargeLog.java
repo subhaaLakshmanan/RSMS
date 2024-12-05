@@ -68,8 +68,8 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "RechargeLog.getRefundDetailsByreferenceIdAndTransactionGroupTypeAndOperatorid", query = "SELECT rl.id AS id,rl.operator_id AS operatorid, rl.transaction_group_type AS transactiongrouptype,rl.transaction_date AS transactiondate,rl.transaction_remarks1 AS transactionremarks,rl.transaction_remarks2 AS transactionremarks1,rl.castype AS castype,rl.lco_amount AS amount,rl.days AS days, rl.package_id AS packageid,rl.reference_id AS referenceid,pm.product_name as packagename,rl.current_balance as balance FROM recharge_log rl JOIN operator op ON rl.operator_id = op.operator_id JOIN  package_master pm ON rl.package_id = pm.id WHERE  rl.operator_id = :operatorid AND rl.reference_id =:referenceid AND rl.transaction_group_type != :type AND rl.is_refund = 0", resultSetMapping = "Mapping.GetRefundDetails")
-@NamedNativeQuery(name = "RechargeLog.getRefundDetailsByTransactionGroupTypeAndOperatorid", query = "select rl.id AS id,rl.operator_id AS operatorid, rl.transaction_group_type AS transactiongrouptype,rl.transaction_date AS transactiondate,rl.transaction_remarks1 AS transactionremarks,rl.transaction_remarks2 AS transactionremarks1,rl.castype AS castype,rl.lco_amount AS amount,rl.days AS days, rl.package_id AS packageid,rl.reference_id AS referenceid,pm.product_name as packagename,rl.current_balance as balance FROM recharge_log rl  join operator op on  rl.operator_id=op.operator_id join package_master pm on rl.package_id=pm.id where  rl.operator_id=:operatorid and rl.transaction_group_type=:type and rl.transaction_group_type!=5 and rl.is_refund=0", resultSetMapping = "Mapping.GetRefundDetails")
+@NamedNativeQuery(name = "RechargeLog.getRefundDetailsByreferenceIdAndTransactionGroupTypeAndOperatorid", query = "SELECT rl.id AS id,rl.operator_id AS operatorid, rl.transaction_group_type AS transactiongrouptype,rl.transaction_date AS transactiondate,rl.transaction_remarks1 AS transactionremarks,rl.transaction_remarks2 AS transactionremarks1,rl.castype AS castype,rl.lco_amount AS amount,rl.days AS days, rl.package_id AS packageid,rl.reference_id AS referenceid,pm.product_name as packagename,op.balance as balance,op.operator_name as operatorname FROM recharge_log rl JOIN operator op ON rl.operator_id = op.operator_id JOIN  package_master pm ON rl.package_id = pm.id WHERE  rl.operator_id = :operatorid AND rl.reference_id =:referenceid AND rl.transaction_group_type != :type AND rl.is_refund = 0", resultSetMapping = "Mapping.GetRefundDetails")
+@NamedNativeQuery(name = "RechargeLog.getRefundDetailsByTransactionGroupTypeAndOperatorid", query = "select rl.id AS id,rl.operator_id AS operatorid, rl.transaction_group_type AS transactiongrouptype,rl.transaction_date AS transactiondate,rl.transaction_remarks1 AS transactionremarks,rl.transaction_remarks2 AS transactionremarks1,rl.castype AS castype,rl.lco_amount AS amount,rl.days AS days, rl.package_id AS packageid,rl.reference_id AS referenceid,pm.product_name as packagename,op.balance as balance,op.operator_name as operatorname FROM recharge_log rl  join operator op on  rl.operator_id=op.operator_id join package_master pm on (rl.package_id=pm.id || rl.package_id!=pm.id) where  rl.operator_id=:operatorid and rl.transaction_group_type=:type and rl.transaction_group_type!=5 and rl.is_refund=0 group by rl.id", resultSetMapping = "Mapping.GetRefundDetails")
 @SqlResultSetMapping(name = "Mapping.GetRefundDetails", classes = {
 		@ConstructorResult(targetClass = RechargeLogDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -83,7 +83,8 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "packageid", type = Integer.class),
 				@ColumnResult(name = "referenceid", type = String.class),
 				@ColumnResult(name = "packagename", type = String.class),
-				@ColumnResult(name = "balance", type = Double.class)
+				@ColumnResult(name = "balance", type = Double.class),
+				@ColumnResult(name = "operatorname", type = String.class)
 
 		}) })
 
@@ -147,19 +148,19 @@ public class RechargeLog {
 	private String referenceId;
 
 	@Column(name = "old_balance")
-	private double oldBalance;
+	private double oldBalance = 0.00;
 
 	@Column(name = "transaction_type")
-	private int transactionType;
+	private int transactionType = 0;
 
 	@Column(name = "payment_mode")
-	private int paymentMode;
+	private int paymentMode = 0;
 
 	@Column(name = "lco_amount")
-	private double lcoAmount;
+	private double lcoAmount = 0.00;
 
 	@Column(name = "transaction_group_type")
-	private int transactionGroupType;
+	private int transactionGroupType = 0;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "expiry_date")
@@ -176,10 +177,10 @@ public class RechargeLog {
 	private String transactionRemarks2;
 
 	@Column(name = "current_balance")
-	private double currentBalance;
+	private double currentBalance = 0.00;
 
 	@Column(name = "is_refund")
-	private boolean isRefund;
+	private boolean isRefund = false;
 
 	@Column(name = "is_refund_remarks")
 	private String isRefundRemarks;
@@ -192,10 +193,10 @@ public class RechargeLog {
 	private String refundDate;
 
 	@Column(name = "package_id")
-	private int packageId;
+	private int packageId = 0;
 
 	@Column(name = "days")
-	private int days;
+	private int days = 0;
 
 	@Column(name = "customer_amount")
 	private double customerAmount;
@@ -204,7 +205,7 @@ public class RechargeLog {
 	private String ip;
 
 	@Column(name = "lco_commission")
-	private double lcoCommission;
+	private double lcoCommission = 0.00;
 
 	@Column(name = "castype")
 	private int castype;
@@ -213,46 +214,46 @@ public class RechargeLog {
 	private String extra1;
 
 	@Column(name = "tax")
-	private double tax;
+	private double tax = 0.00;
 
 	@Column(name = "extra2")
 	private String extra2;
 
 	@Column(name = "mrp")
-	private double mrp;
+	private double mrp = 0.00;
 
 	@Column(name = "extra3")
 	private String extra3;
 
 	@Column(name = "bill_no")
-	private long billNo;
+	private long billNo = 0l;
 
 	@Column(name = "lco_discount", columnDefinition = "decimal(10,2) default '0.00'")
-	private double lcoDiscount;
+	private double lcoDiscount = 0.00;
 
 	@Column(name = "transaction_id", unique = true)
 	private String transactionId;
 
 	@Column(name = "submsocomission")
-	private double submsocommission;
+	private double submsocommission = 0.00;
 
 	@Column(name = "subscriber_discount")
-	private Double subscriberDiscount;
+	private Double subscriberDiscount = 0.00;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "collection_date")
 	private String collectionDate;
 
 	@Column(name = "iscollected", columnDefinition = "tinyint(1) default '1'")
-	private boolean isCollected;
+	private boolean isCollected = false;
 
 	@Column(name = "lco_group_id")
-	private int lcoGroupId;
+	private int lcoGroupId = 0;
 
 	@Column(name = "comment", length = 150, columnDefinition = "varchar(150) default 'NO COMMENT'")
 	private String comment;
 
 	@Column(name = "isDistributor")
-	private boolean isdistributor;
+	private boolean isdistributor = false;
 
 }

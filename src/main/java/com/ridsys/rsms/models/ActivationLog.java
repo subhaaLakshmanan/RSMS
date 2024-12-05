@@ -20,21 +20,21 @@ public class ActivationLog {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	@Column(name = "service_type")
-	private int servicetype;
+	private int servicetype=0;
 	@Column(name = "intend_to")
 	private String intendto;
 	@Column(name = "log_date")
 	private String logdate;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid=0;
 	@Column(name = "sub_id")
-	private int subid;
+	private int subid=0;
 	@Column(name = "package_id")
-	private int packageid;
+	private int packageid=0;
 	@Column(name = "package_name")
 	private String packagename;
 	private String smartcard;
-	private int castype;
+	private int castype=0;
 	public ActivationLog(String intendto,int servicetype,  int subid, int packageid, String packagename,String smartcard,int castype ,String logdate
 			) {
 		super();

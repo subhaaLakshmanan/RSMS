@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.differentcastype;
 import com.ridsys.rsms.models.MessageHistory;
@@ -20,10 +21,12 @@ import com.ridsys.rsms.service.MessageService;
 @Service
 public class MessageServiceImpl implements MessageService {
 	@Autowired
-	MsoMasterRepository msomasterRepository;
+	private MsoMasterRepository msomasterRepository;
 	@Autowired
-	MessageHistoryRepository messagehistoryRepository;
+	private MessageHistoryRepository messagehistoryRepository;
 	private final RSMSAPI a;
+	@Autowired
+	private CommonClass c;
 
 	@Autowired
 	public MessageServiceImpl(RSMSAPI a) {
@@ -36,6 +39,44 @@ public class MessageServiceImpl implements MessageService {
 
 			String intend_id = "";
 			String intend_to = "";
+
+			int cas_type = message.getCastype();
+			differentcastype dc = new differentcastype();
+			System.out.println("send message****************CAS TYPE: " + message.getCastype() + "intend_id:"
+					+ message.getIntendid() + " intend_to_disply :" + message.getIntendto() + " Duration :"
+					+ message.getDuration() + " repeat_for :" + message.getRepeatfor() + " interval:"
+					+ message.getTimegap() + " force :" + message.getForcemsg() + "  del :" + message.getDeletemsg()
+					+ "message: " + message.getMsgcontent());
+			if (cas_type == dc.gocas || cas_type == dc.telecas || cas_type == dc.kvcas) {
+				if (message.getIntendto().equals("2")) {
+					if (!c.validateNumber(message.getIntendid()))
+
+					{
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+								new MessageResponse("Please check your intendid value it accepts only Integer value"));
+					}
+
+				}
+			}
+			if (message.getIntendto().contains("2")) {
+				if (!c.validateAllcasSmartcardLength(message.getIntendid(), message.getCastype())) {
+					int length = c.getAllcasSmartcardLength(cas_type);
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Please check your intendid length must be " + length));
+				}
+
+			}
+			if (cas_type == dc.gocas || cas_type == dc.kvcas || cas_type == dc.icas || cas_type == dc.ensurity
+					|| cas_type == dc.fcas || cas_type == dc.abvcas) {
+				System.out.println("checktransparency:" + c.validateTransparency(message.getTransparency()));
+				if (message.getTransparency() != null && !message.getTransparency().equals("")) {
+					if (!c.validateTransparency(message.getTransparency())) {
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Transparency range between 20 and 80"));
+					}
+				}
+			}
+
 			if (message.getIntendto().contains("1")) {
 				intend_id = "1";
 				intend_to = "mso";
@@ -56,9 +97,8 @@ public class MessageServiceImpl implements MessageService {
 			String font_color = "";
 			String transaparency = "";
 			int service_id = 0;
-			differentcastype dc = new differentcastype();
-			int cas_type = message.getCastype();
-			if (cas_type == dc.rcas && message.isForcemsg() == true) {
+
+			if (cas_type == dc.rcas && message.getForcemsg() == true) {
 				System.out.println("cas force");
 				duration = "0";
 				time_gap = "0";
@@ -85,6 +125,7 @@ public class MessageServiceImpl implements MessageService {
 				repeat_for = message.getRepeatfor();
 				font_size = message.getFontsize();
 				bg_color = message.getBgcolor();
+
 				font_color = message.getFontcolor();
 				transaparency = message.getTransparency();
 				service_id = message.getServiceid();
@@ -99,7 +140,17 @@ public class MessageServiceImpl implements MessageService {
 				font_color = font_color == null ? "0" : font_color;
 				transaparency = transaparency;
 			}
+			System.out.println("testing**************");
 
+			System.out.println("before bg_color**************" + bg_color + "fontcolor:" + font_color);
+			if (cas_type == dc.icas) {
+				bg_color = c.getHexDecimalColorvalue(Integer.parseInt(bg_color));
+				font_color = c.getHexDecimalColorvalue(Integer.parseInt(font_color));
+			} else {
+				bg_color = c.getRgbColorvalue(Integer.parseInt(bg_color));
+				font_color = c.getRgbColorvalue(Integer.parseInt(font_color));
+			}
+			System.out.println("after bg_color**************" + bg_color + "fontcolor:" + font_color);
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
 			String password = mm.getMsoMasterPassword();
@@ -108,19 +159,19 @@ public class MessageServiceImpl implements MessageService {
 
 				result = a.sendOSDByMSO(cas_type, Integer.parseInt(message.getIntendto()), intend_id, duration,
 						repeat_for, time_gap, font_size, bg_color, font_color, transaparency, message.getMsgcontent(),
-						message.isForcemsg(), message.isDeletemsg(), false, service_id, msoid, password);
+						message.getForcemsg(), message.getDeletemsg(), false, service_id, msoid, password);
 			} else if (intend_to.equals("lco")) {
 				System.out.println("LCO WISE");
 				result = a.sendOSDByLCO(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
 						duration, repeat_for, time_gap, font_size, bg_color, font_color, transaparency,
-						message.getMsgcontent(), message.isForcemsg(), message.isDeletemsg(), false, service_id, msoid,
-						password);
+						message.getMsgcontent(), message.getForcemsg(), message.getDeletemsg(), false, service_id,
+						msoid, password);
 			} else {
 				System.out.println("CARD WISE");
 				result = a.sendOSDBySmartcard(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
 						duration, repeat_for, time_gap, font_size, bg_color, font_color, transaparency,
-						message.getMsgcontent(), message.isForcemsg(), message.isDeletemsg(), false, service_id, msoid,
-						password);
+						message.getMsgcontent(), message.getForcemsg(), message.getDeletemsg(), false, service_id,
+						msoid, password);
 			}
 
 		} catch (Exception e) {
@@ -136,7 +187,7 @@ public class MessageServiceImpl implements MessageService {
 	}
 
 	public ResponseEntity<?> getMessagelist() {
-		List<MessageHistory> list = messagehistoryRepository.getLastTenList();
+		List<MessageHistory> list = c.getMessageHistoryList();
 		if (list.size() > 0) {
 			return new ResponseEntity<List<MessageHistory>>(list, HttpStatus.OK);
 		} else {

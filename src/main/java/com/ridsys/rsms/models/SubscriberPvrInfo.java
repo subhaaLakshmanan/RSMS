@@ -18,16 +18,16 @@ public class SubscriberPvrInfo {
 	@Column(name = "smartcard")
 	private String smartcard;
 	@Column(name = "pvr_support")
-	private boolean pvrsupport;
+	private boolean pvrsupport = false;
 	@Column(name = "hdpvr_support")
-	private boolean hdpvrsupport;
+	private boolean hdpvrsupport = false;
 	@Column(name = "hd_support")
-	private boolean hdsupport;
+	private boolean hdsupport = false;
 	@Column(name = "start_date")
 	private String startdate;
 	@Column(name = "expiry_date")
 	private String expirydate;
-	private boolean isactive;
+	private boolean isactive = true;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "updated_date")

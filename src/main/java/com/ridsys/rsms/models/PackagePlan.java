@@ -15,20 +15,21 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data
 @NoArgsConstructor
-@Table(name="package_plan",uniqueConstraints = {@UniqueConstraint(columnNames = "plan_name")})
+@Table(name = "package_plan", uniqueConstraints = { @UniqueConstraint(columnNames = "plan_name") })
 public class PackagePlan {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@Column(name="plan_name")
+	@Column(name = "plan_name")
 	private String planname;
-	private int days;
-	@Column(name="created_date")
+	private int days = 0;
+	@Column(name = "created_date")
 	private String createddate;
-	@Column(name="updated_date")
+	@Column(name = "updated_date")
 	private String updateddate;
-	private boolean isactive;
-	private boolean isdefaultplan;
+	private boolean isactive = true;
+	private boolean isdefaultplan = false;
+
 	public PackagePlan(String planname, int days, boolean isactive, String createddate, boolean isdefaultplan) {
 		super();
 		this.planname = planname;
@@ -37,7 +38,5 @@ public class PackagePlan {
 		this.isactive = isactive;
 		this.isdefaultplan = isdefaultplan;
 	}
-	
 
-	
 }

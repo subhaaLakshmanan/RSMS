@@ -8,9 +8,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.models.ComboPackages;
+import com.ridsys.rsms.models.channel;
 
 import javax.transaction.Transactional;
 
+import com.ridsys.rsms.DTO.AddonPackageDTO;
+import com.ridsys.rsms.DTO.ChannelComboDTO;
+import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.ComboPackageModificationDTO;
+import com.ridsys.rsms.models.AddonPackage;
+import com.ridsys.rsms.models.AddonPackageUpdateHistory;
 import com.ridsys.rsms.models.ComboPackageUpdateHistory;
 
 @Repository
@@ -36,4 +43,14 @@ public interface ComboPacakgeUpdateHistoryRepository extends JpaRepository<Combo
 	@Transactional
 	@Query(value = "delete from combopackage_update_history where id=:id", nativeQuery = true)
 	Integer deletelastid(int id);
+
+	@Query(nativeQuery = true)
+	List<ComboPackageModificationDTO> getComboModifcationReport();
+
+	@Query(nativeQuery = true)
+	List<AddonPackageDTO> getAddonpackageByPackageidProductype(int packageid, int producttype);
+
+	@Query(nativeQuery = true)
+	List<ChannelComboDTO> getChannelsByPackageidProducttype(int packageid, int producttype);
+
 }

@@ -401,6 +401,18 @@ public class Dateformat {
 		cal.add(Calendar.DATE, 1);
 		return sm.format(cal.getTime()) + " 00:00:00";
 	}
+	 public static String formatdatetodmy(Date date) {
+	        String result = "";
+	        try {
+	            DateFormat formatter = new SimpleDateFormat("E MMM dd HH:mm:ss Z yyyy", Locale.US);
+	            Date res = (Date) formatter.parse(date.toString());
+	            SimpleDateFormat formats = new SimpleDateFormat("dd-MM-yyyy");
+	            result = formats.format(res);
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+	        return result;
+	    }
 
 	public static long differentBetweenTwoDates(String date1, String date2) {
 		try {
@@ -864,5 +876,18 @@ public class Dateformat {
 	        }
 	        return date;
 	    }
+	  public static String dmy(String dates) {
+	        String res = null;
+	        try {
+	            SimpleDateFormat sd = new SimpleDateFormat("yyyy-MM-dd");
+	            Date df = sd.parse(dates);
+	            SimpleDateFormat sd1 = new SimpleDateFormat("dd-MM-yyyy");
+	            res = sd1.format(df);
 
+	        } catch (Exception e) {
+	            System.out.print(e.getMessage());
+	        }
+
+	        return res;
+	    }
 }

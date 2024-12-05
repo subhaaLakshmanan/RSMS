@@ -8,7 +8,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.models.Fingerprint;
-import com.ridsys.rsms.models.addonpackage;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.request.AddonRequest;
 import com.ridsys.rsms.request.ChannelRequest;

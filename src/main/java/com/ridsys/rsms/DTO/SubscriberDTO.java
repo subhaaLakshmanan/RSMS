@@ -23,12 +23,12 @@ public class SubscriberDTO {
 	private String streetname;
 	private String operatorname;
 	private String operatorcontact;
-	private double balance;
+	private double opbalance;
 	private String casformid;
 	private String connectiondate;
 	public SubscriberDTO(int id, String photo, boolean islivetv, String customername, boolean islock, double subbalance,
 			String username, String password, String mobileno, String address, String areaname, int operatorid,
-			String streetname, String operatorname, String operatorcontact, double balance, String casformid,
+			String streetname, String operatorname, String operatorcontact, double opbalance, String casformid,
 			String connectiondate) {
 		super();
 		this.id = id;
@@ -46,7 +46,7 @@ public class SubscriberDTO {
 		this.streetname = streetname;
 		this.operatorname = operatorname;
 		this.operatorcontact = operatorcontact;
-		this.balance = balance;
+		this.opbalance = opbalance;
 		this.casformid = casformid;
 		this.connectiondate = connectiondate;
 	}

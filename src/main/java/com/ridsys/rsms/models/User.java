@@ -29,8 +29,7 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "User.getAllUserRoleList", query = "select u.id, u.username,u.password,u.email,r.role_name as rolename,r.expiry_date as expirydate,r.isactive,if(r.isactive,'Active','Deactive') as statusdisplay,u.created_date as createddate from users u join user_roles ur on ur.user_id=u.id join roles r on r.id=ur.role_id", resultSetMapping = "Mapping.GetAllRoleUserList")
 @NamedNativeQuery(name = "User.getUserDetailsById", query = "select u.id, u.username,u.password,u.email,r.role_name as rolename,r.expiry_date as expirydate,r.isactive,if(r.isactive,'Active','Deactive') as statusdisplay,u.created_date as createddate from users u join user_roles ur on ur.user_id=u.id join roles r on r.id=ur.role_id where u.id=:id", resultSetMapping = "Mapping.GetAllRoleUserList")
 @SqlResultSetMapping(name = "Mapping.GetAllRoleUserList", classes = {
-		@ConstructorResult(targetClass = UserRoleDTO.class, columns = { 
-				@ColumnResult(name = "id", type = Long.class),
+		@ConstructorResult(targetClass = UserRoleDTO.class, columns = { @ColumnResult(name = "id", type = Long.class),
 				@ColumnResult(name = "username", type = String.class),
 				@ColumnResult(name = "password", type = String.class),
 				@ColumnResult(name = "email", type = String.class),
@@ -59,7 +58,7 @@ public class User {
 	@Column(name = "updated_date")
 	private String updateddate;
 	private String password;
-	private boolean isactive;
+	private boolean isactive = true;
 
 	public User(String username, String email, String password) {
 		this.username = username;

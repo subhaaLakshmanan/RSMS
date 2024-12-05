@@ -27,10 +27,10 @@ public class ChannelServiceLog {
 	@Column(name="log_date")
 	private String logdate;
 	@Column(name="mso_id")
-	private int msoid;
-	private int subid;
+	private int msoid=0;
+	private int subid=0;
 	private String smartcard;
-	private int castype;
+	private int castype=0;
 	
 	
 

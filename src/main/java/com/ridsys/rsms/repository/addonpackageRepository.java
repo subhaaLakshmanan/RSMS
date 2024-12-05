@@ -8,12 +8,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.DTO.PackageMasterDTO;
-import com.ridsys.rsms.models.addonpackage;
+import com.ridsys.rsms.models.AddonPackage;
 
 import javax.transaction.Transactional;
 
 @Repository
-public interface addonpackageRepository extends JpaRepository<addonpackage, Integer> {
+public interface addonpackageRepository extends JpaRepository<AddonPackage, Integer> {
 	@Query(value = "select count(*) as count from addonpackage where order_id=:orderid", nativeQuery = true)
 	int getcountbyOrderId(int orderid);
 
@@ -24,10 +24,10 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	int getlastid();
 
 	@Query(value = "select * from addonpackage where id=:id", nativeQuery = true)
-	addonpackage getaddonbyid(int id);
+	AddonPackage getaddonbyid(int id);
 	
 	@Query(value="select * from addonpackage where addon_package_name=:addonpackagename",nativeQuery = true)
-	addonpackage getAddonpackageByAddonpackagename(String addonpackagename);
+	AddonPackage getAddonpackageByAddonpackagename(String addonpackagename);
 
 	@Query(value = "select count(*) as count from addonpackage where addon_package_name=:addon_package_name and id!=:id", nativeQuery = true)
 	int getcountbyPackagenameAndid(String addon_package_name, int id);
@@ -36,14 +36,14 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	boolean updateaddonlogo(String packlogo, int id);
 
 	@Query(value = "select id,created_date,if(created_by is null,0,created_by)as created_by,updated_date,is_active,addon_package_name,addon_package_rate,addon_channel_list,addon_package_description,addon_package_logo,if(mso_id is null,0,mso_id) as mso_id,order_id,broadcaster_id,operator_list from addonpackage where is_active=true", nativeQuery = true)
-	List<addonpackage> getallactivelist();
+	List<AddonPackage> getallactivelist();
 
 	@Query(value = "select group_concat(id) as id from addonpackage where find_in_set(order_id,:orderlist)", nativeQuery = true)
 	String addonidlist(String orderlist);
 
 //@Query(value="select ap.addon_package_name,round(ap.addon_package_rate,2) as rate,ap.order_id,ap.is_active from combo_packages cp,addonpackage ap where cp.package_id=:packageid and cp.package_type=:packagetype and cp.reference_id=ap.id  and cp.product_type=:producttype order by addon_package_name",nativeQuery = true)
 	@Query(nativeQuery = true)
-	List<addonpackage> getReferenceById(int packageid, int packagetype, int producttype);
+	List<AddonPackage> getReferenceById(int packageid, int packagetype, int producttype);
 
 	@Query(value = "select if(replace(group_concat(addon_channel_list),',,','') is null or replace(group_concat(addon_channel_list),',,','')='',0,replace(group_concat(addon_channel_list),',,','')) as list from addonpackage where find_in_set(id,:addonlist)", nativeQuery = true)
 	String getaddonchanlist(String addonlist);
@@ -59,15 +59,18 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 
 //@Query(value="select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and id not in(:addonlist) and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null",nativeQuery = true)
 	@Query(nativeQuery = true)
-	List<addonpackage> getavilablechan(String chanlist, String addonlist, int producttype);
+	List<AddonPackage> getavilablechan(String chanlist, String addonlist, int producttype);
+	
+	@Query(nativeQuery = true)
+	List<AddonPackage> getavilablechans(String chanlist, String addonlist, int producttype,int id);
 
 //@Query(value="select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id not in (select package_id from combo_packages where find_in_set(reference_id,:chanlist) and product_type=:producttype group by package_id) and id not in(:addonlist) and addon_channel_list !='' and addon_channel_list !='0' and addon_channel_list !='0,' and addon_channel_list is not null and broadcaster_id=:broadcasterid",nativeQuery = true)
 	@Query(nativeQuery = true)
-	List<addonpackage> getavilablechanbyChAddBroad(String chanlist, String addonlist, int broadcasterid,
+	List<AddonPackage> getavilablechanbyChAddBroad(String chanlist, String addonlist, int broadcasterid,
 			int producttype);
 
 	@Query(nativeQuery = true)
-	List<addonpackage> getaddonavilablechanbyChAddBroad(String chanlist, String addonlist, int broadcasterid,
+	List<AddonPackage> getaddonavilablechanbyChAddBroad(String chanlist, String addonlist, int broadcasterid,
 			int producttype, int id);
 
 //@Query(value="select id,addon_package_name,order_id,addon_package_rate,is_active from addonpackage where id in(select cp.reference_id from combo_packages cp,addonpackage ap where cp.package_id=:packageid and cp.package_type=:packagetype and cp.reference_id=ap.id  and cp.product_type=:producttype order by addon_package_name) and addon_channel_list is not nul",nativeQuery = true)
@@ -75,10 +78,10 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 //	List<addonpackage> getaddedaddonlist(int packageid, int packagetype, int producttype);
 
 	@Query(nativeQuery = true)
-	List<addonpackage> getaddoniddetails(String addonlist);
+	List<AddonPackage> getaddoniddetails(String addonlist);
 
 	@Query(nativeQuery = true)
-	List<addonpackage> getAddedaddonlist(int packageid, int packagetype, int producttype);
+	List<AddonPackage> getAddedaddonlist(int packageid, int packagetype, int producttype);
 
 	@Modifying
 	@Transactional
@@ -89,16 +92,16 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	String getnotshownlist(int id, int packagetype, int producttype);
 
 	@Query(nativeQuery = true)
-	addonpackage getById(int id);
+	AddonPackage getById(int id);
 
 	@Query(nativeQuery = true)
-	addonpackage getAddonIdDetails(int id);
+	AddonPackage getAddonIdDetails(int id);
 
 	@Query(value = " select if(ap.addon_channel_list is null,'0',ap.addon_channel_list) as channellist from addonpackage ap join package_master pm on pm.reference_id=ap.order_id join addonpackage_mst am on am.package_id=pm.id where am.smartcard=:smartcard", nativeQuery = true)
 	String getAddonChannellist(String smartcard);
 
 	@Query(value = "select * from addonpackage where order_id=:orderid", nativeQuery = true)
-	addonpackage getChannellistByorderId(int orderid);
+	AddonPackage getChannellistByorderId(int orderid);
 	
 	@Query(nativeQuery = true)
 	List<PackageMasterDTO>getAddonListByType();
@@ -112,7 +115,7 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	int updateAddonpackageoplist(int productid,String oplist);
 	
 	@Query(value="select*from addonpackage where order_id=:orderid",nativeQuery = true)
-	addonpackage getAddonpackageByOrderId(int orderid);
+	AddonPackage getAddonpackageByOrderId(int orderid);
 	
 	@Query(value="select coalesce(group_concat(id),'0') as id from addonpackage",nativeQuery = true)
 	String getAddonPackageIds();
@@ -122,5 +125,10 @@ public interface addonpackageRepository extends JpaRepository<addonpackage, Inte
 	
 	@Query(value="select coalesce(group_concat(id),'0') as id from addonpackage where find_in_set(order_id,:list)",nativeQuery = true)
 	String getIdListByOrderId(String list);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update addonpackage set order_id=:orderid where order_id=:packageid",nativeQuery = true)
+	int updateAddonOrderId(int orderid,int  packageid);
 
 }

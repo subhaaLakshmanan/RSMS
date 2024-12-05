@@ -30,4 +30,9 @@ public interface PaymentChannelRepository extends JpaRepository<PaymentChannel, 
 	@Transactional
 	@Query(value="update payment_channel set updated_date=:updateddate,expiry_date=:expirydate where id =:id",nativeQuery = true)
 	int updatePaymentChannelDate(String updateddate,String expirydate,Long id);
+	
+	@Modifying
+	@Transactional
+	@Query(value="update payment_channel set isactive=:isactive,updated_date=:updateddate,expiry_date=:expirydate where id =:id",nativeQuery = true)
+	int updateExpiryDateBoss(boolean isactive,String updateddate,String expirydate,int id);
 }

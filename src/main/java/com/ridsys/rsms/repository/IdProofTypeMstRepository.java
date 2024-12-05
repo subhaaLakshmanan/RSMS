@@ -14,7 +14,7 @@ import com.ridsys.rsms.models.IdProofTypeMst;
 
 @Repository
 public interface IdProofTypeMstRepository extends JpaRepository<IdProofTypeMst, Integer> {
-	@Query(value = "select*from id_proof_type_mst where is_delete=false", nativeQuery = true)
+	@Query(value = "select*from id_proof_type_mst where is_delete=false order by id", nativeQuery = true)
 	List<IdProofTypeMst> getAllActiveIdProof();
 
 	@Query(nativeQuery = true)

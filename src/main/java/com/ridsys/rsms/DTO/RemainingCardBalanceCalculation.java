@@ -45,6 +45,9 @@ public class RemainingCardBalanceCalculation {
 	private List<PackageInformation> sublcoIncomes;
 	private String ProductListLog;
 	private List<PackageInformation> logpackinfo;
+	private double olddayperview;
+	private String oldexpirydate;
+	
 
 	
 	

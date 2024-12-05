@@ -1,5 +1,7 @@
 package com.ridsys.rsms.DTO;
 
+import javax.persistence.ColumnResult;
+
 import lombok.Data;
 
 @Data
@@ -14,8 +16,9 @@ public class BulkOperationDTO {
 	private String packagename;
 	private Integer status;
 	private String casresponse;
+
 	public BulkOperationDTO(String operatorname, String customername, String smartcard, String boxid,
-			String createddate, String expirydate, String packagename, Integer status,String casresponse) {
+			String createddate, String packagename, String expirydate, Integer status, String casresponse) {
 		super();
 		this.operatorname = operatorname;
 		this.customername = customername;
@@ -25,7 +28,7 @@ public class BulkOperationDTO {
 		this.expirydate = expirydate;
 		this.packagename = packagename;
 		this.status = status;
-		this.casresponse=casresponse;
+		this.casresponse = casresponse;
 	}
-	
+
 }

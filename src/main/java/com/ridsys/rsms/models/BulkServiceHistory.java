@@ -77,7 +77,7 @@ public class BulkServiceHistory {
 	@Column(name = "updated_date")
 	private String updateddate;
 	@Column(name = "request_id")
-	private int requestid;
+	private int requestid=0;
 
 	public BulkServiceHistory(String smartcard, String status, String remarks, String createddate) {
 		super();

@@ -3,6 +3,7 @@ package com.ridsys.rsms.service.Impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,7 +49,13 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 	private MasterRepository masterRepository;
 	@Autowired
 	private CommonClass cc;
-	
+	@Autowired
+	private IsactiveService is;
+	@Autowired
+	private CasMasterRepository casmasterRepository;
+	@Autowired
+	private OperatorRepository operatorRepository;
+
 	@Autowired
 	private differentcastype dc;
 	private final RSMSAPI a;
@@ -57,7 +64,8 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 	public FingerPrintServiceImpl(RSMSAPI a) {
 		this.a = a;
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> sendfingerprint(FingerprintRequest fp) {
 		System.out.println("testing***");
 //		RSMSAPI a = new RSMSAPI();
@@ -72,15 +80,34 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 					&& fp.getIntendto() != null && fp.getIntendid() != null && fp.getFptype() != null
 					&& fp.getPositiontype() != null && fp.getCastype() != null && fp.getMm() != null
 					&& fp.getHh() != null && fp.getSs() != null && fp.getTransparancy() != null
-					&& fp.getDuration() != null && fp.getPosition() != null && fp.getTimegap() != null) {
+					&& fp.getDuration() != null && fp.getPosition() != null && fp.getTimegap() != null
+					&& !fp.getType().equals("0")) {
 //				differentcastype dc = new differentcastype();
 
 				String intend_id = "";
 				String intend_to = "";
 				fp.setMessage(pt.message);
 
+				if (fp.getIntendto().contains("2")) {
+					if (!cc.validateAllcasSmartcardLength(fp.getIntendid(), fp.getCastype())) {
+						int length = cc.getAllcasSmartcardLength(fp.getCastype());
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Please check your intendid length must be " + length));
+					}
+				}
+
+				System.out.println("fontcolor:" + fp.getFontcolor() + "backcolor:" + fp.getBgcolor());
+				fp.setBgcolor(cc.getRgbColorvalue(Integer.parseInt(fp.getBgcolor())));
+				fp.setFontcolor(cc.getRgbColorvalue(Integer.parseInt(fp.getFontcolor())));
+
+				if (fp.getCastype() == pt.icastype) {
+					fp.setBgcolor(cc.getHexDecimalColorvalue(Integer.parseInt(fp.getBgcolor())));
+					fp.setFontcolor(cc.getHexDecimalColorvalue(Integer.parseInt(fp.getFontcolor())));
+				}
+
 				System.out.println("type:" + fp.getType() + " Repeat for :" + fp.getRepeatfor() + " intend_to: "
 						+ fp.getIntendto());
+
 				if (fp.getIntendto().contains("1")) {
 					intend_id = "1";
 					intend_to = "mso";
@@ -117,7 +144,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 				String time_gap = "";
 				String x = "";
 				String y = "";
-
+				System.out.println("serviceid***********:" + fp.getServiceid());
 				if (castype != pt.icastype) {
 					if (fp.getPosition().contains("3")) {
 
@@ -174,7 +201,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 					System.out.println("AREA WISE");
 					result = a.sendFingerPrintByArea(fp.getCastype(), Integer.parseInt(fp.getIntendto()), intend_id, x,
 							y, duration, repeatfor, time_gap, fp.getFontcolor(), fp.getBgcolor(), fp.getMessage(),
-							fp.getFptype(), show_style, fp.isIsforce(), false, transaperancy, fp.getFontsize(),
+							fp.getFptype(), show_style, fp.getIsforce(), false, transaperancy, fp.getFontsize(),
 							fp.getPositiontype(), fp.getType(), fp.getServiceid(), s_date, e_date, positiontype, false,
 							x, y, msoid, password);
 					return ResponseEntity.ok(new MessageResponse(result));
@@ -185,7 +212,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 
 					result = a.sendFingerPrintBySmartcard(fp.getCastype(), Integer.parseInt(fp.getIntendto()),
 							intend_id, x, y, duration, repeatfor, time_gap, fp.getFontcolor(), fp.getBgcolor(),
-							fp.getMessage(), fp.getFptype(), show_style, fp.isIsforce(), false, transaperancy,
+							fp.getMessage(), fp.getFptype(), show_style, fp.getIsforce(), false, transaperancy,
 							fp.getFontsize(), fp.getPositiontype(), fp.getType(), fp.getServiceid(), s_date, e_date,
 							positiontype, false, x, y, msoid, password);
 					return ResponseEntity.ok(new MessageResponse(result));
@@ -193,14 +220,14 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 					System.out.println("MSO WISE" + fp.getTransparancy());
 					result = a.sendFingerPrintByMSO(fp.getCastype(), Integer.parseInt(fp.getIntendto()), intend_id, x,
 							y, duration, repeatfor, time_gap, fp.getFontcolor(), fp.getBgcolor(), fp.getMessage(),
-							fp.getFptype(), show_style, fp.isIsforce(), false, transaperancy, fp.getFontsize(),
+							fp.getFptype(), show_style, fp.getIsforce(), false, transaperancy, fp.getFontsize(),
 							fp.getPositiontype(), fp.getType(), fp.getServiceid(), s_date, e_date, positiontype, false,
 							x, y, msoid, password);
 					return ResponseEntity.ok(new MessageResponse(result));
 				}
 
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Check your Input"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Check your Input type value"));
 			}
 
 		} catch (Exception e) {
@@ -209,24 +236,57 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 		}
 
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> loadinitialfingerprint() {
 		ProductTypeService pt = new ProductTypeService();
 		IsactiveService iss = new IsactiveService();
-		Map<String, Integer> operatorlist = new HashMap<>();
-		Map<String, Integer> channellist = new HashMap<>();
-		Map<String, Integer> caslist = new HashMap<>();
+		Map<String, Integer> operatorlist = new LinkedHashMap<>();
+		Map<String, Integer> channellist = new LinkedHashMap<>();
+		Map<String, Integer> caslist = new LinkedHashMap<>();
 //		Fingerprint fpt = new Fingerprint();
 		List<Map<String, Object>> list = new ArrayList<>();
 		Map<String, Object> map = new HashMap<>();
 
 		boolean visib = false;
 		try {
-			Fingerprint fingerprint = fingerprintRepository.getLastId();
+			Fingerprint fingerprint = cc.getLastFingerprint();
+//			if (fingerprint.getRepeatfor().equals("0") || fingerprint.getTimegap().equals("0")
+//					|| fingerprint.getDuration().equals("0")) {
+//				fingerprint.setRepeatfor("");
+//				fingerprint.setTimegap("");
+//				fingerprint.setDuration("");
+//			}
+
 			for (CasMaster c : cc.getallActiveCasList()) {
 				caslist.put(c.getCasname() + "(" + c.getId() + ")", c.getId());
 			}
-			System.out.println("Position type: " + fingerprint.getCastype());
+			System.out.println("Position type: " + fingerprint.getCastype() + "intendto:" + fingerprint.getIntendto());
+			if (fingerprint.getCastype() == pt.telecastype) {
+				if (fingerprint.getPosition() != null) {
+					fingerprint.setPosition(fingerprint.getPositiontype());
+				} else {
+					fingerprint.setPosition(is.initial_value);
+				}
+
+			}
+			if (fingerprint.getCastype() == pt.icastype) {
+				fingerprint.setBgcolordisplay(cc.getIcasColor_disply(fingerprint.getBgcolor()));
+				fingerprint.setFontcolordisplay(cc.getIcasColor_disply(fingerprint.getFontcolor()));
+			}
+			fingerprint.setBgcolordisplay(cc.getColor_disply(fingerprint.getBgcolor()));
+			fingerprint.setFontcolordisplay(cc.getColor_disply(fingerprint.getFontcolor()));
+
+			String casname = casmasterRepository.getByCasType(fingerprint.getCastype()).getCasname() + "("
+					+ fingerprint.getCastype() + ")";
+			String servicename = "";
+			String lconame = "";
+			System.out.println("intendtod" + fingerprint.getIntendto());
+			if (fingerprint.getIntendto().equals("3")) {
+				lconame = cc.getoperatorname(Integer.parseInt(fingerprint.getIntendid())) + "("
+						+ fingerprint.getIntendid() + ")";
+				System.out.println("lconame" + lconame);
+			}
 			if (fingerprint.getCastype() == pt.telecastype) {
 				fingerprint.setPosition(fingerprint.getPositiontype());
 			}
@@ -245,9 +305,12 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 			Date cdate = d2;
 			int sid = Integer.valueOf(fingerprint.getServiceid());
 			fingerprint.setServiceid(sid);
+			if (sid != 0) {
+				servicename = channelRepository.getByServiceid(sid).getChannelname() + "(" + sid + ")";
+			}
 			System.out.println("Position type: " + fingerprint.getServiceid());
 			for (Operator o : operatorRespository.findByIsactive(iss.issactivetrue)) {
-				System.out.println("testing&&&&");
+//				System.out.println("testing&&&&");
 				operatorlist.put(o.getOperatorname() + "(" + o.getOperatorid() + ")", o.getOperatorid());
 			}
 			System.out.println("testingafteroperatorloop");
@@ -272,6 +335,10 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 			fingerprint.setHh(hh);
 			fingerprint.setMm(mm);
 			fingerprint.setSs(ss);
+			fingerprint.setCasname(casname);
+			fingerprint.setServicename(servicename);
+			fingerprint.setLconame(lconame);
+
 //			List<Fingerprint> fplist = fingerprintRepository.getlasttenrecord(iss.false_isactive);
 			map.put("caslist", caslist);
 			map.put("arealist", operatorlist);
@@ -285,7 +352,8 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 		}
 		return new ResponseEntity<List<Map<String, Object>>>(list, HttpStatus.OK);
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> stopfingerprint(FingerprintRequest fingerprint) {
 		String result = "";
 		try {
@@ -300,6 +368,17 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 					font_color = "0";
 				}
 				String background_color = fingerprint.getBgcolor();// fingerprint.getBgcolor();
+
+				System.out.println("fontcolor:" + fingerprint.getFontcolor() + "backcolor:" + fingerprint.getBgcolor());
+
+				fingerprint.setBgcolor(cc.getRgbColorvalue(Integer.parseInt(fingerprint.getBgcolor())));
+				fingerprint.setFontcolor(cc.getRgbColorvalue(Integer.parseInt(fingerprint.getFontcolor())));
+
+				if (fingerprint.getCastype() == dc.icas) {
+					fingerprint.setBgcolor(cc.getHexDecimalColorvalue(Integer.parseInt(fingerprint.getBgcolor())));
+					fingerprint.setFontcolor(cc.getHexDecimalColorvalue(Integer.parseInt(fingerprint.getFontcolor())));
+				}
+
 				String sdate = Dateformat.getcurrentdatetime();
 				String edate = Dateformat.getcurrentdatetime();
 				String intend_to = "0";
@@ -326,7 +405,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 					service_id = "0";
 				}
 
-				System.out.println("----FORCE TYPE----:" + fingerprint.isIsforce());
+				System.out.println("----FORCE TYPE----:" + fingerprint.getIsforce());
 
 				String message = "1";
 				String intendid = "";
@@ -362,7 +441,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 						fingerprint.getDuration(), fingerprint.getFptype(), type, coverttype, font_size,
 						fingerprint.getPosition(), fingerprint.getTransparancy(), fingerprint.getBgcolor(),
 						fingerprint.getFontcolor(), service_id, sdate, edate, fingerprint.getPositiontype(),
-						fingerprint.isIsforce(), idf, String.valueOf(fingerprint.getX()),
+						fingerprint.getIsforce(), idf, String.valueOf(fingerprint.getX()),
 						String.valueOf(fingerprint.getY()), fingerprint.getTimegap(), msoid, password);
 				System.out.println("resurl:" + result);
 				if (result.contains("Success")) {

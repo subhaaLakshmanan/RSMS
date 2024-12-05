@@ -32,16 +32,16 @@ public class SmartcardSuspend {
 	private String updateddate;
 
 	@Column(name = "issuspend")
-	private Boolean issuspend; // Use Boolean for tinyint(1)
+	private Boolean issuspend = true; // Use Boolean for tinyint(1)
 
 	@Column(name = "castype")
-	private Integer castype; // Use Integer for nullable fields
+	private Integer castype = 0; // Use Integer for nullable fields
 
 	@Column(name = "package_id")
 	private Integer packageid; // Use Integer for nullable fields
 
 	@Column(name = "sub_id")
-	private Integer subid; // Use Integer for nullable fields
+	private Integer subid = 0; // Use Integer for nullable fields
 
 	@Column(name = "ip")
 	private String ip;
@@ -65,19 +65,20 @@ public class SmartcardSuspend {
 	private String extra3;
 
 	@Column(name = "day_per_view")
-	private double dayperview; // Use Integer for nullable fields
+	private double dayperview = 0.00; // Use Integer for nullable fields
 
 	@Column(name = "card_balance")
-	private Double cardbalance; // Use Double for card balance
+	private Double cardbalance = 0.00; // Use Double for card balance
 
 	@Column(name = "product_list")
 	private String productlist;
 
 	@Column(name = "remaining_days")
-	private Integer remainingdays; // Use Integer for nullable fields
-	
-	public SmartcardSuspend(String smartcard,String createddate,boolean issuspend,int castype,int subid,String ip,String suspendedby,String remarks,int remainingdays,
-			double cardbalance,double  dayperview,String productlist) {
+	private Integer remainingdays = 0; // Use Integer for nullable fields
+
+	public SmartcardSuspend(String smartcard, String createddate, boolean issuspend, int castype, int subid, String ip,
+			String suspendedby, String remarks, int remainingdays, double cardbalance, double dayperview,
+			String productlist) {
 		super();
 		this.smartcard = smartcard;
 		this.createddate = createddate;

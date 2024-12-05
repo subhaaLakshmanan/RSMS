@@ -57,7 +57,7 @@ public class AdMaster {
 	private String updatedDate;
 
 	@Column(name = "isactive")
-	private Boolean isActive;
+	private Boolean isActive=true;
 
 	@Transient
 	private String statusdisplay;

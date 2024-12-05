@@ -102,7 +102,7 @@ public class RetailerMaster {
 	private String contactNo;
 
 	@Column(name = "isactive", nullable = true)
-	private Boolean isactive;
+	private Boolean isactive = true;
 
 	@Column(name = "created_date", nullable = false)
 	private String createdDate;
@@ -111,7 +111,7 @@ public class RetailerMaster {
 	private String areaId = "-1";
 
 	@Column(name = "balance")
-	private BigDecimal balance;
+	private BigDecimal balance = BigDecimal.ZERO;
 
 	@Column(name = "updated_date")
 	private String updatedDate;
@@ -125,7 +125,7 @@ public class RetailerMaster {
 	private String permission;
 
 	@Column(name = "credit_limit")
-	private BigDecimal creditLimit;
+	private BigDecimal creditLimit = BigDecimal.ZERO;
 
 	@Column(name = "lco_group_updated_date", length = 255)
 	private String lcoGroupUpdatedDate;
@@ -189,7 +189,8 @@ public class RetailerMaster {
 
 	public RetailerMaster(int retailerId, String retailerName, Integer operatorId, String username, String password,
 			Boolean isactive, String createdDate, String areaId, BigDecimal balance, String contactNo2,
-			String updatedDate, String address, int sublcoDiscount, int activecount, String contactNo,String permission) {
+			String updatedDate, String address, int sublcoDiscount, int activecount, String contactNo,
+			String permission) {
 		super();
 		this.retailerId = retailerId;
 		this.retailerName = retailerName;
@@ -206,7 +207,7 @@ public class RetailerMaster {
 		this.sublcoDiscount = sublcoDiscount;
 		this.activecount = activecount;
 		this.contactNo = contactNo;
-		this.permission=permission;
+		this.permission = permission;
 	}
 
 //	    @Column(name = "online_sublco",nullable = true)

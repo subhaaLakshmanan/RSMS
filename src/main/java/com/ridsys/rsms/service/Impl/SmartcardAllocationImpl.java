@@ -302,7 +302,7 @@ System.out.println("operatorsize:"+operatorid.size());
 	}
 
 //	public ResponseEntity<?> uploadsmartcardallocation(SmartcardAllocationInventoryRequest sq) {
-	public ResponseEntity<?> uploadsmartcardallocation(int opid, int castype, boolean isupload, MultipartFile file) {
+	public ResponseEntity<?> uploadsmartcardallocation(int opid, int castype, boolean isupload, MultipartFile file,boolean type) {
 		String result = "";
 		try {
 			System.out.println("sq");
@@ -312,7 +312,7 @@ System.out.println("operatorsize:"+operatorid.size());
 //					int opid=sq.getOperatorid();
 			String path = "";
 			if (file != null) {
-				if (opid != 0) {
+				if (type) {
 					path = "/var/www/html/smartcard_allocation";
 				} else {
 					path = "/var/www/html/pair_smartcard_details";
@@ -330,7 +330,7 @@ System.out.println("operatorsize:"+operatorid.size());
 						System.out.println("file.getFileName(): " + file.getName() + ", cast_id: " + castype
 								+ ", opid: " + opid + ", upload: " + isupload);
 						// save file to desired path
-						result = upload(file, castype, opid, isupload);
+						result = upload(file, castype, opid, isupload,type);
 
 					} else {
 						return ResponseEntity.badRequest().body(new MessageResponse("Please select cas type"));
@@ -356,19 +356,19 @@ System.out.println("operatorsize:"+operatorid.size());
 
 	}
 
-	public String upload(MultipartFile file, int casid, int opid, boolean upload) {
+	public String upload(MultipartFile file, int casid, int opid, boolean upload,boolean type) {
 		String result = "";
 		try {
 			String fileName = file.getOriginalFilename();
 			String uploadDir = "";
-			if (opid != 0) {
+			if (type) {
 				uploadDir = "/var/www/html/smartcard_allocation";
 			} else {
 				uploadDir = "/var/www/html/pair_smartcard_details";
 			}
 			String filepath = uploadDir + "/" + fileName;
 			saveFile(uploadDir, fileName, file);
-			if (opid != 0) {
+			if (type) {
 				result = readSmartcardAllocation(filepath, casid, opid, upload);
 			} else {
 				result = readunpairSmartcard(filepath, casid, upload);
@@ -433,7 +433,7 @@ System.out.println("operatorsize:"+operatorid.size());
 
 			// Check count for file data insertion
 			int newcount = smartcardallocationRepository.getMaxCount();
-			result = newcount > maxcount ? "File is Uploaded Successfully" : "File Uploaded Failed";
+			result = newcount > maxcount ? "File is Uploaded Successfully" : "File Uploaded Failed data is already Inserted";
 
 		} catch (IOException e) {
 			result = "IO Exception: " + e.getMessage();
@@ -549,7 +549,7 @@ System.out.println("operatorsize:"+operatorid.size());
 		}
 		// check count for file data insertion
 		int newcount = getMaxPairHistoryId();
-		result = newcount > maxcount ? "File is Uploaded Successfully" : "File Uploaded Failed";
+		result = newcount > maxcount ? "File is Uploaded Successfully" : "File Uploaded Failed data is already Inserted";
 		System.out.println("insert" + result);
 		return result;
 	}
@@ -1236,7 +1236,7 @@ System.out.println("operatorsize:"+operatorid.size());
 		String result = "";
 		try {
 			int opid = is.initial_integer_value;
-			ResponseEntity<?> responseEntity = uploadsmartcardallocation(opid, castype, optype, file);
+			ResponseEntity<?> responseEntity = uploadsmartcardallocation(opid, castype, optype, file,is.false_isactive);//this method is used for anther so used as type value as boolean
 			ResponseEntity<MessageResponse> specificResponse = (ResponseEntity<MessageResponse>) responseEntity; // convert
 																													// message
 																													// response<?>

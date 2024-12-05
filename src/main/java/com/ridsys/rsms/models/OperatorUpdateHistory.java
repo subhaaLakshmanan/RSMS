@@ -22,42 +22,42 @@ public class OperatorUpdateHistory {
 	private int id;
 
 	@Column(nullable = true, name = "old_operator_id")
-	private Integer oldOperatorId;
+	private Integer oldOperatorId = 0;
 
 	@Column(nullable = true, name = "new_operator_id")
-	private Integer newOperatorId;
+	private Integer newOperatorId = 0;
 
 	@Column(nullable = true, name = "updated_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updatedDate;
 
 	@Column(nullable = true, name = "sub_id")
-	private Integer subId;
+	private Integer subId = 0;
 
 	@Column(nullable = true, length = 255)
 	private String smartcard;
 
 	@Column(name = "old_area_id")
-	private int oldAreaId;
+	private int oldAreaId = 0;
 	@Column(name = "new_area_id")
-	private int newAreaId;
+	private int newAreaId = 0;
 	@Column(name = "old_street_id")
-	private int oldStreetId;
+	private int oldStreetId = 0;
 	@Column(name = "new_street_id")
-	private int newStreetId;
+	private int newStreetId = 0;
 
 	public OperatorUpdateHistory(Integer oldOperatorId, Integer newOperatorId, Integer subId, String smartcard,
-			String updatedDate,int oldAreaId,int newAreaId,int oldStreetId,int newStreetId) {
+			String updatedDate, int oldAreaId, int newAreaId, int oldStreetId, int newStreetId) {
 		super();
 		this.oldOperatorId = oldOperatorId;
 		this.newOperatorId = newOperatorId;
 		this.updatedDate = updatedDate;
 		this.subId = subId;
 		this.smartcard = smartcard;
-		this.oldAreaId=oldAreaId;
-		this.newAreaId=newAreaId;
-		this.oldStreetId=oldStreetId;
-		this.newStreetId=newStreetId;
+		this.oldAreaId = oldAreaId;
+		this.newAreaId = newAreaId;
+		this.oldStreetId = oldStreetId;
+		this.newStreetId = newStreetId;
 	}
 
 }

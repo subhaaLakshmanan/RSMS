@@ -40,12 +40,12 @@ public class Broadcaster {
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "isactive")
-	private boolean isactive;
+	private boolean isactive=true;
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "updated_date")
 	private String updateddate;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid=0;
 	@Transient
 	private String role;
 	@Transient

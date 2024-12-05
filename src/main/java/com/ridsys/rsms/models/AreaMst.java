@@ -82,20 +82,20 @@ public class AreaMst {
 	@NotNull(message = "name is must")
 	private String name;
 	@Column(name = "created_by")
-	private int createdby;
+	private int createdby=0;
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "updated_date")
 	private String updateddate;
 	@Column(name = "is_delete")
-	private boolean isdelete;
+	private boolean isdelete=false;
 	@Column(name = "is_active")
-	private boolean isactive;
+	private boolean isactive=true;
 	@NotNull(message = "pincode is must")
 	private Integer pincode;
 	@Column(name = "operator_id")
-	private int operatorid;
+	private int operatorid=0;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid=0;
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "created_date")
 	private String createddate;

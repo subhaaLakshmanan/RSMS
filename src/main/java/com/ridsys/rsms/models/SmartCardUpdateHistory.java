@@ -37,18 +37,17 @@ public class SmartCardUpdateHistory {
 	private String updatedDate;
 
 	@Column(name = "sub_id")
-	private Integer subId;
+	private Integer subId = 0;
 
 	public SmartCardUpdateHistory(String oldSmartCard, String newSmartCard, String boxId, String updatedDate,
 			Integer subId) {
 		super();
-		System.out.println("*****"+oldSmartCard+"newsmartcard"+newSmartCard);
+		System.out.println("*****" + oldSmartCard + "newsmartcard" + newSmartCard);
 		this.oldSmartCard = oldSmartCard;
 		this.newSmartCard = newSmartCard;
 		this.boxId = boxId;
 		this.updatedDate = updatedDate;
 		this.subId = subId;
 	}
-	
 
 }

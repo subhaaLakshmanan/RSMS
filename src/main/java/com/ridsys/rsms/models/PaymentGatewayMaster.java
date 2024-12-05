@@ -20,11 +20,9 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "PaymentGatewayMaster.getPaymentGateWayList", query = "select id,gateway_name as gatewayname from payment_gateway_master where is_active=true", resultSetMapping = "Mapping.GetPaymentGatwayList")
 @SqlResultSetMapping(name = "Mapping.GetPaymentGatwayList", classes = {
 		@ConstructorResult(targetClass = PaymentGatewayMaster.class, columns = {
-				@ColumnResult(name = "id", type = Long.class),
-				@ColumnResult(name = "gatewayname", type = String.class),
+				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "gatewayname", type = String.class),
 
 		}) })
-
 
 @Entity
 @Data
@@ -56,7 +54,7 @@ public class PaymentGatewayMaster {
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "is_active")
-	private boolean isactive;
+	private boolean isactive = true;
 	@Column(name = "gateway_name")
 	private String gatewayname;
 	private String extra1;
@@ -72,12 +70,11 @@ public class PaymentGatewayMaster {
 	private String msoreturnurl;
 	@Column(name = "sub_return_url")
 	private String subreturnurl;
-	
+
 	public PaymentGatewayMaster(Long id, String gatewayname) {
 		super();
 		this.id = id;
 		this.gatewayname = gatewayname;
 	}
 
-	
 }

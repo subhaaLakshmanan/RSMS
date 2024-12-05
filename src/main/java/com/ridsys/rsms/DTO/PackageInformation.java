@@ -47,6 +47,7 @@ public class PackageInformation {
 	    private double lcoamount;
 	    private double refundproductrate;
 	    private double sublcorate;
+	    private boolean calendarrecharge;
 	    
 	    
 		public PackageInformation(int channelid, int productid,String channelname) {

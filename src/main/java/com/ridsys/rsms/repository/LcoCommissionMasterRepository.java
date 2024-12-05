@@ -71,4 +71,9 @@ public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissi
 	List<LcoCommissionDTO> getDistributorAlacartProductMembershipDetailsByProductTypeAndLcogroupId(int producttype,
 			int lcogroupid);
 
+	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid and lco_group_id=:lcogroupid and product_type=:producttype", nativeQuery = true)
+	Integer getCountByProductIdProductTypeAndLcogroupid(int packageid, int lcogroupid,int producttype);
+	
+	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid  and product_type=:producttype", nativeQuery = true)
+	Integer getCountByProductIdProductType(int packageid,int producttype);
 }

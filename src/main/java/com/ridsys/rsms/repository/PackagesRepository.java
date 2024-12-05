@@ -33,7 +33,7 @@ public interface PackagesRepository extends JpaRepository<Packages, Integer> {
 	@Query(value = "update packages set package_logo=:packlogo where package_id=:id", nativeQuery = true)
 	boolean updatepacklogo(String packlogo, int id);
 
-	@Query(value = "select package_id,package_name,package_logo,package_desc,channel_list,package_rate,isactive,created_date,if(mso_id is null,0,mso_id) as mso_id,order_id,isoperator,updated_date,if(disply_order is null,0,disply_order) as disply_order,operator_list,is_fta from packages where isactive=true", nativeQuery = true)
+	@Query(value = "select package_id,package_name,package_logo,package_desc,channel_list,package_rate,isactive,created_date,if(mso_id is null,0,mso_id) as mso_id,order_id,isoperator,updated_date,if(disply_order is null,0,disply_order) as disply_order,operator_list,is_fta from packages where isactive=true order by package_name", nativeQuery = true)
 	List<Packages> getallactivelist();
 
 	@Query(value = "select * from packages where package_id=:packageid", nativeQuery = true)
@@ -79,5 +79,10 @@ public interface PackagesRepository extends JpaRepository<Packages, Integer> {
 	
 	@Query(value="SELECT COALESCE(GROUP_CONCAT(package_id), '0') AS id FROM packages where operator_list not like :operatorid",nativeQuery = true)
 	String getPackageIdByOperatorid(String operatorid);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update packages set order_id=:orderid,updated_date = now() where order_id =:packageid", nativeQuery = true)
+	int updateOrderid(int orderid, int packageid);
 	
 }

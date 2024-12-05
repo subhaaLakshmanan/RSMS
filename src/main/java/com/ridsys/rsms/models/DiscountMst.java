@@ -13,60 +13,60 @@ import lombok.Data;
 
 @Data
 @Entity
-@Table(name = "discount_mst",uniqueConstraints = {@UniqueConstraint(columnNames = "discount_reason")})
+@Table(name = "discount_mst", uniqueConstraints = { @UniqueConstraint(columnNames = "discount_reason") })
 public class DiscountMst {
-	   @Id
-	    @GeneratedValue(strategy = GenerationType.IDENTITY)
-	    private int id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int id;
 
-	    @Column(name = "discount_reason")
-	    private String discountReason;
+	@Column(name = "discount_reason")
+	private String discountReason;
 
-	    @Column(name = "updated_date")
-	    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-	    private String updatedDate;
+	@Column(name = "updated_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	private String updatedDate;
 
-	    @Column(name = "is_delete")
-	    private boolean isDelete;
+	@Column(name = "is_delete")
+	private boolean isDelete = false;
 
-	    @Column(name = "is_active")
-	    private boolean isActive;
+	@Column(name = "is_active")
+	private boolean isActive = true;
 
-	    @Column(name = "created_date")
-	    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-	    private String createdDate;
+	@Column(name = "created_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	private String createdDate;
 
-	    @Column(name = "mso_id")
-	    private Integer msoId;
+	@Column(name = "mso_id")
+	private Integer msoId = 0;
 
-	    private String remarks;
+	private String remarks;
 
-	    @Column(name = "no_of_days")
-	    private Integer noOfDays;
+	@Column(name = "no_of_days")
+	private Integer noOfDays = 0;
 
-	    private Boolean isPercentage;
+	private Boolean isPercentage = false;
 
-	    @Column(name = "discount_value")
-	    private Double discountValue;
+	@Column(name = "discount_value")
+	private Double discountValue = 0.00;
 
-	    @Column(name = "area_id")
-	    private Integer areaId;
+	@Column(name = "area_id")
+	private Integer areaId = 0;
 
-	    @Column(name = "package_id")
-	    private Integer packageId;
+	@Column(name = "package_id")
+	private Integer packageId = 0;
 
-	    @Column(name = "operator_id")
-	    private Integer operatorId;
+	@Column(name = "operator_id")
+	private Integer operatorId = 0;
 
-	    private String smartcard;
+	private String smartcard;
 
-	    @Column(name = "sub_discount_type")
-	    private Integer subDiscountType;
+	@Column(name = "sub_discount_type")
+	private Integer subDiscountType = 0;
 
-	    @Column(name = "no_of_month")
-	    private Integer noOfMonth;
+	@Column(name = "no_of_month")
+	private Integer noOfMonth = 0;
 
-	    @Column(name = "order_id")
-	    private Integer orderId;
+	@Column(name = "order_id")
+	private Integer orderId = 0;
 
 }

@@ -47,18 +47,18 @@ public class TaxMaster {
 	@Column(name = "tax_name")
 	private String taxname;
 	@Column(name = "percentage")
-	private double percentage;
+	private double percentage=0.00;
 	@Column(name = "tax_applicable")
-	private boolean taxapplicable;
+	private boolean taxapplicable=false;
 	@Column(name = "created_by")
-	private int created_by;
+	private int created_by=0;
 	@Column(name = "updated_date")
 	@JsonFormat(pattern = "yyyy-MM-dd")
 	private String updateddate;
 	@Column(name = "is_delete")
-	private boolean isdelete;
+	private boolean isdelete=false;
 	@Column(name = "mso_id")
-	private int mso_id;
+	private int mso_id=0;
 	@Column(name = "tax_type")
 	private String taxtype;
 	@Transient

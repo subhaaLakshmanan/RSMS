@@ -1,6 +1,7 @@
 package com.ridsys.rsms.controller;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,11 +43,10 @@ public class FingprintController {
 	}
 
 	@GetMapping("/getfingerprint")
-	public ResponseEntity<?> initialloadfingerprint(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && !role.equals("") && !username.equals("") && username != null) {
+	public ResponseEntity<?> initialloadfingerprint(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		
 			return fingerprintService.loadinitialfingerprint();
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check your input"));
-		}
+		
 	}
 }

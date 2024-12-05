@@ -35,7 +35,6 @@ import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.PackageMasterUpdateHistory;
 import com.ridsys.rsms.models.PackageUpdateHistory;
 import com.ridsys.rsms.models.Packages;
-import com.ridsys.rsms.models.addonpackage;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.repository.AddonPackageUpdateHistoryRepository;
 import com.ridsys.rsms.repository.BroadcasterRepository;

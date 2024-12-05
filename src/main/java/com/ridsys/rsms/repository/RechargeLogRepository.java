@@ -137,5 +137,11 @@ public interface RechargeLogRepository extends JpaRepository<RechargeLog, Intege
 	
 	@Query(value = "select sum(lco_amount/days) as msoamount from recharge_log where find_in_set(id,:idList)", nativeQuery = true)
 	Double getperdaymsoamount(String idList);
+	
+	@Query(value = "select sum(lco_commission/days) as msoamount from recharge_log where find_in_set(id,:idList)", nativeQuery = true)
+	Double getperdayLcoCommission(String idList);
+	
+	@Query(value="select rl.bill_no as count from recharge_log rl,package_master pm where rl.reference_id=:smartcard and pm.id=rl.package_id and pm.type=1 and days > 0 and isDistributor=true order by rl.id desc limit 1",nativeQuery = true)
+	Integer getCountBySmartcard(String smartcard);	
 
 }

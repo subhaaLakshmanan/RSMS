@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.differentcastype;
 import com.ridsys.rsms.models.MsoMaster;
@@ -16,16 +17,21 @@ import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.ScrollVersionRepository;
 import com.ridsys.rsms.request.ScrollVersionRequest;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.ScrollVersionService;
 
 @Service
 public class ScrollVersionImpl implements ScrollVersionService {
 
 	@Autowired
-	ScrollVersionRepository scrollverisonRepository;
+	private ScrollVersionRepository scrollverisonRepository;
 	@Autowired
-	MsoMasterRepository msomasterRepository;
+	private MsoMasterRepository msomasterRepository;
 	private final RSMSAPI a;
+	@Autowired
+	private CommonClass c;
+	@Autowired
+	private differentcastype dc;
 
 	@Autowired
 	public ScrollVersionImpl(RSMSAPI a) {
@@ -37,11 +43,57 @@ public class ScrollVersionImpl implements ScrollVersionService {
 		try {
 			System.out.println("testing:" + scroll_version.getIntendto());
 
+			System.out.println("scrollmessage*************castype:" + scroll_version.getCastype() + "intend_id:"
+					+ scroll_version.getIntendid() + "  Intend to :" + scroll_version.getIntendto() + " repeat_for : "
+					+ scroll_version.getRepeatfor() + " Duration:" + scroll_version.getDuration() + "timegap:"
+					+ scroll_version.getTimegap() + " message : " + scroll_version.getMessage() + "  force msg:  "
+					+ scroll_version.getIsforce() + "  del msg :" + 0 + " scroll_msg :" + scroll_version.getMessage()
+					+ "langage type:" + scroll_version.getLanguagetype() + "scroll color :"
+					+ scroll_version.getScrollcolor() + "  font size: " + scroll_version.getScrollfontsize()
+					+ " position :" + scroll_version.getScrollposition() + " version: " + 1 + "  BG Scroll color :"
+					+ scroll_version.getScrollbgcolor() + " transaprency :" + scroll_version.getTransparency());
+
 			String intend_id = "";
 			String intend_to = "";
 			String message = "";
 			int castype = scroll_version.getCastype();
-			differentcastype dc = new differentcastype();
+//			differentcastype dc = new differentcastype();
+			if (castype == dc.gocas || castype == dc.telecas || castype == dc.kvcas) {
+				if (scroll_version.getIntendto().equals("2")) {
+
+					if (scroll_version.getIntendid() != null && !scroll_version.getIntendid().equals("")) {
+
+						if (!c.validateNumber(scroll_version.getIntendid()))
+
+						{
+							return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
+									"Please check your intendid value it accepts only Integer value"));
+						}
+
+						
+
+					}
+				}
+			}
+			if(scroll_version.getIntendto().contains("2"))
+			{
+				if (!c.validateAllcasSmartcardLength(scroll_version.getIntendid(),
+						scroll_version.getCastype())) {
+					int length = c.getAllcasSmartcardLength(scroll_version.getCastype());
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Please check your intendid length must be "+length));
+				}
+			}
+			if (castype == dc.gocas || castype == dc.kvcas || castype == dc.icas || castype == dc.ensurity
+					|| castype == dc.fcas || castype == dc.abvcas) {
+
+				if (scroll_version.getTransparency() != null && !scroll_version.getTransparency().equals("")) {
+					if (!c.validateTransparency(scroll_version.getTransparency())) {
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Transparency range between 20 and 80"));
+					}
+				}
+			}
 
 			int scrollid = scrollverisonRepository.getmaxId();
 			if (scroll_version.getIntendto() != null && scroll_version.getIntendto().equals("1")) {
@@ -111,6 +163,21 @@ public class ScrollVersionImpl implements ScrollVersionService {
 			} else {
 				force = "0";
 			}
+			System.out.println("before scrollbgcolor:" + scroll_version.getScrollbgcolor() + "scrollfontcolor:"
+					+ scroll_version.getScrollcolor());
+			if (castype == dc.icas) {
+				scroll_version.setScrollbgcolor(
+						c.getHexDecimalColorvalue(Integer.parseInt(scroll_version.getScrollbgcolor())));
+				scroll_version
+						.setScrollcolor(c.getHexDecimalColorvalue(Integer.parseInt(scroll_version.getScrollcolor())));
+			} else {
+				scroll_version
+						.setScrollbgcolor(c.getRgbColorvalue(Integer.parseInt(scroll_version.getScrollbgcolor())));
+				scroll_version.setScrollcolor(c.getRgbColorvalue(Integer.parseInt(scroll_version.getScrollcolor())));
+			}
+			System.out.println("after scrollbgcolor:" + scroll_version.getScrollbgcolor() + "scrollfontcolor:"
+					+ scroll_version.getScrollcolor());
+
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
 			String password = mm.getMsoMasterPassword();
@@ -140,9 +207,9 @@ public class ScrollVersionImpl implements ScrollVersionService {
 						scroll_version.getMarque(), msoid, password);
 
 			} else {
-				System.out.println("Card based" + intend_id + " ITO :" + scroll_version.getIntendto() + "repf : "
-						+ scroll_version.getRepeatfor() + "durat : " + duration + "time gap :" + time_gap + "msg : "
-						+ scroll_version.getMessage() + "");
+				System.out.println("Card based intendid" + intend_id + " ITO :" + scroll_version.getIntendto()
+						+ "repf : " + scroll_version.getRepeatfor() + "durat : " + duration + "time gap :" + time_gap
+						+ "msg : " + scroll_version.getMessage() + "");
 				result = a.sendScrollingBySmartcard(castype, intend_id, Integer.parseInt(scroll_version.getIntendto()),
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),
@@ -174,7 +241,27 @@ public class ScrollVersionImpl implements ScrollVersionService {
 		List<ScrollVersion> list = new ArrayList<>();
 		try {
 			list = scrollverisonRepository.getLastTenListScroll();
-System.out.println("size:"+list.size());
+			for (ScrollVersion s : list) {
+				if (s.getScrollbgcolor() != null && s.getScrollcolor() != null) {
+					if (!s.getScrollbgcolor().contentEquals("null") && !s.getScrollcolor().contentEquals("null")) {
+
+						if (s.getCastype() == dc.icas) {
+							s.setBgcolordisplay(c.getIcasColor_disply(s.getScrollbgcolor()));
+							s.setFontcolordisplay(c.getIcasColor_disply(s.getScrollcolor()));
+						} else {
+							s.setBgcolordisplay(c.getColor_disply(s.getScrollbgcolor()));
+							s.setFontcolordisplay(c.getColor_disply(s.getScrollcolor()));
+						}
+					} else {
+						s.setBgcolordisplay("NOT AVAILABLE");
+						s.setFontcolordisplay("NOT AVAILABLE");
+					}
+				} else {
+					s.setBgcolordisplay("NOT AVAILABLE");
+					s.setFontcolordisplay("NOT AVAILABLE");
+				}
+			}
+			System.out.println("size:" + list.size());
 		} catch (Exception e) {
 			System.out.println("Exception in get scroll version list:" + e.getMessage());
 		}
@@ -248,4 +335,5 @@ System.out.println("size:"+list.size());
 			return ResponseEntity.badRequest().body(new MessageResponse("No data available" + sv));
 		}
 	}
+
 }

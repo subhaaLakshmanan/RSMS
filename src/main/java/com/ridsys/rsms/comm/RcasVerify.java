@@ -24,7 +24,6 @@ import org.springframework.http.ResponseEntity;
 
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.models.Packages;
-import com.ridsys.rsms.models.addonpackage;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.responce.MessageResponse;

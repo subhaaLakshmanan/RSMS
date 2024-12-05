@@ -13,7 +13,7 @@ import javax.transaction.Transactional;
 
 @Repository
 public interface AlacarteRepository extends JpaRepository<Alacarte, Integer> {
-	@Query(value = "select channel_id,id,smartcard from alacarte where smartcard=:smartcard order by id desc limit 1", nativeQuery = true)
+	@Query(nativeQuery = true)
 	Alacarte getLastAlacarte(String smartcard);
 
 	@Query(value = "select channel_id from alacarte where  smartcard=:smartcard and expiry_date>now()", nativeQuery = true)
@@ -22,13 +22,13 @@ public interface AlacarteRepository extends JpaRepository<Alacarte, Integer> {
 	@Modifying
 	@Transactional
 	@Query(value = "update alacarte set expiry_date =:expirydate, is_recuring=:isrecurring where smartcard =:smartcard and channel_id=:channelid", nativeQuery = true)
-	int updatealacarte(String expirydate, String smartcard, boolean isrecurring);
+	Integer updatealacarte(String expirydate, String smartcard, boolean isrecurring);
 
 	@Query(value = "select count(id) as count from alacarte where smartcard=:smartcard and channel_id=:channelid", nativeQuery = true)
-	int alacartUsed(String smartcard, String channelid);
+	Integer alacartUsed(String smartcard, String channelid);
 	
 	@Query(value="select count(id) as count from alacarte where smartcard=:smartcard and channel_id=:channelid and expiry_date<now()",nativeQuery = true)
-	int alacarteExpired(String smartcard,String channelid);
+	Integer alacarteExpired(String smartcard,String channelid);
 	
 	@Query(value="select pm.cas_product_id as casproductid from alacarte as a join pacakge_master pm on pm.reference_id=a.channel_id where a.smartcard=:smartcard and a.expiry_date>now() and pm.type=3 and pm.cas_type=:castype",nativeQuery = true)
 	List<Integer>getAlacarteActiveProductList(String smartcard,int castype);

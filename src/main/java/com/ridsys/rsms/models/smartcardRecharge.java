@@ -73,8 +73,7 @@ import javax.persistence.ConstructorResult;
 @NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeBySmartcard", query = "select id,smartcard,new_base as newBase,new_expiry_date as newExpiryDate,new_addon as newAddon,new_alacarte as newAlacarte,new_day_per_view as newDayPerView,new_balance as newBalance,log_date as logDate from smartcard_recharge where smartcard=:smartcard order by id desc limit 1", resultSetMapping = "Mapping.RechargeInfo")
 @SqlResultSetMapping(name = "Mapping.RechargeInfo", classes = {
 		@ConstructorResult(targetClass = smartcardRecharge.class, columns = {
-				@ColumnResult(name = "id", type = Long.class),
-				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "newBase", type = Integer.class),
 				@ColumnResult(name = "newExpiryDate", type = String.class),
 				@ColumnResult(name = "newAddon", type = String.class),
@@ -88,8 +87,7 @@ import javax.persistence.ConstructorResult;
 @NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeDetails", query = "SELECT id, smartcard,log_date as logDate,old_day_per_view as oldDayPerView,new_day_per_view as newDayPerView,old_expiry_date as oldExpiryDate,new_expiry_date as newExpiryDate,old_balance as oldBalance,recharge_amount as rechargeAmount,new_balance as newBalance,remarks1,remarks2,CONCAT(new_base, ',', new_addon, ',', new_alacarte) AS newProduct,CONCAT(old_base, ',', old_addon, ',', old_alacarte) AS oldProduct from smartcard_recharge where smartcard=:smartcard order by id desc", resultSetMapping = "Mapping.SmartcardRechargeInfo")
 @SqlResultSetMapping(name = "Mapping.SmartcardRechargeInfo", classes = {
 		@ConstructorResult(targetClass = smartcardRecharge.class, columns = {
-				@ColumnResult(name = "id", type = Long.class),
-				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "logDate", type = String.class),
 				@ColumnResult(name = "oldDayPerView", type = Double.class),
 				@ColumnResult(name = "newDayPerView", type = Double.class),
@@ -102,9 +100,6 @@ import javax.persistence.ConstructorResult;
 				@ColumnResult(name = "remarks2", type = String.class),
 				@ColumnResult(name = "newProduct", type = String.class),
 				@ColumnResult(name = "oldProduct", type = String.class),
-		
-				
-				
 
 		}) })
 
@@ -121,19 +116,19 @@ public class smartcardRecharge {
 	private String smartcard;
 
 	@Column(name = "sub_id")
-	private int subId;
+	private int subId = 0;
 
 	@Column(name = "operator_id")
-	private int operatorId;
+	private int operatorId = 0;
 
 	@Column(name = "old_balance")
-	private double oldBalance;
+	private double oldBalance = 0.00;
 
 	@Column(name = "recharge_amout")
-	private double rechargeAmount;
+	private double rechargeAmount = 0.00;
 
 	@Column(name = "new_balance")
-	private Double newBalance;
+	private Double newBalance = 0.00;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "old_expiry_date")
@@ -148,24 +143,24 @@ public class smartcardRecharge {
 	private String logDate;
 
 	@Column(name = "new_base")
-	private Integer newBase; // Changed to int
+	private Integer newBase = 0; // Changed to int
 
 	@Column(name = "new_addon")
-	private String newAddon;
+	private String newAddon = "0";
 
 	@Column(name = "new_alacarte")
-	private String newAlacarte;
+	private String newAlacarte = "0";
 
 	@Column(name = "new_day_per_view")
-	private Double newDayPerView;
+	private Double newDayPerView = 0.00;
 
-	private int castype;
+	private int castype = 0;
 
 	@Column(name = "old_day_per_view")
-	private double oldDayPerView;
+	private double oldDayPerView = 0.00;
 
 	@Column(name = "old_base")
-	private int oldBase; // Changed to int
+	private int oldBase = 0; // Changed to int
 
 	@Column(name = "old_addon")
 	private String oldAddon;
@@ -180,7 +175,7 @@ public class smartcardRecharge {
 	private String remarks2;
 
 	@Column(name = "user_agent")
-	private int userAgent;
+	private int userAgent = 0;
 
 	@Column(name = "toll_free")
 	private String tollFree;
@@ -198,12 +193,12 @@ public class smartcardRecharge {
 	private String opName;
 
 	@Column(name = "last_recharge_amout")
-	private double lastRechargeAmount;
+	private double lastRechargeAmount = 0.00;
 
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "last_recharge_date")
 	private String lastRechargeDate;
-	
+
 	@Transient
 	private String oldProduct;
 	@Transient
@@ -213,7 +208,7 @@ public class smartcardRecharge {
 			int userAgent, String remarks1, String newExpiryDate, int oldBase, int castype, String oldAddon,
 			String oldAlacarte, int newBase, String newAddon, String newAlacarte, double rechargeAmount,
 			double oldBalance, double newBalance, String subRmn, String opContact, String opName, String smsCode,
-			String tollFree, String lastRechargeDate, double lastRechargeAmount
+			String tollFree, String lastRechargeDate, double lastRechargeAmount, String logDate
 
 	) {
 		super();
@@ -244,6 +239,7 @@ public class smartcardRecharge {
 		this.opName = opName;
 		this.lastRechargeAmount = lastRechargeAmount;
 		this.lastRechargeDate = lastRechargeDate;
+		this.logDate = logDate;
 	}
 
 	public smartcardRecharge(Long id, String smartcard, int newBase, String newExpiryDate, String newAddon,
@@ -260,9 +256,10 @@ public class smartcardRecharge {
 		this.logDate = logDate;
 	}
 
-	public smartcardRecharge(Long id, String smartcard,String logDate, double oldDayPerView, Double newDayPerView,String oldExpiryDate,String newExpiryDate,  double oldBalance, double rechargeAmount, Double newBalance,
-		
-			String remarks1, String remarks2,  String newProduct,String oldProduct) {
+	public smartcardRecharge(Long id, String smartcard, String logDate, double oldDayPerView, Double newDayPerView,
+			String oldExpiryDate, String newExpiryDate, double oldBalance, double rechargeAmount, Double newBalance,
+
+			String remarks1, String remarks2, String newProduct, String oldProduct) {
 		super();
 		this.id = id;
 		this.smartcard = smartcard;
@@ -280,7 +277,4 @@ public class smartcardRecharge {
 		this.newProduct = newProduct;
 	}
 
-	
-	
-	
 }

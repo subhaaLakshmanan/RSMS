@@ -2,6 +2,7 @@ package com.ridsys.rsms.DTO;
 
 import javax.persistence.ColumnResult;
 import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import lombok.Data;
@@ -13,22 +14,22 @@ import lombok.experimental.NonFinal;
 public class OperatorDTO {
 
 	private int operatorid;
-	@NotNull(message = "operator name not empty")
+	@NotBlank(message = "operator name not empty")
 	private String operatorname;
-	@NotNull(message = "Address not empty")
+	@NotBlank(message = "Address not empty")
 	private String address;
-	@NotNull(message = "Area not empty")
+	@NotBlank(message = "Area not empty")
 	private String area;
-	@NotNull(message = "State not empty")
+	@NotBlank(message = "State not empty")
 	private String state;
 	@NotNull(message = "Pincode not empty")
 	private String pincode;
 	@NotNull(message = "Contact number empty")
 	private String contactnumber1;
-	@NotNull(message = "Mail not empty")
+	@NotBlank(message = "Mail not empty")
 	@Email(message = "mail should be valid format")
 	private String mail;
-	@NotNull(message = "name header not empty")
+	@NotBlank(message = "name header not empty")
 	@Size(min = 2, max = 4, message = "name header size should be 3 or 4")
 	private String nameheader;
 	@NotNull(message = "lcobusinessid not empty")
@@ -36,9 +37,9 @@ public class OperatorDTO {
 	@NotNull(message = "payment id not empty")
 	private Integer paymentid;
 	private String businessname;
-	@NotNull(message = "userid not empty")
+	@NotBlank(message = "userid not empty")
 	private String userid;
-	@NotNull(message = "password not empty")
+	@NotBlank(message = "password not empty")
 	private String password;
 	private String isactive;
 	private double balance;

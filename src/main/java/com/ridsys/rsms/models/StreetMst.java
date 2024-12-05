@@ -30,13 +30,11 @@ import lombok.NoArgsConstructor;
 @SqlResultSetMapping(name = "Mapping.GetAllStreetListByArea", classes = {
 		@ConstructorResult(targetClass = StreetDTO.class, columns = {
 
-				@ColumnResult(name = "areaname", type = String.class), 
-				@ColumnResult(name = "id", type = Integer.class),
-				@ColumnResult(name = "areaid", type = Integer.class), 
-				@ColumnResult(name = "name", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class), @ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "areaid", type = Integer.class), @ColumnResult(name = "name", type = String.class),
 				@ColumnResult(name = "isactive", type = Boolean.class),
 				@ColumnResult(name = "statusdisplay", type = String.class),
-				@ColumnResult(name="isdelete",type = Boolean.class)
+				@ColumnResult(name = "isdelete", type = Boolean.class)
 
 		}) })
 
@@ -62,19 +60,19 @@ public class StreetMst {
 //	@OneToOne(cascade =  CascadeType.MERGE)
 //	@JoinColumn(name="area_id",referencedColumnName = "id")
 	@Column(name = "area_id")
-	private int areaid;
+	private int areaid = 0;
 	private String name;
 	@Column(name = "created_by")
-	private int createdby;
+	private int createdby = 0;
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "updated_date")
 	private String updateddate;
 	@Column(name = "is_delete")
-	private boolean isdelete;
+	private boolean isdelete = false;
 	@Column(name = "is_active")
-	private boolean isactive;
+	private boolean isactive = true;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid = 0;
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "created_date")
 	private String createddate;

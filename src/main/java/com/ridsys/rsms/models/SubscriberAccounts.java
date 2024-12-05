@@ -46,12 +46,11 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "SubscriberAccounts.getCardDetailNewStatus", query = "select B.operator_id as opid,A.sub_id as subid,ucase(B.customer_name) as cusname,A.castype as castype,ucase(O.contact_number1) as lcocontact,O.operator_name as opname,B.address as address,A.status as status,B.mobile_no as mobile,A.smartcard as smartcard,A.boxid  as boxid,O.lco_group_id as lcogroupid,A.bill_balance as billbalance,0 as packageId,A.created_date as updatedDate,A.created_date as expiryDate,A.isblock_box as isBlockBox,E.cas_name as casName,A.customer_no as customerno,A.customerid from cas_master as E,subscriber_accounts as  A,subscriber_mst as B,operator as O where A.isblock_box=false and B.id=A.sub_id and A.smartcard=:smartcard and A.castype=E.id and B.operator_id=O.operator_id", resultSetMapping = "Mapping.SubscriberAccountsDTO")
-@NamedNativeQuery(name = "SubscriberAccounts.getCardDetailStatus", query = "select B.operator_id as opid,A.sub_id as subid,ucase(B.customer_name) as cusname,A.castype as castype,ucase(O.contact_number1) as lcocontact,O.operator_name as opname,B.address as address,A.status as status,B.mobile_no as mobile,A.smartcard as smartcard,A.boxid,O.lco_group_id as lcogroupid,A.bill_balance as billbalance,sp.package_id as packageId,if(sp.updated_date is null,sp.created_date,sp.updated_date) as updatedDate,sp.expiry_date as expiryDate,A.isblock_box as isBlockBox,E.cas_name as casName,A.customer_no as customerno,A.customerid from cas_master as E,subscriber_accounts as  A,subscriber_mst as B,operator as O,smartcard_package as sp  where B.id=A.sub_id and A.smartcard=:smartcard  and A.castype=E.id and B.operator_id=O.operator_id and sp.smartcard=A.smartcard", resultSetMapping = "Mapping.SubscriberAccountsDTO")
+@NamedNativeQuery(name = "SubscriberAccounts.getCardDetailNewStatus", query = "select B.operator_id as opid,A.sub_id as subid,ucase(B.customer_name) as cusname,A.castype as castype,ucase(O.contact_number1) as lcocontact,O.operator_name as opname,B.address as address,A.status as status,B.mobile_no as mobile,A.smartcard as smartcard,A.boxid  as boxid,O.lco_group_id as lcogroupid,A.bill_balance as billbalance,0 as packageId,A.created_date as updatedDate,A.created_date as expiryDate,A.isblock_box as isBlockBox,E.cas_name as casName,A.customer_no as customerno,coalesce(A.customerid,'0') as customerid from cas_master as E,subscriber_accounts as  A,subscriber_mst as B,operator as O where A.isblock_box=false and B.id=A.sub_id and A.smartcard=:smartcard and A.castype=E.id and B.operator_id=O.operator_id", resultSetMapping = "Mapping.SubscriberAccountsDTO")
+@NamedNativeQuery(name = "SubscriberAccounts.getCardDetailStatus", query = "select B.operator_id as opid,A.sub_id as subid,ucase(B.customer_name) as cusname,A.castype as castype,ucase(O.contact_number1) as lcocontact,O.operator_name as opname,B.address as address,A.status as status,B.mobile_no as mobile,A.smartcard as smartcard,A.boxid,O.lco_group_id as lcogroupid,A.bill_balance as billbalance,sp.package_id as packageId,if(sp.updated_date is null,sp.created_date,sp.updated_date) as updatedDate,sp.expiry_date as expiryDate,A.isblock_box as isBlockBox,E.cas_name as casName,A.customer_no as customerno,coalesce(A.customerid,'0') as customerid from cas_master as E,subscriber_accounts as  A,subscriber_mst as B,operator as O,smartcard_package as sp  where B.id=A.sub_id and A.smartcard=:smartcard  and A.castype=E.id and B.operator_id=O.operator_id and sp.smartcard=A.smartcard", resultSetMapping = "Mapping.SubscriberAccountsDTO")
 @SqlResultSetMapping(name = "Mapping.SubscriberAccountsDTO", classes = {
 		@ConstructorResult(targetClass = SubscriberAccountsDTO.class, columns = {
-				@ColumnResult(name = "opid", type = Integer.class),
-				@ColumnResult(name = "subid", type = Integer.class), 
+				@ColumnResult(name = "opid", type = Integer.class), @ColumnResult(name = "subid", type = Integer.class),
 				@ColumnResult(name = "cusname", type = String.class),
 				@ColumnResult(name = "castype", type = Integer.class),
 				@ColumnResult(name = "lcocontact", type = String.class),
@@ -68,8 +67,8 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "expiryDate", type = String.class), // Specific to one query
 				@ColumnResult(name = "isBlockBox", type = boolean.class), // Specific to one query
 				@ColumnResult(name = "casName", type = String.class), // Specific to one query
-				@ColumnResult(name="customerno",type = Integer.class),
-				@ColumnResult(name="customerid",type = String.class)
+				@ColumnResult(name = "customerno", type = Integer.class),
+				@ColumnResult(name = "customerid", type = String.class)
 
 		}) })
 
@@ -84,21 +83,20 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isblockbox", type = Boolean.class),
 				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "boxid", type = String.class),
-				@ColumnResult(name="castype",type = Integer.class)
+				@ColumnResult(name = "castype", type = Integer.class)
 //				@ColumnResult(name = "packagename", type = String.class),
 //				@ColumnResult(name = "expirydate", type = String.class),
 //				@ColumnResult(name = "boxstatus", type = String.class),
 //				@ColumnResult(name = "cardbalance", type = Double.class)
 
 		}) })
-@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForAll", query = "SELECT sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,COALESCE(sm.casform_id, '--') as casformid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard JOIN cas_master AS ca ON ca.id = sal.castype WHERE ca.isactive = 1 AND sa.isactive = TRUE AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR COALESCE(sm.casform_id, '') LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
-@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForReception", query = "SELECT sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,COALESCE(sm.casform_id, '--') as casformid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard JOIN cas_master AS ca ON ca.id = sal.castype WHERE  sa.isactive = TRUE AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR COALESCE(sm.casform_id, '') LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
-@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForAll1", query = "SELECT sa.id AS id, sa.sub_id AS subid, sa.smartcard AS smartcard, sa.boxid AS boxid,sm.customer_name AS cusname, sm.mobile_no AS mobile, sm.casform_id AS casformid FROM subscriber_accounts AS sa JOIN smartcard_allocation AS sal ON sal.smartcard = sa.smartcard JOIN cas_master AS ca ON ca.id = sal.castype AND ca.isactive = 1 JOIN subscriber_mst AS sm ON sm.id = sa.sub_id WHERE sa.isactive = true AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR sm.casform_id LIKE :searchname) UNION SELECT sa.id AS id, sa.sub_id AS subid, sa.smartcard AS smartcard, sa.boxid AS boxid, sm.customer_name AS cusname, sm.mobile_no AS mobile, sm.casform_id AS casformid FROM subscriber_accounts AS sa JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard JOIN cas_master AS ca ON ca.id = sal.castype AND ca.id = 8 JOIN subscriber_mst AS sm ON sm.id = sa.sub_id WHERE sa.isactive = true AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR sm.casform_id LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
-@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForReception1", query = "SELECT  sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,sm.casform_id AS casformid FROM subscriber_accounts AS sa JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard JOIN cas_master AS ca ON ca.id = sal.castype AND ca.isactive = 1 JOIN subscriber_mst AS sm ON sm.id = sa.sub_id WHERE  sa.isactive = true AND ( sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR sm.casform_id LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
+@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForAll", query = "SELECT sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,COALESCE(sm.casform_id, '--') as casformid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_allocation AS sal ON (sa.smartcard = sal.smartcard || sa.boxid=sal.box_id) JOIN cas_master AS ca ON ca.id = sal.castype WHERE ca.isactive = 1 AND sa.isactive = TRUE AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR COALESCE(sm.casform_id, '') LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
+@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForReception", query = "SELECT sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,COALESCE(sm.casform_id, '--') as casformid FROM subscriber_accounts AS sa JOIN subscriber_mst AS sm ON sm.id = sa.sub_id JOIN smartcard_allocation AS sal ON (sa.smartcard = sal.smartcard || sa.boxid=sal.box_id) JOIN cas_master AS ca ON ca.id = sal.castype WHERE  sa.isactive = TRUE AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR COALESCE(sm.casform_id, '') LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
+@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForAll1", query = "SELECT sa.id AS id, sa.sub_id AS subid, sa.smartcard AS smartcard, sa.boxid AS boxid,sm.customer_name AS cusname, sm.mobile_no AS mobile, sm.casform_id AS casformid FROM subscriber_accounts AS sa JOIN smartcard_allocation AS sal ON (sal.smartcard = sa.smartcard || sal.box_id=sa.boxid) JOIN cas_master AS ca ON ca.id = sal.castype AND ca.isactive = 1 JOIN subscriber_mst AS sm ON sm.id = sa.sub_id WHERE sa.isactive = true AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR sm.casform_id LIKE :searchname) UNION SELECT sa.id AS id, sa.sub_id AS subid, sa.smartcard AS smartcard, sa.boxid AS boxid, sm.customer_name AS cusname, sm.mobile_no AS mobile, sm.casform_id AS casformid FROM subscriber_accounts AS sa JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard JOIN cas_master AS ca ON ca.id = sal.castype AND ca.id = 8 JOIN subscriber_mst AS sm ON sm.id = sa.sub_id WHERE sa.isactive = true AND (sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR sm.casform_id LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
+@NamedNativeQuery(name = "SubscriberAccounts.getSearchDetailsForReception1", query = "SELECT  sa.id AS id,sa.sub_id AS subid,sa.smartcard AS smartcard,sa.boxid AS boxid,sm.customer_name AS cusname,sm.mobile_no AS mobile,sm.casform_id AS casformid FROM subscriber_accounts AS sa JOIN smartcard_allocation AS sal ON (sa.smartcard = sal.smartcard || sa.boxid=sal.box_id) JOIN cas_master AS ca ON ca.id = sal.castype AND ca.isactive = 1 JOIN subscriber_mst AS sm ON sm.id = sa.sub_id WHERE  sa.isactive = true AND ( sa.smartcard LIKE :searchname OR sa.boxid LIKE :searchname OR sm.mobile_no LIKE :searchname OR sm.customer_name LIKE :searchname OR sm.casform_id LIKE :searchname) LIMIT 25", resultSetMapping = "Mapping.GetsearchDetails")
 @SqlResultSetMapping(name = "Mapping.GetsearchDetails", classes = {
 		@ConstructorResult(targetClass = SubscriberAccountsDTO.class, columns = {
-				@ColumnResult(name = "id", type = Integer.class), 
-				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "subid", type = Integer.class),
 				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "boxid", type = String.class),
 				@ColumnResult(name = "cusname", type = String.class),
@@ -124,8 +122,6 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-
-
 @Entity
 @Data
 @NoArgsConstructor
@@ -139,7 +135,7 @@ public class SubscriberAccounts {
 	@Column(name = "smartcard", unique = true)
 	private String smartcard;
 	private String boxid;
-	private Integer status;
+	private Integer status = 0;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "activation_date")
@@ -149,15 +145,15 @@ public class SubscriberAccounts {
 	@Column(name = "reactivation_date")
 	private String reactivationdate;
 
-	private Boolean isactive;
+	private Boolean isactive = true;
 
-	private Integer castype;
+	private Integer castype = 0;
 
 	@Column(name = "sub_id")
-	private Integer subid;
+	private Integer subid = 0;
 
 	@Column(name = "isblock_box")
-	private Boolean isblockbox;
+	private Boolean isblockbox = false;
 
 	private String pin;
 
@@ -165,26 +161,26 @@ public class SubscriberAccounts {
 	private String updateddate;
 
 	@Column(name = "is_recuring")
-	private Boolean isrecurring;
+	private Boolean isrecurring = false;
 
 	@Column(name = "last_recharge_date")
 	private String lastrechargedate;
 
 	@Column(name = "card_balance")
-	private double cardbalance;
+	private double cardbalance = 0.00;
 
 	@Column(name = "expiry_date")
 	private String expirydate;
 
 	@Column(name = "day_per_view")
-	private BigDecimal dayperview;
+	private BigDecimal dayperview = BigDecimal.ZERO;
 
 	@Lob
 	@Column(name = "current_product_list")
 	private String currentproductList;
 
 	@Column(name = "last_recharge_amount")
-	private double lastrechargeamount;
+	private double lastrechargeamount = 0.00;
 
 	@Column(name = "suspend_date")
 	private String suspenddate;
@@ -193,22 +189,22 @@ public class SubscriberAccounts {
 	private String resumedate;
 
 	@Column(name = "suspend_status")
-	private Boolean suspendstatus;
+	private Boolean suspendstatus = false;
 
 	@Column(name = "bill_balance")
-	private double billbalance;
+	private double billbalance = 0.00;
 
 	@Column(name = "pre_plan")
-	private Integer preplan;
+	private Integer preplan = 0;
 
 	@Column(name = "triggered_date")
 	private String triggereddate;
 
 	@Column(name = "customer_no")
-	private Integer customerno;
+	private Integer customerno = 0;
 
 	@Column(name = "dummy_area")
-	private Integer dummyarea;
+	private Integer dummyarea = 0;
 
 	@Transient
 	private String statusdisplay;
@@ -222,7 +218,8 @@ public class SubscriberAccounts {
 	private boolean iscollected;
 
 	public SubscriberAccounts(String smartcard, String customerid, String boxid, Integer castype, Integer subid,
-			String pin, Boolean isblockbox, String createddate,BigDecimal dayperview,boolean isactive,int status,int customerno,boolean suspendstatus,boolean isrecurring,int dummyarea) {
+			String pin, Boolean isblockbox, String createddate, BigDecimal dayperview, boolean isactive, int status,
+			int customerno, boolean suspendstatus, boolean isrecurring, int dummyarea) {
 		super();
 		this.smartcard = smartcard;
 		this.boxid = boxid;
@@ -232,13 +229,13 @@ public class SubscriberAccounts {
 		this.pin = pin;
 		this.customerid = customerid;
 		this.createddate = createddate;
-		this.dayperview=dayperview;
-		this.isactive=isactive;
-		this.status=status;
-		this.customerno=customerno;
-		this.suspendstatus=suspendstatus;
-		this.isrecurring=isrecurring;
-		this.dummyarea=dummyarea;
+		this.dayperview = dayperview;
+		this.isactive = isactive;
+		this.status = status;
+		this.customerno = customerno;
+		this.suspendstatus = suspendstatus;
+		this.isrecurring = isrecurring;
+		this.dummyarea = dummyarea;
 	}
 
 	public SubscriberAccounts(Long id, String customerid, String smartcard, String boxid, Integer status,

@@ -22,10 +22,10 @@ public class SubLcoRate {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	@Column(name = "is_delete")
-	private Boolean isDelete;
+	private Boolean isDelete = false;
 
 	@Column(name = "is_active")
-	private Boolean isActive;
+	private Boolean isActive = true;
 
 	@Column(name = "created_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -35,25 +35,25 @@ public class SubLcoRate {
 	private Integer operatorId;
 
 	@Column(name = "package_id")
-	private Integer packageId;
+	private Integer packageId = 0;
 
 	@Column(name = "retailer_id")
-	private Integer retailerId;
+	private Integer retailerId = 0;
 
 	@Column(name = "type")
-	private Integer type;
+	private Integer type = 0;
 
 	@Column(name = "sublco_rate")
-	private Double sublcoRate;
+	private Double sublcoRate = 0.00;
 
 	@Column(name = "mso_amount")
-	private Double msoAmount;
+	private Double msoAmount = 0.00;
 
 	@Column(name = "updated_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updatedDate;
 
 	@Column(name = "isgst")
-	private Boolean isgst;
+	private Boolean isgst = false;
 
 }

@@ -21,10 +21,10 @@ public class SmartcardBillPayment {
 	private Long id;
 
 	@Column(name = "sub_id", nullable = false)
-	private Integer subId;
+	private Integer subId = 0;
 
 	@Column(name = "operator_id", nullable = false)
-	private Integer operatorId;
+	private Integer operatorId = 0;
 
 	@Column(name = "smartcard", length = 255)
 	private String smartcard;
@@ -38,16 +38,16 @@ public class SmartcardBillPayment {
 	private String dueDate;
 
 	@Column(name = "old_balance", precision = 10, scale = 2)
-	private BigDecimal oldBalance;
+	private BigDecimal oldBalance = BigDecimal.ZERO;
 
 	@Column(name = "due_amount", precision = 10, scale = 2)
-	private BigDecimal dueAmount;
+	private BigDecimal dueAmount = BigDecimal.ZERO;
 
 	@Column(name = "paid_amount", precision = 10, scale = 2)
-	private BigDecimal paidAmount;
+	private BigDecimal paidAmount = BigDecimal.ZERO;
 
 	@Column(name = "new_balance", precision = 10, scale = 2)
-	private BigDecimal newBalance;
+	private BigDecimal newBalance = BigDecimal.ZERO;
 
 	@Column(name = "packages", columnDefinition = "text")
 	private String packages;

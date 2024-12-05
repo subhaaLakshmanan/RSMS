@@ -115,15 +115,15 @@ public class SmartcardAllocation {
 	@Column(name = "box_id")
 	private String boxid;
 	@Column(name = "operator_id")
-	private int operatorid;
+	private int operatorid = 0;
 	@Column(name = "created_date")
 	private String createdate;
 	@Column(name = "updated_date")
 	private String updateddate;
-	private boolean isactive;
-	private boolean isdelete;
+	private boolean isactive = true;
+	private boolean isdelete = false;
 	@Column(name = "sub_id")
-	private int subid;
+	private int subid = 0;
 	@Column(name = "allocation_date")
 	private String allocationdate;
 	@Column(name = "updated_by")
@@ -131,12 +131,12 @@ public class SmartcardAllocation {
 	@Lob
 	private String ip;
 	@Column(name = "is_allocated")
-	private boolean isallocated;
+	private boolean isallocated = false;
 	@Column(name = "de_allocated")
-	private boolean deallocated;
+	private boolean deallocated = false;
 	@Column(name = "is_defective")
-	private boolean isdefective;
-	private int castype;
+	private boolean isdefective = false;
+	private int castype = 0;
 	@Column(name = "retailer_id")
 	private Long retailerid;
 	@Column(name = "model_code")
@@ -145,11 +145,11 @@ public class SmartcardAllocation {
 	private String chipid;
 	private int model;
 	@Column(name = "due_amount")
-	private double dueamount;
+	private double dueamount = 0.00;
 	@Column(name = "total_amount")
-	private double totalamount;
+	private double totalamount = 0.00;
 	@Column(name = "is_emi")
-	private boolean isemi;
+	private boolean isemi = false;
 	private String cottonbox;
 	@Transient
 	private String casname;
@@ -211,7 +211,7 @@ public class SmartcardAllocation {
 		this.castype = castype;
 		this.operatorid = operatorid;
 	}
-	
+
 	public SmartcardAllocation(int id, String smartcard, String boxid, String cottonbox, String casname,
 			String allocationstatus, String defectivedisplay, String emidisplay) {
 		super();
@@ -236,28 +236,27 @@ public class SmartcardAllocation {
 		this.allocationdate = allocationdate;
 		this.isallocated = isallocated;
 		this.castype = castype;
-		this.operatorid=operatorid;
+		this.operatorid = operatorid;
 	}
-	
-	
-	public SmartcardAllocation(int id, String smartcard, String boxid, String operatorname, String cottonbox,String casname,
-			String allocationstatus, String defectivedisplay, String emidisplay) {
+
+	public SmartcardAllocation(int id, String smartcard, String boxid, String operatorname, String cottonbox,
+			String casname, String allocationstatus, String defectivedisplay, String emidisplay) {
 		super();
 		this.id = id;
 		this.smartcard = smartcard;
 		this.boxid = boxid;
 		this.cottonbox = cottonbox;
-		this.operatorname=operatorname;
+		this.operatorname = operatorname;
 		this.casname = casname;
 		this.defectivedisplay = defectivedisplay;
 		this.emidisplay = emidisplay;
 		this.allocationstatus = allocationstatus;
-	
+
 	}
-	
-	public SmartcardAllocation(int id, String smartcard, String boxid,String operatorname, String cottonbox, String casname,
-			String allocationstatus, String defectivedisplay, String emidisplay, String deallocateddisplay,
-			boolean isdelete) {
+
+	public SmartcardAllocation(int id, String smartcard, String boxid, String operatorname, String cottonbox,
+			String casname, String allocationstatus, String defectivedisplay, String emidisplay,
+			String deallocateddisplay, boolean isdelete) {
 		super();
 		this.id = id;
 		this.smartcard = smartcard;
@@ -269,6 +268,6 @@ public class SmartcardAllocation {
 		this.allocationstatus = allocationstatus;
 		this.deallocateddisplay = deallocateddisplay;
 		this.isdelete = isdelete;
-		this.operatorname=operatorname;
+		this.operatorname = operatorname;
 	}
 }

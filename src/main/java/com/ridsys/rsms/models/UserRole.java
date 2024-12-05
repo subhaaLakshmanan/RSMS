@@ -21,7 +21,7 @@ public class UserRole {
 	@Column(name = "user_id")
 	private Long user_id;
 	@Column(name = "role_id")
-	private int role_id;
+	private int role_id=0;
 
 	public UserRole(Long user_id, int role_id) {
 		super();

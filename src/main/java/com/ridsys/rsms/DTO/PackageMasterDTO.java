@@ -36,8 +36,11 @@ public class PackageMasterDTO {
     private int noofdays;
     private int castype;
     private String expirystatus;
-	public PackageMasterDTO(int packageid,int referenceid, String expirydate, boolean isrecurring,String productname, BigDecimal customeramount,  String ptype,
-			int type, int casproductid,double rate,  double lcocommission, double tax,
+    
+   
+    
+	public PackageMasterDTO(int packageid,int referenceid, String expirydate, boolean isrecurring,String productname, BigDecimal customeramount, int type, String ptype,
+			 int casproductid,BigDecimal rate,  double lcocommission, double tax,
 			double lcoamount) {
 		super();
 		this.packageid = packageid;
@@ -132,5 +135,5 @@ public class PackageMasterDTO {
 	
 		
 	
-
+	
 }

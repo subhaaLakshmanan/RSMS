@@ -99,6 +99,14 @@ public class IsactiveService {
 	public String http="http://";
 	public String localchannelimage="/local_channel_image/";
 	public String ircasChanListPort="8080";
+	public String endtime=" 23:59:59";
+	public String seventhday="07";
+	public String fourteenthday="14";
+	public String twentyonethday="21";
+	public String twentyeighthday="28";
+	public String rechargeRemarks="RECHARGE ACTIVE";
+	public String rechargeExpiryremarks="RECHARGE EXPIRY";
+	
 
 
 }

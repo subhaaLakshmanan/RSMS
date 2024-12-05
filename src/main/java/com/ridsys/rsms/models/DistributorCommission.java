@@ -23,29 +23,29 @@ public class DistributorCommission {
 	private int id;
 
 	@Column(name = "isactive")
-	private Boolean isActive;
+	private Boolean isActive = true;
 
 	@Column(name = "createddate")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createdDate;
 
 	@Column(name = "distributorid")
-	private int distributorId;
+	private int distributorId = 0;
 
 	@Column(name = "packageid")
-	private int packageId;
+	private int packageId = 0;
 
 	@Column(name = "operatorid")
-	private int operatorId;
+	private int operatorId = 0;
 
 	@Column(name = "type")
-	private Integer type;
+	private Integer type = 0;
 
 	@Column(name = "commission")
-	private Double commission;
+	private Double commission = 0.00;
 
 	@Column(name = "msoamount")
-	private Double msoAmount;
+	private Double msoAmount = 0.00;
 
 	@Column(name = "updateddate")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

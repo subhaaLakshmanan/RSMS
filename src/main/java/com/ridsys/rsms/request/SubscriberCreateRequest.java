@@ -3,13 +3,13 @@ package com.ridsys.rsms.request;
 import java.time.LocalDate;
 import java.util.Date;
 
-
 //import javax.validation.constraints.NotEmpty;
 //import javax.validation.constraints.Pattern;
 
 import javax.persistence.Column;
 import javax.persistence.Lob;
 import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -68,4 +68,9 @@ public class SubscriberCreateRequest {
 	@NotNull(message = "Form submissiondate not empty")
 	@NotEmpty(message = "form submissiondate is must")
 	private String formsubmissiondate;
+	@NotBlank(message = "role is must")
+	private String role;
+	@NotBlank(message = "username is must")
+	private String username;
+
 }

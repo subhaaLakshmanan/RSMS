@@ -20,7 +20,7 @@ public interface StreetMstRepository extends JpaRepository<StreetMst, Integer> {
 	@Query(value = "SELECT street_mst.*, area_mst.name AS areaname FROM street_mst JOIN  area_mst ON area_mst.id = street_mst.area_id WHERE area_mst.operator_id = :opid LIMIT 1", nativeQuery = true)
 	StreetMst getByOpid(int opid);
 
-	@Query(value = "select * from street_mst where area_id=:areaid", nativeQuery = true)
+	@Query(value = "select * from street_mst where area_id=:areaid order by id", nativeQuery = true)
 	List<StreetMst> getallByAreaid(int areaid);
 
 	@Query(nativeQuery = true)

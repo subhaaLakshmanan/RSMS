@@ -40,6 +40,6 @@ public interface MessageHistoryRepository extends JpaRepository<MessageHistory, 
 	@Query(nativeQuery = true)
 	MessageHistory getById(int id);
 	
-	@Query(value="SELECT id,IF(msg_content IS NOT NULL AND LENGTH(msg_content) > 0, msg_content, 'N/A') AS msg_content,sent_date,intend_id,intend_to,uid,force_msg,delete_msg, scroll_msg,language_type,castype,bg_color,delete_date,duration,font_color,font_size,is_resend,mso_id,position,repeat_for,service_id,time_gap,transaparancy FROM  message_history WHERE intend_id = :intendid AND force_msg = TRUE ORDER BY id DESC LIMIT 1",nativeQuery = true)
+	@Query(nativeQuery = true)
 	MessageHistory getByForceactivelastrecord(String intendid);
 }

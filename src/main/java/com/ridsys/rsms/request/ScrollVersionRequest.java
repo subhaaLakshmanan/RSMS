@@ -1,5 +1,8 @@
 package com.ridsys.rsms.request;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
@@ -8,49 +11,38 @@ import lombok.Data;
 @Data
 public class ScrollVersionRequest {
 	@NotNull(message = "castype is must")
-	private Integer castype;
+	private Integer castype=0;
 	@NotNull(message = "isforce is must")
-	private Boolean isforce;
-	@NotNull(message = "intendto is must")
-	@NotEmpty(message = "intendto is must")
+	private Boolean isforce=false;
+	@NotBlank(message = "intendto is must")
 	private String intendto;
-	@NotNull(message = "intendid is must")
-	@NotEmpty(message = "intendid is must")
+	@NotBlank(message = "intendid is must")
 	private String intendid;
-	private int serviceid;
+	private int serviceid=0;
 //	private String scrollmsg;
-	@NotEmpty(message = "scrollfontsize is must")
-	@NotNull(message = "scrollfontsize is must")
+	@NotBlank(message = "scrollfontsize is must")
 	private String scrollfontsize;
-	@NotEmpty(message = "scrollposition is must")
-	@NotNull(message = "scrollposition is must")
+	@NotBlank(message = "scrollposition is must")
 	private String scrollposition;
 //	private int scrollversion;
-	@NotNull(message = "scrollcolor is must")
-	@NotEmpty(message = "scrollcolor is must")
+	@NotBlank(message = "scrollcolor is must")
 	private String scrollcolor;
-	@NotNull(message = "scrollbgcolor is must")
-	@NotEmpty(message = "scrollbgcolor is must")
+	@NotBlank(message = "scrollbgcolor is must")
 	private String scrollbgcolor;
 //	private String createddate;
 //	private String updateddate;
-	@NotNull(message = "repeatfor is must")
-	@NotEmpty(message = "repeatfor is must")
+	@NotBlank(message = "repeatfor is must")
 	private String repeatfor;
-	@NotNull(message = "transparency is must")
-	@NotEmpty(message = "transparency is must")
+	@NotBlank(message = "transparency is must")
 	private String transparency;
-	@NotNull(message = "duration is must")
-	@NotEmpty(message = "duration is must")
+	@NotBlank(message = "duration is must")
 	private String duration;
 
 //	private String frequency;
-	@NotNull(message = "timegap is must")
-	@NotEmpty(message = "timegap is must")
+	@NotBlank(message = "timegap is must")
 	private String timegap;
 	private String languagetype;
-	@NotNull(message = "message is must")
-	@NotEmpty(message = "message is must")
+	@NotBlank(message = "message is must")
 	private String message;
 //	private boolean isdelete;
 //	private boolean isresend;
@@ -59,8 +51,9 @@ public class ScrollVersionRequest {
 	private java.util.Date e_date;
 //	private Time s_time;
 //	private Time e_time;
-
+	@NotBlank(message = "role is must")
 	private String role;
+	@NotBlank(message = "username is must")
 	private String username;
 
 }

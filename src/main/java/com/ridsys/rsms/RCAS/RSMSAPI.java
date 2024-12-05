@@ -979,6 +979,8 @@ public class RSMSAPI {
 		return result;
 	}
 
+	
+	
 	public String sendScrollingByMSO(int castype, String intend_id, int intend_to, String repeat_for, String duration,
 			String time_gap, String message, String force_msg, String del_msg, String scroll_msg, int lang_type,
 			String scolor, String f_size, String position, int version, String transaparancy, String scrol_bg_color,
@@ -1228,7 +1230,7 @@ public class RSMSAPI {
 
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
-			System.out.print("Exception in RSMSAPI Send scroll:" + e.getMessage());
+			System.out.print("Exception in RSMSAPI Send scroll lco:" + e.getMessage());
 		}
 		return result;
 
@@ -1362,7 +1364,7 @@ public class RSMSAPI {
 
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
-			System.out.print("Exception in RSMS API Send Scroll:" + e.getMessage());
+			System.out.print("Exception in RSMS API Send Scroll smartcard:" + e.getMessage());
 		}
 
 		System.out.println("result:" + result);
@@ -2113,7 +2115,7 @@ public class RSMSAPI {
 			else if (castype == dc.icas) {
 				int group_id = c.getlcogroupid(Integer.parseInt(intend_id));
 				System.out.println("target_level: 4, target: " + group_id + ", display_type: " + display_type
-						+ ", title: " + title + ", message: " + message);
+						+ ", title: " + title + ", message: " + message+"intedid:"+intend_to_disply+"intendid:"+intend_to);
 				result = ic.BMail(4, String.valueOf(group_id), display_type, title, message);
 			}
 			if (result.contains("Success")) {

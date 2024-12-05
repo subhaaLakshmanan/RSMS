@@ -28,5 +28,5 @@ public class Log {
 	private LocalDateTime log_date;
 	private String remarks;
 	private String data;
-	private int user_id;
+	private int user_id=0;
 }

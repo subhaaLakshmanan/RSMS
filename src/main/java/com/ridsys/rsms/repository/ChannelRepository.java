@@ -28,7 +28,7 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	boolean updatechanlogo(String chanlogo, int id);
 
 	@Query(value = "select count(*) as count from channel where service_id=:serviceid", nativeQuery = true)
-	int getcountbyServiceid(int serviceid);
+	Integer getcountbyServiceid(int serviceid);
 
 	@Query(value = "select count(*) as count from channel where channel_name=:channelname and channel_id!=:id", nativeQuery = true)
 	int getcountbychannelnameId(String channelname, int id);
@@ -46,7 +46,7 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	channel getbyChannelid(int chanid);
 
 	@Query(value = "select count(*) as count from channel where service_id=:serviceid and inr_amt=:rate", nativeQuery = true)
-	int getcountbyServiceRate(int serviceid, double rate);
+	Integer getcountbyServiceRate(int serviceid, double rate);
 
 	@Query(value = "select * from channel where service_id=:serviceid and isactive=:activevalue", nativeQuery = true)
 	channel getdatabyServiceid(int serviceid, boolean activevalue);
@@ -126,19 +126,27 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 
 	@Query(value = "select coalesce(group_concat(channel_id),'0') as id from channel", nativeQuery = true)
 	String getChannelIds();
-	
+
 	@Query(value = "select coalesce(group_concat(channel_id),'0') as id from channel where operator_list not like :operatorid", nativeQuery = true)
 	String getChannelIdByOperatorid(String operatorid);
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getNotInSubscribedChannelListBySubscribernew(int castype, String productlist, String channellist);
-	
+
 	@Query(nativeQuery = true)
-	List<channel>getLocalChannelList(int broadcasterid);
-	
-	@Query(value = "select count(channel_id) as count from channel where isactive=1 and inr_amt>0",nativeQuery = true)
+	List<channel> getLocalChannelList(int broadcasterid);
+
+	@Query(value = "select count(channel_id) as count from channel where isactive=1 and inr_amt>0", nativeQuery = true)
 	Integer getAllPayChannelCount();
-	
-	@Query(value = "select count(channel_id) as count from channel where isactive=1 and inr_amt=0",nativeQuery = true)
+
+	@Query(value = "select count(channel_id) as count from channel where isactive=1 and inr_amt=0", nativeQuery = true)
 	Integer getAllFtaChannelCount();
+
+	@Query(value = "select * from channel where service_id=:serviceid", nativeQuery = true)
+	channel getByServiceid(int serviceid);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update channel set product_id=:orderid where channel_id=:channelid", nativeQuery = true)
+	int updateChannelProductid(int orderid, int channelid);
 }

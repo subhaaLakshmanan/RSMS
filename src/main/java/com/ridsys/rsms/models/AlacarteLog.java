@@ -29,11 +29,11 @@ public class AlacarteLog {
 	private String logdate;
 	@Column(name = "expiry_date")
 	private String expirydate;
-	private boolean isactive;
+	private boolean isactive=true;
 	private String smartcard;
-	private int castype;
+	private int castype=0;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid=0;
 	@Column(name = "updated_date")
 	private String udpateddate;
 	public AlacarteLog(String expirydate,String productid,  String smartcard, int castype,String logdate) {

@@ -13,7 +13,7 @@ import com.ridsys.rsms.models.AddressProofTypeMst;
 
 @Repository
 public interface AddressProofTypeMstRepository extends JpaRepository<AddressProofTypeMst, Integer> {
-	@Query(value = "select*from address_proof_type_mst where is_delete=false", nativeQuery = true)
+	@Query(value = "select*from address_proof_type_mst where is_delete=false order by id", nativeQuery = true)
 	List<AddressProofTypeMst> getAllActiveAddressProof();
 	
 	@Query(nativeQuery = true)

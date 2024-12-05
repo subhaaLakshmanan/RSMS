@@ -14,39 +14,39 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data
 @NoArgsConstructor
-@Table(name="smartcard_operator_update_history")
+@Table(name = "smartcard_operator_update_history")
 public class SmartcardOperatorUpdateHistory {
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private int id;
 
-    @Column(length = 255)
-    private String smartcard;
+	@Column(length = 255)
+	private String smartcard;
 
-    @Column(name="sub_id")
-    private Integer subId;
+	@Column(name = "sub_id")
+	private Integer subId = 0;
 
-    @Column(name="old_operator_id")
-    private Integer oldOperatorId;
+	@Column(name = "old_operator_id")
+	private Integer oldOperatorId = 0;
 
-    @Column(name = "new_operator_id")
-    private Integer newOperatorId;
+	@Column(name = "new_operator_id")
+	private Integer newOperatorId = 0;
 
-    @Column(name="updated_date")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private String updatedDate;
+	@Column(name = "updated_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	private String updatedDate;
 
-    @Column(name="old_sub_id")
-    private Integer oldSubId;
+	@Column(name = "old_sub_id")
+	private Integer oldSubId = 0;
 
-    @Column(name="old_retailer_id")
-    private Integer oldRetailerId;
+	@Column(name = "old_retailer_id")
+	private Integer oldRetailerId = 0;
 
-    @Column(name="new_retailer_id")
-    private Integer newRetailerId;
+	@Column(name = "new_retailer_id")
+	private Integer newRetailerId = 0;
 
 	public SmartcardOperatorUpdateHistory(String smartcard, Integer subId, Integer oldOperatorId, Integer newOperatorId,
-			 Integer oldSubId,String updatedDate) {
+			Integer oldSubId, String updatedDate) {
 		super();
 		this.smartcard = smartcard;
 		this.subId = subId;
@@ -56,5 +56,4 @@ public class SmartcardOperatorUpdateHistory {
 		this.oldSubId = oldSubId;
 	}
 
-    
 }

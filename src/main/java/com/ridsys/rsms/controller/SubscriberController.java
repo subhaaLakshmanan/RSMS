@@ -160,7 +160,7 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "isinsert") Boolean isinsert) {
 		if (role != null && username != null && !role.equals("") && !username.equals("") && file != null
 				&& operatorid != 0 && !file.isEmpty() && operatorid != null && isinsert != null) {
-			return subscriberService.BulkSubscriberInsert(file, operatorid, isinsert);
+			return subscriberService.BulkSubscriberInsert(file, operatorid, isinsert,role);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
 		}
@@ -317,7 +317,7 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "islock") Boolean islock,
 			@RequestParam @NotEmpty(message = "password is required") String password) {
 		if (role != null && username != null && subid != null && islock != null && password != null) {
-			return subscriberService.UpdateLoginDetails(subid, islock, password);
+			return subscriberService.UpdateLoginDetails(subid, islock, password,username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}

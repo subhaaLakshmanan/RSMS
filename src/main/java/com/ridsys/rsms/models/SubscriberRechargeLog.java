@@ -23,28 +23,28 @@ public class SubscriberRechargeLog {
 	private Long id;
 
 	@Column(name = "sub_id")
-	private Integer subId;
+	private Integer subId = 0;
 
 	@Column(name = "lco_id")
-	private Integer lcoId;
+	private Integer lcoId = 0;
 
 	@Column(name = "smartcard", length = 25)
 	private String smartcard;
 
 	@Column(name = "product_id")
-	private Integer productId;
+	private Integer productId = 0;
 
 	@Column(name = "product_name", length = 255)
 	private String productName;
 
 	@Column(name = "product_type")
-	private Integer productType;
+	private Integer productType = 0;
 
 	@Column(name = "days")
-	private Integer days;
+	private Integer days = 0;
 
 	@Column(name = "customer_amt")
-	private double customerAmt;
+	private double customerAmt = 0.00;
 
 	@Column(name = "cas_response", columnDefinition = "TEXT")
 	private String casResponse;
@@ -70,22 +70,22 @@ public class SubscriberRechargeLog {
 	private String boxId;
 
 	@Column(name = "mrp")
-	private double mrp;
+	private double mrp = 0.00;
 
 	@Column(name = "tax")
-	private double tax;
+	private double tax = 0.00;
 
 	@Column(name = "lco_commission")
-	private double lcoCommission;
+	private double lcoCommission = 0.00;
 
 	@Column(name = "lco_amount")
-	private double lcoAmount;
+	private double lcoAmount = 0.00;
 
 	@Column(name = "old_balance")
-	private double oldBalance;
+	private double oldBalance = 0.00;
 
 	@Column(name = "new_balance")
-	private double newBalance;
+	private double newBalance = 0.00;
 
 	@Column(name = "extra1", columnDefinition = "TEXT")
 	private String extra1;
@@ -98,12 +98,12 @@ public class SubscriberRechargeLog {
 	private String expiryDate;
 
 	@Column(name = "castype")
-	private Integer castype;
+	private Integer castype = 0;
 
 	@Column(name = "transaction_group_type")
-	private Integer transactionGroupType;
+	private Integer transactionGroupType = 0;
 
 	@Column(name = "mso_commission")
-	private double msoCommission;
+	private double msoCommission = 0.00;
 
 }

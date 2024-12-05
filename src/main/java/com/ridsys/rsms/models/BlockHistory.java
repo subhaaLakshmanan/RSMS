@@ -30,7 +30,7 @@ public class BlockHistory {
     private String boxId;
 
     @Column(name = "operator_id")
-    private Integer operatorId;
+    private Integer operatorId=0;
 
     @Column(name = "log_date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -41,15 +41,15 @@ public class BlockHistory {
     private String updatedDate;
 
     @Column(name = "isactive")
-    private Boolean isActive;
+    private Boolean isActive=true;
 
     @Column(name = "remarks1", length = 255)
     private String remarks1;
 
     @Column(name = "castype")
-    private Integer castype;
+    private Integer castype=0;
 
     @Column(name = "package_id")
-    private Integer packageId;
+    private Integer packageId=0;
 
 }

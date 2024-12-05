@@ -3,9 +3,11 @@ package com.ridsys.rsms.service.Impl;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.MailLog;
@@ -20,12 +22,14 @@ import com.ridsys.rsms.service.ProductTypeService;
 @Service
 public class MailServiceImpl implements MailService {
 	@Autowired
-	MailLogRepository maillogRepository;
+	private MailLogRepository maillogRepository;
 	@Autowired
 	MsoMasterRepository msomasterRepository;
 	private final RSMSAPI a;
 	@Autowired
-	ProductTypeService pt;
+	private ProductTypeService pt;
+	@Autowired
+	private CommonClass c;
 
 	@Autowired
 	public MailServiceImpl(RSMSAPI a) {
@@ -38,6 +42,15 @@ public class MailServiceImpl implements MailService {
 
 			String intend_id = "";
 			String intend_to = "";
+
+			if (mail.getIntendto().contains("2")) {
+				if (!c.validateAllcasSmartcardLength(mail.getIntendid(), mail.getCastype())) {
+					int length = c.getAllcasSmartcardLength(mail.getCastype());
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Please check your intendid length must be " + length));
+				}
+
+			}
 			if (mail.getIntendto().contains("1")) {
 				intend_id = "1";
 				intend_to = "mso";

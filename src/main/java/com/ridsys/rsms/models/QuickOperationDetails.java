@@ -48,7 +48,7 @@ public class QuickOperationDetails {
 	private double cardbalance;
 	private boolean castypedisplay;
 	private int firstTimeActivationDisable;
-	private boolean showPairUnpair;
+	private Boolean showPairUnpair=false;
 	private String packageupdateddate;
 	private boolean statusSus;
 	private List<String> smartcardlist;
@@ -95,5 +95,7 @@ public class QuickOperationDetails {
 	private double sumlcoamount;
 	private boolean statussuspend;
 	private String operatorcontact;
+	private String idproofname;
+	private String addressproofname;
 
 }

@@ -1,6 +1,6 @@
 package com.ridsys.rsms.request;
 
-import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import lombok.Data;
 @Data
@@ -9,14 +9,13 @@ public class RechargeRequest {
 	private Integer operatorid;
 	@NotNull(message="amount is required")
 private Double amount;
-	@NotNull(message = "remarks is required")
-	@NotEmpty(message = "remarks is must")
+	@NotBlank(message = "remarks is required")
 private String remarks;
 	@NotNull(message="Payment type id is required")
 private Integer paymenttypeid;
-	@NotEmpty(message = "role is must")
+	@NotBlank(message = "role is must")
 private String role;
-	@NotEmpty(message = "username is must")
+	@NotBlank(message = "username is must")
 private String username;
 
 }

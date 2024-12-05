@@ -19,7 +19,7 @@ import javax.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "IdProofTypeMst.getAllIdProofList", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate from id_proof_type_mst", resultSetMapping = "Mapping.GetAllIdProof")
+@NamedNativeQuery(name = "IdProofTypeMst.getAllIdProofList", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate from id_proof_type_mst order by id", resultSetMapping = "Mapping.GetAllIdProof")
 @NamedNativeQuery(name = "IdProofTypeMst.getIdProofTypeById", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate from id_proof_type_mst where id=:id", resultSetMapping = "Mapping.GetAllIdProof")
 @SqlResultSetMapping(name = "Mapping.GetAllIdProof", classes = {
 		@ConstructorResult(targetClass = IdProofTypeMst.class, columns = {
@@ -42,16 +42,16 @@ public class IdProofTypeMst {
 	@Column(name = "proof_name")
 	private String proofname;
 	@Column(name = "created_by")
-	private int createdby;
+	private int createdby = 0;
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "updated_date")
 	private String updatedate;
 	@Column(name = "is_delete")
-	private boolean isdelete;
+	private boolean isdelete = false;
 	@Column(name = "is_active")
-	private boolean isactive;
+	private boolean isactive = true;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid = 0;
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "created_date")
 	private String createddate;
@@ -74,7 +74,5 @@ public class IdProofTypeMst {
 		this.isactive = isactive;
 		this.createddate = createddate;
 	}
-	
-	
 
 }

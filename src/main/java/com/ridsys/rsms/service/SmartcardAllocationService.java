@@ -21,7 +21,7 @@ public interface SmartcardAllocationService {
 	ResponseEntity<?> updateNotAllocatedSmartcard(int id, String smartcard, String boxid);
 
 //	ResponseEntity<?>uploadsmartcardallocation(SmartcardAllocationInventoryRequest sq);
-	ResponseEntity<?> uploadsmartcardallocation(int operatorid, int castype, boolean isupload, MultipartFile file);
+	ResponseEntity<?> uploadsmartcardallocation(int operatorid, int castype, boolean isupload, MultipartFile file,boolean type);
 
 	ResponseEntity<?> createnewsmartcardallocation(int castype, int operatorid, String smartcard, String boxid);
 

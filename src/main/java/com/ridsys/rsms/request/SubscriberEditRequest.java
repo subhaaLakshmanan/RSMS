@@ -10,7 +10,7 @@ public class SubscriberEditRequest {
 	@NotNull(message = "customer is required")
 	private String customername;
 	@NotNull(message = "id is required")
-	private int id;
+	private Integer id;
 	@NotEmpty(message = "customer las name is required")
 	private String customerlastname;
 	@NotEmpty(message = "date of birth is required")
@@ -19,8 +19,8 @@ public class SubscriberEditRequest {
 	private String address;
 	@NotEmpty(message = "landline no is must")
 	private String landlineno;
-	private boolean islivetv;
-	@NotEmpty(message = "casform is is must")
+	private Boolean islivetv;
+//	@NotEmpty(message = "casform is is must")
 	private String casformid;
 	@NotEmpty(message = "father is must")
 	private String fathername;
@@ -35,9 +35,9 @@ public class SubscriberEditRequest {
 	@NotEmpty(message = "idproof is must")
 	private String idproof;
 	@NotNull(message = "address proof type id is must")
-	private int addressprooftypeid;
+	private Integer addressprooftypeid;
 	@NotNull(message = "id proof type id is must")
-	private int idprooftypeid;
+	private Integer idprooftypeid;
 	@NotEmpty(message = "email is must")
 	private String email;
 	@NotEmpty(message = "role is must")

@@ -1,7 +1,9 @@
 package com.ridsys.rsms.models;
 
+import com.ridsys.rsms.DTO.AsonDateProductwiseSubscriptionDTO;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.WeeklySubscriptionDTO;
 
 import java.math.BigDecimal;
 
@@ -36,7 +38,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isrecurring", type = Boolean.class),
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
-				@ColumnResult(name = "type", type = Integer.class),
+				@ColumnResult(name = "type", type = Integer.class), 
 				@ColumnResult(name = "ptype", type = String.class),
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "rate", type = BigDecimal.class),
@@ -76,7 +78,7 @@ import lombok.NoArgsConstructor;
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
 				@ColumnResult(name = "productname", type = String.class),
-				@ColumnResult(name = "packagerate", type = BigDecimal.class),
+				@ColumnResult(name = "packagerate", type = double.class),
 				@ColumnResult(name = "orderid", type = Integer.class),
 				@ColumnResult(name = "casproductid", type = Integer.class) }) })
 
@@ -95,8 +97,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "casproductid", type = String.class),
 				@ColumnResult(name = "type", type = Integer.class),
-				@ColumnResult(name = "rate", type = BigDecimal.class),
-				@ColumnResult(name = "tax", type = double.class),
+				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = double.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
 				@ColumnResult(name = "commissionvalue", type = double.class),
 				@ColumnResult(name = "ispercentage", type = boolean.class),
@@ -120,16 +121,14 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "id", type = Integer.class),
 				@ColumnResult(name = "msoamount", type = BigDecimal.class),
-				@ColumnResult(name = "tax", type = Double.class), 
-				@ColumnResult(name = "rate", type = BigDecimal.class),
+				@ColumnResult(name = "tax", type = Double.class), @ColumnResult(name = "rate", type = BigDecimal.class),
 				@ColumnResult(name = "lcocommission", type = Double.class),
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "referenceid", type = Integer.class),
 				@ColumnResult(name = "displayorder", type = Integer.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
 				@ColumnResult(name = "lcoamount", type = Double.class),
-				@ColumnResult(name = "type", type = Integer.class), 
-				@ColumnResult(name = "ptype", type = String.class)
+				@ColumnResult(name = "type", type = Integer.class), @ColumnResult(name = "ptype", type = String.class)
 
 		}) })
 
@@ -143,8 +142,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "msoamount", type = BigDecimal.class),
 				@ColumnResult(name = "producttype", type = Integer.class),
-				@ColumnResult(name = "rate", type = BigDecimal.class), 
-				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
 				@ColumnResult(name = "lcocommission", type = Double.class),
 				@ColumnResult(name = "ispercentage", type = Boolean.class),
@@ -168,8 +166,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "packageid", type = Integer.class),
 				@ColumnResult(name = "msoamount", type = BigDecimal.class),
-				@ColumnResult(name = "tax", type = Double.class), 
-				@ColumnResult(name = "rate", type = BigDecimal.class),
+				@ColumnResult(name = "tax", type = Double.class), @ColumnResult(name = "rate", type = BigDecimal.class),
 				@ColumnResult(name = "lcocommission", type = Double.class),
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "referenceid", type = Integer.class),
@@ -192,8 +189,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "producttype", type = Integer.class),
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "msoamount", type = BigDecimal.class),
-				@ColumnResult(name = "rate", type = BigDecimal.class), 
-				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
 				@ColumnResult(name = "lcocommission", type = double.class),
 				@ColumnResult(name = "referenceid", type = Integer.class),
@@ -276,7 +272,6 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-
 @NamedNativeQuery(name = "PackageMaster.getPackageMasterListByType", query = "select pm.id,pm.product_name as productname,cm.cas_name as casname,pm.reference_id as referenceid,pm.cas_product_id as casproductid,CASE WHEN type = 1 THEN 'Base Package' ELSE CASE WHEN type = 2 THEN 'Addon Package' ELSE 'Alacarte' END END AS producttypename,pm.rate as rate,round(customer_amount,2) as customeramount,round(mso_amount,2) as msoamount,pm.lco_commission as lcocommission,pm.created_date as createddate,if(pm.is_delete,'Deactive','Active') as statusdisplay,if(isdefault_package,'Yes','No') as isdefaultdisplay,pm.is_active as isactive,pm.is_delete as isdelete,pm.tax as tax,pm.type as type,pm.cas_type as castype from package_master pm join cas_master cm on cm.id=pm.cas_type where pm.type=:type order by pm.cas_product_id,pm.is_active asc", resultSetMapping = "Mapping.GetPackageDetailsByCasType")
 @NamedNativeQuery(name = "PackageMaster.getPackageMasterList", query = "select pm.id,pm.product_name as productname,cm.cas_name as casname,pm.reference_id as referenceid,pm.cas_product_id as casproductid,CASE WHEN type = 1 THEN 'Base Package' ELSE CASE WHEN type = 2 THEN 'Addon Package' ELSE 'Alacarte' END END AS producttypename,pm.rate as rate,round(customer_amount,2) as customeramount,round(mso_amount,2) as msoamount,pm.lco_commission as lcocommission,pm.created_date as createddate,if(pm.is_delete,'Deactive','Active') as statusdisplay,if(isdefault_package,'Yes','No') as isdefaultdisplay,pm.is_active as isactive,pm.is_delete as isdelete,pm.tax as tax,pm.type as type,pm.cas_type as castype from package_master pm join cas_master cm on cm.id=pm.cas_type  order by pm.cas_product_id,pm.is_active asc", resultSetMapping = "Mapping.GetPackageDetailsByCasType")
 @NamedNativeQuery(name = "PackageMaster.getPackageMasterListByTypeAndCastype", query = "select pm.id,pm.product_name as productname,cm.cas_name as casname,pm.reference_id as referenceid,pm.cas_product_id as casproductid,CASE WHEN type = 1 THEN 'Base Package' ELSE CASE WHEN type = 2 THEN 'Addon Package' ELSE 'Alacarte' END END AS producttypename,pm.rate as rate,round(customer_amount,2) as customeramount,round(mso_amount,2) as msoamount,pm.lco_commission as lcocommission,pm.created_date as createddate,if(pm.is_delete,'Deactive','Active') as statusdisplay,if(isdefault_package,'Yes','No') as isdefaultdisplay,pm.is_active as isactive,pm.is_delete as isdelete,pm.tax as tax,pm.type as type,pm.cas_type as castype from package_master pm join cas_master cm on cm.id=pm.cas_type where pm.type=:type and pm.cas_type=:castype order by pm.cas_product_id,pm.is_active asc", resultSetMapping = "Mapping.GetPackageDetailsByCasType")
@@ -298,12 +293,46 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isdefaultdisplay", type = String.class),
 				@ColumnResult(name = "isactive", type = Boolean.class),
 				@ColumnResult(name = "isdelete", type = Boolean.class),
-				@ColumnResult(name = "tax", type = Double.class),
-				@ColumnResult(name = "type", type = Integer.class),
+				@ColumnResult(name = "tax", type = Double.class), @ColumnResult(name = "type", type = Integer.class),
 				@ColumnResult(name = "castype", type = Integer.class),
 
 		}) })
 
+@NamedNativeQuery(name = "PackageMaster.getWeeklyActiveySubscriberReport", query = "select 'BASE' as type,ucase(sm.customer_name) as customername,ucase(cm.cas_name) as casname,pm.product_name as productname,pm.cas_product_id as casproductid,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,sph.created_date as logdate from subscriber_package_history sph join smartcard_allocation sal on sal.smartcard=sph.smartcard  join subscriber_accounts sa on sa.smartcard=sph.smartcard join subscriber_mst sm on sm.id=sa.sub_id join cas_master cm on cm.id=sal.castype join package_master pm on pm.id=sph.new_package_id join operator op on op.operator_id=sm.operator_id where cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:todate group by smartcard) and sph.created_date<=:todate and sph.expiry_date>=:todate and pm.type=1  union  select 'ADDON' as type,ucase(sm.customer_name) as customername,ucase(cm.cas_name) as casname,pm.product_name as productname,pm.cas_product_id as casproductid,sm.id as subid,sa.smartcard,sa.boxid,sph.updated_date as expirydate,sph.prev_date as logdate from  subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join subscriber_mst sm on sm.id=sa.sub_id join package_master pm on pm.id=sph.addon_new_package_id join operator op on op.operator_id=sm.operator_id join cas_master cm on cm.id=sa.castype where   cm.isactive=1 and  sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:todate  group by smartcard,addon_new_package_id) and sph.prev_date<=:todate  and sph.updated_date>=:todate  and pm.type=2 union select 'ALACARTE' as type ,ucase(sm.customer_name) as customername,ucase(cm.cas_name) as casname,pm.product_name as productname,pm.cas_product_id as casproductid,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,sph.log_date as logdate from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join subscriber_mst sm on sm.id=sa.sub_id  join package_master pm on pm.reference_id=sph.new_product_id join smartcard_allocation sal on sal.smartcard=sph.smartcard join cas_master cm on cm.id=sal.castype join operator op on op.operator_id=sm.operator_id where cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:todate group by smartcard,new_product_id) and sph.log_date<=:todate and sph.expiry_date>=:todate and pm.type=3 and pm.cas_type=sa.castype  order by logdate", resultSetMapping = "Mapping.GetWeeklySubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getWeeklyDeactiveySubscriberReport", query = "select 'BASE' as type,upper(sm.customer_name) as customername,upper(cm.cas_name) as casname, pm.product_name as productname,pm.cas_product_id as casproductid,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,sph.created_date as logdate from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator op on op.operator_id=sm.operator_id where  cm.isactive=1 and sph.id in(select max(id) from subscriber_package_history where created_date <=:todate group by smartcard) and sph.created_date < :todate and sph.expiry_date < :todate and  pm.type=1 union select 'ADDON' as type,upper(sm.customer_name) as customername,upper(cm.cas_name) as casname,pm.product_name as product_name,pm.cas_product_id as casproductid,sm.id as subid,sa.smartcard,sa.boxid as boxid,sph.updated_date as expirydate,sph.prev_date as logdate from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join cas_master cm on cm.id=sa.castype where  cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:todate group by smartcard,addon_new_package_id) and sph.prev_date<:todate and sph.updated_date < :todate  and pm.type=2  union select 'ALACARTE' as type, upper(sm.customer_name) as customername,upper(cm.cas_name) as casname,pm.product_name as productname,pm.cas_product_id as casproductid,  sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,sph.log_date as logdate from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst sm on sm.id=sa.sub_id join cas_master cm on cm.id=sa.castype join operator op on op.operator_id=sm.operator_id where cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:todate group by smartcard,new_product_id) and sph.log_date<:todate and sph.expiry_date<:todate and  pm.type=3  and  pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetWeeklySubscriptionReport")
+@SqlResultSetMapping(name = "Mapping.GetWeeklySubscriptionReport", classes = {
+		@ConstructorResult(targetClass = WeeklySubscriptionDTO.class, columns = {
+				@ColumnResult(name = "type", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "logdate", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "PackageMaster.getAsonDateAllOperaotrActiveAllProductSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date>=:date  and pm.type=1 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date>=:date and pm.type=2 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date>=:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateOperaotrwiseActiveAllProductwiseSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date>=:date  and pm.type=1 and sa.isblock_box=0 and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date>=:date and pm.type=2 and sa.isblock_box=0 and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date>=:date and pm.type=3 and sa.isblock_box=0 and sm.operator_id=:operatorid and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateAllOperaotrDectiveAllProductSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date<:date  and pm.type=1 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date<:date and pm.type=2 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date<:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateOperaotrwiseDectiveAllProductwiseSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date<:date  and pm.type=1 and sa.isblock_box=0  and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date<:date and pm.type=2 and sa.isblock_box=0  and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date<:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype and sm.operator_id=:operatorid order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@SqlResultSetMapping(name = "Mapping.GetAsonDateAllProductSubscriptionReport", classes = {
+		@ConstructorResult(targetClass = AsonDateProductwiseSubscriptionDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "type", type = String.class), @ColumnResult(name = "casname", type = String.class),
+
+		}) })
 
 @Entity
 @Data
@@ -317,29 +346,29 @@ public class PackageMaster {
 	@Column(name = "product_name")
 	private String productname;
 	@Column(name = "reference_id")
-	private int referenceid;
+	private int referenceid=0;
 	@Column(name = "rate")
-	private BigDecimal rate;
+	private BigDecimal rate=BigDecimal.ZERO;
 	@Column(name = "is_delete")
-	private boolean isdelete;
+	private boolean isdelete=false;
 	@Column(name = "is_active")
-	private boolean isactive;
+	private boolean isactive=true;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "updated_date")
 	private String updateddate;
 	@Column(name = "cas_type")
-	private int castype;
+	private int castype=0;
 	@Column(name = "type")
-	private int type;
+	private int type=0;
 	@Column(name = "isdefault_package")
-	private boolean isdefault_package;
+	private boolean isdefault_package=false;
 	@Column(name = "cas_product_id")
-	private int casproductid;
+	private int casproductid=0;
 	@Column(name = "tax")
-	private double tax;
+	private double tax=0.00;
 	@Column(name = "lco_commission")
-	private double lcocommission;
+	private double lcocommission=0.00;
 	@Column(name = "extra1")
 	private String extra1;
 	@Column(name = "extra2")
@@ -349,27 +378,27 @@ public class PackageMaster {
 	@Column(name = "default_expiry_date")
 	private String defaultexpirydate;
 	@Column(name = "lco_discount")
-	private BigDecimal lcodiscount;
+	private BigDecimal lcodiscount=BigDecimal.ZERO;
 	@Column(name = "mso_amount")
-	private BigDecimal msoamount;
+	private BigDecimal msoamount=BigDecimal.ZERO;
 	@Column(name = "customer_amount")
-	private BigDecimal customeramount;
+	private BigDecimal customeramount=BigDecimal.ZERO;
 	@Column(name = "lco_gst")
-	private BigDecimal lcogst;
+	private BigDecimal lcogst=BigDecimal.ZERO;
 	@Column(name = "mso_gst")
-	private BigDecimal msogst;
+	private BigDecimal msogst=BigDecimal.ZERO;
 	@Column(name = "submso_commission")
-	private BigDecimal submsocommission;
+	private BigDecimal submsocommission=BigDecimal.ZERO;
 	@Column(name = "is_fta")
-	private boolean isfta;
+	private boolean isfta=false;
 	@Column(name = "fcas_mso_amount")
-	private double fcasmsoamount;
+	private double fcasmsoamount=0.00;
 	@Transient
 	private String channellist;
 	@Transient
-	private int displayorder;
+	private int displayorder=0;
 	@Transient
-	private double lcoamount;
+	private double lcoamount=0.00;
 	@Transient
 	private String broadcastername;
 	@Transient
@@ -380,7 +409,6 @@ public class PackageMaster {
 	private String producttypename;
 	@Transient
 	private String casname;
-	
 
 	public PackageMaster(String productname, int referenceid, BigDecimal rate, boolean isactive, String createddate,
 			int castype, int type, int casproductid, double tax, double lcocommission, BigDecimal customeramount,
@@ -412,9 +440,9 @@ public class PackageMaster {
 		this.channellist = channellist;
 	}
 
-	public PackageMaster(String productname, int id, BigDecimal msoamount, double tax, BigDecimal rate, double lcocommission,
-			int casproductid, int referenceid, int displayorder, BigDecimal customeramount, double lcoamount, int type,
-			String ptype) {
+	public PackageMaster(String productname, int id, BigDecimal msoamount, double tax, BigDecimal rate,
+			double lcocommission, int casproductid, int referenceid, int displayorder, BigDecimal customeramount,
+			double lcoamount, int type, String ptype) {
 		super();
 		this.id = id;
 		this.productname = productname;
@@ -449,13 +477,12 @@ public class PackageMaster {
 		this.broadcastername = broadcastername;
 	}
 
-	
-	
-	public PackageMaster(int id, String productname,String casname, int referenceid,int casproductid, String producttypename, BigDecimal rate, BigDecimal customeramount,BigDecimal msoamount,
-			double lcocommission,String createddate,  String statusdisplay,String isdefaultdisplay,boolean isactive, boolean isdelete,double tax, int type, int castype
-			 
-			
-			) {
+	public PackageMaster(int id, String productname, String casname, int referenceid, int casproductid,
+			String producttypename, BigDecimal rate, BigDecimal customeramount, BigDecimal msoamount,
+			double lcocommission, String createddate, String statusdisplay, String isdefaultdisplay, boolean isactive,
+			boolean isdelete, double tax, int type, int castype
+
+	) {
 		super();
 		this.id = id;
 		this.productname = productname;
@@ -477,6 +504,4 @@ public class PackageMaster {
 		this.casname = casname;
 	}
 
-	
-	
 }

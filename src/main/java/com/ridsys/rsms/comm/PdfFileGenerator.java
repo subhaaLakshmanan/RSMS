@@ -67,7 +67,7 @@ public class PdfFileGenerator {
 	DecimalFormat formatter = new DecimalFormat("##.##");
 	private final addonpackageRepository addonpackageRepository;
 
-	@Autowired
+	
 	public PdfFileGenerator(List<RechargeLogDTO> rechareglogdetails, List<PackageInformation> CurrentPackages,
 			PackagesRepository packagesRepository, addonpackageRepository addonpackageRepository,
 			ChannelRepository channelRepository, PackageMasterRepository packagemasterRepository,CommonClass c,SmartcardPackageRepository smartcardpackageRepository) {

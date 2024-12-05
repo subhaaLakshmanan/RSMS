@@ -143,6 +143,28 @@ public class AuthController {
 							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
 					roles.add(lcoRole);
 					break;
+					
+				case "ROLE_SUBLCO":
+					Role sublcoRole = roleRepository.findByName(ERole.ROLE_SUBLCO)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(sublcoRole);
+					break;
+				case "ROLE_SUBSCRIBER":
+					Role subscriberRole = roleRepository.findByName(ERole.ROLE_SUBSCRIBER)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(subscriberRole);
+					break;
+				case "ROLE_RETAILER":
+					Role retailerRole = roleRepository.findByName(ERole.ROLE_RETAILER)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(retailerRole);
+					break;
+				case "ROLE_ADMINSMS":
+					Role adminsmsRole = roleRepository.findByName(ERole.ROLE_ADMINSMS)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(adminsmsRole);
+					break;
+					
 				default:
 					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));

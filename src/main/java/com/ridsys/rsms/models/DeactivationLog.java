@@ -11,32 +11,34 @@ import javax.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name="deactivation_log")
+@Table(name = "deactivation_log")
 public class DeactivationLog {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@Column(name="service_type")
-private int servicetype;
-	@Column(name="intend_to")
+	@Column(name = "service_type")
+	private int servicetype;
+	@Column(name = "intend_to")
 	private String intendto;
-	@Column(name="log_date")
+	@Column(name = "log_date")
 	private String logdate;
-	@Column(name="mso_id")
-	private int msoid;
-	private int subid;
-	@Column(name="package_name")
+	@Column(name = "mso_id")
+	private int msoid = 0;
+	private int subid = 0;
+	@Column(name = "package_name")
 	private String packagename;
-	@Column(name="package_id")
-	private int packageid;
+	@Column(name = "package_id")
+	private int packageid = 0;
 	private String smartcard;
-	private int castype;
-	public DeactivationLog(String intendto,int servicetype,int packageid,String packagename,int subid,  String smartcard, int castype, String logdate
-			) {
+	private int castype = 0;
+
+	public DeactivationLog(String intendto, int servicetype, int packageid, String packagename, int subid,
+			String smartcard, int castype, String logdate) {
 		super();
 		this.servicetype = servicetype;
 		this.intendto = intendto;
@@ -47,7 +49,5 @@ private int servicetype;
 		this.smartcard = smartcard;
 		this.castype = castype;
 	}
-		
+
 }
-	
-	

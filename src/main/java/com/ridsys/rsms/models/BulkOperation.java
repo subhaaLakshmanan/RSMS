@@ -18,12 +18,12 @@ import lombok.Data;
 
 
 @NamedNativeQuery(name = "BulkOperation.getAllSuccessPackageUpdationList", query = "select operator_name as operatorname,customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,'0') as expirydate,status,cas_response as casresponse from bulk_operation where status > 0 order by created_date desc limit 50", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
-@NamedNativeQuery(name = "BulkOperation.getPackageBulkListByOperatoridAndStatus", query = "SELECT operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse FROM bulk_operation WHERE operator_id = :operatorid AND status=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
-@NamedNativeQuery(name = "BulkOperation.getAllPackageBulkListByOperatoridAndStatus", query = "SELECT operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse FROM bulk_operation WHERE operator_id = :operatorid AND status > :status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
-@NamedNativeQuery(name = "BulkOperation.getPackageBulkListByCreatedDateAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where date(created_date) >=:fromdate and date(created_date)<=:todate and status=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
-@NamedNativeQuery(name = "BulkOperation.getAllPackageBulkListByCreatedDateAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where date(created_date) >=:fromdate and date(created_date)<=:todate and status>:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
-@NamedNativeQuery(name = "BulkOperation.getPackageBulkListBySearchnameAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where (smartcard  like :searchname or box_id like :searchname) and status=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
-@NamedNativeQuery(name = "BulkOperation.getAllPackageBulkListBySearchnamedAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where (smartcard  like :searchname or box_id like :searchname) and status > :status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
+@NamedNativeQuery(name = "BulkOperation.getPackageBulkListByOperatoridAndStatus", query = "SELECT operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse FROM bulk_operation WHERE operator_id = :operatorid AND status>=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
+@NamedNativeQuery(name = "BulkOperation.getAllPackageBulkListByOperatoridAndStatus", query = "SELECT operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse FROM bulk_operation WHERE operator_id = :operatorid AND status =:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
+@NamedNativeQuery(name = "BulkOperation.getPackageBulkListByCreatedDateAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where date(created_date) >=:fromdate and date(created_date)<=:todate and status>=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
+@NamedNativeQuery(name = "BulkOperation.getAllPackageBulkListByCreatedDateAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where date(created_date) >=:fromdate and date(created_date)<=:todate and status=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
+@NamedNativeQuery(name = "BulkOperation.getPackageBulkListBySearchnameAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where (smartcard  like :searchname or box_id like :searchname) and status>=:status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
+@NamedNativeQuery(name = "BulkOperation.getAllPackageBulkListBySearchnamedAndStatus", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse from bulk_operation where (smartcard  like :searchname or box_id like :searchname) and status= :status", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
 @NamedNativeQuery(name = "BulkOperation.getPackageBulkPendingAllList", query = "select operator_name as operatorname, customer_name as customername,smartcard,box_id as boxid,created_date as createddate,product_name as packagename,coalesce(new_expiry_date,0) as expirydate,status,cas_response as casresponse  from bulk_operation where status=0 order by created_date desc limit 50", resultSetMapping = "Mapping.MappinggetAllDataforPackageUpdation")
 @SqlResultSetMapping(name = "Mapping.MappinggetAllDataforPackageUpdation", classes = {
 		@ConstructorResult(targetClass = BulkOperationDTO.class, columns = {
@@ -50,13 +50,13 @@ public class BulkOperation {
     private Long id;
 
     @Column(name = "operator_id")
-    private Integer operatorId;
+    private Integer operatorId=0;
 
     @Column(name = "operator_name", columnDefinition = "TEXT")
     private String operatorName;
 
     @Column(name = "operation_type")
-    private Integer operationType;
+    private Integer operationType=0;
 
     @Column(name = "smartcard", length = 255)
     private String smartcard;
@@ -65,7 +65,7 @@ public class BulkOperation {
     private String boxId;
 
     @Column(name = "pre_package_id")
-    private Integer prePackageId;
+    private Integer prePackageId=0;
 
     @Column(name = "pre_expiry_date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -80,7 +80,7 @@ public class BulkOperation {
     private String updateDate;
 
     @Column(name = "new_package_id")
-    private Integer newPackageId;
+    private Integer newPackageId=0;
 
     @Column(name = "new_expiry_date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -90,7 +90,7 @@ public class BulkOperation {
     private Integer status = 0;
 
     @Column(name = "castype")
-    private Integer casType;
+    private Integer casType=0;
 
     @Column(name = "casname", length = 255)
     private String casName;
@@ -108,7 +108,7 @@ public class BulkOperation {
     private String cusAddress;
 
     @Column(name = "product_type")
-    private Integer productType;
+    private Integer productType=0;
 
     @Column(name = "product_name", length = 255)
     private String productName;
@@ -132,13 +132,13 @@ public class BulkOperation {
     private String extra3;
 
     @Column(name = "plan_id")
-    private Integer planId;
+    private Integer planId=0;
 
     @Column(name = "user_agent")
-    private Integer userAgent;
+    private Integer userAgent=0;
 
     @Column(name = "plan_date")
-    private Integer planDate;
+    private Integer planDate=0;
 
     @Column(name = "retailer_id")
     private Integer retailerId = 0;

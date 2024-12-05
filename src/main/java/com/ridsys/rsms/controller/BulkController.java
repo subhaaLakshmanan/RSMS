@@ -167,9 +167,10 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "operator id is must") Integer operatorid,
-			@RequestParam @NotNull(message = "status is must") Integer status) {
+			@RequestParam @NotNull(message = "status is must") Integer status,
+			@RequestParam @NotNull(message = "type is must")Integer type) {
 
-		return bulkService.getAllBulkPackageListByOperatoridAndStatus(operatorid, status);
+		return bulkService.getAllBulkPackageListByOperatoridAndStatus(operatorid, status,type);
 
 	}
 
@@ -180,9 +181,10 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "fromdate  is must") String fromdate,
 			@RequestParam @NotBlank(message = "todate  is must") String todate,
-			@RequestParam @NotNull(message = "status is must") Integer status) {
+			@RequestParam @NotNull(message = "status is must") Integer status,
+			@RequestParam @NotNull(message = "type is must")Integer type) {
 
-		return bulkService.getAllBulkPackageListByFromdateTodateAndStatus(fromdate, todate, status);
+		return bulkService.getAllBulkPackageListByFromdateTodateAndStatus(fromdate, todate, status,type);
 
 	}
 
@@ -192,9 +194,10 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "searchname  is must") String searchname,
-			@RequestParam @NotNull(message = "status is must") Integer status) {
+			@RequestParam @NotNull(message = "status is must") Integer status,
+			@RequestParam @NotNull(message = "type is must")Integer type) {
 
-		return bulkService.getAllBulkPackageListBySearchnameAndStatus(searchname, status);
+		return bulkService.getAllBulkPackageListBySearchnameAndStatus(searchname, status,type);
 
 	}
 

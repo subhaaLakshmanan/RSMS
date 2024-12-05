@@ -18,7 +18,7 @@ public class Employee {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name="EmployeeID")
-	private int employeeid;
+	private int employeeid=0;
 	@Column(name="Employee_Name")
 	private String employeename;
 	@Column(name="User_ID")
@@ -36,7 +36,7 @@ public class Employee {
 	@Column(name="Last_Log")
 	private String lastlog;
 	@Column(name="mso_id")
-	private int msoid;
+	private int msoid=0;
 
 
 }

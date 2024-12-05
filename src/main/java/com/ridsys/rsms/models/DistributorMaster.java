@@ -38,7 +38,7 @@ public class DistributorMaster {
 	@Column(name="created_date")
 	private String createddate;
 	@Column(name="isactive")
-	private boolean isactive;
+	private boolean isactive=true;
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name="updated_date")
 	private String updateddate;
@@ -51,7 +51,7 @@ public class DistributorMaster {
 	@Size(min = 10,max = 10,message = "contact no should be 10 digits")
 	private String contact;
 	@Column(name="mso_id")
-	private int msoid;
+	private int msoid=0;
 	@Transient
 	private String statusdisplay;
 	@Transient

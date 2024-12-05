@@ -37,6 +37,6 @@ public class BoxUpdateHistory {
 	private String updatedDate;
 
 	@Column(name = "sub_id")
-	private Integer subId; // Use Integer for nullable fields
+	private Integer subId=0; // Use Integer for nullable fields
 
 }

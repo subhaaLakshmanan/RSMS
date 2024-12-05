@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.AsonDateActiveOrDeactiveSubscriptionDTO;
 import com.ridsys.rsms.DTO.PackageDate;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
@@ -160,5 +161,29 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	@Query(value="SELECT COUNT(sp.smartcard) AS count FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sa.smartcard = sp.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id  WHERE sp.expiry_date > NOW() AND sa.isblock_box = false AND sa.suspend_status = 0 AND sa.status = 1 AND find_in_set(sm.area_id,:areaid)",nativeQuery = true)
 	Integer getCountActiveCountByAreaId(String areaid);
 	
-
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionAllOperatorActiveSubscriberReport(String date);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionOperatorActiveSubscriberReport(String date,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionAllOperatorDectiveSubscriberReport(String date);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionOperatorDectiveSubscriberReport(String date,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getAllOperatorActiveSubscriberReport(String date);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getOperatorActiveSubscriberReport(String date,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getAllOperatorDectiveSubscriberReport(String date);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getOperatorDectiveSubscriberReport(String date,int operatorid);
+	
+	
 }

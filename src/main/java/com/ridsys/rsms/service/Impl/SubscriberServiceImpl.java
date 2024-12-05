@@ -20,8 +20,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -36,6 +38,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
@@ -93,6 +96,8 @@ import com.ridsys.rsms.models.StreetMst;
 import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
 import com.ridsys.rsms.models.SubscriberPvrInfo;
+import com.ridsys.rsms.models.User;
+import com.ridsys.rsms.models.UserRole;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.models.smartcardRecharge;
 import com.ridsys.rsms.repository.AddressProofTypeMstRepository;
@@ -117,6 +122,7 @@ import com.ridsys.rsms.repository.StreetMstRepository;
 import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.UserRepository;
+import com.ridsys.rsms.repository.UserRoleRepository;
 import com.ridsys.rsms.repository.addonpackageRepository;
 import com.ridsys.rsms.request.SubscriberCreateRequest;
 import com.ridsys.rsms.request.SubscriberEditRequest;
@@ -126,6 +132,7 @@ import com.ridsys.rsms.service.ClientIPImpl;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.SubscriberService;
+import com.ridsys.rsms.service.UsernamePassword;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -189,6 +196,19 @@ public class SubscriberServiceImpl implements SubscriberService {
 	@Autowired
 	private ChannelRepository channelRepository;
 
+	@Autowired
+	private UserRepository userRepository;
+
+	@Autowired
+	private UsernamePassword namecheck;
+	@Autowired
+	private RoleRepository roleRepository;
+
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+	private UserRoleRepository userroleRepository;
 	DecimalFormat df2 = new DecimalFormat(".##");
 	DecimalFormat df3 = new DecimalFormat(".###");
 
@@ -224,11 +244,21 @@ public class SubscriberServiceImpl implements SubscriberService {
 				int ecount = subscribermstRepository.getCountByEmail(subscriber.getEmail());
 				if (subscriber.getEmail() == null || subscriber.getEmail().equals("null")) {
 					ecount = 0;
+					String email = generateemail(subscriber.getCustomername(), subscriber.getCustomernamelast(),
+							"gmail.com");
+					System.out.println("email:" + email);
+					subscriber.setEmail(email);
 				}
 				int mcount = subscribermstRepository.getCountByMobile(subscriber.getMobileno());
 				int addressproof = subscribermstRepository.getCountByAddressProof(subscriber.getAddressproof());
 				int idproof = subscribermstRepository.getCountByIdProof(subscriber.getIdproof());
-
+				int uemailcount = userRepository.existsByEmail(subscriber.getEmail()) ? 1 : 0;
+				if (uemailcount == 1) {
+					String email = generateemail(subscriber.getCustomername(), subscriber.getCustomernamelast(),
+							"gmail.com");
+					System.out.println("email:" + email);
+					subscriber.setEmail(email);
+				}
 //				if (subscriber.getCasformid().equals("null") || subscriber.getCasformid().isEmpty()) {
 //
 //					subscriber.setCasformid(String.valueOf(subscribermstRepository.getMaxSubId() + 1));
@@ -269,6 +299,24 @@ public class SubscriberServiceImpl implements SubscriberService {
 						String userid = String.valueOf(subscriber.getOperatorid()).concat(String.valueOf(subid));
 						String password = generatePassword();
 						subscribermstRepository.updateUsernamePassword(userid, password, subid);
+
+						User u = new User();
+						u.setUsername(userid);
+						u.setPassword(passwordEncoder.encode(password));
+						u.setEmail(subscriber.getEmail());
+						u.setCreateddate(Dateformat.getcurrentdatetime());
+						u.setIsactive(is.true_isactive);
+						u.setCreatedby(subscriber.getUsername());
+						userRepository.save(u);
+
+						Long maxid = userRepository.getMaxUserId();
+						int roleid = roleRepository.getRoleidByRoleName(namecheck.rolename5);
+
+						UserRole ur = new UserRole();
+						ur.setUser_id(maxid);
+						ur.setRole_id(roleid);
+						userroleRepository.save(ur);
+
 						result = true;
 
 					} else {
@@ -322,6 +370,28 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
+	private static String generateemail(String firstname, String lastname, String domain) {
+		firstname = firstname.toLowerCase();
+		lastname = lastname.toLowerCase();
+
+		// Generate a random number for uniqueness
+
+		String num = "0214357642";
+		int length = 4;
+		Random random = new Random();
+		char[] ch = new char[length];
+		for (int i = 0; i < length; i++) {
+			ch[i] = num.charAt(random.nextInt(num.length()));
+		}
+		firstname = firstname.replace(" ", "");
+
+		String email = firstname.trim() + lastname.trim() + String.valueOf(ch) + "@" + domain;
+		System.out.println("email*********:" + email);
+		// Construct the email
+
+		return email;
+	}
+
 	public ResponseEntity<MessageResponse> checkConditions(int mcount, int ecount, int addressproof, int idproof,
 			int casformcount) {
 		Map<Integer, String> conditions = new HashMap<>();
@@ -330,6 +400,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		conditions.put(addressproof, "Address Proof Number Already Exists");
 		conditions.put(idproof, "Id Proof Number Already Exists");
 		conditions.put(casformcount, "Cas form Number Already Exists");
+//		conditions.put(uemailcount, "Email is already exists in user");
 
 		for (Map.Entry<Integer, String> entry : conditions.entrySet()) {
 			if (entry.getKey() == 1) {
@@ -476,19 +547,18 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	@Override
 	public ResponseEntity<?> getoperatorlist(String role) {
-		Map<String, Object> responsemap = new HashMap<>();
+		Map<String, Integer> map = new LinkedHashMap<>();
 		try {
 			boolean isreception = false;
 			if (role.equals("ROLE_RECEPTION")) {
 				isreception = true;
 			}
-			Map<String, Integer> map = new HashMap<>();
+
 			for (Operator o : isreception ? operatorRepository.getAllFcas() : operatorRepository.getAll()) {
 				map.put(o.getOperatorname() + "(" + o.getOperatorid() + ")", o.getOperatorid());
 			}
-			responsemap.put("operatorid", map);
 
-			return ResponseEntity.ok(responsemap);
+			return ResponseEntity.ok(map);
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("An error occurred while fetching operator details: " + e.getMessage()));
@@ -497,16 +567,14 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	@Override
 	public ResponseEntity<?> getarealistbyOperatorid(int operatorid) {
-
-		Map<String, Object> responsemap = new HashMap<>();
+		Map<String, Integer> map = new LinkedHashMap<>();
 		try {
-			Map<String, Integer> map = new HashMap<>();
+
 			for (AreaMst o : areamstRepository.getAllByOperatorid(operatorid)) {
 				map.put(o.getName() + "(" + o.getId() + ")", o.getId());
 			}
-			responsemap.put("areaid", map);
 
-			return ResponseEntity.ok(responsemap);
+			return ResponseEntity.ok(map);
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("An error occurred while fetching operator details: " + e.getMessage()));
@@ -517,15 +585,14 @@ public class SubscriberServiceImpl implements SubscriberService {
 	@Override
 	public ResponseEntity<?> getstreetlistbyAreaid(int areaid) {
 
-		Map<String, Object> responsemap = new HashMap<>();
+		Map<String, Integer> map = new LinkedHashMap<>();
 		try {
-			Map<String, Integer> map = new HashMap<>();
+
 			for (StreetMst o : streetmstRepository.getallByAreaid(areaid)) {
 				map.put(o.getName() + "(" + o.getId() + ")", o.getId());
 			}
-			responsemap.put("streetid", map);
 
-			return ResponseEntity.ok(responsemap);
+			return ResponseEntity.ok(map);
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("An error occurred while fetching operator details: " + e.getMessage()));
@@ -537,7 +604,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 	public ResponseEntity<?> getIdprooflist() {
 		Map<String, Object> responsemap = new HashMap<>();
 		try {
-			Map<String, Integer> map = new HashMap<>();
+			Map<String, Integer> map = new LinkedHashMap<>();
 			for (IdProofTypeMst o : idprooftypemstRepository.getAllActiveIdProof()) {
 				map.put(o.getProofname() + "(" + o.getId() + ")", o.getId());
 			}
@@ -555,7 +622,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 	public ResponseEntity<?> getAddressprooflist() {
 		Map<String, Object> responsemap = new HashMap<>();
 		try {
-			Map<String, Integer> map = new HashMap<>();
+			Map<String, Integer> map = new LinkedHashMap<>();
 			for (AddressProofTypeMst o : addressprooftypemstRepository.getAllActiveAddressProof()) {
 				map.put(o.getAddressname() + "(" + o.getId() + ")", o.getId());
 			}
@@ -570,13 +637,13 @@ public class SubscriberServiceImpl implements SubscriberService {
 	}
 
 	@Override
-	public ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert) {
+	public ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert, String role) {
 		try {
 			if (file.isEmpty() || file == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please choose valid file"));
 			} else {
-				return uploadBulkSubscriber(operatorid, isinsert, file);
+				return uploadBulkSubscriber(operatorid, isinsert, file, role);
 
 			}
 
@@ -586,7 +653,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
-	public ResponseEntity<?> uploadBulkSubscriber(int opid, boolean isinsert, MultipartFile file) {
+	public ResponseEntity<?> uploadBulkSubscriber(int opid, boolean isinsert, MultipartFile file, String role) {
 		String result = "";
 		try {
 
@@ -606,7 +673,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 						System.out.println("file.getFileName(): " + file.getName() + ", opid: " + opid + ", opid: "
 								+ opid + ", upload: " + isinsert);
 						// save file to desired path
-						result = upload(file, opid, isinsert);
+						result = upload(file, opid, isinsert, role);
 
 					} else {
 						return ResponseEntity.badRequest().body(new MessageResponse("Please select operatorid"));
@@ -631,7 +698,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	}
 
-	public String upload(MultipartFile file, int opid, boolean isinsert) {
+	public String upload(MultipartFile file, int opid, boolean isinsert, String role) {
 		String result = "";
 		try {
 			String fileName = file.getOriginalFilename();
@@ -639,7 +706,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			uploadDir = "/var/www/html/subscriber_import";
 			String filepath = uploadDir + "/" + fileName;
 			saveFile(uploadDir, fileName, file);
-			result = readBulkSubscriberData(filepath, opid, isinsert);
+			result = readBulkSubscriberData(filepath, opid, isinsert, role);
 			System.out.println("upload result:" + result);
 		} catch (IOException e) {
 			result = e.getMessage();
@@ -680,14 +747,14 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
-	public String readBulkSubscriberData(String filepath, int opid, boolean isinsert) {
+	public String readBulkSubscriberData(String filepath, int opid, boolean isinsert, String role) {
 		String result = "";
 		try (InputStream inputStream = new FileInputStream(filepath);
 				Workbook workbook = WorkbookFactory.create(inputStream)) {
 
 			Sheet sheet = workbook.getSheetAt(0);
 			System.out.println("filepath" + filepath);
-			result = processRowsForBulkSubscriber(sheet, opid, isinsert);
+			result = processRowsForBulkSubscriber(sheet, opid, isinsert, role);
 			System.out.println("process:" + result);
 
 		} catch (IOException e) {
@@ -701,7 +768,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		return result;
 	}
 
-	private String processRowsForBulkSubscriber(Sheet sheet, int opid, boolean isinsert) {
+	private String processRowsForBulkSubscriber(Sheet sheet, int opid, boolean isinsert, String role) {
 		String result = "";
 		List<String> smartcardList = new ArrayList<>();
 		List<SubscriberMst> subscriber_list = new ArrayList<>();
@@ -892,6 +959,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 					object.setSmartcard(smartcard);
 					object.setBoxid(box_id);
 					object.setFormsubmissiondate(Dateformat.getcurrentdatetime());
+					object.setRole(role);
 					subscriber_list.add(object);
 
 				} else {
@@ -962,6 +1030,23 @@ public class SubscriberServiceImpl implements SubscriberService {
 				String password = generatePassword();
 				subscribermstRepository.updateUsernamePassword(userid, password, subid);
 
+				User u = new User();
+				u.setUsername(userid);
+				u.setPassword(passwordEncoder.encode(password));
+				u.setEmail(sub.getEmail());
+				u.setCreateddate(Dateformat.getcurrentdatetime());
+				u.setIsactive(is.true_isactive);
+				u.setCreatedby(sub.getRole());
+				userRepository.save(u);
+
+				Long maxid = userRepository.getMaxUserId();
+				int roleid = roleRepository.getRoleidByRoleName(namecheck.rolename5);
+
+				UserRole ur = new UserRole();
+				ur.setUser_id(maxid);
+				ur.setRole_id(roleid);
+				userroleRepository.save(ur);
+
 				if (withininsert) {
 
 					int checkopCount = c.checkisallocatedtoOperator(smartcard);
@@ -1012,7 +1097,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	@Override
 	public ResponseEntity<?> getActiveCasList() {
-		Map<String, Integer> responseMap = new HashMap<>();
+		Map<String, Integer> responseMap = new LinkedHashMap<>();
 		try {
 			List<CasMaster> list = casmasterRepository.findallisactive();
 			if (list.size() > 0) {
@@ -1278,6 +1363,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				int smartcount = c.getCountBySmartcard(smartcard);
 				int boxcount = c.getCountByBoxId(boxid);
 
+				System.out.println("smartcount**********:" + smartcount + "boxcount:" + boxcount);
 				String smarts = subdetails.getSmartcard();
 
 				if (smartInfo.getNewBase() == null || smartInfo.getNewExpiryDate() == null) {
@@ -1318,6 +1404,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				boolean pvr = false;
 				if (pvrinfo != null) {
 					pvr = pvrinfo.isPvrsupport();
+					subdetails.setPvrstatus(pvr);
 				}
 
 				String pvrdisplay = "";
@@ -1369,6 +1456,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 				qc.setOperatorid(sub.getOperatorid());
 				System.out.println("testingquickoperation****");
 				qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+				qc.setAddressproofname(sub.getProoftypename());
+				qc.setIdproofname(sub.getAddresstypename());
 				System.out.println("testingquickoperation****1");
 				qc.setInstalladdress(sub.getInstalladdress());
 				if (dummydetails != null) {
@@ -1446,7 +1535,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				System.out.println("balancebefore");
 				qc.setCardbalance(c.getcardbalance(smartcard, userAgent));
 				qc.setSumlcoamount(sum_lco_amount);
-				qc.setSuspendstatus(subdetails.getSuspendstate()); /// for int
+//				qc.setSuspendstatus(subdetails.getSuspendstate()); /// for int
 				Integer bulkstatus = c.getBulkStatus(sub.getOperatorid());
 				System.out.println("bulkstatus****:" + bulkstatus);
 				if (bulkstatus == 1) {
@@ -1454,12 +1543,14 @@ public class SubscriberServiceImpl implements SubscriberService {
 				} else {
 					qc.setStatusSus(is.false_isactive);
 				}
-
+				qc.setShowPairUnpair(is.false_isactive);
 				if (smartcount == 1 && boxcount == 1) {
+					System.out.println("showpairunpair********");
 					qc.setShowPairUnpair(is.true_isactive);
+					System.out.println("showunpairstatus;" + qc.getShowPairUnpair());
 					qc.setFirstTimeActivationDisable(1);
 				}
-				qc.setShowPairUnpair(is.false_isactive);
+
 				qc.setSuspendstatus(subdetails.getSuspendstate());
 				qc.setPackage_status(expired ? "Expired" : "Not Expired");
 
@@ -1502,27 +1593,36 @@ public class SubscriberServiceImpl implements SubscriberService {
 	private Map<String, Object> ShowBoxDetails(String boxid, int subid, String role) {
 		Map<String, Object> responseMap = new HashMap<>();
 		try {
-
+			System.out.println("searchstartbasedonboxid:*************" + boxid);
 			List<SmartcardDTO> smartList = c.getSmartcardListBySubid(subid);
 			List<String> smartcardlist = c.getPairdSmartcardOrBoxidlist(pt.unpairsmartcard);// type 1 is smartcard pair
 																							// list
 
 			List<String> boxidlist = c.getPairdSmartcardOrBoxidlist(pt.unpairboxid);// type 2 is boxid pair list
 			QuickOperationDetails qc = new QuickOperationDetails();
-			int smartcount = c.getCountBySmartcard(boxid);
-			int boxcount = c.getCountByBoxId(boxid);
-			if (smartcount == 1 && boxcount == 1) {
-				qc.setFirstTimeActivationDisable(1);
-				qc.setShowPairUnpair(is.true_isactive);// true isactive means ture for show pair and unpair
-			}
-			qc.setShowPairUnpair(is.false_isactive);// false isactive means false for show pair and unpari
+
 			SubscriberMst sub = c.getSubscriberMstDetailsbySubId(subid);
 			SubscriberAccounts subdetails = c.getSubAccountsDetailsByBoxid(boxid);
 
+			int smartcount = subdetails != null ? c.getCountBySmartcard(subdetails.getSmartcard())
+					: c.getCountBySmartcard(boxid);
+			int boxcount = c.getCountByBoxId(boxid);
+			System.out.println("smartcount***:" + smartcount + "boxcount:" + boxcount);
+			qc.setShowPairUnpair(is.false_isactive);// false isactive means false for show pair and unpari
+			if (smartcount == 1 && boxcount == 1) {
+				System.out.println("smartcount**111*:" + smartcount + "boxcount:" + boxcount);
+				qc.setFirstTimeActivationDisable(1);
+				qc.setShowPairUnpair(is.true_isactive);// true isactive means ture for show pair and unpair
+			}
+			System.out.println("subdetails****:" + subdetails);
 			String smarts = subdetails.getSmartcard();
+			System.out.println("smarts****:" + smarts);
 			qc.setPinnumber(subdetails.getPin());
+
 			qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+
 			qc.setStatus(subdetails.getStatus());
+			System.out.println("testingbox 0:");
 			qc.setStatusdisplay(subdetails.getStatusdisplay());
 			int castype = subdetails.getCastype();
 			boolean castypedis = false;
@@ -1533,6 +1633,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				castypedis = false;
 				qc.setCastypedisplay(castypedis);
 			}
+
 			qc.setSuspendstatus(subdetails.getSuspendstate()); // for integer status
 			qc.setBoxstatus(subdetails.getIsblockbox());
 			qc.setCastype(subdetails.getCastype());
@@ -1540,16 +1641,56 @@ public class SubscriberServiceImpl implements SubscriberService {
 			qc.setBoxid(subdetails.getBoxid());
 			qc.setSmartcardlist(smartcardlist);
 			qc.setBoxidlist(boxidlist);
-			if (smarts.contains("null")) {
+
+			qc.setActivationdate(subdetails.getActivationdate()); // box activation_date
+			System.out.println("testingbox****:");
+			if (smarts == null || smarts.equals("null")) {
+				System.out.println("smartcardnull****:");
 				qc.setSmartcard("No Smartcard");
 			} else {
 				qc.setSmartcard(subdetails.getSmartcard());
 			}
-			qc.setActivationdate(subdetails.getActivationdate()); // box activation_date
+//subscriber details
+			qc.setCustomername(sub.getCustomername());
+			System.out.println("testingquickoperation2****");
+			qc.setCasformid(sub.getCasformid());
+			qc.setCustomernamelast(sub.getCustomernamelast());
+			qc.setFathername(sub.getFathername());
+			qc.setDateofbirth(sub.getDateofbirth());
 
+			qc.setMobileno(sub.getMobileno());
+			qc.setUsername(sub.getUsername());
+			qc.setPassword(sub.getPassword());
+			qc.setBalance(sub.getBalance());
+			qc.setIslock(sub.isIslock());
+			qc.setAddress(sub.getAddress());
+			qc.setLandlineno(sub.getLandlineno());
+			qc.setEmail(sub.getEmail());
+			qc.setIdproof(sub.getIdproof());
+			qc.setAreaid(sub.getAreaid());
+			qc.setStreetid(sub.getStreetid());
+			qc.setFormsubmissiondate(sub.getFormsubmissiondate());
+			qc.setVerificationstatus(sub.getVerificationstatus());
+			qc.setAddressproof(sub.getAddressproof());
+			qc.setAddressprooftypeid(sub.getAddressprooftypeid());
+			qc.setIdprooftypeid(sub.getIdprooftypeid());
+			qc.setIslivetv(sub.isIslivetv());
+			qc.setAreaname(sub.getAreaname());
+			qc.setStreetname(sub.getStreetname());
+			qc.setOperatorname(sub.getOperatorname());
+			qc.setOperatorid(sub.getOperatorid());
+			System.out.println("testingquickoperation****");
+			qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+			qc.setAddressproofname(sub.getProoftypename());
+			qc.setIdproofname(sub.getAddresstypename());
+			System.out.println("testingquickoperation****1");
+			qc.setInstalladdress(sub.getInstalladdress());
+
+			System.out.println("testingbox****1:");
+			responseMap.put("subscriberdetails", qc);
 			responseMap.put("smartdetail", qc);
-			responseMap.put("pairsmartcard", smartcardlist);
-			responseMap.put("pairboxid", boxidlist);
+			responseMap.put("pairedsmartcard", smartcardlist);
+			responseMap.put("pairedboxid", boxidlist);
 			responseMap.put("smartcardlist", smartList);
 		} catch (Exception e) {
 			System.out.println(
@@ -1616,6 +1757,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 			qc.setOperatorname(sub.getOperatorname());
 			qc.setOperatorid(sub.getOperatorid());
 			qc.setOpbalance(c.getOperatorBalance(sub.getOperatorid()));
+			qc.setAddressproofname(sub.getProoftypename());
+			qc.setIdproofname(sub.getAddresstypename());
 			qc.setInstalladdress(sub.getInstalladdress());
 			if (dummydetails != null) {
 				qc.setIscollected(dummydetails.isIscollected());
@@ -1674,7 +1817,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			qc.setSmartcardlist(pairsmartcardlist);
 			qc.setBoxidlist(pairboxidlist);
 			qc.setCardbalance(c.getcardbalance(smartcard, userAgent));
-			responseMap.put("subdetails", qc);
+			responseMap.put("subscriberdetails", qc);
 			responseMap.put("managepacklist_notexp", managepacklist_notexp);
 			responseMap.put("pairedsmartcard", pairsmartcardlist);
 			responseMap.put("pairedboxid", pairboxidlist);
@@ -1741,6 +1884,18 @@ public class SubscriberServiceImpl implements SubscriberService {
 	@Override
 	public ResponseEntity<?> UpdateSubscriberDetails(SubscriberEditRequest subreq) {
 		try {
+
+			if (subreq.getCustomername() == null || subreq.getCustomerlastname() == null || subreq.getId() == null
+					|| subreq.getId() == 0 || subreq.getAddress() == null || subreq.getAddressproof() == null
+					|| subreq.getIdproof() == null || subreq.getAddressprooftypeid() == null
+					|| subreq.getIdprooftypeid() == null || subreq.getDateofbirth() == null
+					|| subreq.getLandlineno() == null || subreq.getFathername() == null || subreq.getMobileno() == null
+					|| subreq.getInstalladdress() == null || subreq.getEmail() == null || subreq.getIdprooftypeid() == 0
+					|| subreq.getAddressprooftypeid() == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
 			// Retrieve the subscriber by ID
 			SubscriberMst sub = subscribermstRepository.findById(subreq.getId())
 					.orElseThrow(() -> new RuntimeException("Subscriber not found"));
@@ -1754,12 +1909,64 @@ public class SubscriberServiceImpl implements SubscriberService {
 			}
 
 			// Check for duplicate Casform ID
-			Integer casformCount = subscribermstRepository.existsByCasformIdAndIdNot(subreq.getCasformid(),
-					subreq.getId());
+			Integer casformCount = 0;
+			if (subreq.getCasformid() != null) {
+				casformCount = subscribermstRepository.existsByCasformIdAndIdNot(subreq.getCasformid(), subreq.getId());
+			}
 			boolean casformExists = casformCount > 0;
-			if (casformExists) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Casform ID already exists"));
+			if (casformExists || subreq.getCasformid() == null || subreq.getCasformid().equals("")) {
+
+				String casform = generateCasformid();
+				subreq.setCasformid(casform);
+
+//				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//						.body(new MessageResponse("Casform ID already exists"));
+			}
+
+			Integer emailcount = subscribermstRepository.getCountByEmailAndId(subreq.getEmail(), subreq.getId());
+			if (emailcount > 0 && emailcount != null) {
+				String email = generateemail(subreq.getCustomername(), subreq.getCustomerlastname(), "gmail.com");
+				subreq.setEmail(email);
+			}
+			if (userRepository.existsByEmail(subreq.getEmail())) {
+				String email = generateemail(subreq.getCustomername(), subreq.getCustomerlastname(), "gmail.com");
+				subreq.setEmail(email);
+			}
+
+//			userRepository.findByUsername(sub.getUsername()).ifPresent(user -> {
+//				System.out.println("useremailchange:**********");
+//				user.setEmail(subreq.getEmail());
+//				user.setUpdateddate(Dateformat.getcurrentdatetime());
+//				userRepository.save(user);
+//			});
+			Optional<User> userOptional = userRepository.findByUsername(sub.getUsername());
+
+			if (userOptional.isPresent()) {
+				User user = userOptional.get();
+				System.out.println("useremailchange:**********");
+				user.setEmail(subreq.getEmail());
+				user.setUpdateddate(Dateformat.getcurrentdatetime());
+				userRepository.save(user);
+			} else {
+				// Handle the case where the user does not exist
+				System.out.println("User not found: " + sub.getUsername());
+				User u = new User();
+				u.setUsername(sub.getUsername());
+				u.setPassword(passwordEncoder.encode(sub.getPassword()));
+				u.setEmail(subreq.getEmail());
+				u.setCreateddate(Dateformat.getcurrentdatetime());
+				u.setIsactive(is.true_isactive);
+				u.setCreatedby(subreq.getRole());
+				userRepository.save(u);
+
+				Long maxid = userRepository.getMaxUserId();
+				int roleid = roleRepository.getRoleidByRoleName(namecheck.rolename5);
+
+				UserRole ur = new UserRole();
+				ur.setUser_id(maxid);
+				ur.setRole_id(roleid);
+				userroleRepository.save(ur);
+
 			}
 
 			// Update subscriber details
@@ -1993,7 +2200,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 	}
 
 	public ResponseEntity<?> getNotInOperatorList(int operatorid) {
-		Map<String, Integer> responseMap = new HashMap<>();
+		Map<String, Integer> responseMap = new LinkedHashMap<>();
 		try {
 			if (operatorid == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -2008,7 +2215,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 		}
 	}
 
-	public ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password) {
+	public ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password, String username) {
 		try {
 			if (subid == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -2018,7 +2225,38 @@ public class SubscriberServiceImpl implements SubscriberService {
 			sub.setPassword(password);
 			sub.setIslock(islock);
 			subscribermstRepository.save(sub);
+
 			if (sub != null) {
+//if exists user to update password
+				if (userRepository.existsByUsername(sub.getUsername())) {
+
+					User ur = userRepository.getLoginDetails(sub.getUsername());
+
+					ur.setPassword(passwordEncoder.encode(password));
+					ur.setUpdateddate(Dateformat.getCurrentDatetime());
+					userRepository.save(ur);
+
+				} else {
+
+					// if user not exits add the user
+					User u = new User();
+					u.setUsername(sub.getUsername());
+					u.setPassword(passwordEncoder.encode(password));
+					u.setEmail(sub.getEmail());
+					u.setCreateddate(Dateformat.getcurrentdatetime());
+					u.setIsactive(is.true_isactive);
+					u.setCreatedby(username);
+					userRepository.save(u);
+
+					Long maxid = userRepository.getMaxUserId();
+					int roleid = roleRepository.getRoleidByRoleName(namecheck.rolename5);
+
+					UserRole ur = new UserRole();
+					ur.setUser_id(maxid);
+					ur.setRole_id(roleid);
+					userroleRepository.save(ur);
+				}
+
 				return ResponseEntity.status(HttpStatus.OK)
 						.body(new MessageResponse("Login details updated successfully"));
 			} else {
@@ -2243,13 +2481,16 @@ public class SubscriberServiceImpl implements SubscriberService {
 			SubscriberMst sm = c.getSubscriberMstDetailsbySubId(sa.getSubid());
 			if (c.is_not_expired(sr.getNewExpiryDate())) {
 				String productlist = c.GetCardCurrentChannellist(smartcard, userAgent);
-
+				System.out.println("productlistcurrent:" + productlist);
 				int days = c.getRemainingCardDays(smartcard);
+				System.out.println("remainingcarddays:" + days);
 				if (c.checkIsFullRefund(sm.getOperatorid())) {
 					days++;
 				}
+				System.out.println("afterremainingdays:" + days);
 				SmartcardAllocation sl = c.getSmartcardAllocationBySmartcard(smartcard);
-				List<PackageInformation> cancelproduct = c.CancelCalculation(days, sa.getCastype(), productlist);
+				List<PackageInformation> cancelproduct = c.CancelCalculation(days, sa.getCastype(), productlist,
+						smartcard);
 				List<PackageInformation> removeproductlist = c.RemoveProductListBySmartcard(smartcard, days,
 						productlist);
 				double sum_lco_amount = 0.00;
@@ -2265,8 +2506,9 @@ public class SubscriberServiceImpl implements SubscriberService {
 							cl.setRefundproductrate(Double.parseDouble(emi_amount));
 						}
 					}
+					System.out.println("refundproductrate***********:" + cl.getRefundproductrate());
 					sum_lco_amount += cl.getRefundproductrate();
-
+					System.out.println("sum_lco_amount***********:" + sum_lco_amount);
 				}
 				System.out.println("sum_lco_amount:" + sum_lco_amount);
 				sum_lco_amount = Double.valueOf(df2.format(sum_lco_amount));
@@ -2302,7 +2544,12 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 			SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, role, retailerid, type,
 					httprequest.getRemoteAddr(), remarks);
+			System.out.println("cancel subinfo:" + subinfo);
+			System.out.println("cancel remove packageinfo***************:" + subinfo.getRemovePackageInfo());
+			System.out.println("cancel subinfo msoincomes:" + subinfo.getMsoIncomes() + "userAgent:" + userAgent);
+
 			result = casapi.cancelSubscription(smartcard, packid, subinfo, userAgent, remarks, retailerid, isEmi);
+			System.out.println("cancel result*********:" + result);
 			if (result.contains("Success")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 			} else {
@@ -2524,7 +2771,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 						httprequest.getRemoteAddr(), remarks);
 				if (smartcardrechargeRepository.checkSmartcardExpiryStatus(smartcard) > 0 && !withsubscription) {
 					boolean isEmi = c.checkEmiStatus(smartcard);
-
+					System.out.println("checksmartcard************");
 					int packid = c.getexistingpackage_id(smartcard);
 					result = casapi.cancelSubscription(smartcard, packid, subinfo, userAgent,
 							is.lcotransfercancelremarks, retailerid, isEmi);
@@ -2990,21 +3237,25 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 				for (PackageMasterDTO pkg : relevantList) {
 					packageList.add(pkg.getId());
-					channelList.append(pkg.getPackageid()).append(",");
+					channelList.append(pkg.getId()).append(",");
 					if (pkg.getType() == pt.basetype) {
 						baseCount++;
 					}
 				}
 
+				String expirydate = planType == 3 || planType == 2
+						? smartcardrechargeRepository.getExpiryDateBySmartcard(smartcard)
+						: "";
+
 				if (baseCount == 1) {
 					AmountCalculationByPlan am = c.getAmountCalculationByPlan(planType, channelList.toString(), plan,
-							type, is.initial_value, smartcard);
+							type, expirydate, smartcard);
 
 					dayPerView = am.getDayperview();
 					int viewableDays = am.getViewabledays();
 					amount = am.getAmount();
 					System.out.println("managepackagecalculationdayperview:********************" + dayPerView
-							+ "viewabledays" + viewableDays + "amount:" + amount);
+							+ "viewabledays:" + viewableDays + "amount:" + amount + "expirydate:" + expirydate);
 					double minimamount = 0.00;
 					boolean isLcoGroupStatus = false;
 
@@ -3031,9 +3282,10 @@ public class SubscriberServiceImpl implements SubscriberService {
 						System.out.println("lcogroupstatus********:" + isLcoGroupStatus + "withoutAlacarte:"
 								+ withoutAlacarte + "productListuserlcogrou:" + productListUserLcoGroup);
 						if (isLcoGroupStatus) {
+							System.out.println("notexpiry*********");
 							subscriberInfo = pm.firsttimeactivation(smartcard, is.initial_integer_value, amount,
 									userAgent, retailerId, type, viewableDays, dayPerView, httpRequest.getRemoteAddr(),
-									remarks, packageList);
+									remarks, packageList, planType);
 
 							if (c.checkEmiStatus(smartcard)) {
 								double emiAmount = Double
@@ -3047,7 +3299,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 						type = pt.managecaltypeforexpiry; // Ensure to set type for expiry status
 						subscriberInfo = pm.firsttimeactivation(smartcard, is.initial_integer_value, amount, userAgent,
 								retailerId, type, viewableDays, dayPerView, httpRequest.getRemoteAddr(), remarks,
-								packageList);
+								packageList, planType);
 
 						if (c.checkEmiStatus(smartcard)) {
 							double emiAmount = Double
@@ -3057,9 +3309,10 @@ public class SubscriberServiceImpl implements SubscriberService {
 					}
 
 					if (isLcoGroupStatus) {
+						System.out.println("mange package msoamount******:" + subscriberInfo.getMsoAmount());
 						boolean result = c.checkOperatorBalanceForUpdation(allocation.getOperatorid(),
 								subscriberInfo.getMsoAmount());
-
+						System.out.println("result:" + result);
 						if (amount >= minimamount && dayPerView != 0 && result) { // Use constant for 100
 							subscriberInfo.setIsvisible(is.true_isactive);
 							return ResponseEntity.ok(subscriberInfo);
@@ -3172,10 +3425,11 @@ public class SubscriberServiceImpl implements SubscriberService {
 																								// id
 				productid = productid.replace(",$", "");
 
-				System.out.println("productid:**************" + productid); // will be zero
+				System.out.println("productid:**************" + productid + "smartcardinfonewbase:"
+						+ smartcardinfo.getNewBase() + "castype:" + sa.getCastype()); // will be zero
 				List<PackageMaster> addonpackagelist = packagemasterRepository.getallAddonPackageUI(sa.getCastype(),
 						smartcard, smartcardinfo.getNewBase(), productid, pt.basepackagetype, pt.addonprodutype);
-
+				System.out.println("addonlistsize**********:" + addonpackagelist.size());
 				if (addonpackagelist.size() > 0) {
 					return ResponseEntity.ok(addonpackagelist);
 				} else {
@@ -3200,12 +3454,14 @@ public class SubscriberServiceImpl implements SubscriberService {
 			String remarks = role + ":::" + httprequest.getRemoteAddr();
 			smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, userAgent);
 			List<Integer> list = new ArrayList<>();
-			System.out.println("plantype:***" + plantype + "plan:" + plan);
-			
+			System.out.println(
+					"base change confirmation plantype:***" + plantype + "plan:" + plan + "packageid:" + packageid);
+
 			if (c.is_not_expired(smart_info.getNewExpiryDate())) {
 
-				subinfo = pm.firsttimeactivation(smartcard, packageid, is.initial_double_value, userAgent, retailerid, type,
-						is.initial_integer_value, is.initialdayperviewvalue, httprequest.getRemoteAddr(), remarks, list);
+				subinfo = pm.firsttimeactivation(smartcard, packageid, is.initial_double_value, userAgent, retailerid,
+						type, is.initial_integer_value, is.initialdayperviewvalue, httprequest.getRemoteAddr(), remarks,
+						list, plantype);
 
 				boolean isEmi = c.checkEmiStatus(smartcard);
 
@@ -3218,15 +3474,17 @@ public class SubscriberServiceImpl implements SubscriberService {
 				}
 				subinfo.setIsvisible(is.true_isactive);
 			} else {
-				AmountCalculationByPlan ac = c.getAmountCalculationByPlan(plantype, String.valueOf(packageid), plan, type,
-						"", smartcard);
+				
 				if (type != 0 && plantype != 0) {
+					AmountCalculationByPlan ac = c.getAmountCalculationByPlan(plantype, String.valueOf(packageid), plan,
+							type, "", smartcard);
 
 					System.out.println("testingbasechange***" + ac.getAmount());
 					type = pt.managechangebasetypeexpiry;// to expiry set type to 9 for getting subscriber info
 
 					subinfo = pm.firsttimeactivation(smartcard, packageid, ac.getAmount(), userAgent, retailerid, type,
-							ac.getViewabledays(), ac.getDayperview(), httprequest.getRemoteAddr(), remarks, list);
+							ac.getViewabledays(), ac.getDayperview(), httprequest.getRemoteAddr(), remarks, list,
+							plantype);
 					boolean isEmi = c.checkEmiStatus(smartcard);
 
 					if (isEmi) {
@@ -3288,9 +3546,13 @@ public class SubscriberServiceImpl implements SubscriberService {
 					}
 
 				}
+				System.out.println("base change expiry plantype*****:" + plantype + "packageid:" + packageid + "type:"
+						+ type + "billtype:" + billtype + "amount:" + ac.getAmount());
 				result = casapi.changeBaseExpiry(smartcard, packageid, userAgent, remarks, retailerid, type,
 						httprequest, ac.getAmount(), paidamount, dueamount, billtype, plantype, plan);
+				System.out.println("result base change****:" + result);
 			}
+
 			if (result.contains("Success")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 			} else {
@@ -3329,6 +3591,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 							httprequest.getRemoteAddr());
 
 				} else {
+
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Please recharge Base package..."));
 					// only active card only update addon package not for expiry addon
@@ -3533,11 +3796,12 @@ public class SubscriberServiceImpl implements SubscriberService {
 			if (!selectedproductlist.isEmpty()) {
 				for (PackageInformation p : selectedproductlist) {
 
-					prdlist.add(p.getId());
+					prdlist.add(p.getPackageid());//
 				}
 
 				SubscriberInfo subinfo = pm.Product_Remove(smartcard, prdlist, userAgent, type,
 						httprequest.getRemoteAddr());
+				System.out.println("remove subinfo:**********" + subinfo);
 				subinfo.setIsvisible(is.true_isactive);
 				return ResponseEntity.ok(subinfo);
 			} else {
@@ -3561,7 +3825,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			if (!removeproductlist.isEmpty()) {
 
 				for (PackageInformation p : removeproductlist) {
-					removelist.add(p.getId());
+					removelist.add(p.getPackageid());
 
 				}
 				result = casapi.productremove(smartcard, removelist, userAgent, remarks, retailerid, iscollected,

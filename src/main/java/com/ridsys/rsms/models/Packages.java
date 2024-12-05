@@ -25,66 +25,62 @@ import lombok.NoArgsConstructor;
 @SqlResultSetMapping(name = "Mapping.GetBaseList", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 
-				@ColumnResult(name ="packageid", type = Integer.class),
-				@ColumnResult(name="productname",type = String.class),
-				@ColumnResult(name="orderid",type = Integer.class)
-				}) 
-		})
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "orderid", type = Integer.class) }) })
 
-@NamedNativeQuery(name="Packages.getOperatorListByProductid",query = "SELECT CASE WHEN (operator_list IS NULL OR operator_list = '' OR operator_list = 'null') THEN 0 ELSE operator_list END AS operatorlist FROM packages WHERE package_id = :productid",resultSetMapping = "Mapping.GetOperatorList")
-@SqlResultSetMapping(name = "Mapping.GetOperatorList",classes = {
-		@ConstructorResult(targetClass = PackageMasterDTO.class,columns = {
-				@ColumnResult(name="operatorlist",type=String.class),
-					
-				
-				
-		})
-})
+@NamedNativeQuery(name = "Packages.getOperatorListByProductid", query = "SELECT CASE WHEN (operator_list IS NULL OR operator_list = '' OR operator_list = 'null') THEN 0 ELSE operator_list END AS operatorlist FROM packages WHERE package_id = :productid", resultSetMapping = "Mapping.GetOperatorList")
+@SqlResultSetMapping(name = "Mapping.GetOperatorList", classes = {
+		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
+				@ColumnResult(name = "operatorlist", type = String.class),
+
+		}) })
 
 @Entity
 @Data
 @NoArgsConstructor
-@Table(name="packages",uniqueConstraints = {@UniqueConstraint(columnNames = "package_name")})
+@Table(name = "packages", uniqueConstraints = { @UniqueConstraint(columnNames = "package_name") })
 public class Packages {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name="package_id")
+	@Column(name = "package_id")
 	private int packageid;
-	@Column(name="package_name")
+	@Column(name = "package_name")
 	private String packagename;
-	@Column(name="package_desc")
+	@Column(name = "package_desc")
 	private String packagedesc;
-//	@NotBlank
-	@Column(name="package_logo")
+	@Column(name = "package_logo")
 	private String packagelogo;
 	@Lob
-	@Column(name="channel_list")
+	@Column(name = "channel_list")
 	private String channellist;
-	@Column(name="package_rate")
-	private double packagerate;
-	@Column(name="isactive")
-	private boolean isactive;
-	@Column(name="created_date")
+	@Column(name = "package_rate")
+	private double packagerate = 0.00;
+	@Column(name = "isactive")
+	private boolean isactive = true;
+	@Column(name = "created_date")
 	private String createddate;
-	@Column(name="mso_id")
-	private int msoid;
-	@Column(name="order_id")
-	private int orderid;
-	@Column(name="isoperator")
-	private boolean isoperator;
-	@Column(name="updated_date")
+	@Column(name = "mso_id")
+	private int msoid = 0;
+	@Column(name = "order_id")
+	private int orderid = 0;
+	@Column(name = "isoperator")
+	private boolean isoperator = false;
+	@Column(name = "updated_date")
 	private String updateddate;
-	@Column(name="operator_list")
+	@Column(name = "operator_list")
 	private String operatorlist;
-	@Column(name="disply_order")
-	private int displayorder;
-	@Column(name="is_fta")
-	private boolean isfta;
+	@Column(name = "disply_order")
+	private int displayorder = 0;
+	@Column(name = "is_fta")
+	private boolean isfta = false;
 	@Transient
 	private double customeramount;
 	@Transient
 	private boolean ispercentage;
-	public Packages(String created_date,boolean isactive, int orderid,String packagedesc,String packagename, double packagerate) {
+
+	public Packages(String created_date, boolean isactive, int orderid, String packagedesc, String packagename,
+			double packagerate) {
 		super();
 		this.packagename = packagename;
 		this.packagedesc = packagedesc;
@@ -94,19 +90,9 @@ public class Packages {
 		this.orderid = orderid;
 //		this.package_logo=package_logo;
 	}
-	public Packages(String createddate,boolean isactive, int orderid,String packagedesc,String packagename, double packagerate,String channellist,String packagelogo) {
-		super();
-		this.packagename = packagename;
-		this.packagedesc = packagedesc;
-		this.packagerate = packagerate;
-		this.isactive = isactive;
-		this.createddate = createddate;
-		this.orderid = orderid;
-		this.channellist=channellist;
-		this.packagelogo=packagelogo;
 
-	}	
-	public Packages(String createddate,boolean isactive, int orderid,String packagedesc,String packagename, double packagerate,String packagelogo) {
+	public Packages(String createddate, boolean isactive, int orderid, String packagedesc, String packagename,
+			double packagerate, String channellist, String packagelogo) {
 		super();
 		this.packagename = packagename;
 		this.packagedesc = packagedesc;
@@ -114,7 +100,21 @@ public class Packages {
 		this.isactive = isactive;
 		this.createddate = createddate;
 		this.orderid = orderid;
-		this.packagelogo=packagelogo;
+		this.channellist = channellist;
+		this.packagelogo = packagelogo;
+
+	}
+
+	public Packages(String createddate, boolean isactive, int orderid, String packagedesc, String packagename,
+			double packagerate, String packagelogo) {
+		super();
+		this.packagename = packagename;
+		this.packagedesc = packagedesc;
+		this.packagerate = packagerate;
+		this.isactive = isactive;
+		this.createddate = createddate;
+		this.orderid = orderid;
+		this.packagelogo = packagelogo;
 	}
 
 }

@@ -15,35 +15,36 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name="addonpackage_mst")
+@Table(name = "addonpackage_mst")
 public class AddonpackageMst {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@Column(name="sub_id")
-	private int subid;
-	@Column(name="package_id")
-	private int packageid;
-	@Column(name="careated_at")
+	@Column(name = "sub_id")
+	private int subid = 0;
+	@Column(name = "package_id")
+	private int packageid = 0;
+	@Column(name = "created_at")
 	private String createdat;
-	@Column(name="created_by")
-	private int createdby;
-	@Column(name="expiry_date")
+	@Column(name = "created_by")
+	private int createdby = 0;
+	@Column(name = "expiry_date")
 	private String expirydate;
-	@Column(name="is_active")
-	private boolean isactive;
-	@Column(name="due_amount")
-	private double dueamount;
+	@Column(name = "is_active")
+	private boolean isactive = true;
+	@Column(name = "due_amount")
+	private double dueamount = 0.00;
 	@Lob
 	private String addon_channellist;
-	@Column(name="mso_id")
-	private int msoid;
+	@Column(name = "mso_id")
+	private int msoid = 0;
 	private String smartcard;
-	private int castype;
-	@Column(name="is_recuring")
-	private boolean isrecurring;
-	public AddonpackageMst(int subid, int packageid,double dueamount,String expirydate, String addon_channellist, String smartcard,  int castype, boolean isrecurring,String createdat
-			) {
+	private int castype = 0;
+	@Column(name = "is_recuring")
+	private boolean isrecurring = false;
+
+	public AddonpackageMst(int subid, int packageid, double dueamount, String expirydate, String addon_channellist,
+			String smartcard, int castype, boolean isrecurring, String createdat) {
 		super();
 		this.subid = subid;
 		this.packageid = packageid;
@@ -55,6 +56,5 @@ public class AddonpackageMst {
 		this.castype = castype;
 		this.isrecurring = isrecurring;
 	}
-	
 
 }

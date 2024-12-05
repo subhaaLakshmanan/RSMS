@@ -101,7 +101,9 @@ public class SmartcardAllocationController {
 
 		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && castype != 0
 				) {
-			return smartcardallocationService.uploadsmartcardallocation(operatorid, castype, isupload, file);
+			//this used for anther upload file so used for type
+			
+			return smartcardallocationService.uploadsmartcardallocation(operatorid, castype, isupload, file,is.true_isactive);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
 		}

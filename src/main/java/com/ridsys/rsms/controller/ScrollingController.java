@@ -1,6 +1,7 @@
 package com.ridsys.rsms.controller;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
@@ -42,20 +43,18 @@ public class ScrollingController {
 	}
 
 	@GetMapping("/getScrollversionList")
-	public ResponseEntity<?> getscrolllist(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && username != null && !role.equals("") && !username.equals("")) {
-			return scrollversionService.getscrolllist();
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please check Your Input"));
-		}
+	public ResponseEntity<?> getscrolllist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return scrollversionService.getscrolllist();
+
 	}
 
 	@PostMapping("/stopscrollmsg")
 	public ResponseEntity<?> stopscrollmsg(@RequestParam @NotNull(message = "id is must") Integer id,
-			@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0 && id != null) {
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		if (id != 0 && id != null) {
 			return scrollversionService.stopscrollmsg(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check Your Input"));
@@ -64,9 +63,9 @@ public class ScrollingController {
 
 	@GetMapping("/getScrollversion")
 	public ResponseEntity<?> getscrollversion(@RequestParam @NotNull(message = "id is must") Integer id,
-			@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0 && id != null) {
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		if (id != 0 && id != null) {
 			return scrollversionService.getscrollversion(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check Your Input"));

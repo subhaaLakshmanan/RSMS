@@ -16,54 +16,54 @@ import lombok.NoArgsConstructor;
 @Entity
 @Data
 @NoArgsConstructor
-@Table(name="payment_channel_recharge_history")
+@Table(name = "payment_channel_recharge_history")
 public class PaymentChannelRechargeHistory {
-	
+
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "service_id")
-    private int serviceId;
+	@Column(name = "service_id")
+	private int serviceId = 0;
 
-    @Column(name = "payment_channel_id", nullable = false)
-    private Long paymentChannelId;
+	@Column(name = "payment_channel_id", nullable = false)
+	private Long paymentChannelId;
 
-    @Column(name = "lco_id")
-    private int lcoId;
+	@Column(name = "lco_id")
+	private int lcoId = 0;
 
-    @Column(name = "old_balance", precision = 10, scale = 2)
-    private BigDecimal oldBalance;
+	@Column(name = "old_balance", precision = 10, scale = 2)
+	private BigDecimal oldBalance = BigDecimal.ZERO;
 
-    @Column(name = "recharge_amount", precision = 10, scale = 2)
-    private BigDecimal rechargeAmount;
+	@Column(name = "recharge_amount", precision = 10, scale = 2)
+	private BigDecimal rechargeAmount = BigDecimal.ZERO;
 
-    @Column(name = "new_balance", precision = 10, scale = 2)
-    private BigDecimal newBalance;
+	@Column(name = "new_balance", precision = 10, scale = 2)
+	private BigDecimal newBalance = BigDecimal.ZERO;
 
-    @Column(name = "recharge_date")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private String rechargeDate;
+	@Column(name = "recharge_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	private String rechargeDate;
 
-    @Column(name = "expiry_date")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private String expiryDate;
+	@Column(name = "expiry_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	private String expiryDate;
 
-    @Column(name = "user_agent")
-    private int userAgent;
+	@Column(name = "user_agent")
+	private int userAgent = 0;
 
-    @Column(name = "transaction_id")
-    private String transactionId;
+	@Column(name = "transaction_id")
+	private String transactionId;
 
-    @Column(name = "remarks1")
-    private String remarks1;
+	@Column(name = "remarks1")
+	private String remarks1;
 
-    @Column(name = "channel_id")
-    private int channelId;
+	@Column(name = "channel_id")
+	private int channelId = 0;
 
 	public PaymentChannelRechargeHistory(int serviceId, Long paymentChannelId, int lcoId, BigDecimal oldBalance,
-			BigDecimal rechargeAmount, BigDecimal newBalance, String rechargeDate, String expiryDate, int userAgent,int channelId,
-			String transactionId, String remarks1) {
+			BigDecimal rechargeAmount, BigDecimal newBalance, String rechargeDate, String expiryDate, int userAgent,
+			int channelId, String transactionId, String remarks1) {
 		super();
 		this.serviceId = serviceId;
 		this.paymentChannelId = paymentChannelId;
@@ -78,7 +78,5 @@ public class PaymentChannelRechargeHistory {
 		this.remarks1 = remarks1;
 		this.channelId = channelId;
 	}
-    
-       
-    
+
 }

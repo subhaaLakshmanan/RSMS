@@ -1,5 +1,6 @@
 package com.ridsys.rsms.repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -50,7 +51,7 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 
 	@Modifying
 	@Transactional
-	@Query(value = "update subscriber_accounts set  day_per_view=:dayperview,card_balance =:balance,expiry_Date=:expirydate,updated_date=now(),current_product_list=:productlist  where smartcard =:smartcard", nativeQuery = true)
+	@Query(value = "update subscriber_accounts set  day_per_view=:dayperview,card_balance =:balance,expiry_Date=:expirydate,updated_date=now(),current_product_list=:productlist,last_recharge_amount=:balance  where smartcard =:smartcard", nativeQuery = true)
 	int update_subscriber_accounts_activation(double dayperview, double balance, String expirydate, String productlist,
 			String smartcard);
 
@@ -214,7 +215,8 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	int updatebill_balance(String smartcard,double amount);
 
 	
-	
+	@Query(value="select bill_balance from subscriber_accounts where smartcard=:smartcard",nativeQuery = true)
+	BigDecimal getBillBalance(String smartcard);
 	
 	
 }

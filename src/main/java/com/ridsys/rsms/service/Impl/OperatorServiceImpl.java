@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import org.apache.catalina.connector.Response;
@@ -77,6 +78,7 @@ import com.ridsys.rsms.service.ClientIP;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.OperatorService;
 import com.ridsys.rsms.service.ProductTypeService;
+import com.ridsys.rsms.service.UsernamePassword;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -129,6 +131,9 @@ public class OperatorServiceImpl implements OperatorService {
 	@Autowired
 	private SubscriberMstRepository subscribermstRepository;
 
+	@Autowired
+	private UsernamePassword namecheck;
+
 	private static final String[] MONTHS = { "January", "February", "March", "April", "May", "June", "July", "August",
 			"September", "October", "November", "December" };
 
@@ -175,12 +180,12 @@ public class OperatorServiceImpl implements OperatorService {
 			if (reqobj.getOperatorname() == null || reqobj.getOperatorname().isEmpty() || reqobj.getAddress() == null
 					|| reqobj.getAddress().isEmpty() || reqobj.getArea() == null || reqobj.getArea().isEmpty()
 					|| reqobj.getContactnumber1() == null || reqobj.getContactnumber1().isEmpty()
-					|| reqobj.getLcobusinessid() == 0 || reqobj.getLcobusinessid()==null || reqobj.getState() == null || reqobj.getPincode() == null
-					|| reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty() || reqobj.getMail() == null
-					|| reqobj.getMail().isEmpty() || reqobj.getNameheader() == null || reqobj.getNameheader().isEmpty()
-					|| reqobj.getUserid() == null || reqobj.getUserid().isEmpty() || reqobj.getPassword() == null
-					|| reqobj.getPassword().isEmpty() || reqobj.getRole() == null || reqobj.getRole().isEmpty()
-					|| reqobj.getUsername() == null || reqobj.getUsername().isEmpty()) {
+					|| reqobj.getLcobusinessid() == 0 || reqobj.getLcobusinessid() == null || reqobj.getState() == null
+					|| reqobj.getPincode() == null || reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty()
+					|| reqobj.getMail() == null || reqobj.getMail().isEmpty() || reqobj.getNameheader() == null
+					|| reqobj.getNameheader().isEmpty() || reqobj.getUserid() == null || reqobj.getUserid().isEmpty()
+					|| reqobj.getPassword() == null || reqobj.getPassword().isEmpty() || reqobj.getRole() == null
+					|| reqobj.getRole().isEmpty() || reqobj.getUsername() == null || reqobj.getUsername().isEmpty()) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}
@@ -206,13 +211,13 @@ public class OperatorServiceImpl implements OperatorService {
 
 		try {
 			// Create the Operator object
-			
 
 			Operator op = new Operator(reqobj.getUserid(), reqobj.getPassword(), reqobj.getOperatorname(),
 					reqobj.getArea(), reqobj.getAddress(), reqobj.getState(), reqobj.getPincode(),
 					reqobj.getContactnumber1(), reqobj.getContactnumber2(), Dateformat.getcurrentdatetime(),
 					reqobj.getUsername(), reqobj.getMail(), lcogroupmasterRepository.getOneGroupId(),
-					BigDecimal.valueOf(is.initial_double_value), reqobj.getNameheader(), reqobj.getLcobusinessid(), is.issactivetrue);
+					BigDecimal.valueOf(is.initial_double_value), reqobj.getNameheader(), reqobj.getLcobusinessid(),
+					is.issactivetrue);
 
 			// Save the Operator
 			operatorsRepository.save(op);
@@ -263,49 +268,74 @@ public class OperatorServiceImpl implements OperatorService {
 			return ResponseEntity.badRequest().body(new MessageResponse("The mobile number is already in use!"));
 		}
 
+		if (reqobj.getUserid().length() < 5 || reqobj.getUserid().length() > 10) {
+			return ResponseEntity.badRequest()
+					.body(new MessageResponse("The username length should be between 5 and 10 characters."));
+		}
+
+		// Validate password length
+		if (reqobj.getPassword().length() < 6 || reqobj.getPassword().length() > 12) {
+			return ResponseEntity.badRequest()
+					.body(new MessageResponse("The password length should be between 6 and 12 characters."));
+		}
 		if (!reqobj.getMail().isEmpty()
 				&& operatorsRepository.checkEmailaddress(reqobj.getMail(), opObj.getOperatorid()) > 0) {
-			return ResponseEntity.badRequest().body(new MessageResponse("The email Id is already in use!"));
+			String email = generateemail(reqobj.getOperatorname(), "rsr", "gmail.com");
+			System.out.println("email*****:" + email);
+			reqobj.setMail(email);
+//			return ResponseEntity.badRequest().body(new MessageResponse("The email Id is already in use!"));
 		}
 
 		if (!reqobj.getUserid().isEmpty()
 				&& operatorsRepository.checkUserId(reqobj.getUserid(), opObj.getOperatorid()) > 0) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Userid Already Exists"));
+			String usid = generateUserid(reqobj.getOperatorname());
+			System.out.println("userid:***" + usid);
+			reqobj.setUserid(usid);
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Userid Already Exists"));
 		}
 
 		if (reqobj.getOperatorname() == null || reqobj.getOperatorname().isEmpty() || reqobj.getAddress() == null
 				|| reqobj.getAddress().isEmpty() || reqobj.getArea() == null || reqobj.getArea().isEmpty()
 				|| reqobj.getContactnumber1() == null || reqobj.getContactnumber1().isEmpty()
-				|| reqobj.getLcobusinessid() == 0 || reqobj.getLcobusinessid()==null || reqobj.getState() == null || reqobj.getPincode() == null
-				|| reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty() || reqobj.getMail() == null
-				|| reqobj.getMail().isEmpty() || reqobj.getNameheader() == null || reqobj.getNameheader().isEmpty()
-				|| reqobj.getUserid() == null || reqobj.getUserid().isEmpty() || reqobj.getPassword() == null
-				|| reqobj.getPassword().isEmpty() || reqobj.getRole() == null || reqobj.getRole().isEmpty()
-				|| reqobj.getUsername() == null || reqobj.getUsername().isEmpty() || reqobj.getPaymentid() == 0 || reqobj.getPaymentid()==null) {
+				|| reqobj.getLcobusinessid() == 0 || reqobj.getLcobusinessid() == null || reqobj.getState() == null
+				|| reqobj.getPincode() == null || reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty()
+				|| reqobj.getMail() == null || reqobj.getMail().isEmpty() || reqobj.getNameheader() == null
+				|| reqobj.getNameheader().isEmpty() || reqobj.getUserid() == null || reqobj.getUserid().isEmpty()
+				|| reqobj.getPassword() == null || reqobj.getPassword().isEmpty() || reqobj.getRole() == null
+				|| reqobj.getRole().isEmpty() || reqobj.getUsername() == null || reqobj.getUsername().isEmpty()
+				|| reqobj.getPaymentid() == 0 || reqobj.getPaymentid() == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
-		
+
 		Long id = 0l;
-		
 
 		if (!reqobj.getUserid().isEmpty() && userRepository.checkUsername(reqobj.getUserid(), id) > 0) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new MessageResponse("Userid is Already exists in User"));
+
+			String usid = generateUserid(reqobj.getOperatorname());
+			System.out.println("userid in users:***" + usid);
+			reqobj.setUserid(usid);
+
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//					.body(new MessageResponse("Userid is Already exists in User"));
 		}
 
 		// additional check in user Repository
 		if (!reqobj.getMail().isEmpty() && userRepository.checkEmail(reqobj.getMail(), id) > 0) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body(new MessageResponse("Mail is already exists in User"));
+			String email = generateemail(reqobj.getOperatorname(), "rsr", "gmail.com");
+			System.out.println("email in users*****:" + email);
+			reqobj.setMail(email);
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//					.body(new MessageResponse("Mail is already exists in User"));
 		}
 		// Additional check to user Repository
 		if (!opObj.getUserid().isEmpty() && opObj.getUserid() != null) {
 			System.out.println("useridold:" + opObj.getUserid());
 			id = userRepository.finduseridbyUsername(opObj.getUserid());
 			System.out.println("id" + id);
+
 			if (id == null) {
-				
-				User u=new User();
+
+				User u = new User();
 				u.setUsername(reqobj.getUserid());
 				u.setPassword(encoder.encode(reqobj.getPassword()));
 				u.setEmail(reqobj.getMail());
@@ -314,14 +344,31 @@ public class OperatorServiceImpl implements OperatorService {
 				u.setCreatedby(reqobj.getRole());
 				userRepository.save(u);
 
+				Long maxid = userRepository.getMaxUserId();
+				int roleid = roleRepository.getRoleidByRoleName(namecheck.rolename4);
+				UserRole ur = new UserRole();
+				ur.setUser_id(maxid);
+				ur.setRole_id(roleid);
+				userroleRepository.save(ur);
+
 //				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 //						.body(new MessageResponse("Userid is not exists in User"));
 			}
+//			else
+//			{
+//				User usr=userRepository.getUserById(id);
+//				usr.setUsername(reqobj.getUserid());
+//				userRepository.save(usr);
+//			}
 		}
 		// Update user details if the password or email has changed
-		if (!opObj.getPassword().equals(reqobj.getPassword()) || !opObj.getMail().equals(reqobj.getMail())) {
+		if (!opObj.getPassword().equals(reqobj.getPassword()) || !opObj.getMail().equals(reqobj.getMail())
+				|| !opObj.getUserid().equals(reqobj.getUserid())) {
+			System.out.println("testingemailchange:******" + "userid:" + opObj.getUserid());
 			userRepository.findByUsername(opObj.getUserid()).ifPresent(user -> {
+				System.out.println("useremailchange:**********");
 				user.setEmail(reqobj.getMail());
+				user.setUsername(reqobj.getUserid());
 				user.setUpdateddate(Dateformat.getcurrentdatetime());
 				user.setPassword(encoder.encode(reqobj.getPassword()));
 				userRepository.save(user);
@@ -341,6 +388,8 @@ public class OperatorServiceImpl implements OperatorService {
 		opObj.setLcobusinessid(reqobj.getLcobusinessid());
 		opObj.setIsactive(String.valueOf(opObj.getIsactive()));
 		opObj.setPaymentid(reqobj.getPaymentid());
+		opObj.setNameheader(reqobj.getNameheader());
+		opObj.setUserid(reqobj.getUserid());
 
 		// Save the updated operator
 		operatorsRepository.save(opObj);
@@ -387,6 +436,47 @@ public class OperatorServiceImpl implements OperatorService {
 		// save the operator permission
 		operatorsRepository.save(opObj);
 		return ResponseEntity.ok(new MessageResponse("Operator Permission Updated Successfully"));
+	}
+
+	private static String generateemail(String firstname, String lastname, String domain) {
+		firstname = firstname.toLowerCase();
+		lastname = lastname.toLowerCase();
+
+		// Generate a random number for uniqueness
+
+		String num = "0214357642";
+		int length = 4;
+		Random random = new Random();
+		char[] ch = new char[length];
+		for (int i = 0; i < length; i++) {
+			ch[i] = num.charAt(random.nextInt(num.length()));
+		}
+		firstname = firstname.replace(" ", "");
+
+		String email = firstname.trim() + lastname.trim() + String.valueOf(ch) + "@" + domain;
+		System.out.println("email*********:" + email);
+		// Construct the email
+
+		return email;
+	}
+
+	private static String generateUserid(String firstname) {
+
+		// Generate a random number for uniqueness
+
+		String num = "0214357642";
+		int length = 2;
+		Random random = new Random();
+		char[] ch = new char[length];
+		for (int i = 0; i < length; i++) {
+			ch[i] = num.charAt(random.nextInt(num.length()));
+		}
+
+		String userid = firstname + String.valueOf(ch);
+		System.out.println("userid&&&&:" + userid);
+		// Construct the email
+
+		return userid;
 	}
 
 	public ResponseEntity<?> createLcoBusiness(String name) {
@@ -474,6 +564,9 @@ public class OperatorServiceImpl implements OperatorService {
 			} else {
 				// Fetch details for a specific operator
 				list = operatorsRepository.getOperatorlistByOperatorid(operatorid);
+				if (list.size() == 0) {
+					list = operatorsRepository.getOperatorEmptyDataByOperatorid(operatorid);
+				}
 			}
 
 			// Return response based on the content of the list
@@ -518,7 +611,7 @@ public class OperatorServiceImpl implements OperatorService {
 
 			}
 			// check name is already exists or not
-			if (areamstRepository.CheckNameByAreaNameOperatorId(area.getName(),area.getOperatorid())>0) {
+			if (areamstRepository.CheckNameByAreaNameOperatorId(area.getName(), area.getOperatorid()) > 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("The Area name is already exists"));
 
@@ -540,19 +633,20 @@ public class OperatorServiceImpl implements OperatorService {
 			// check name is empty or null
 			if (area.getName() == null || area.getName().isEmpty() || area.getPincode() == 0
 					|| area.getPincode() == null || area.getOperatorid() == 0 || area.getOperatorid() == null
-					|| area.getId() == 0 || area.getIsdelete()==null) {
+					|| area.getId() == 0 || area.getIsdelete() == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 
 			}
 			AreaMst a = areamstRepository.getById(area.getId());
 			// check name is already exists or not
-			if (areamstRepository.CheckNameByAreaNameOperatorIdAndId(area.getName(), a.getId(),area.getOperatorid()) > 0) {
+			if (areamstRepository.CheckNameByAreaNameOperatorIdAndId(area.getName(), a.getId(),
+					area.getOperatorid()) > 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("The Area name is already exists"));
 
 			}
-System.out.println("isdelete:"+area.getIsdelete());
+			System.out.println("isdelete:" + area.getIsdelete());
 // Update and save the existing area mst
 			a.setName(area.getName());
 			a.setPincode(area.getPincode());
@@ -634,7 +728,7 @@ System.out.println("isdelete:"+area.getIsdelete());
 		try {
 			// check name is empty or null
 			if (street.getStreetname() == null || street.getStreetname().isEmpty() || street.getAreaid() == 0
-					|| street.getAreaid() == null || street.getId() == 0 || street.getIsdelete()==null) {
+					|| street.getAreaid() == null || street.getId() == 0 || street.getIsdelete() == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 
@@ -646,7 +740,7 @@ System.out.println("isdelete:"+area.getIsdelete());
 						.body(new MessageResponse("The Street name is already exists"));
 
 			}
-System.out.println("Streetisdelete:"+street.getIsdelete());
+			System.out.println("Streetisdelete:" + street.getIsdelete());
 			// Update and save the existing area mst
 			st.setName(street.getStreetname());
 			st.setAreaid(street.getAreaid());
@@ -839,9 +933,13 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 		List<RechargeLogDTO> list = new ArrayList<>();
 		try {
 			boolean isreception = role.equals(pt.reception) ? true : false;
-			fromdate = fromdate == null || fromdate.equals("undefined") ? Dateformat.getcurrentdate_ymd() : fromdate;
-			todate = todate == null || todate.equals("undefined") ? Dateformat.getcurrentdate_ymd() : todate;
-			System.out.println("fromdate:"+fromdate+"todate:"+todate+"operatorid:"+operatorid);
+			fromdate = fromdate == null || fromdate.equals("undefined") || fromdate.equals("null")
+					? Dateformat.getcurrentdate_ymd()
+					: fromdate;
+			todate = todate == null || todate.equals("undefined") || todate.equals("null")
+					? Dateformat.getcurrentdate_ymd()
+					: todate;
+			System.out.println("fromdate:" + fromdate + "todate:" + todate + "operatorid:" + operatorid);
 			if (operatorid == 0) {
 				list = rechargelogRepository.getRechargeListByFromdateTodate(fromdate, todate);
 			} else {
@@ -915,13 +1013,14 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 	public ResponseEntity<?> singleOperatorRecharge(RechargeRequest recharge, HttpServletRequest request) {
 		boolean result = false;
 		try {
-			if (recharge.getOperatorid() != 0 && recharge.getOperatorid() != 0) {
+			if (recharge.getOperatorid() != 0 && recharge.getAmount() != 0) {
 
 				int month = Dateformat.getduemonth();
 				int year = Dateformat.getdueyear();
 				long bill_no = rechargelogRepository.getMaxBillNo(month, year);
 				double cur_bal;
-				double op_bal = operatorsRepository.getByOperatorid(recharge.getOperatorid()).getBalance().doubleValue();
+				double op_bal = operatorsRepository.getByOperatorid(recharge.getOperatorid()).getBalance()
+						.doubleValue();
 				RechargeLog rl = new RechargeLog();
 				rl.setTransactionGroupType(1);
 				rl.setTransactionType(1);
@@ -936,6 +1035,9 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 				rl.setBillNo(bill_no + 1);
 				rl.setTransactionDate(Dateformat.getCurrentDatetime());
 				rl.setTransactionRemarks1(recharge.getRemarks());
+				rl.setOperatorId(recharge.getOperatorid());
+				rl.setLcoAmount(recharge.getAmount());
+				rl.setPaymentMode(recharge.getPaymenttypeid());
 
 				rechargelogRepository.save(rl);
 				if (rl != null) {
@@ -1004,7 +1106,7 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 	public ResponseEntity<?> getRechargeDetailsByYearAndMonth(int month, int year) {
 		Map<String, Object> responseMap = new HashMap<>();
 		try {
-			if (year == 0 && month == 0) {
+			if (year == 0 || month == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please provide a valid month and year"));
 			}
@@ -1103,14 +1205,13 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 		List<RechargeLogDTO> list = new ArrayList<>();
 
 		try {
-			if (smartcard != null && operatorid!=0) {
+			if (smartcard != null && operatorid != 0) {
 //				int refund_type = 1;
 //               String header = "Do You Want To Refund Amount To OPERATOR Account ?";
 				// Fetch refund details for the given operator ID and transaction type
 				list = rechargelogRepository.getRefundDetailsByreferenceIdAndTransactionGroupTypeAndOperatorid(
 						smartcard, pt.refundtransactiontype, operatorid);
 			}
-			
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
@@ -1174,7 +1275,7 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 			boolean isenablesmartcard, HttpServletRequest request) {
 
 		boolean result = false;
-
+System.out.println("isenablesmartcard****:"+isenablesmartcard);
 		try {
 			if (id != 0 && remarks != null && amount != 0) {
 
@@ -1235,11 +1336,17 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 					rechargelogRepository.save(rl);
 					if (rl != null) {
 						if (refund_type == 1) {
-							if (operatorsRepository.updateCreditBalance(op.getBalance().doubleValue() + amount, operatorid) > 0) {
-								result = true;
+//							String expirydate = c.getexistingPackageExpiryDate(rcl.getReferenceId());
+							System.out.println("expirydate************:"+rcl.getExpiryDate());
+							if (rcl.getExpiryDate() != null && Dateformat.is_not_expierd(rcl.getExpiryDate())) {
+								if (operatorsRepository.updateCreditBalance(op.getBalance().doubleValue() + amount,
+										operatorid) > 0) {
+									result = true;
+								}
 							}
 						} else {
-							if (operatorsRepository.updateCreditBalance(op.getBalance().doubleValue() - amount, operatorid) > 0) {
+							if (operatorsRepository.updateCreditBalance(op.getBalance().doubleValue() - amount,
+									operatorid) > 0) {
 								result = true;
 							}
 						}
@@ -1253,12 +1360,12 @@ System.out.println("Streetisdelete:"+street.getIsdelete());
 			}
 
 		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 		if (result) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Amount refunded Successfully"));
 		} else {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Amount refunded failed"));
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Amount refunded failed, Due to Package is already Expired!"));
 		}
 	}
 

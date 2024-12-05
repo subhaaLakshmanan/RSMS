@@ -15,7 +15,7 @@ private String channel_name;
 @NotNull(message="channel logo is must")
 private MultipartFile channel_logo;
 @NotNull(message="channel freq not empty")
-private double channel_freq;
+private Double channel_freq;
 @NotBlank(message="channel desc is must")
 private String channel_desc;
 @NotNull(message="ts id is must")
@@ -47,7 +47,6 @@ private String role;
 private String username;
 @NotNull(message = "ispercentage is must")
 private Boolean ispercentage;
-
 
 	
 }

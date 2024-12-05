@@ -1,6 +1,7 @@
 package com.ridsys.rsms.controller;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
@@ -39,7 +40,8 @@ public class MessageController {
 	}
 
 	@GetMapping("/getMessageList")
-	public ResponseEntity<?> getMessagelist(@RequestParam @NotEmpty(message = "role is must")String role, @RequestParam @NotEmpty(message = "username is must") String username) {
+	public ResponseEntity<?> getMessagelist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
 		if (role != null && username != null && !role.equals("") && !username.equals("")) {
 			return messageService.getMessagelist();
 		} else {
@@ -48,9 +50,10 @@ public class MessageController {
 	}
 
 	@GetMapping("/getMessage")
-	public ResponseEntity<?> getMessagelist(@RequestParam @NotNull(message = "id is must") Integer id, @RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0 && id!=null) {
+	public ResponseEntity<?> getMessagelist(@RequestParam @NotNull(message = "id is must") Integer id,
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		if ( id != 0 && id != null) {
 			return messageService.getMessage(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
@@ -58,9 +61,10 @@ public class MessageController {
 	}
 
 	@PostMapping("/resendMessage")
-	public ResponseEntity<?> resendMessage(@RequestParam @NotNull(message = "id is must") Integer id, @RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0) {
+	public ResponseEntity<?> resendMessage(@RequestParam @NotNull(message = "id is must") Integer id,
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		if ( id != 0 && id!=null) {
 			return messageService.resendMessage(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
@@ -68,9 +72,9 @@ public class MessageController {
 	}
 
 	@PostMapping("/stopMessage")
-	public ResponseEntity<?> stopMessage(@RequestParam  @NotEmpty(message = "role is must")String role, @RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam int id) {
-		if (role != null && username != null && !role.equals("") && !username.equals("") && id != 0) {
+	public ResponseEntity<?> stopMessage(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username, @RequestParam @NotNull(message = "id is must") Integer id) {
+		if (id != 0 && id!=null) {
 			return messageService.stopMessage(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));

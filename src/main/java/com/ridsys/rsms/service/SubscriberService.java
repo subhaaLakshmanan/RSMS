@@ -27,7 +27,7 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getoperatorlist(String role);
 
-	ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert);
+	ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert,String role);
 
 	ResponseEntity<?> getarealistbyOperatorid(int operatorid);
 
@@ -62,7 +62,7 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getNotInOperatorList(int operatorid);
 
-	ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password);
+	ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password,String username);
 
 	ResponseEntity<?> getQuickOperationDetailsBySearchName(String searchname, String role);
 

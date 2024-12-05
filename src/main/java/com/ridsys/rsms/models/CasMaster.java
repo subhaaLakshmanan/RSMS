@@ -69,7 +69,7 @@ public class CasMaster {
 	@Column(name = "reference_url")
 	private String referenceurl;
 	@Column(name = "isactive")
-	private boolean isactive;
+	private boolean isactive=true;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "updated_date")

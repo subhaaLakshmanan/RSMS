@@ -42,7 +42,7 @@ public class PermissionMaster {
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "created_date")
 	private String createdDate;
-	private boolean isactive;
+	private boolean isactive = true;
 	@Column(name = "nick_name")
 	private String nickName;
 

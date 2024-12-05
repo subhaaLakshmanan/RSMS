@@ -21,9 +21,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "channel.getchanneldetailsbyId", query = "select channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,broadcaster_rate,b.broadcaster_name as broadcastername,c.category_name as categoryname,d.distributor_name as distributorname,inr_amt,ch.channel_type_name as channeltypename,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid is true,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,channel_logo,cha.updated_date,cha.isactive,cha.ispaid from channel cha,broadcaster_master b,category_master c,distributor_master d,channel_type_master ch where cha.channel_id=:chanid and cha.broadcaster_id=b.id and cha.category_id=c.id and cha.distributor_id=d.id and cha.channel_type_id=ch.id", resultSetMapping = "Mapping.GetChannelData")
-@NamedNativeQuery(name = "channel.getallchannelbyActive", query = "select channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,broadcaster_rate,b.broadcaster_name as broadcastername,c.category_name as categoryname,d.distributor_name as distributorname,inr_amt,ch.channel_type_name as channeltypename,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid is true,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,channel_logo,cha.updated_date,cha.isactive,cha.ispaid from channel cha,broadcaster_master b,category_master c,distributor_master d,channel_type_master ch where cha.isactive=:active and cha.broadcaster_id=b.id and cha.category_id=c.id and cha.distributor_id=d.id and cha.channel_type_id=ch.id order by cha.channel_id", resultSetMapping = "Mapping.GetChannelData")
-@NamedNativeQuery(name = "channel.getallchannels", query = "select channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,broadcaster_rate,b.broadcaster_name as broadcastername,c.category_name as categoryname,d.distributor_name as distributorname,inr_amt,ch.channel_type_name as channeltypename,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid is true,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,channel_logo,cha.updated_date,cha.isactive,cha.ispaid from channel cha,broadcaster_master b,category_master c,distributor_master d,channel_type_master ch where cha.broadcaster_id=b.id and cha.category_id=c.id and cha.distributor_id=d.id and cha.channel_type_id=ch.id order by cha.channel_id", resultSetMapping = "Mapping.GetChannelData")
+@NamedNativeQuery(name = "channel.getchanneldetailsbyId", query = "select channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,broadcaster_rate,b.broadcaster_name as broadcastername,c.category_name as categoryname,d.distributor_name as distributorname,inr_amt,ch.channel_type_name as channeltypename,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid is true,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,channel_logo,cha.updated_date,cha.isactive,cha.ispaid,cha.broadcaster_id as broadcasterid,cha.category_id as categoryid,cha.distributor_id as distributorid,cha.channel_type_id as channeltypeid from channel cha,broadcaster_master b,category_master c,distributor_master d,channel_type_master ch where cha.channel_id=:chanid and cha.broadcaster_id=b.id and cha.category_id=c.id and cha.distributor_id=d.id and cha.channel_type_id=ch.id", resultSetMapping = "Mapping.GetChannelData")
+@NamedNativeQuery(name = "channel.getallchannelbyActive", query = "select channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,broadcaster_rate,b.broadcaster_name as broadcastername,c.category_name as categoryname,d.distributor_name as distributorname,inr_amt,ch.channel_type_name as channeltypename,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid is true,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,channel_logo,cha.updated_date,cha.isactive,cha.ispaid,cha.broadcaster_id as broadcasterid,cha.category_id as categoryid,cha.distributor_id as distributorid,cha.channel_type_id as channeltypeid from channel cha,broadcaster_master b,category_master c,distributor_master d,channel_type_master ch where cha.isactive=:active and cha.broadcaster_id=b.id and cha.category_id=c.id and cha.distributor_id=d.id and cha.channel_type_id=ch.id order by cha.channel_id", resultSetMapping = "Mapping.GetChannelData")
+@NamedNativeQuery(name = "channel.getallchannels", query = "select channel_id,channel_name,channel_freq,channel_desc,t_id,service_id,broadcaster_rate,b.broadcaster_name as broadcastername,c.category_name as categoryname,d.distributor_name as distributorname,inr_amt,ch.channel_type_name as channeltypename,if(cha.isactive is true,'Active','Deactive') as statusdisplay,if(ispaid is true,'Paid','Not Paid') as paidstatus,product_id,cha.created_date,channel_logo,cha.updated_date,cha.isactive,cha.ispaid,cha.broadcaster_id as broadcasterid,cha.category_id as categoryid,cha.distributor_id as distributorid,cha.channel_type_id as channeltypeid from channel cha,broadcaster_master b,category_master c,distributor_master d,channel_type_master ch where cha.broadcaster_id=b.id and cha.category_id=c.id and cha.distributor_id=d.id and cha.channel_type_id=ch.id order by cha.channel_id", resultSetMapping = "Mapping.GetChannelData")
 @SqlResultSetMapping(name = "Mapping.GetChannelData", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "channel_id", type = Integer.class),
@@ -45,7 +45,11 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "channel_logo", type = String.class),
 				@ColumnResult(name = "updated_date", type = String.class),
 				@ColumnResult(name="isactive",type = Boolean.class),
-				@ColumnResult(name="ispaid",type = Boolean.class)
+				@ColumnResult(name="ispaid",type = Boolean.class),
+				@ColumnResult(name="broadcasterid",type = Integer.class),
+				@ColumnResult(name="categoryid",type = Integer.class),
+				@ColumnResult(name="distributorid",type = Integer.class),
+				@ColumnResult(name="channeltypeid",type = Integer.class),
 
 		}) })
 
@@ -120,7 +124,7 @@ import lombok.NoArgsConstructor;
 		}) })
 
 //@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channel_id, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id WHERE c.channel_id NOT IN (:channellist) AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = :castype AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
-@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channel_id, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id left join (select channel_id from channel where find_in_set(channel_id,:channellist)) excluded on excluded.channel_id=c.channel_id WHERE excluded.channel_id is null  AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = 1 AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
+@NamedNativeQuery(name = "channel.getNotInSubscribedChannelListBySubscribernew", query = "SELECT cm.category_name AS categoryname,ctm.channel_type_name AS channeltypename,c.category_id AS categoryid, c.channel_type_id as channeltypeid,pm.id AS pid,c.channel_id AS channel_id, c.product_id AS product_id, pm.cas_product_id AS casproductid,c.service_id AS service_id,c.broadcaster_id AS broadcasterid, bm.broadcaster_name AS broadcastername, c.channel_name AS channel_name,ROUND(pm.rate, 2) AS rate,ROUND(pm.tax, 2) AS tax,ROUND(pm.lco_commission, 2) AS lcocommission,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(pm.mso_amount, 2) AS lcoamount FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id JOIN  broadcaster_master AS bm ON bm.id = c.broadcaster_id JOIN  category_master AS cm ON cm.id = c.category_id JOIN channel_type_master AS ctm ON ctm.id = c.channel_type_id left join (select channel_id from channel where find_in_set(channel_id,:channellist)) excluded on excluded.channel_id=c.channel_id WHERE excluded.channel_id is null  AND c.isactive = 1 AND pm.type = 3 AND pm.cas_type = :castype AND c.inr_amt > 0 AND FIND_IN_SET(c.channel_id, :productlist) ORDER BY  bm.broadcaster_name, c.channel_name", resultSetMapping = "Mapping.getNotInSubscribedChannelListBySubscriber")
 @SqlResultSetMapping(name = "Mapping.getNotInSubscribedChannelListBySubscriber", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "categoryname", type = String.class),
@@ -144,7 +148,7 @@ import lombok.NoArgsConstructor;
 		}) })	
 
 
-@NamedNativeQuery(name = "channel.getLocalChannelList", query = "SELECT channel_id as channelid,channel_name as channelname,service_id as serviceid,product_id FROM  channel WHERE broadcaster_id = :broadcasterid AND isactive = 1 AND service_id NOT IN (SELECT service_id FROM payment_channel)", resultSetMapping = "Mapping.GetLocalList")
+@NamedNativeQuery(name = "channel.getLocalChannelList", query = "SELECT channel_id as channelid,channel_name as channelname,service_id as serviceid,product_id FROM  channel WHERE broadcaster_id = :broadcasterid AND isactive = 1 AND service_id NOT IN (SELECT service_id FROM payment_channel) order by channel_name", resultSetMapping = "Mapping.GetLocalList")
 @SqlResultSetMapping(name = "Mapping.GetLocalList", classes = {
 		@ConstructorResult(targetClass = channel.class, columns = {
 				@ColumnResult(name = "channelid", type = Integer.class),
@@ -171,43 +175,43 @@ public class channel {
 	private String channellogo;
 	@Column(name = "channel_freq")
 	@NotNull
-	private double channelfrequency;
+	private double channelfrequency=0.00;
 	@Column(name = "channel_desc")
 	@NotNull
 	private String channeldescription;
 	@NotNull
 	@Column(name = "t_id")
-	private int tsid;
+	private int tsid=0;
 	@NotNull
 	@Column(name = "service_id")
-	private int serviceid;
+	private int serviceid=0;
 	@NotNull
 	@Column(name = "broadcaster_rate")
-	private int broadcasterrate;
+	private int broadcasterrate=0;
 	@NotNull
 	@Column(name = "broadcaster_id")
-	private int broadcasterid;
+	private int broadcasterid=0;
 	@NotNull
 	@Column(name = "category_id")
-	private int categoryid;
+	private int categoryid=0;
 	@NotNull
 	@Column(name = "distributor_id")
-	private int distributorid;
+	private int distributorid=0;
 	@NotNull
 	@Column(name = "inr_amt")
-	private double inramount;
+	private double inramount=0.00;
 	@NotNull
 	@Column(name = "channel_type_id")
-	private int channeltypeid;
+	private int channeltypeid=0;
 	@Column(name = "mso_id")
-	private Integer msoid;
+	private Integer msoid=0;
 	@NotNull
-	private boolean ispaid;
+	private boolean ispaid=false;
 	@NotNull
 	@Column(name = "product_id")
-	private int product_id;
+	private int product_id=0;
 	@Column(name = "isactive")
-	private boolean isactive;
+	private boolean isactive=true;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "updated_date")

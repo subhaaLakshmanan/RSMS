@@ -41,5 +41,7 @@ public interface SmartcardRechargeRepository extends JpaRepository<smartcardRech
 	@Query(nativeQuery = true)
 	List<smartcardRecharge>getSmartcardRechargeDetails(String smartcard);
 	
+	@Query(value = "select new_expiry_date from smartcard_recharge where smartcard=:smartcard order by id desc limit 1", nativeQuery = true)
+	String getExpiryDateBySmartcard(String smartcard);
 
 }

@@ -34,7 +34,7 @@ public class Fingerprint {
 	@Column(name="next_fp")
 	private String nextfp;
 	@Column(name="mso_id")
-	private int msoid;
+	private int msoid=0;
 	@Column(name="end_date")
 	private String enddate;
 	@Column(name="start_date")
@@ -42,9 +42,9 @@ public class Fingerprint {
 	@Column(name="repeat_for")
 	private String repeatfor;
 	@Column(name="castype")
-	private int castype;
+	private int castype=0;
 	@Column(name="service_id")
-	private int serviceid;
+	private int serviceid=0;
 	@Column(name="time_gap")
 	private String timegap;
 	private String transparancy;
@@ -54,15 +54,15 @@ public class Fingerprint {
 	@Column(name="intend_to")
 	private String intendto;
 	@Column(name="is_force")
-	private boolean isforce;
+	private boolean isforce=false;
 	@Column(name="is_resend")
-	private boolean isresend;
+	private boolean isresend=false;
 	@Column(name="position_type")
 	private String positiontype;
-	private int x;
-	private int y;
+	private int x=0;
+	private int y=0;
 	@Column(name="show_style")
-	private int showstyle;
+	private int showstyle=0;
 	@Transient
 	private String extra1;
 	@Transient
@@ -87,6 +87,16 @@ public class Fingerprint {
 	private String ss;
 	@Transient
 	private String font_style;
+	@Transient
+	private String servicename;
+	@Transient 
+	private String casname;
+	@Transient
+	private String lconame;
+	@Transient
+	private String fontcolordisplay;
+	@Transient
+	private String bgcolordisplay;
 	
 	public Fingerprint(String bgcolor, String duration,String fontcolor,String fontsize,String intendid,String message,String position,
 			String repeatfor,String startdate, String enddate,int castype, String positiontype,int x,int y, 

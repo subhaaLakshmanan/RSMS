@@ -23,22 +23,22 @@ public class AddonpackageLog {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	@Column(name = "sub_id")
-	private int subid;
+	private int subid=0;
 	@Column(name = "addon_package_id")
-	private int addonpackageid;
+	private int addonpackageid=0;
 	@Lob
 	private String channellist;
 	@Column(name = "log_date")
 	private String logdate;
 	@Column(name = "expiry_date")
 	private String expirydate;
-	private boolean isactive;
+	private boolean isactive=true;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid=0;
 	private String smartcard;
 	@Column(name = "addonpackage_name")
 	private String addonpackagename;
-	private int castype;
+	private int castype=0;
 	@Column(name = "udpated_date")
 	private String updateddate;
 	public AddonpackageLog(int subid, int addonpackageid, String expirydate, String channellist,boolean isactive, String smartcard, String addonpackagename, int castype, String logdate

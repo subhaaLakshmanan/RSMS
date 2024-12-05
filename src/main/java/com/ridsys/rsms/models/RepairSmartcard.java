@@ -14,27 +14,28 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name="repair_smartcard")
+@Table(name = "repair_smartcard")
 public class RepairSmartcard {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	private String smartcard;
-	@Column(name="box_id")
+	@Column(name = "box_id")
 	private String boxid;
-	@Column(name="replaced_smartcard")
+	@Column(name = "replaced_smartcard")
 	private String replacesmartcard;
-	@Column(name="replaced_box_id")
+	@Column(name = "replaced_box_id")
 	private String replaceboxid;
-	@Column(name="created_date")
+	@Column(name = "created_date")
 	private String createddate;
-	@Column(name="updated_date")
+	@Column(name = "updated_date")
 	private String updateddate;
 	private String remarks;
-	@Column(name="operator_id")
-	private int operatorid;
-	private boolean isactive;
-	public RepairSmartcard(String smartcard, String boxid,  int operatorid,String remarks,String createddate) {
+	@Column(name = "operator_id")
+	private int operatorid = 0;
+	private boolean isactive = true;
+
+	public RepairSmartcard(String smartcard, String boxid, int operatorid, String remarks, String createddate) {
 		super();
 		this.smartcard = smartcard;
 		this.boxid = boxid;
@@ -42,6 +43,5 @@ public class RepairSmartcard {
 		this.remarks = remarks;
 		this.operatorid = operatorid;
 	}
-	
 
 }

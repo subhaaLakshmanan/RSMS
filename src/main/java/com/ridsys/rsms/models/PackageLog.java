@@ -21,26 +21,27 @@ public class PackageLog {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	@Column(name = "sub_id")
-	private int subid;
+	private int subid = 0;
 	@Lob
 	private String channellist;
 	@Column(name = "expiry_date")
 	private String expirydate;
 	@Column(name = "log_date")
 	private String logdate;
-	private boolean isactive;
+	private boolean isactive = true;
 	@Column(name = "mso_id")
-	private int msoid;
+	private int msoid = 0;
 	private String smartcard;
 	@Column(name = "package_id")
-	private int packageid;
+	private int packageid = 0;
 	@Column(name = "package_name")
 	private String packagename;
-	private int castype;
+	private int castype = 0;
 	@Column(name = "updated_date")
 	private String updateddate;
-	public PackageLog(int packageid,String packagename,int subid, String expirydate,String channellist, String smartcard, 
-			 int castype,String logdate) {
+
+	public PackageLog(int packageid, String packagename, int subid, String expirydate, String channellist,
+			String smartcard, int castype, String logdate) {
 		super();
 		this.subid = subid;
 		this.channellist = channellist;
@@ -51,6 +52,5 @@ public class PackageLog {
 		this.packagename = packagename;
 		this.castype = castype;
 	}
-	
-	
+
 }

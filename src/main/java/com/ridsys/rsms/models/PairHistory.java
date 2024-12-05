@@ -35,12 +35,12 @@ public class PairHistory {
 	private int id;
 	@Column(name = "intend_id")
 	private String intendid;
-	private int type;
+	private int type = 0;
 	@Column(name = "sub_id")
-	private int subid;
+	private int subid = 0;
 	@Column(name = "updated_date")
 	private String updateddate;
-	private boolean status;
+	private boolean status = false;
 
 	public PairHistory(String intendid, int type, String updateddate, boolean status) {
 		super();
@@ -55,13 +55,13 @@ public class PairHistory {
 		this.intendid = intendid;
 	}
 
-	public PairHistory(String intendid, int subid,  int type,String updateddate,boolean status) {
+	public PairHistory(String intendid, int subid, int type, String updateddate, boolean status) {
 		super();
 		this.intendid = intendid;
 		this.type = type;
 		this.subid = subid;
 		this.updateddate = updateddate;
-		this.status=status;
+		this.status = status;
 	}
 
 }

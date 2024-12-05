@@ -156,4 +156,7 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	
 	@Query(nativeQuery = true)
 	List<AreaChangeDTO>getAreaChangeListByOperatorId(int operatorid);
+	
+	@Query(value = "select count(id) as count from subscriber_mst where email=:email and id!=:id", nativeQuery = true)
+	int getCountByEmailAndId(String email,int id);
 }

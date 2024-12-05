@@ -64,11 +64,11 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 
 	@Query(nativeQuery = true)
 	List<Operator> findByIsactive(String isactive);
-	
-	@Query(nativeQuery = true)
-	List<Operator>findAllByOperatorid(String isactive,int operatorid);
 
-	@Query(value = "select * from operator where Isactive='true' and isfcas=0", nativeQuery = true)
+	@Query(nativeQuery = true)
+	List<Operator> findAllByOperatorid(String isactive, int operatorid);
+
+	@Query(value = "select * from operator where Isactive='true' and isfcas=0 order by Operator_ID", nativeQuery = true)
 	List<Operator> getAllFcas();
 
 	@Query(value = "select * from operator where Isactive='true' order by Operator_ID desc", nativeQuery = true)
@@ -117,87 +117,94 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 
 	@Query(nativeQuery = true)
 	List<OperatorDTO> getOperatorListByLcogroupId(int lcogroupid);
-	
+
+	@Query(nativeQuery = true)
+	List<OperatorDTO> getOperatorListByLcogroupIdOplist(int lcogroupid,String oplist);
+
 	@Modifying
 	@Transactional
-	@Query(value="update operator set lco_group_id=:lcogroupid,lco_group_updated_date=now() where Operator_ID =:operatorid",nativeQuery = true)
-	int updateLcogroupId(int operatorid,int lcogroupid);
-	
-	@Query(value="select round(balance,2) as balance from operator where operator_id=:operatorid",nativeQuery = true)
+	@Query(value = "update operator set lco_group_id=:lcogroupid,lco_group_updated_date=now() where Operator_ID =:operatorid", nativeQuery = true)
+	int updateLcogroupId(int operatorid, int lcogroupid);
+
+	@Query(value = "select round(balance,2) as balance from operator where operator_id=:operatorid", nativeQuery = true)
 	double getOperatorBalance(int operatorid);
-	
-	@Query(value="select count(operator_id) as count from operator where balance > :lcoamount and operator_id=:operatorid",nativeQuery = true)
-	int CheckOpertorBalanceForUpdation(int operatorid,double lcoamount);
-	
-	@Query(value="select is_full_refund from operator where operator_id=:operatorid",nativeQuery = true)
+
+	@Query(value = "select count(operator_id) as count from operator where balance > :lcoamount and operator_id=:operatorid", nativeQuery = true)
+	int CheckOpertorBalanceForUpdation(int operatorid, double lcoamount);
+
+	@Query(value = "select is_full_refund from operator where operator_id=:operatorid", nativeQuery = true)
 	boolean checkIsfullRefund(int operatorid);
-	
-	@Query(value="select count(operator_id) as count from operator where sub_discount_type=:discounttype and operator_id=:operatorid",nativeQuery = true)
-	int getPackageWiseDiscount(int operatorid,int discounttype);
-	
-	@Query(value="select count(operator_id) as count from operator where online_lco=1 and operator_id=:operatorid",nativeQuery = true)
+
+	@Query(value = "select count(operator_id) as count from operator where sub_discount_type=:discounttype and operator_id=:operatorid", nativeQuery = true)
+	int getPackageWiseDiscount(int operatorid, int discounttype);
+
+	@Query(value = "select count(operator_id) as count from operator where online_lco=1 and operator_id=:operatorid", nativeQuery = true)
 	Integer checkIsOnlineOperator(int operatorid);
-	
+
 	@Query(nativeQuery = true)
-	List<Operator>getLocalChannelOperatorList();
-	
+	List<Operator> getLocalChannelOperatorList();
+
 	@Modifying
 	@Transactional
-	@Query(value="update operator set is_local=1 where Operator_ID =:operatorid",nativeQuery = true)
+	@Query(value = "update operator set is_local=1 where Operator_ID =:operatorid", nativeQuery = true)
 	int updateLocalChannelOperator(int operatorid);
-	
+
 	@Query(nativeQuery = true)
-	List<Operator>getAllDistributorList();
-	
+	List<Operator> getAllDistributorList();
+
 	@Query(nativeQuery = true)
-	List<Operator>getDistributorListByLcoGroupId(int lcogroupid);
-	
+	List<Operator> getDistributorListByLcoGroupId(int lcogroupid);
+
 	@Modifying
 	@Transactional
-	@Query(value="update operator set isDistributor=:isdistributor where Operator_ID =:operatorid",nativeQuery = true)
-	Integer UpdateDistributor(boolean isdistributor,int operatorid);
-	
-	@Query(value="SELECT GROUP_CONCAT(lco_list,'') AS lcolist FROM operator",nativeQuery = true)
+	@Query(value = "update operator set isDistributor=:isdistributor where Operator_ID =:operatorid", nativeQuery = true)
+	Integer UpdateDistributor(boolean isdistributor, int operatorid);
+
+//	@Query(value="SELECT GROUP_CONCAT(lco_list,'') AS lcolist FROM operator",nativeQuery = true)
+	@Query(value = "SELECT GROUP_CONCAT(DISTINCT lco_list ORDER BY lco_list ASC) AS lcolist FROM operator WHERE lco_list IS NOT NULL AND lco_list != 0", nativeQuery = true)
 	String getLcoList();
-	
+
 	@Query(nativeQuery = true)
-	List<Operator>getDistributorListNotIndOpList(String oplist);
-	
+	List<Operator> getDistributorListNotIndOpList(String oplist);
+
 	@Query(nativeQuery = true)
-	List<Operator>getDistributorListNotIndOperatorid(String oplist,int id);
-	
-	@Query(value="select concat((if(lco_list is null,0,lco_list))) as lco_list from operator  where operator_id=:operatorid",nativeQuery = true)
+	List<Operator> getDistributorListNotIndOperatorid(String oplist, int id);
+
+	@Query(value = "select concat((if(lco_list is null,0,lco_list))) as lco_list from operator  where operator_id=:operatorid", nativeQuery = true)
 	String getLcoListByOperatorid(int operatorid);
-	
+
 	@Query(nativeQuery = true)
-	List<Operator>getAvailableDistributorListByOplist(String oplist);
-	
+	List<Operator> getAvailableDistributorListByOplist(String oplist);
+
 	@Modifying
 	@Transactional
-	@Query(value="update operator set lco_list=:oplist where Operator_ID =:operatorid",nativeQuery = true)
-	Integer UpdateLcoList(String oplist,int operatorid);
-	
-	@Query(value="select lco_group_id from operator where operator_id=:operatorid",nativeQuery = true)
+	@Query(value = "update operator set lco_list=:oplist where Operator_ID =:operatorid", nativeQuery = true)
+	Integer UpdateLcoList(String oplist, int operatorid);
+
+	@Query(value = "select lco_group_id from operator where operator_id=:operatorid", nativeQuery = true)
 	Integer getLcoGroupIdByOperatorId(int operatorid);
-	
+
 	@Modifying
 	@Transactional
-	@Query(value="update operator set lco_group_id=:lcogroupid,lco_group_updated_date=now() where find_in_set(Operator_ID,:oplist)",nativeQuery = true)
-	Integer UpdateLcoGroupIdByOplistAndLcogroupId(int lcogroupid,String oplist);
-	
+	@Query(value = "update operator set lco_group_id=:lcogroupid,lco_group_updated_date=now() where find_in_set(Operator_ID,:oplist)", nativeQuery = true)
+	Integer UpdateLcoGroupIdByOplistAndLcogroupId(int lcogroupid, String oplist);
+
 	@Query(nativeQuery = true)
-	List<OperatorDTO>getDistributorMembershipListByLcogroupId(int lcogroupid);
-	
-	@Query(value="SELECT IF((SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND operator_id = :opid) > 0  OR (SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND FIND_IN_SET(1, lco_list) > 0) > 0,TRUE,FALSE) AS result",nativeQuery = true)
+	List<OperatorDTO> getDistributorMembershipListByLcogroupId(int lcogroupid);
+
+	@Query(value = "SELECT IF((SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND operator_id = :opid) > 0  OR (SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND FIND_IN_SET(1, lco_list) > 0) > 0,TRUE,FALSE) AS result", nativeQuery = true)
 	Integer checkIsDistributor(int opid);
-	
-	@Query(value="SELECT CASE  WHEN EXISTS ( SELECT 1 FROM operator  WHERE isDistributor = TRUE  AND FIND_IN_SET(:opid, REPLACE(lco_list, ' ', '')) > 0) THEN TRUE ELSE FALSE  END AS result",nativeQuery = true)
+
+	@Query(value = "SELECT CASE  WHEN EXISTS ( SELECT 1 FROM operator  WHERE isDistributor = TRUE  AND FIND_IN_SET(:opid, REPLACE(lco_list, ' ', '')) > 0) THEN TRUE ELSE FALSE  END AS result", nativeQuery = true)
 	Integer checkIsDistributorUnderLco(int opid);
-	
-	@Query(value="SELECT operator_id AS operatorid FROM operator WHERE FIND_IN_SET(:opid, REPLACE(lco_list, ' ', ''))",nativeQuery = true)
+
+	@Query(value = "SELECT operator_id AS operatorid FROM operator WHERE FIND_IN_SET(:opid, REPLACE(lco_list, ' ', ''))", nativeQuery = true)
 	Integer getDistributorId(int opid);
-	
+
 	@Query(value = "select lco_group_id from operator where operator_id=:opid", nativeQuery = true)
 	int getlcogroupid(int opid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDTO> getOperatorEmptyDataByOperatorid(int operatorid);
 
 }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PaymentChannelAmountInfo;
 import com.ridsys.rsms.DTO.PaymentChannelDTO;
 import com.ridsys.rsms.RCAS.CASAPI;
@@ -63,10 +65,10 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 
 	@Autowired
 	private UserRepository userRepository;
-	
+
 	@Autowired
 	private LcoBusinessRepository lcobusinessRepository;
-	
+
 	@Autowired
 	private LcoGroupMasterRepository lcogroupmasterRepository;
 
@@ -90,9 +92,10 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 		}
 
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> getLocalChannelList() {
-		Map<String, Integer> responseMap = new HashMap<>();
+		Map<String, Integer> responseMap = new LinkedHashMap<>();
 		try {
 			responseMap = c.getLocalChannellist();
 			if (responseMap.isEmpty()) {
@@ -104,7 +107,8 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> getLocalChannelOperatorlist() {
 		Map<String, Integer> responseMap = new HashMap<>();
 		try {
@@ -118,7 +122,8 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> getLocalCreationAmountDetails(double channelRate, boolean isTax) {
 		try {
 			PaymentChannelAmountInfo amountInfo = new PaymentChannelAmountInfo();
@@ -153,7 +158,8 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 					.body(new MessageResponse("Error: " + e.getMessage()));
 		}
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> createLocalChannel(int channelid, int operatorid, double tax, double lcoprice,
 			boolean istax, double channelrate, int lcn) {
 		try {
@@ -174,7 +180,8 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> updateLocalChannel(Long id, int channelId, int operatorId, double tax, double lcoPrice,
 			boolean isTax, double channelRate, int lcn, boolean isActive) {
 		try {
@@ -192,19 +199,31 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			paymentChannel.setChannelId(channel.getChannelid());
 			paymentChannel.setTax(BigDecimal.valueOf(tax));
 			paymentChannel.setLcoPrice(BigDecimal.valueOf(lcoPrice));
+			paymentChannel.setIsActive(isActive);
 
 // Determine the status based on isActive
 			int status = isActive ? 1 : 0;
-
+			System.out.println("isActive:" + isActive);
 // Retrieve the expiry date and manage the local channel
 			String expiryDate = paymentchannelRepository.getPaymentChannelExpirydate(operatorId,
 					paymentChannel.getServiceId());
-			pm.localChannelCalculationExpiry(channel.getServiceid(), expiryDate, status);
+			System.out.println("expirydate:**********"+expiryDate);
+			PackageInformation pinfo = pm.localChannelCalculationExpiry(channel.getServiceid(), expiryDate, status);
+			int opid = paymentchannelRepository.getPaymentChannelBySeriviceId(channel.getServiceid()).getOperatorid();
+			MsoMaster m = c.getMsoMaster();
 
-// Save the updated payment channel
-			paymentchannelRepository.save(paymentChannel);
+			String result = pm.expiry_local_channelForBossSMS(channel.getServiceid(), expiryDate, status, pinfo, opid,
+					m.getMsoUserid(), m.getMsoMasterPassword());
 
-			return ResponseEntity.ok(new MessageResponse("Payment Channel Updated Successfully"));
+			if (result.contains("Success")) {
+				// Save the updated payment channel
+				paymentchannelRepository.save(paymentChannel);
+
+				return ResponseEntity.ok(new MessageResponse("Payment Channel Updated Successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse(result));
+			}
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -212,8 +231,7 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 		}
 	}
 
-
-@Override
+	@Override
 	public ResponseEntity<?> getLocalChannelByServiceid(int serviceid) {
 		PaymentChannelDTO pm = new PaymentChannelDTO();
 		try {
@@ -226,7 +244,8 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> getLocalChannelPayConfirmation(double paidAmount, int serviceId, boolean isCredit) {
 		PaymentChannelPayConfirmation pc = new PaymentChannelPayConfirmation();
 
@@ -283,13 +302,14 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			}
 
 		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR) 
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("Error: " + e.getMessage()));
 		}
 	}
-@Override
-	public ResponseEntity<?> payLocalChannel(double paidamount, boolean iscredit, int serviceid, String role,
-			int days, String newexpirydate)
+
+	@Override
+	public ResponseEntity<?> payLocalChannel(double paidamount, boolean iscredit, int serviceid, String role, int days,
+			String newexpirydate)
 
 	{
 		String result = "";
@@ -299,11 +319,9 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			result = pm.balanceUpdate(serviceid, paidamount, userAgent, iscredit, m.getMsoUserid(),
 					m.getMsoMasterPassword(), days, newexpirydate);
 			if (result.contains("Success")) {
-				return ResponseEntity.status(HttpStatus.OK)
-						.body(new MessageResponse(result));
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse(result));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
 			}
 
 		} catch (Exception e) {
@@ -311,7 +329,8 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 		}
 
 	}
-@Override
+
+	@Override
 	public ResponseEntity<?> getAllLocalChannelBroadcasterList() {
 		List<Operator> list = new ArrayList<>();
 		try {
@@ -377,22 +396,26 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			}
 
 			// Create the operator if all checks pass
-			int lcobusinessid=lcobusinessRepository.getOnelcoBusinessId();
-			int lcogroupid=lcogroupmasterRepository.getOneGroupId();
-			
+			int lcobusinessid = lcobusinessRepository.getOnelcoBusinessId();
+			int lcogroupid = lcogroupmasterRepository.getOneGroupId();
+
 			Operator operator = new Operator(lc.getOperatorname(), lc.getAddress(), lc.getArea(), lc.getState(),
-					lc.getPincode(), lc.getMobileno(), lc.getMail(), Dateformat.getCurrentDatetime(), is.issactivetrue, 
-					lc.getUserid(), lc.getPassword(), lc.getNameheader(), is.true_isactive,lcobusinessid,lcogroupid
-			);//  `isactive' true,vlan value is 0,// 
-			// `isactivetrue' string value
-			
+					lc.getPincode(), lc.getMobileno(), lc.getMail(), Dateformat.getCurrentDatetime(), is.issactivetrue,
+					lc.getUserid(), lc.getPassword(), lc.getNameheader(), is.true_isactive, lcobusinessid, lcogroupid);// `isactive'
+																														// true,vlan
+																														// value
+																														// is
+																														// 0,//
+																														// `isactivetrue'
+																														// string
+																														// value
+
 			operatorRepository.save(operator);
 
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Operator Created Successfully"));
 
 		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR) 
-					.body(new MessageResponse(e.getMessage()));
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
 	}
 

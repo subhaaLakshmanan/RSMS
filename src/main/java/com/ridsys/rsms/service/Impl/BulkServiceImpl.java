@@ -8,6 +8,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -273,7 +274,7 @@ public class BulkServiceImpl implements BulkService {
 	public ResponseEntity<?> getPackageListForFirstTimeActivation(int type) {
 		Map<String, Object> responseMap = new HashMap<>();
 		try {
-			Map<String, Object> packageMap = new HashMap<>();
+			Map<String, Object> packageMap = new LinkedHashMap<>();
 			for (PackageMasterDTO p : packagemasterRepository.getallPackageListByType(type)) {
 				String key = p.getProductname() + "(" + p.getPackageid() + ")";
 				packageMap.put(key, p.getPackageid());
@@ -536,13 +537,22 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	@Override
-	public ResponseEntity<?> getAllBulkPackageListByOperatoridAndStatus(int operatorid, int status) {
+	public ResponseEntity<?> getAllBulkPackageListByOperatoridAndStatus(int operatorid, int status, int type) {
 		List<BulkOperationDTO> list = new ArrayList<>();
 		try {
-			if (status == 0) {
+			if (type == 1) {// type 1 is pending list
+
 				list = bulkoperationRepository.getAllPackageBulkListByOperatoridAndStatus(operatorid, status);
-			} else {
-				list = bulkoperationRepository.getPackageBulkListByOperatoridAndStatus(operatorid, status);
+
+			} else {// type 2 is success list
+
+				if (status == 0) {
+					list = bulkoperationRepository.getPackageBulkListByOperatoridAndStatus(operatorid, status);
+				} else {
+					list = bulkoperationRepository.getAllPackageBulkListByOperatoridAndStatus(operatorid, status);
+					System.out.println("listsize:"+list.size());
+				}
+
 			}
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
@@ -555,15 +565,21 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	@Override
-	public ResponseEntity<?> getAllBulkPackageListByFromdateTodateAndStatus(String fromdate, String todate,
-			int status) {
+	public ResponseEntity<?> getAllBulkPackageListByFromdateTodateAndStatus(String fromdate, String todate, int status,
+			int type) {
 		List<BulkOperationDTO> list = new ArrayList<>();
 		try {
-			if (status == 0) {
+			if (type == 1) {// type 1 is for pending
 
 				list = bulkoperationRepository.getAllPackageBulkListByCreatedDateAndStatus(fromdate, todate, status);
 			} else {
-				list = bulkoperationRepository.getPackageBulkListByCreatedDateAndStatus(fromdate, todate, status);
+
+				if (status == 0) {
+					list = bulkoperationRepository.getPackageBulkListByCreatedDateAndStatus(fromdate, todate, status);
+				} else {
+					list = bulkoperationRepository.getAllPackageBulkListByCreatedDateAndStatus(fromdate, todate,
+							status);
+				}
 			}
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
@@ -576,14 +592,20 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	@Override
-	public ResponseEntity<?> getAllBulkPackageListBySearchnameAndStatus(String searchname, int status) {
+	public ResponseEntity<?> getAllBulkPackageListBySearchnameAndStatus(String searchname, int status, int type) {
 		List<BulkOperationDTO> list = new ArrayList<>();
 		try {
-			if (status == 0) {
+			if (type == 1) {
 				list = bulkoperationRepository.getAllPackageBulkListBySearchnamedAndStatus("%" + searchname + "%",
 						status);
 			} else {
-				list = bulkoperationRepository.getPackageBulkListBySearchnameAndStatus("%" + searchname + "%", status);
+				if (status == 0) {
+					list = bulkoperationRepository.getPackageBulkListBySearchnameAndStatus("%" + searchname + "%",
+							status);
+				} else {
+					list = bulkoperationRepository.getAllPackageBulkListBySearchnamedAndStatus("%" + searchname + "%",
+							status);
+				}
 			}
 			if (!list.isEmpty()) {
 				return ResponseEntity.ok(list);
@@ -1766,7 +1788,8 @@ public class BulkServiceImpl implements BulkService {
 			for (AreaChangeDTO a : ac.getSubscriberlist()) {
 				if (subscribermstRepository.updateubscribermstOperator(ac.getOperatorid(), ac.getAreaid(),
 						ac.getStreetid(), a.getId()) > 0) {
-					c.insertOperatorUpdateHistory(a.getSmartcard(), ac.getOperatorid(), ac.getOperatorid(), a.getId(),ac.getAreaid(),ac.getStreetid(),a.getId());
+					c.insertOperatorUpdateHistory(a.getSmartcard(), ac.getOperatorid(), ac.getOperatorid(), a.getId(),
+							ac.getAreaid(), ac.getStreetid(), a.getId());
 					res++;
 				}
 			}

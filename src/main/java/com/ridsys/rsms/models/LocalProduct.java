@@ -64,7 +64,7 @@ public class LocalProduct {
 	private String url;
 
 	@Column(name = "isactive")
-	private boolean isActive;
+	private boolean isActive=true;
 
 	@Column(name = "created_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -75,7 +75,7 @@ public class LocalProduct {
 	private String updatedDate;
 
 	@Column(name = "category_id", nullable = false)
-	private int categoryId;
+	private int categoryId=0;
 
 	@Column(name = "extra1")
 	private String extra1;

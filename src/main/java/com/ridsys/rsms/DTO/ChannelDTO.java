@@ -41,13 +41,14 @@ public class ChannelDTO {
 	private double customeramount;
 	private boolean isactive;
 	private boolean ispaid;
+	private int distributorid;
 
 	public ChannelDTO(int channel_id, String channel_name, double channel_freq, String channel_desc, int t_id,
 			int service_id, int broadcaster_rate, String broadcastername, String categoryname, String distributorname,
 			double inr_amt, String channeltypename, String statusdisplay, String paidstatus, int product_id,
-			String created_date, String channel_logo, String updated_date,boolean isactive,boolean ispaid) {
+			String created_date, String channel_logo, String updated_date,boolean isactive,boolean ispaid,int broadcasterid,int categoryid,int distributorid,int channeltypeid) {
 		super();
-		System.out.println("channeltypename%%%%%" + channeltypename);
+//		System.out.println("channeltypename%%%%%" + channeltypename);
 		this.channel_id = channel_id;
 		this.channel_name = channel_name;
 		this.channel_desc = channel_desc;
@@ -67,6 +68,10 @@ public class ChannelDTO {
 		this.updated_date = updated_date;
 		this.isactive=isactive;
 		this.ispaid=ispaid;
+		this.broadcasterid=broadcasterid;
+		this.categoryid=categoryid;
+		this.distributorid=distributorid;
+		this.channeltypeid=channeltypeid;
 	}
 	
 	
@@ -134,9 +139,7 @@ public class ChannelDTO {
 
 	public ChannelDTO(String categoryname, String channeltypename, int categoryid, int channeltypeid, int pid,
 			int channel_id, int product_id, int casproductid, int service_id, int broadcasterid, String broadcastername,
-			String channel_name, double rate,
-
-			double tax, double lcocommission, double customeramount, double lcoamount) {
+			String channel_name, double rate,double tax, double lcocommission, double customeramount, double lcoamount) {
 		super();
 		this.channel_id = channel_id;
 		this.channel_name = channel_name;

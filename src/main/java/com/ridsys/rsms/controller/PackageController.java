@@ -20,7 +20,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.models.Fingerprint;
-import com.ridsys.rsms.models.addonpackage;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.request.AddonRequest;
 import com.ridsys.rsms.request.ReferenceRequest;
@@ -56,8 +55,8 @@ public class PackageController {
 
 	@PostMapping("/createPackage")
 	public ResponseEntity<?> createPackage(
-			@RequestParam("package_name") @NotEmpty(message = "package name is must") String package_name,
-			@RequestParam("package_desc") @NotEmpty(message = "package description is must") String package_desc,
+			@RequestParam("package_name") @NotBlank(message = "package name is must") String package_name,
+			@RequestParam("package_desc") @NotBlank(message = "package description is must") String package_desc,
 			@RequestParam("package_rate") @NotNull(message = "package rate is must") Double package_rate,
 			@RequestParam("package_logo") @NotNull(message = "file is must") MultipartFile file,
 			@RequestParam("order_id") @NotNull(message = "order id is must") Integer order_id,
@@ -66,14 +65,14 @@ public class PackageController {
 			@RequestParam("customer_amount") @NotNull(message = "customer amount is must") Double customer_amount,
 			@RequestParam("mso_amount") @NotNull(message = "mso amount is must") Double mso_amount,
 			@RequestParam("ispercentage") @NotNull(message = "ispercentage is must") Boolean ispercentage,
-			@RequestParam("role") @NotEmpty(message = "role is must") String role,
-			@RequestParam("username") @NotEmpty(message = "username is must") String username) {
+			@RequestParam("role") @NotBlank(message = "role is must") String role,
+			@RequestParam("username") @NotBlank(message = "username is must") String username) {
 		try {
 
 			System.out.println("file:" + file + "pacakgename" + package_name);
 			if (role != null && username != null && !role.equals("") && !username.equals("") && package_name != null
-					&& !package_name.isEmpty() && package_desc != null && !package_desc.isEmpty() && package_rate != 0
-					&& file != null && !file.isEmpty() && order_id != 0 && customer_amount != 0 && mso_amount != 0) {
+					&& !package_name.isEmpty() && package_desc != null && !package_desc.isEmpty() && file != null
+					&& !file.isEmpty() && order_id != 0) {
 
 				return packService.createpackageservice(package_name, package_desc, package_rate, file, order_id,
 						tax_amount, commission, customer_amount, mso_amount, ispercentage, role, username);
@@ -125,7 +124,7 @@ public class PackageController {
 			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.equals("") && username != null && !username.equals("") && package_name != null
 				&& !package_name.equals("") && package_desc != null && !package_desc.equals("") && package_id != 0
-				&& package_rate != 0 && commission != 0 && order_id != 0) {
+				&& order_id != 0) {
 			return packService.updatepackages(package_name, package_desc, package_rate, commission, package_id,
 					ispercentage, order_id);
 		} else {
@@ -155,8 +154,8 @@ public class PackageController {
 			@RequestParam @NotNull(message = "orderid is must") Integer order_id,
 			@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && username != null && packagename != null && package_desc != null && package_rate != 0
-				&& !role.equals("") && !username.equals("") && !package_desc.equals("") && order_id != 0) {
+		if (role != null && username != null && packagename != null && package_desc != null && !role.equals("")
+				&& !username.equals("") && !package_desc.equals("") && order_id != 0) {
 			return packService.createclonepackage(packageid, packagename, package_desc, package_rate, order_id, role);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
@@ -416,8 +415,8 @@ public class PackageController {
 	public ResponseEntity<?> createAddonpacakge(@Valid @RequestBody AddonRequest addonreq) {
 
 		if (addonreq.getRole() != null && addonreq.getUsername() != null && addonreq.getAddon_package_name() != null
-				&& addonreq.getAddon_package_description() != null && addonreq.getBroadcaster_id() != 0
-				&& addonreq.getOrder_id() != 0 && !addonreq.getRole().isEmpty() && !addonreq.getUsername().isEmpty()
+				&& addonreq.getAddon_package_description() != null && addonreq.getOrder_id() != 0
+				&& !addonreq.getRole().isEmpty() && !addonreq.getUsername().isEmpty()
 				&& !addonreq.getAddon_package_description().isEmpty()) {
 
 			return packService.createaddonpackservice(addonreq);
@@ -431,13 +430,12 @@ public class PackageController {
 	public ResponseEntity<?> updateaddonpackage(@Valid @RequestBody AddonRequest addonreq) {
 		if (addonreq.getRole() != null && addonreq.getUsername() != null
 				&& addonreq.getAddon_package_description() != null && addonreq.getAddon_package_name() != null
-				&& addonreq.getBroadcaster_id() != 0 && !addonreq.getRole().equals("")
-				&& !addonreq.getUsername().equals("") && !addonreq.getAddon_package_description().equals("")
-				&& !addonreq.getAddon_package_name().equals("") && addonreq.getAddon_package_rate() != 0
-				&& addonreq.getCustomer_amount() != 0) {
+				&& !addonreq.getRole().equals("") && !addonreq.getUsername().equals("")
+				&& !addonreq.getAddon_package_description().equals("") && !addonreq.getAddon_package_name().equals("")
+				&& addonreq.getOrder_id() != 0) {
 			return packService.updateaddonservice(addonreq);
 		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Check your Input"));
+			return ResponseEntity.badRequest().body(new MessageResponse("Check your Inputs"));
 		}
 
 	}
@@ -464,10 +462,9 @@ public class PackageController {
 //				productid!=0 && !role.equals("") && !username.equals("") && !channelname.equals("") && !channeldesc.equals("") && !file.equals(""))
 		if (chanreq.getChannel_name() != null && !chanreq.getChannel_name().isEmpty()
 				&& chanreq.getChannel_desc() != null && !chanreq.getChannel_desc().isEmpty()
-				&& chanreq.getInr_amt() != 0 && chanreq.getChannel_logo() != null
-				&& !chanreq.getChannel_logo().isEmpty() && chanreq.getChannel_freq() != 0 && chanreq.getTs_id() != 0
-				&& chanreq.getService_id() != 0 && chanreq.getBroadcaster_id() != 0 && chanreq.getCategory_id() != 0
-				&& chanreq.getDistributor_id() != 0 && chanreq.getBroadcaster_rate() != 0
+				&& chanreq.getChannel_logo() != null && !chanreq.getChannel_logo().isEmpty()
+				&& chanreq.getChannel_freq() != 0 && chanreq.getTs_id() != 0 && chanreq.getService_id() != 0
+				&& chanreq.getBroadcaster_id() != 0 && chanreq.getCategory_id() != 0 && chanreq.getDistributor_id() != 0
 				&& chanreq.getChannel_type_id() != 0 && chanreq.getProduct_id() != 0 && chanreq.getRole() != null
 				&& !chanreq.getRole().isEmpty()) {
 //			return packService.createchannelservice(channelname,file,channeldesc,channelfreq,tsid,serviceid,broadcasterrate,broadcasterid,categoryid,distributorid,channeltypeid,
@@ -510,8 +507,8 @@ public class PackageController {
 
 	@PostMapping("/multiselectChannelActive")
 	public ResponseEntity<?> multiselectchannelactive(@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
-			@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
 		if (role != null && username != null && id != null && !role.isEmpty() && !username.equals("")
 				&& !id.equals("")) {
 			return packService.multiSelectChannelActive(id);
@@ -522,8 +519,8 @@ public class PackageController {
 
 	@GetMapping("/getChannelbyId")
 	public ResponseEntity<?> getchanneldetails(@RequestParam @NotNull(message = "chanid is must") Integer chanid,
-			@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username) {
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
 		if (role != null && username != null && chanid != 0 && chanid != null) {
 			return packService.getchanneldetailsbyChanid(chanid);
 		} else {
@@ -534,8 +531,8 @@ public class PackageController {
 
 	@PostMapping("/uploadChannellist")
 	public ResponseEntity<?> uploadchannellist(@RequestParam @NotNull(message = "file is required") MultipartFile file,
-			@RequestParam @NotEmpty(message = "role is required") String role,
-			@RequestParam @NotEmpty(message = "username is required") String username) {
+			@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
 //	public ResponseEntity<?> uploadchannellist(@Valid @RequestBody FileRequest filereq) {
 
 //		if (filereq.getFile() != null && !filereq.getFile().equals("") && filereq.getRole() != null

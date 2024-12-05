@@ -26,10 +26,10 @@ public class DistributorRechargeLog {
 	    private Integer id;
 
 	    @Column(name = "operatorid", nullable = false)
-	    private Integer operatorId;
+	    private Integer operatorId=0;
 
 	    @Column(name = "distributorid", nullable = false)
-	    private Integer distributorId;
+	    private Integer distributorId=0;
 
 	    @Column(name = "oldbalance", precision = 10, scale = 2)
 	    private BigDecimal oldBalance = BigDecimal.ZERO;
@@ -38,7 +38,7 @@ public class DistributorRechargeLog {
 	    private BigDecimal amount = BigDecimal.ZERO;
 
 	    @Column(name = "transactiongrouptype")
-	    private Integer transactionGroupType;
+	    private Integer transactionGroupType=0;
 
 	    @Column(name = "expirydate")
 	    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -61,7 +61,7 @@ public class DistributorRechargeLog {
 	    private Boolean isRefund = false;
 
 	    @Column(name = "packageid")
-	    private Integer packageId;
+	    private Integer packageId=0;
 
 	    @Column(name = "days")
 	    private Integer days = 0;

@@ -27,7 +27,7 @@ public class Authentication {
 	private String password;
 
 	@Column(nullable = false)
-	private int type;
+	private int type=0;
 
 	@Column(name = "createddate", nullable = false, updatable = false)
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

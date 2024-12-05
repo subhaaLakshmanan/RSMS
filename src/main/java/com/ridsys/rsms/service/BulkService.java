@@ -29,11 +29,11 @@ public interface BulkService {
 	
 	ResponseEntity<?>uploadFileforDeactivation(MultipartFile file,int type,String reason,String role,HttpServletRequest httprequest);
 	
-	ResponseEntity<?>getAllBulkPackageListByOperatoridAndStatus(int operatorid,int status);
+	ResponseEntity<?>getAllBulkPackageListByOperatoridAndStatus(int operatorid,int status,int type);
 	
-	ResponseEntity<?>getAllBulkPackageListByFromdateTodateAndStatus(String fromdate,String todate,int status);
+	ResponseEntity<?>getAllBulkPackageListByFromdateTodateAndStatus(String fromdate,String todate,int status,int type);
 	
-	ResponseEntity<?>getAllBulkPackageListBySearchnameAndStatus(String searchname,int status);
+	ResponseEntity<?>getAllBulkPackageListBySearchnameAndStatus(String searchname,int status,int type);
 	
 	ResponseEntity<?>BulkReactivationByOperatorid(int operatorid,int retailerid,int type,boolean status,String role,HttpServletRequest httprequest);
 	

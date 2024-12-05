@@ -1,6 +1,7 @@
 package com.ridsys.rsms.controller;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
@@ -37,18 +38,18 @@ public class MailController {
 	}
 
 	@GetMapping("/getMailList")
-	public ResponseEntity<?> getMailList(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username) {
-		if (role != null && !role.equals("") && username != null && !username.equals("")) {
-			return mailService.getMailList();
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
-		}
+	public ResponseEntity<?> getMailList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return mailService.getMailList();
 
 	}
 
 	@GetMapping("/getMail")
-	public ResponseEntity<?> getMail(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username, @RequestParam @NotNull(message = "id is must") Long id) {
-		if (role != null && !role.equals("") && username != null && !username.equals("") && id != 0 && id!=null) {
+	public ResponseEntity<?> getMail(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id is must") Long id) {
+		if (id != 0 && id != null) {
 			return mailService.getMail(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
@@ -57,9 +58,10 @@ public class MailController {
 	}
 
 	@PostMapping("/resendMail")
-	public ResponseEntity<?> resendmail(@RequestParam @NotEmpty(message = "role is must") String role, @RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam Long id) {
-		if (role != null && !role.equals("") && username != null && !username.equals("") && id != 0) {
+	public ResponseEntity<?> resendmail(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id is must") Long id) {
+		if (id != 0 && id != null) {
 			return mailService.resendmail(id);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));

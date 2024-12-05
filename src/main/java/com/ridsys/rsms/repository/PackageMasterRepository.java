@@ -9,8 +9,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.AsonDateProductwiseSubscriptionDTO;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.WeeklySubscriptionDTO;
 import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.SmartcardPackage;
 import com.ridsys.rsms.models.smartcardRecharge;
@@ -35,8 +37,8 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	PackageMaster getlastid();
 
 	@Query(value = "select count(*) as count from package_master where (reference_id=:casproductid or cas_product_id=:casproductid) and type=:type and reference_id!=:referenceid", nativeQuery = true)
-	int getcountbyCasproductTypeRefercenId(int casproductid, int referenceid, int type);
-
+	int getcountbyCasproductTypeRefercenId(int casproductid,int type, int referenceid);
+	
 	@Query(value = "select*from package_master where reference_id=:referenceid and type=:type", nativeQuery = true)
 	List<PackageMaster> findallbyReferenceIdAndType(int referenceid, int type);
 
@@ -188,6 +190,11 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "update package_master set rate = :rate,updated_date = now(),cas_product_id=:casproductid,product_name=:productname,tax=:tax,lco_commission=:lcocommission,customer_amount=:customeramount,mso_amount=:msoamount where reference_id=:referenceid and cas_type=:castype  and type=:type", nativeQuery = true)
 	int updateCasProduct_Rate(double rate, int casproductid, String productname, double tax, double lcocommission,
 			double customeramount, double msoamount, int referenceid, int castype, int type);
+	@Modifying
+	@Transactional
+	@Query(value = "update package_master set rate = :rate,updated_date = now(),cas_product_id=:casproductid,product_name=:productname,tax=:tax,lco_commission=:lcocommission,customer_amount=:customeramount,mso_amount=:msoamount,reference_id=:refid where reference_id=:referenceid and cas_type=:castype  and type=:type", nativeQuery = true)
+	int updateCasProductRate(double rate, int casproductid, String productname, double tax, double lcocommission,
+			double customeramount, double msoamount, int referenceid, int castype, int type,int refid);
 
 	@Query(nativeQuery = true)
 	List<PackageMasterDTO> findByProductSubscriptionDetails(String productlist, int days);
@@ -342,4 +349,31 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	
 	@Query(nativeQuery = true)
 	List<PackageMaster> getPackageMasterListAndCastype(int castype);
+	
+	@Query(value = "select count(lcm.id) as count from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid", nativeQuery = true)
+	Integer checkThisPackUnderLcoGroup(int lcogroupid, int packid);
+	
+	@Query(value=" SELECT pm.cas_product_id FROM package_master AS pm JOIN packages AS pk ON pk.order_id = pm.reference_id WHERE pm.type = :type AND pm.reference_id = :orderid AND pm.cas_type = :castype",nativeQuery = true)
+	Integer getCasproductidByOrderidAndcastypeAndType(int orderid,int castype,int type);
+	
+	
+	@Query(nativeQuery = true)
+	List<WeeklySubscriptionDTO> getWeeklyActiveySubscriberReport(String todate);
+	
+	@Query(nativeQuery = true)
+	List<WeeklySubscriptionDTO> getWeeklyDeactiveySubscriberReport(String todate);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateProductwiseSubscriptionDTO> getAsonDateAllOperaotrActiveAllProductSubscriptionReport(String date);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateProductwiseSubscriptionDTO> getAsonDateOperaotrwiseActiveAllProductwiseSubscriptionReport(String date,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateProductwiseSubscriptionDTO> getAsonDateAllOperaotrDectiveAllProductSubscriptionReport(String date);
+	
+	@Query(nativeQuery = true)
+	List<AsonDateProductwiseSubscriptionDTO> getAsonDateOperaotrwiseDectiveAllProductwiseSubscriptionReport(String date,int operatorid);
+	
+	
 }

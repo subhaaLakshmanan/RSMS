@@ -33,16 +33,13 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "lcoprice", type = BigDecimal.class),
 				@ColumnResult(name = "expirydate", type = String.class),
 				@ColumnResult(name = "statusdisplay", type = String.class),
-				@ColumnResult(name="id",type = Long.class),
+				@ColumnResult(name = "id", type = Long.class),
 				@ColumnResult(name = "expirystatus", type = String.class),
 				@ColumnResult(name = "createddate", type = String.class),
 				@ColumnResult(name = "mobileno", type = String.class),
-				@ColumnResult(name="channelid",type = Integer.class)
-
+				@ColumnResult(name = "channelid", type = Integer.class)
 
 		}) })
-
-
 
 @Entity
 @Data
@@ -54,49 +51,49 @@ public class PaymentChannel {
 	private Long id;
 
 	@Column(name = "channel_id", nullable = false)
-	private Integer channelId;
+	private Integer channelId = 0;
 
 	@Column(name = "service_id", unique = true)
-	private Integer serviceId;
+	private Integer serviceId = 0;
 
 	@Column(name = "channel_name")
 	private String channelName;
 
 	@Column(name = "channel_rate")
-	private BigDecimal channelRate;
+	private BigDecimal channelRate = BigDecimal.ZERO;
 
 	@Column(name = "created_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createdDate;
 
 	@Column(name = "isactive")
-	private Boolean isActive;
+	private Boolean isActive = true;
 
 	@Column(name = "due_date")
-	private Integer dueDate;
+	private Integer dueDate = 0;
 
 	@Column(name = "operator_id")
-	private Integer operatorId;
+	private Integer operatorId = 0;
 
 	@Column(name = "expiry_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String expiryDate;
 
 	@Column(name = "tax")
-	private BigDecimal tax;
+	private BigDecimal tax = BigDecimal.ZERO;
 
 	@Column(name = "lco_price")
-	private BigDecimal lcoPrice;
+	private BigDecimal lcoPrice = BigDecimal.ZERO;
 
 	@Column(name = "updated_date")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updatedDate;
 
 	@Column(name = "lcn")
-	private int lcn;
+	private int lcn = 0;
 
-	public PaymentChannel(Integer channelId,String channelName, Integer serviceId,int lcn,  Integer operatorId,BigDecimal lcoPrice, BigDecimal tax,BigDecimal channelRate,boolean isActive,String createdDate
-			 ) {
+	public PaymentChannel(Integer channelId, String channelName, Integer serviceId, int lcn, Integer operatorId,
+			BigDecimal lcoPrice, BigDecimal tax, BigDecimal channelRate, boolean isActive, String createdDate) {
 		super();
 		this.channelId = channelId;
 		this.serviceId = serviceId;
@@ -105,10 +102,9 @@ public class PaymentChannel {
 		this.tax = tax;
 		this.lcoPrice = lcoPrice;
 		this.lcn = lcn;
-		this.channelRate=channelRate;
-		this.isActive=isActive;
-		this.createdDate=createdDate;
+		this.channelRate = channelRate;
+		this.isActive = isActive;
+		this.createdDate = createdDate;
 	}
 
-	
 }

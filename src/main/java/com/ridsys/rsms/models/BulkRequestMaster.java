@@ -18,19 +18,19 @@ public class BulkRequestMaster {
     private Integer id;
 
     @Column(name = "operator_id")
-    private Integer operatorId;
+    private Integer operatorId=0;
 
     @Column(name = "action", length = 45)
     private String action;
 
     @Column(name = "useragent")
-    private Integer useragent;
+    private Integer useragent=0;
 
     @Column(name = "created_date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String createdDate;
 
     @Column(name = "status")
-    private Integer status;
+    private Integer status=0;
 
 }

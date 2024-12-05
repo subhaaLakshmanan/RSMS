@@ -67,7 +67,8 @@ public RechargeLogDTO(int operatorid,String operatorname, double amount, String 
 	this.contactnumber = contactnumber;
 	this.operatorid=operatorid;
 }
-public RechargeLogDTO(int id, int operatorid,int transactiongrouptype,String transactiondate,String transactionremarks,  String transactionremarks1,int castype,double amount, int days, int packageid, String referenceid, String packagename,double balance 
+public RechargeLogDTO(int id, int operatorid,int transactiongrouptype,String transactiondate,String transactionremarks,  String transactionremarks1,int castype,double amount, int days, int packageid, String referenceid, String packagename,double balance,
+		String operatorname
 		
 		) {
 	super();
@@ -84,6 +85,7 @@ public RechargeLogDTO(int id, int operatorid,int transactiongrouptype,String tra
 	this.transactiongrouptype = transactiongrouptype;
 	this.balance=balance;
 	this.packageid=packageid;
+	this.operatorname=operatorname;
 }
 
 

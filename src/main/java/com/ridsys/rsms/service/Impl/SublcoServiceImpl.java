@@ -20,7 +20,6 @@ import com.ridsys.rsms.DTO.SublcoReportDTO;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.PdfFileGenerator;
-import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.Operator;
 import com.ridsys.rsms.models.PaymentGatewayMaster;
@@ -334,7 +333,7 @@ public class SublcoServiceImpl implements SublcoService {
 
 		} catch (Exception e) {
 			System.err.println("Exception in sublcomonthwise pdf report: " + e.getMessage());
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 					.body("Error generating report: " + e.getMessage());
 		}
 	}

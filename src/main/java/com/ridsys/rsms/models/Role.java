@@ -31,7 +31,7 @@ public class Role {
 	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	@Column(name = "expiry_date")
 	private String expiry_date;
-	private int useragent;
+	private int useragent = 0;
 	private String created_date;
 	private boolean isactive = true;
 
