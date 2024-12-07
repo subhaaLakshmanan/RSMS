@@ -10,25 +10,27 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SubscriberDetails {
 	private String smartcard;
-    private String operatorname;
-    private String customername;
-    private Integer areaid;
-    private String mobileno;
-    private String address;
-    private Integer id;
-    private String expirydate;
-    private String packageid;
-    private String productname;
-    private String boxid;
-    private String customerno;
-    private int dummyarea;
-    private int newpackageid;
-    private String casname;
-    private int addoncount;
-    private int alacartecount;
-    private int castype;
-    private Long smartpackid;
-   
+	private String operatorname;
+	private String customername;
+	private Integer areaid;
+	private String mobileno;
+	private String address;
+	private Integer id;
+	private String expirydate;
+	private String packageid;
+	private String productname;
+	private String boxid;
+	private String customerno;
+	private int dummyarea;
+	private int newpackageid;
+	private String casname;
+	private int addoncount;
+	private int alacartecount;
+	private int castype;
+	private Long smartpackid;
+	private int operatorid;
+	private double balance;
+
 	public SubscriberDetails(String smartcard, String operatorname, String customername, Integer areaid,
 			String mobileno, String address, Integer id, String expirydate, String packageid, String productname,
 			String boxid) {
@@ -45,14 +47,14 @@ public class SubscriberDetails {
 		this.productname = productname;
 		this.boxid = boxid;
 	}
-    
-	public SubscriberDetails(String smartcard,String customerno ,String operatorname, String customername, Integer areaid,
-			String mobileno, String address, Integer id, String expirydate, String packageid, String productname,
-			String boxid,int dummyarea) {
+
+	public SubscriberDetails(String smartcard, String customerno, String operatorname, String customername,
+			Integer areaid, String mobileno, String address, Integer id, String expirydate, String packageid,
+			String productname, String boxid, int dummyarea) {
 		super();
 		this.smartcard = smartcard;
 		this.operatorname = operatorname;
-		this.customerno=customerno;
+		this.customerno = customerno;
 		this.customername = customername;
 		this.areaid = areaid;
 		this.mobileno = mobileno;
@@ -62,12 +64,12 @@ public class SubscriberDetails {
 		this.packageid = packageid;
 		this.productname = productname;
 		this.boxid = boxid;
-		this.dummyarea=dummyarea;
+		this.dummyarea = dummyarea;
 	}
 
-	public SubscriberDetails(String smartcard, int addoncount,
-			int alacartecount,  String casname,int castype, String customername, String boxid,Long smartpackid,String productname,  String address, String mobileno,
-			String expirydate, String packageid ) {
+	public SubscriberDetails(String smartcard, int addoncount, int alacartecount, String casname, int castype,
+			String customername, String boxid, Long smartpackid, String productname, String address, String mobileno,
+			String expirydate, String packageid, int operatorid, String operatorname, double balance) {
 		super();
 		this.smartcard = smartcard;
 		this.customername = customername;
@@ -82,8 +84,9 @@ public class SubscriberDetails {
 		this.addoncount = addoncount;
 		this.alacartecount = alacartecount;
 		this.castype = castype;
+		this.operatorid = operatorid;
+		this.operatorname = operatorname;
+		this.balance = balance;
 	}
-	
 
-	
 }

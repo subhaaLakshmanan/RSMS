@@ -2030,6 +2030,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 	@Override
 	public ResponseEntity<?> getBoxidBySmartcard(String smartcard) {
 
+		Map<String, String> response = new HashMap<>();
 		try {
 			// Check if smartcard is null or empty
 			if (smartcard == null || smartcard.trim().isEmpty()) {
@@ -2044,11 +2045,12 @@ public class SubscriberServiceImpl implements SubscriberService {
 			// getBoxid method
 //	                .orElse(null);
 
+			response.put("boxid", boxid);
 			if (boxid == null) {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse("Smartcard not found"));
 			}
 
-			return ResponseEntity.ok(boxid);
+			return ResponseEntity.ok(response);
 
 //			PackageDate pack=c.getSmartcardPackData(smartcard);
 //			return ResponseEntity.ok(pack);
@@ -2389,11 +2391,15 @@ public class SubscriberServiceImpl implements SubscriberService {
 																				// format to list
 
 			result = casapi.FirsttimeActivation(list, httprequest.getRemoteAddr());
-			System.out.println("subscriberserviceresult:" + result);
+//			result="none";
+			System.out.println("subscriberserviceresult*************:" + result);
 			if (result.contains("Success")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 			} else {
+				System.out.println("else*************:" + result);
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
+				
+
 
 			}
 
@@ -3474,7 +3480,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				}
 				subinfo.setIsvisible(is.true_isactive);
 			} else {
-				
+
 				if (type != 0 && plantype != 0) {
 					AmountCalculationByPlan ac = c.getAmountCalculationByPlan(plantype, String.valueOf(packageid), plan,
 							type, "", smartcard);

@@ -72,8 +72,8 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "PackageMaster.getBaseProductReferenceDetails", query = "SELECT p.package_id as id,p.package_name as productname,p.package_rate as packagerate,p.order_id as orderid,CASE WHEN COALESCE(pm.cas_product_id, 0) = 0 THEN p.order_id ELSE COALESCE(pm.cas_product_id, 0) END AS casproductid FROM packages p LEFT JOIN package_master pm ON p.order_id = pm.reference_id AND pm.type =1 AND pm.cas_type = :castype WHERE p.isactive = true", resultSetMapping = "Mapping.GetproductReferenceDetails")
 @NamedNativeQuery(name = "PackageMaster.getAddonProductReferenceDetails", query = "select ap.id,ap.addon_package_name as productname,ap.addon_package_rate as packagerate,ap.order_id as orderid,case when coalesce(pm.cas_product_id,0)=0 then ap.order_id else coalesce(pm.cas_product_id,0) end as casproductid from addonpackage ap left join package_master pm on ap.order_id=pm.reference_id and pm.type=2 and pm.cas_type=:castype where ap.is_active=true", resultSetMapping = "Mapping.GetproductReferenceDetails")
 @NamedNativeQuery(name = "PackageMaster.getAlacarteProductReferenceDetails", query = "select ch.channel_id as id,ch.channel_name as productname,ch.inr_amt as packagerate,ch.channel_id as orderid,case when coalesce(pm.cas_product_id,0)=0 then ch.product_id else coalesce(pm.cas_product_id,0) end as casproductid from channel ch left join package_master pm on pm.reference_id=ch.channel_id and pm.type=3 and pm.cas_type=:castype where ch.isactive=true", resultSetMapping = "Mapping.GetproductReferenceDetails")
-@NamedNativeQuery(name = "PackageMaster.getAddonlistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  addonpackage a ON a.order_id = pm.reference_id WHERE pm.is_active = TRUE AND pm.cas_type =:castype AND pm.type = 2", resultSetMapping = "Mapping.GetproductReferenceDetails")
-@NamedNativeQuery(name = "PackageMaster.getAlacartelistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  channel ch ON ch.channel_id = pm.reference_id WHERE pm.is_active = TRUE and pm.is_delete=0 AND pm.cas_type =:castype AND pm.type = 3", resultSetMapping = "Mapping.GetproductReferenceDetails")
+@NamedNativeQuery(name = "PackageMaster.getAddonlistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  addonpackage a ON a.order_id = pm.reference_id WHERE pm.is_active = TRUE AND pm.cas_type =:castype AND pm.type = 2 order by pm.product_name", resultSetMapping = "Mapping.GetproductReferenceDetails")
+@NamedNativeQuery(name = "PackageMaster.getAlacartelistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  channel ch ON ch.channel_id = pm.reference_id WHERE pm.is_active = TRUE and pm.is_delete=0 AND pm.cas_type =:castype AND pm.type = 3 order by pm.product_name", resultSetMapping = "Mapping.GetproductReferenceDetails")
 @SqlResultSetMapping(name = "Mapping.GetproductReferenceDetails", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -82,13 +82,16 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "orderid", type = Integer.class),
 				@ColumnResult(name = "casproductid", type = Integer.class) }) })
 
-@NamedNativeQuery(name = "PackageMaster.getallPackageListByType", query = "select pm.product_name as productname,pm.id as packageid,cm.cas_name as casname from package_master as pm join cas_master cm on cm.id=pm.cas_type where cm.isactive=1 and pm.type=:type and pm.is_delete=false and pm.is_active=1 order by pm.product_name", resultSetMapping = "Mapping.GetPackageList")
+@NamedNativeQuery(name = "PackageMaster.getallPackageListByType", query = "select pm.product_name as productname,pm.id as packageid,cm.cas_name as casname,pm.cas_product_id as casproductid from package_master as pm join cas_master cm on cm.id=pm.cas_type where cm.isactive=1 and pm.type=:type and pm.is_delete=false and pm.is_active=1 order by pm.product_name", resultSetMapping = "Mapping.GetPackageList")
 @SqlResultSetMapping(name = "Mapping.GetPackageList", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "packageid", type = Integer.class),
-				@ColumnResult(name = "casname", type = String.class) }) })
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name="casproductid",type = Integer.class)
+				
+		}) })
 
 @NamedNativeQuery(name = "PackageInfo.getPerDayAmountUnderLcoGroup", query = "select pm.id as packageid,pm.type,pm.product_name as productname,pm.cas_product_id as casproductid,(pm.rate/30) as rate,(pm.tax/30) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.isDistributor=0 and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.PackageMasterDTORenamed")
 @SqlResultSetMapping(name = "Mapping.PackageMasterDTORenamed", classes = {

@@ -352,7 +352,7 @@ public class PackageManage {
 				rddpv.setCardoldbalance(0.00);
 				rddpv.setIp("");
 				rddpv.setTotalamountrecharge(amount);
-				rddpv.setRemarks(remarks);
+				rddpv.setRemarks(null);
 				rddpv.setSuspendflag(0);
 				rddpv.setSuspendedby(0);
 				rddpv.setResumeby(0);

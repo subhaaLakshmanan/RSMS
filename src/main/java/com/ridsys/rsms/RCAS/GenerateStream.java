@@ -379,11 +379,12 @@ public class GenerateStream {
 		String pincode = c.getpin(Intend_id); // intend id smartcard
 //	        System.out.println("picode:" + pincode);
 //	        int lco_id = c.get_smartcard_lco(Intend_id);
+		
 		System.out.println("lco_id:" + lco_id + "castype:" + castype + "intend_id:" + Intend_id + "Intendto:"
 				+ Intend_to + "pack_id" + pack_id + "expiry_date" + expiry_date + "is_log" + is_log + "lco_id" + lco_id
 				+ "mso_userid:" + mso_userid + "msopass:" + mso_pass);
 		int pin = Integer.parseInt(pincode);
-		System.out.println("this is activation1=====");
+		System.out.println("this is activation1=====msouserid"+mso_userid+"msopass:"+mso_pass);
 		int force_active = 1;
 //	        System.out.println("pincode:" + pin);
 
@@ -438,7 +439,7 @@ public class GenerateStream {
 		os.writeFromLSB(0xFFFFFFFF, 32);
 //	        System.out.println("messgae");
 		String result = sendCommand(os.toByteArray(), castype);
-		System.out.println("result:" + result);
+		System.out.println("activation result bytestreem:" + result);
 		return result;
 	}
 
@@ -1435,14 +1436,15 @@ public class GenerateStream {
 	}
 
 	public String sendCommand(byte[] command, int castype) throws IOException {
-		String res = "";
-		try {
 
+		try {
 			System.out.println("test12345");
-			System.out.println("command is ---" + command + "castype:" + castype);
-			// String ip ="192.168.70.201";
+			System.out.println("command is ---" + command);
+
+//	         String ip ="192.168.70.201";    
 			String ip = c.getServerIp(castype);
 			int port = c.getServerPort(castype);
+
 //	              int port =9000;
 			System.out.println("testing1223" + ip + "   " + port);
 			byte[] input;
@@ -1473,7 +1475,7 @@ public class GenerateStream {
 			for (byte f : buffer) {
 				int by = f;
 				arr.add(by);
-				System.out.println(by);
+				System.out.println("by******" + by);
 			}
 			int responce = arr.get(3);
 			System.out.println("res" + responce);
@@ -1482,15 +1484,77 @@ public class GenerateStream {
 				responce = 23;
 			}
 //	         String res = "Success";
-			res = responce_command(responce);
+			System.out.println("responce:" + responce);
+			String res = responce_command(responce);
 //	        cur_time = dateformat.dateformatclass.getcurrentdatetime();
-			System.out.println("responce:" + res);
+			System.out.println("responce:********************************************************************" + res);
+			return res;
 		} catch (Exception e) {
-			System.out.println("Exception in generate stream send finger print:" + e.getMessage());
+			System.out.println("send command exception:" + e.getMessage());
+			return e.getMessage();
 		}
-		return res;
-
 	}
+
+//	public String sendCommand(byte[] command, int castype) throws IOException {
+//		String res = "";
+//		try {
+//
+//			System.out.println("test12345");
+//			System.out.println("command is ---" + command + " castype:" + castype);
+//			// String ip ="192.168.70.201";
+//			String ip = c.getServerIp(castype);
+//			int port = c.getServerPort(castype);
+////	              int port =9000;
+//			System.out.println("testing1223" + ip + "   " + port);
+//			byte[] input;
+//
+//			Socket client_socket = new Socket(ip, port);
+////			client_socket.setSoTimeout(5000);
+//			OutputStream os = client_socket.getOutputStream();
+////	        String cur_time = "";
+//			InputStream in = client_socket.getInputStream();
+//			input = command;
+//			os.write(input);
+//			System.out.println("ashgcagsj");
+////	        List<String> arr1 = new ArrayList<String>();
+////	        for (byte f : input) {
+////	            String by1 = String.format("%02X", f);
+////	            arr1.add(by1);
+//////	            System.out.println(by1);
+////	        }
+////	        String action_param=hexservice(arr1, 0, buff_size);
+////	        cur_time = dateformat.dateformatclass.getcurrentdatetime();
+////	        System.out.println("Message Sended  Time: " + cur_time);
+//
+//			byte[] buffer = new byte[4];
+//			// or 4096, or more
+//
+//			in.read(buffer);
+//
+//			List<Integer> arr = new ArrayList<>();
+//			for (byte f : buffer) {
+//				int by = f;
+//				arr.add(by);
+//				System.out.println("by*****"+by);
+//			}
+//			int responce = arr.get(3);
+//			System.out.println("res" + responce);
+//			int res_conn = arr.get(0);
+//			if (responce == 0 && res_conn == 0) {
+//				responce = 23;
+//			}
+//			System.out.println("response****:" + responce);
+////	         String res = "Success";
+//			res = responce_command(responce);
+////	        cur_time = dateformat.dateformatclass.getcurrentdatetime();
+//			System.out.println("responce:" + res);
+//		} catch (Exception e) {
+//			System.out.println("Exception in generate stream send command:" + e.getMessage());
+//			res=e.getMessage();
+//		}
+//		return res;
+//
+//	}
 
 	public String responce_command(int res_code) {
 		int responce_byte = res_code;
@@ -2812,24 +2876,25 @@ public class GenerateStream {
 			List<PackageInformation> pack_info, List<PackageInformation> remove_info, int sub_type) {
 		String responce = "";
 		try {
-			System.out.println("VCSUBSCRIPTION :"+"msouser:"+mso_user+"mso_pass"+mso_pass+"subsinfo"+sub_info+"pack_info"+pack_info+"removeinfo"+remove_info+"subtype"+sub_type);
+			System.out.println("VCSUBSCRIPTION ***mso_user:"+mso_user+"mso_pass:"+mso_pass);
 
-			// modified by subhaa
+			System.out.println("subinfo ***:"+sub_info+"removinfo:"+remove_info+"packinfo:"+pack_info);
+			System.out.println("remarks -------" + sub_info.getRemarks());
 			double upi_amount = sub_info.getCustomerPayAmount();
 			System.out.println("upi amount -------" + upi_amount);
 			DateFormat df1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 			Date d1 = df1.parse(sub_info.getLastRechargedDate());
 			int begin_time = (int) (d1.getTime() / 1000);
-
+			System.out.println("begintime -------" + begin_time);
 			Date d2 = df1.parse(sub_info.getExpiryDate());
-	            System.out.println("EXPIRYDATE " + d2);
+//	            System.out.println("EXPIRYDATE " + d2);
 			int end_time = (int) (d2.getTime() / 1000);
-
+System.out.println("end_time:"+end_time);
 			Date d3 = df1.parse(sub_info.getLastUpdatedDate());
-	            System.out.println("Last UPdated date " + d3);
+//	            System.out.println("Last UPdated date " + d3);
 			int last_update_time = (int) (d3.getTime() / 1000);
 
-	            System.out.println("END TIME:" + end_time);
+//	            System.out.println("END TIME:" + end_time);
 			BitOutputStream os;
 			double total_recharge = sub_info.getTotalAmountRecharge();
 
@@ -2879,7 +2944,7 @@ public class GenerateStream {
 						+ (sub_info.getRmn().length()) + (String.valueOf(total_recharge).length())
 						+ (sub_info.getSmsCode().length()) + (pack_info.size() * 3) + (remove_info.size() * 3))), 16);
 			}
-System.out.println("testing&&&&&");
+
 			// user name
 			os.write(mso_user.getBytes());
 			// reserved=1
@@ -2963,21 +3028,22 @@ System.out.println("testing&&&&&");
 			// suspend_flag=1
 			os.writeFromLSB(sub_info.getSuspendFlag(), 8);
 			// package_list_size=1
-//	            System.out.println("pack_info :" + pack_info.size() + " SMartcard:" + sub_info.getIntend_id());
+			System.out.println("pack_info :" + pack_info.size() + " SMartcard:" + sub_info.getIntendId());
 			os.writeFromLSB(pack_info.size(), 8);
 			for (PackageInformation pc : pack_info) {
 				// product_type=1
-	                System.out.println("type:" + pc.getProducttypename());
-	                System.out.println("type:" + pc.getProducttype());
+				System.out.println("priduct type:::" + pc.getProducttype());
 				os.writeFromLSB(pc.getProducttype(), 8);
 				// product_id=2
-//	                System.out.println("productid:" + pc.getCas_product_id());
+				System.out.println("productid:" + pc.getCasproductid());
 				os.writeFromLSB(pc.getCasproductid(), 16);
 
 			}
-//	            System.out.println("remove size:" + remove_info.size());
+			System.out.println("remove size:" + remove_info.size());
 			os.writeFromLSB(remove_info.size(), 8);
 			for (PackageInformation pr : remove_info) {
+				System.out.println("product type:::" + pr.getProducttype());
+
 				// product_type=1
 				os.writeFromLSB(pr.getProducttype(), 8);
 				// product_id=2
@@ -3007,7 +3073,9 @@ System.out.println("testing&&&&&");
 			// update date
 
 			os.writeFromLSB(last_update_time, 32);
+			 System.out.println("lastupdatetime:" + last_update_time);
 //	            responce="Success";
+			System.out.println("os bytearray:" + os.toByteArray());
 			responce = sendCommand(os.toByteArray(), 1);
 			System.out.println("RESPONSE VC SUBSCRIPTION:" + responce);
 		} catch (Exception e) {
@@ -3016,6 +3084,218 @@ System.out.println("testing&&&&&");
 		}
 		return responce;
 	}
+
+//	public String VCSubscription(String mso_user, String mso_pass, SubscriberInfo sub_info,
+//			List<PackageInformation> pack_info, List<PackageInformation> remove_info, int sub_type) {
+//		String responce = "";
+//		try {
+//			System.out.println("VCSUBSCRIPTION :"+"msouser:"+mso_user+"mso_pass"+mso_pass+"subsinfo"+sub_info+"pack_info"+pack_info+"removeinfo"+remove_info+"subtype"+sub_type);
+//
+//			// modified by subhaa
+//			double upi_amount = sub_info.getCustomerPayAmount();
+//			System.out.println("upi amount -------" + upi_amount);
+//			DateFormat df1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//			Date d1 = df1.parse(sub_info.getLastRechargedDate());
+//			int begin_time = (int) (d1.getTime() / 1000);
+//
+//			Date d2 = df1.parse(sub_info.getExpiryDate());
+//	            System.out.println("EXPIRYDATE " + d2);
+//			int end_time = (int) (d2.getTime() / 1000);
+//
+//			Date d3 = df1.parse(sub_info.getLastUpdatedDate());
+//	            System.out.println("Last UPdated date " + d3);
+//			int last_update_time = (int) (d3.getTime() / 1000);
+//
+//	            System.out.println("END TIME:" + end_time);
+//			BitOutputStream os;
+//			double total_recharge = sub_info.getTotalAmountRecharge();
+//
+//			if (sub_type == 1 | sub_type == 2) {
+//				os = new BitOutputStream(
+//						(82 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
+//								+ (String.valueOf(sub_info.getMonthlyRental()).length())
+//								+ (String.valueOf(sub_info.getDayPerView()).length()) + (sub_info.getSmsCode().length())
+//								+ (sub_info.getTollFreeNumber().length()) + (sub_info.getRmn().length())
+//								+ (String.valueOf(total_recharge).length()) + (pack_info.size() * 3)
+//								+ (remove_info.size() * 3) + (sub_info.getRemarks().length()))) * 8);
+//				// command_length=2
+//				os.writeFromLSB((80 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
+//						+ (String.valueOf(sub_info.getMonthlyRental()).length())
+//						+ (String.valueOf(sub_info.getDayPerView()).length())
+//						+ (String.valueOf(total_recharge).length()) + (sub_info.getSmsCode().length())
+//						+ (sub_info.getTollFreeNumber().length()) + (sub_info.getRmn().length())
+//						+ (pack_info.size() * 3) + (remove_info.size() * 3) + (sub_info.getRemarks().length()))), 16);
+//
+//			} else if (sub_type == 3) {
+//				os = new BitOutputStream(
+//						(77 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
+//								+ (String.valueOf(sub_info.getMonthlyRental()).length())
+//								+ (String.valueOf(sub_info.getDayPerView()).length()) + (sub_info.getSmsCode().length())
+//								+ (String.valueOf(total_recharge).length()) + (sub_info.getTollFreeNumber().length())
+//								+ (sub_info.getRmn().length()) + (pack_info.size() * 3) + (remove_info.size() * 3)))
+//								* 8);
+//				// command_length=2
+//				os.writeFromLSB((75 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
+//						+ (String.valueOf(sub_info.getMonthlyRental()).length())
+//						+ (String.valueOf(sub_info.getDayPerView()).length()) + (sub_info.getTollFreeNumber().length())
+//						+ (sub_info.getRmn().length()) + (String.valueOf(total_recharge).length())
+//						+ (sub_info.getSmsCode().length()) + (pack_info.size() * 3) + (remove_info.size() * 3))), 16);
+//
+//			} else {
+//				os = new BitOutputStream(
+//						(75 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
+//								+ (String.valueOf(sub_info.getMonthlyRental()).length())
+//								+ (String.valueOf(sub_info.getDayPerView()).length())
+//								+ (sub_info.getTollFreeNumber().length()) + (sub_info.getRmn().length())
+//								+ (sub_info.getSmsCode().length()) + (String.valueOf(total_recharge).length())
+//								+ (pack_info.size() * 3) + (remove_info.size() * 3))) * 8);
+//				// command_length=2
+//				os.writeFromLSB((73 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
+//						+ (String.valueOf(sub_info.getMonthlyRental()).length())
+//						+ (String.valueOf(sub_info.getDayPerView()).length()) + (sub_info.getTollFreeNumber().length())
+//						+ (sub_info.getRmn().length()) + (String.valueOf(total_recharge).length())
+//						+ (sub_info.getSmsCode().length()) + (pack_info.size() * 3) + (remove_info.size() * 3))), 16);
+//			}
+//System.out.println("testing&&&&&");
+//			// user name
+//			os.write(mso_user.getBytes());
+//			// reserved=1
+//			os.writeFromLSB(0xFF, 8);
+//			// password
+//			os.write(mso_pass.getBytes());
+//			// reserved=1
+//			os.writeFromLSB(0xFF, 8);
+//			// command type=1
+//			os.writeFromLSB(49, 8);
+//			// subcommand typp=1
+//			os.writeFromLSB(sub_type, 8);
+//			// intend=10
+////	            System.out.println("");
+//			System.out.println("intend to ---------------" + sub_info.getIntendTo());
+//			System.out.println("sub id -------------" + sub_info.getSubscriberId());
+//			int extra = 10 - sub_info.getIntendTo().length();
+//			os.write(sub_info.getIntendTo().getBytes());
+//			for (int i = 0; i < extra; i++) {
+//				os.writeFromLSB(0x00, 8);
+//			}
+//			// smart card id=20
+//			int extra_id = 20 - sub_info.getIntendId().length();
+//			os.write(sub_info.getIntendId().getBytes());
+//			for (int i = 0; i < extra_id; i++) {
+//				os.writeFromLSB(0x00, 8);
+//			}
+//			// pvr support=1
+//			os.writeFromLSB(sub_info.getPvr(), 8);
+//			// hdpvr support=1
+//			os.writeFromLSB(sub_info.getHdPvr(), 8);
+//			// hd support=1
+//			os.writeFromLSB(sub_info.getHdStatus(), 8);
+//			// rmn length=1
+////	            System.out.println("sub_info.getRmn():" + sub_info.getRmn());
+//			os.writeFromLSB(sub_info.getRmn().length(), 8);
+//			// rmn
+//			os.write(sub_info.getRmn().getBytes());
+//			// toll free number len
+////	            System.out.println("sub_info.getToll_free_number():" + sub_info.getToll_free_number());
+//			os.writeFromLSB(sub_info.getTollFreeNumber().length(), 8);
+//			// tollfreenumber
+//			os.write(sub_info.getTollFreeNumber().getBytes());
+//			// op_contact_number
+////	            System.out.println("sub_info.getOp_contact_number():" + sub_info.getOp_contact_number());
+//			os.write(sub_info.getOpContactNumber().getBytes());
+//			// subscriber_id
+//			os.writeFromLSB(sub_info.getSubscriberId(), 32);
+//			// sms code=10
+////	            System.out.println("sub_info.getSms_code():" + sub_info.getSms_code());
+//			os.writeFromLSB(sub_info.getSmsCode().length(), 8);
+//
+//			os.write(sub_info.getSmsCode().getBytes());
+//			// balance
+//
+//			os.writeFromLSB(String.valueOf(total_recharge).length(), 8);
+//			os.write(String.valueOf(total_recharge).getBytes());
+//			// monthly_rental
+//
+////	            System.out.println("sub_info.getMonthly_rental() :" + sub_info.getMonthly_rental());
+//			os.writeFromLSB(String.valueOf(sub_info.getMonthlyRental()).length(), 8);
+//			os.write(String.valueOf(sub_info.getMonthlyRental()).getBytes());
+//			// day_per_view
+////	            System.out.println("sub_info.getDay_per_view():" + sub_info.getDay_per_view());
+//			os.writeFromLSB(String.valueOf(sub_info.getDayPerView()).length(), 8);
+//			os.write(String.valueOf(sub_info.getDayPerView()).getBytes());
+//			// last_recharged_amount - LIVE code
+//			;
+//			os.writeFromLSB(String.valueOf(total_recharge).length(), 8);
+//			os.write(String.valueOf(total_recharge).getBytes());
+//
+//			// for upi QR code option
+////	             os.write(String.valueOf(upi_amount).getBytes());
+////	            os.writeFromLSB(String.valueOf(upi_amount).length(),8);
+//
+//			// last_recharge_date=4
+////	            System.out.println("");
+//			os.writeFromLSB(begin_time, 32);
+//			// expiry_date=4
+//			os.writeFromLSB(end_time, 32);
+//			// suspend_flag=1
+//			os.writeFromLSB(sub_info.getSuspendFlag(), 8);
+//			// package_list_size=1
+////	            System.out.println("pack_info :" + pack_info.size() + " SMartcard:" + sub_info.getIntend_id());
+//			os.writeFromLSB(pack_info.size(), 8);
+//			for (PackageInformation pc : pack_info) {
+//				// product_type=1
+//	                System.out.println("type:" + pc.getProducttypename());
+//	                System.out.println("type:" + pc.getProducttype());
+//				os.writeFromLSB(pc.getProducttype(), 8);
+//				// product_id=2
+////	                System.out.println("productid:" + pc.getCas_product_id());
+//				os.writeFromLSB(pc.getCasproductid(), 16);
+//
+//			}
+////	            System.out.println("remove size:" + remove_info.size());
+//			os.writeFromLSB(remove_info.size(), 8);
+//			for (PackageInformation pr : remove_info) {
+//				// product_type=1
+//				os.writeFromLSB(pr.getProducttype(), 8);
+//				// product_id=2
+//				os.writeFromLSB(pr.getCasproductid(), 16);
+//			}
+//
+//			if (sub_info.getSuspendFlag() == 1) {
+//				System.out.println("ipsubinfo:"+sub_info.getIp());
+//				String[] ip_array = new String[sub_info.getIp().length()];
+//				ip_array = sub_info.getIp().split("\\.");
+//
+//				for (String ip_obj : ip_array) {
+//					int ip_value = Integer.parseInt(ip_obj);
+////	                    System.out.println("ip:" + ip_value);
+//					os.writeFromLSB(ip_value, 8);
+//				}
+////	                System.out.println("last array");
+//				// suspend by=2
+//				os.writeFromLSB(sub_info.getSuspendBy(), 16);
+//				// remarks length=1
+//				os.writeFromLSB(sub_info.getRemarks().length(), 8);
+//				// remarks
+//				os.write(sub_info.getRemarks().getBytes());
+//			} else if (sub_type == 3) {
+//				// resume by=2
+//				os.writeFromLSB(sub_info.getResumeBy(), 16);
+//			}
+//			// update date
+//
+//			os.writeFromLSB(last_update_time, 32);
+////	            responce="Success";
+//			System.out.println("byte array:" + os.toByteArray());
+//			responce = sendCommand(os.toByteArray(), 1);
+//			System.out.println("RESPONSE VC SUBSCRIPTION:" + responce);
+//		} catch (Exception e) {
+//			responce = e.getMessage();
+//			System.out.println("Exception: vcsubscription" + e.getMessage());
+//		}
+//		System.out.println("response------------------------------------------------------------------------------"+responce);
+//		return responce;
+//	}
 
 	// SMARTCARD CHANGE
 	public String smartcardChange(int castype, String smartcard, String box_id, String Replaced_intend,

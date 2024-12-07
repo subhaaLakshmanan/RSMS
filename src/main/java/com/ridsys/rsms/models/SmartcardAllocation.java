@@ -139,8 +139,8 @@ public class SmartcardAllocation {
 	private int castype = 0;
 	@Column(name = "retailer_id")
 	private Long retailerid;
-	@Column(name = "model_code")
-	private String modelcode;
+//	@Column(name = "model_code")
+//	private String modelcode;
 	@Column(name = "chip_id")
 	private String chipid;
 	private int model;

@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -1954,7 +1955,7 @@ public class CommonClass {
 				}
 
 			} else {
-				result = "Please select a valie file";
+				result = "Please select a valid file";
 //				return ResponseEntity.badRequest().body(new MessageResponse("Please select a valid file"));
 			}
 
@@ -6513,4 +6514,16 @@ public class CommonClass {
 		}
 		return list;
 	}
+	public boolean isServerConnected(String serverIp, int serverPort, int timeout) {
+        try  {
+        	Socket socket=new Socket();
+//        	InetSocketAddress sa=new InetSocketAddress(serverIp, serverPort);
+//        	socket.connect(sa, timeout);
+            socket.connect(new java.net.InetSocketAddress(serverIp, serverPort), timeout);
+            return true;  // Server is reachable
+        } catch (Exception e) {
+            System.out.println("Connection timed out."+e.getMessage());
+        } 
+        return false;  // Server is unreachable
+    }
 }

@@ -37,7 +37,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @Validated
 public class BulkController {
 	@Autowired
-	BulkService bulkService;
+	private BulkService bulkService;
 
 	// this api will be same for bulk reactivation,bulk addon,bulk addon remove,bulk
 	// alacarte remove data,subscription extend,subscription cancel but remarks will
@@ -200,7 +200,7 @@ public class BulkController {
 		return bulkService.getAllBulkPackageListBySearchnameAndStatus(searchname, status,type);
 
 	}
-
+//bulk reactivation
 	@PostMapping("/BulkReactivationByOperatorId")
 	public ResponseEntity<?> bulkreactivationbyoperatorid(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,

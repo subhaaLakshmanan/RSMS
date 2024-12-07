@@ -3,6 +3,9 @@ package com.ridsys.rsms.comm;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +24,8 @@ import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.models.Packages;
@@ -29,7 +34,6 @@ import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.responce.MessageResponse;
 
 import io.jsonwebtoken.io.IOException;
-
 public class RcasVerify {
 
 	public ResponseEntity<?> virifyproductinfo(String ip, String port, int product_id, int producttype) {
@@ -92,6 +96,7 @@ public class RcasVerify {
 	}
 
 	public String checkServerStatus(String TARGET_URL) {
+		System.out.println("targeturl:"+TARGET_URL);
 		String result = "";
 		int timeout = 5000; // 5 seconds for connection timeout
 		int retries = 3; // Retry 3 times
@@ -145,5 +150,5 @@ public class RcasVerify {
 		}
 		return result;
 	}
-
+	
 }

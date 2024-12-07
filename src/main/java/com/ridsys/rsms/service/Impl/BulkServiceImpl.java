@@ -272,20 +272,24 @@ public class BulkServiceImpl implements BulkService {
 
 	@Override
 	public ResponseEntity<?> getPackageListForFirstTimeActivation(int type) {
-		Map<String, Object> responseMap = new HashMap<>();
+		Map<String, Object> packageMap = new LinkedHashMap<>();
 		try {
-			Map<String, Object> packageMap = new LinkedHashMap<>();
+			boolean is_mv_client = c.getMsoMaster().getMsoName().contains("AJK");
+
 			for (PackageMasterDTO p : packagemasterRepository.getallPackageListByType(type)) {
+				if (is_mv_client && p.getCasproductid() == 5) {
+					continue; // Skip adding this package to the pack_list if it's an MV client and the
+								// product name starts with "FTA"
+				}
 				String key = p.getProductname() + "(" + p.getPackageid() + ")";
 				packageMap.put(key, p.getPackageid());
 			}
-			responseMap.put("packageid", packageMap);
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
-		if (!responseMap.isEmpty()) {
-			return ResponseEntity.ok(responseMap);
+		if (!packageMap.isEmpty()) {
+			return ResponseEntity.ok(packageMap);
 		} else {
 			return ResponseEntity.noContent().build();
 		}
@@ -296,11 +300,20 @@ public class BulkServiceImpl implements BulkService {
 	public ResponseEntity<?> uploadFirsttimeActivation(MultipartFile file, int packageid, int type, int plantype,
 			String role, String plan, HttpServletRequest httprequest) {
 		String result = "";
-		if (file != null && !file.isEmpty()) {
+
+		System.out.println("file:****" + file);
+		if (file != null && !file.isEmpty() && packageid != 0 && plantype != 0 && type != 0) {
 
 			String filepath = c.uploadFileCommon(file, type);
+			System.out.println("filepath:****" + filepath);
+			if (filepath.contains("valid file")) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+			}
 			result = readBulkActivationData(filepath, packageid, type, plantype, plan, role, httprequest);
 
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Please select file, package id and plantype"));
 		}
 		if (result.contains("BULK ACTIVATION STARTED")) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
@@ -322,7 +335,7 @@ public class BulkServiceImpl implements BulkService {
 			System.out.println("process:" + result);
 
 		} catch (IOException e) {
-			result = "IO Exception: " + e.getMessage();
+			result = "File upload:" + e.getMessage();
 			System.err.println("IOException: " + e.getMessage());
 		} catch (Exception e) {
 			result = "Exception: " + e.getMessage();
@@ -337,7 +350,8 @@ public class BulkServiceImpl implements BulkService {
 		String result = "";
 		try {
 			Iterator<Row> rowIterator = sheet.iterator();
-
+			System.out.println("type:" + type + "packageid:" + packageid + "plantype:" + plantype + "plan:" + plan
+					+ "sheet:" + sheet);
 			int z = 1;
 			int rownum = 0;
 			List<String> smartcardlist = new ArrayList<>();
@@ -423,6 +437,7 @@ public class BulkServiceImpl implements BulkService {
 							Thread.sleep(50);
 						}
 					} else if (type == 2) {
+						System.out.println("type2start***");
 						if (c.checkSubAccountsSmartcard(smartcard)) {
 							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
 							// CHECK MANDATORY FIELDS ARE AVAILABLE
@@ -452,17 +467,20 @@ public class BulkServiceImpl implements BulkService {
 
 			}
 			if (type == 1) {
+				System.out.println("type1***********:");
 				if (smartcardlist.size() > 0) {
 
 					BulkActiveThread bat = new BulkActiveThread("Activethread_set::" + (rownum / 10), smartcardlist,
 							packageid, plan, plantype, role, type, is.FirstTimeActiveRemarks,
 							httprequest.getRemoteAddr(), c, casapi, bulkservicehistoryRepository);
 					smartcardlist = new ArrayList<>();
-
+					result = "BULK ACTIVATION STARTED,It will update on background!...";
+				} else {
+					result = "No data is available in Uploaded file";
 				}
-				result = "BULK ACTIVATION STARTED,It will update on background!...";
 
 			} else if (type == 2) {
+				System.out.println("type2***********:");
 				if (smartcardlist.size() > 0) {
 
 					BulkDeactiveThread bdt = new BulkDeactiveThread("Deactivationthread_set::" + (rownum / 10),
@@ -472,8 +490,11 @@ public class BulkServiceImpl implements BulkService {
 
 					result = "BULK DEACTIVATION STARTED,It will update on background!...";
 
+				} else {
+					result = "No data is available in Uploaded file";
 				}
 			}
+			System.out.println("result***********:" + result);
 
 		} catch (Exception e) {
 			System.out.println("Exception in bulk service IMPL:" + e.getMessage());
@@ -519,14 +540,19 @@ public class BulkServiceImpl implements BulkService {
 	public ResponseEntity<?> uploadFileforDeactivation(MultipartFile file, int type, String reason, String role,
 			HttpServletRequest httprequest) {
 		String result = "";
-		if (file != null && !file.isEmpty()) {
+		if (file != null && !file.isEmpty() && type != 0) {
 
 			String filepath = c.uploadFileCommon(file, type);
 			int userAgent = c.getUseragentByRole(role);
 			int force_status = is.initial_integer_value;
 
+			if (filepath.contains("valid file")) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+			}
 			result = readBulkActivationData(filepath, userAgent, type, force_status, reason, role, httprequest);
 
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 		if (result.contains("BULK DEACTIVATION STARTED")) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
@@ -550,7 +576,7 @@ public class BulkServiceImpl implements BulkService {
 					list = bulkoperationRepository.getPackageBulkListByOperatoridAndStatus(operatorid, status);
 				} else {
 					list = bulkoperationRepository.getAllPackageBulkListByOperatoridAndStatus(operatorid, status);
-					System.out.println("listsize:"+list.size());
+					System.out.println("listsize:" + list.size());
 				}
 
 			}
@@ -680,7 +706,7 @@ public class BulkServiceImpl implements BulkService {
 			// type 1 is total ,type 2 is isrecurring ture and type 3 is isrecurring false
 
 			if (type == 1) {
-				if (searchname == null || searchname.equals("")) {
+				if (searchname == null || searchname.equals("") || searchname.equals("0")) {
 					list = subscribermstRepository.getRecurringSubscriberListByOperatorid(operatorid);
 				} else {
 					list = subscribermstRepository.getRecurringSubscriberListByOperatoridAndSearchname(operatorid,
@@ -690,7 +716,7 @@ public class BulkServiceImpl implements BulkService {
 
 				boolean isrecurring = type == 2 ? true : false;
 
-				if (searchname == null || searchname.equals("")) {
+				if (searchname == null || searchname.equals("") || searchname.equals("0")) {
 					list = subscribermstRepository.getRecurringSubscriberListByOperatoridAndIsrecuring(operatorid,
 							isrecurring);
 				} else {
@@ -989,7 +1015,7 @@ public class BulkServiceImpl implements BulkService {
 
 	@Override
 	public ResponseEntity<?> getAddonlistByCastype(int castype) {
-		Map<String, Integer> responseMap = new HashMap<>();
+		Map<String, Integer> responseMap = new LinkedHashMap<>();
 		try {
 
 			for (PackageMasterDTO p : packagemasterRepository.getAddonlistByCastype(castype)) {
@@ -1010,7 +1036,7 @@ public class BulkServiceImpl implements BulkService {
 
 	@Override
 	public ResponseEntity<?> getAlacartelistByCasType(int castype) {
-		Map<String, Integer> responseMap = new HashMap<>();
+		Map<String, Integer> responseMap = new LinkedHashMap<>();
 		try {
 
 			for (PackageMasterDTO p : packagemasterRepository.getAlacartelistByCastype(castype)) {
@@ -1034,14 +1060,21 @@ public class BulkServiceImpl implements BulkService {
 			List<String> addonlist, String role, int type, boolean iscollected, int retailerid, int optype,
 			HttpServletRequest httprequest) {
 		String result = "";
-		if (file != null && !file.isEmpty()) {
+		System.out.println("addolistsize************:"+addonlist.size()+"addonlist:"+addonlist);
+		if (file != null && !file.isEmpty() && type != 0 && optype != 0 && castype != 0 && !addonlist.equals("0")) {
 
 			String filepath = c.uploadFileCommon(file, optype);
 			int userAgent = c.getUseragentByRole(role);
 
+			if (filepath.contains("valid file")) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+			}
 			result = readBulkAddonAndAlacarteData(filepath, addonlist, type, castype, role, userAgent, iscollected,
 					retailerid, optype, httprequest);
 
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Please select castype and addonpackage"));
 		}
 		System.out.println("bulkalacarte or addon:***" + result);
 		if (result.contains("BULK PRODUCT REMOVE STARTED") || result.contains("BULK PRODUCT ACTIVATION STARTED")) {
@@ -1236,6 +1269,9 @@ public class BulkServiceImpl implements BulkService {
 								iscollected, type, httprequest.getRemoteAddr(), bulkservicehistoryRepository, pt, c,
 								casapi);
 						smartcardlist = new ArrayList<>();
+						result = "BULK PRODUCT ACTIVATION STARTED,It will update on background!...";
+					} else {
+						result = "No data available in Uploaded file";
 					}
 				} else if (optype == bulkopertionalacartetype) {
 					if (smartcardlist.size() > 0) {
@@ -1245,10 +1281,11 @@ public class BulkServiceImpl implements BulkService {
 								iscollected, type, httprequest.getRemoteAddr(), bulkservicehistoryRepository, pt, c,
 								casapi);
 						smartcardlist = new ArrayList<>();
+						result = "BULK PRODUCT ACTIVATION STARTED,It will update on background!...";
+					} else {
+						result = "No data available in Uploaded file";
 					}
 				}
-
-				result = "BULK PRODUCT ACTIVATION STARTED,It will update on background!...";
 
 			} else {
 				result = "Please select product";
@@ -1356,6 +1393,9 @@ public class BulkServiceImpl implements BulkService {
 						System.out.println("row number 1 :  " + smartcardlist.size());
 
 						smartcardlist = new ArrayList<>();
+						result = "BULK PRODUCT REMOVE STARTED, It will update on Background!....";
+					} else {
+						result = "No data available in uploaded file";
 					}
 				} else if (optype == bulkopertionalacarteremovetype) {
 					if (smartcardlist.size() > 0) {
@@ -1367,10 +1407,11 @@ public class BulkServiceImpl implements BulkService {
 						System.out.println("row number 1 :  " + smartcardlist.size());
 
 						smartcardlist = new ArrayList<>();
+						result = "BULK PRODUCT REMOVE STARTED, It will update on Background!....";
+					} else {
+						result = "No data available in uploaded file";
 					}
 				}
-
-				result = "BULK PRODUCT REMOVE STARTED, It will update on Background!....";
 
 			} else {
 				result = "Please select product";
@@ -1389,14 +1430,20 @@ public class BulkServiceImpl implements BulkService {
 			int optype, boolean iscollected, int retailerid, HttpServletRequest httprequest) {
 		try {
 			String result = "";
-			if (file != null && !file.isEmpty()) {
+			if (file != null && !file.isEmpty() && type != 0 && days != 0 && optype != 0) {
 
 				String filepath = c.uploadFileCommon(file, optype);
 				int userAgent = c.getUseragentByRole(role);
 
+				if (filepath.contains("valid file")) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+				}
 				result = readBulkSubscriptionExtendData(filepath, type, userAgent, optype, days, httprequest,
 						iscollected, retailerid);
 
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your type,days and optype value"));
 			}
 			if (result.contains("BULK UPDATE SUBSCRIPTION EXTEND STARTED")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
@@ -1507,8 +1554,10 @@ public class BulkServiceImpl implements BulkService {
 						type, ip, bulkservicehistoryRepository, pt, c, casapi);
 				System.out.println("row number 1 :  " + smartcardlist.size());
 				smartcardlist = new ArrayList<>();
+				result = "BULK UPDATE SUBSCRIPTION EXTEND STARTED,It will update on background!...";
+			} else {
+				result = "No data available in uploaded file";
 			}
-			result = "BULK UPDATE SUBSCRIPTION EXTEND STARTED,It will update on background!...";
 
 		} catch (Exception e) {
 			result = e.getMessage();
@@ -1524,14 +1573,20 @@ public class BulkServiceImpl implements BulkService {
 		try {
 
 			String result = "";
-			if (file != null && !file.isEmpty()) {
+			if (file != null && !file.isEmpty() && packageid != 0 && type != 0 && optype != 0) {
 
 				String filepath = c.uploadFileCommon(file, optype);
+				System.out.println("filepath***:" + filepath);
 				int userAgent = c.getUseragentByRole(role);
 
+				if (filepath.contains("valid file")) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+				}
 				result = readBulkBaseChangeData(filepath, type, userAgent, optype, packageid, httprequest, billtype,
 						retailerid, paidamount, dueamount);
 
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please select package"));
 			}
 			if (result.contains("BULK UPDATE BASE CHANGE STARTED")) {
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
@@ -1815,6 +1870,9 @@ public class BulkServiceImpl implements BulkService {
 				String filepath = c.uploadFileCommon(file, optype);
 				int userAgent = c.getUseragentByRole(role);
 
+				if (filepath.contains("valid file")) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+				}
 				result = readBulkCancelSubscribtionData(filepath, type, userAgent, httprequest, retailerid, role);
 
 				if (result.contains("BULK UPDATE CANCELLATION STARTED")) {
@@ -1823,7 +1881,8 @@ public class BulkServiceImpl implements BulkService {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
 				}
 			} else {
-				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Please check your input"));
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Please check your type and optype input value"));
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));

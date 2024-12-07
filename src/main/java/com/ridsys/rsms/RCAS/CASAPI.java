@@ -31,6 +31,7 @@ import com.ridsys.rsms.KVCAS.GenerateStreamKVCAS;
 import com.ridsys.rsms.KVCAS.KVCAS_API;
 import com.ridsys.rsms.TELECAS.GenerateStreamTCAS;
 import com.ridsys.rsms.comm.Dateformat;
+import com.ridsys.rsms.comm.RcasVerify;
 import com.ridsys.rsms.comm.differentcastype;
 import com.ridsys.rsms.models.AmountCalculationByPlan;
 import com.ridsys.rsms.models.Master;
@@ -119,7 +120,7 @@ public class CASAPI {
 	private MsoMasterRepository msomasterRepository;
 	@Autowired
 	private PackageManage packobj;
-
+	
 	@Autowired
 	private RetailerMasterRepository retailermasterRepository;
 	@Autowired
@@ -310,13 +311,22 @@ public class CASAPI {
 							+ subinfo.getExpiryDate() + "is_log" + is_log + "mso_userid:" + mso_id + "msopass:" + pswd);
 					result = rc.activation1(castype, smartcard, subinfo.getIntendTo(), casProductId,
 							subinfo.getExpiryDate(), is_log, subinfo.getOpId(), mso_id, pswd);
-
+//result="Success";
 					System.out.println("activationresult" + result);
 					if (result.equalsIgnoreCase("Success")) {
-//					Thread.sleep(500);
-						result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-								subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
-						System.out.println("resultin vcsub:" + result);
+						Thread.sleep(500);
+//						String ip = c.getServerIp(castype);
+//						int port = c.getServerPort(castype);
+//						System.out.println("vssubscription start:***************");
+//						boolean status = c.isServerConnected(ip, port, 9000);
+//						System.out.println("status:" + status);
+//						if (status) {
+							result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+									subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
+							System.out.println("resultin vcsub*****:" + result);
+//						} else {
+//							result = "Server not connected";
+//						}
 					}
 				} else if (object.getCastype() == pt.fcastype) {
 					List<Integer> p_list = new ArrayList<>();
@@ -452,7 +462,7 @@ public class CASAPI {
 			String userAgentRemarks, int retailer_id, boolean isEmi) {
 		String result = "";
 		try {
-			System.out.println("testindprocessactivation" + smartcard);
+			System.out.println("testindreprocessactivation" + smartcard);
 
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
 			int casProductId = packagemasterRepository.getBycas(newPackageId, castype).getCasproductid();
@@ -472,10 +482,12 @@ public class CASAPI {
 
 					System.out.println("activationresult" + result);
 					if (result.equalsIgnoreCase("Success")) {
-//					Thread.sleep(500);
+//						Thread.sleep(500);
+
 						result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
 								subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
 						System.out.println("resultin vcsub:" + result);
+
 					}
 				} else if (object.getCastype() == pt.fcastype) {
 					List<Integer> p_list = new ArrayList<>();
@@ -1801,7 +1813,7 @@ public class CASAPI {
 			switch (castype) {
 			case 1: // RCAS
 				result = handleRcas(smartcard, subinfo, object);
-				System.out.println("rcascancel result:************"+result);
+				System.out.println("rcascancel result:************" + result);
 				break;
 			case 2: // GOCAS
 				result = handleGocas(smartcard);
@@ -3566,10 +3578,11 @@ public class CASAPI {
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
 			SubscriberInfo subinfo = packobj.Product_Add_Active_status(smartcard, addonlist, amount, useragent,
 					retailerid, type, ip);
-			System.out.println("before calling prodcuadd casapi subinfo***************"+subinfo);
-			System.out.println("before calling prodcuadd casapi subinfo***************"+subinfo.getNewProductListLog());
-			System.out.println("before calling prodcuadd productlist subinfo***************"+subinfo.getMsoIncomes());
-			System.out.println("before calling prodcuadd productlist subinfo***************"+subinfo.getLcoIncomes());
+			System.out.println("before calling prodcuadd casapi subinfo***************" + subinfo);
+			System.out
+					.println("before calling prodcuadd casapi subinfo***************" + subinfo.getNewProductListLog());
+			System.out.println("before calling prodcuadd productlist subinfo***************" + subinfo.getMsoIncomes());
+			System.out.println("before calling prodcuadd productlist subinfo***************" + subinfo.getLcoIncomes());
 			boolean checkbalance = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
 			if (checkbalance) {
 				result = ProductAddCasAPI(smartcard, subinfo, castype, object, addonlist, useragent);

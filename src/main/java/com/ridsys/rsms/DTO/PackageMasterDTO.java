@@ -74,11 +74,12 @@ public class PackageMasterDTO {
 		this.packagerate = packagerate;
 		this.orderid = orderid;
 	}
-	public PackageMasterDTO( String productname,int packageid,String casname) {
+	public PackageMasterDTO( String productname,int packageid,String casname,int casproductid) {
 		super();
 		this.packageid = packageid;
 		this.productname = productname;
 		this.casname=casname;
+		this.casproductid=casproductid;
 	}
 	public PackageMasterDTO(int packageid, String productname, int orderid) {
 		super();

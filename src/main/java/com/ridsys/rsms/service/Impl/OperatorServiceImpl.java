@@ -180,7 +180,7 @@ public class OperatorServiceImpl implements OperatorService {
 			if (reqobj.getOperatorname() == null || reqobj.getOperatorname().isEmpty() || reqobj.getAddress() == null
 					|| reqobj.getAddress().isEmpty() || reqobj.getArea() == null || reqobj.getArea().isEmpty()
 					|| reqobj.getContactnumber1() == null || reqobj.getContactnumber1().isEmpty()
-					|| reqobj.getLcobusinessid() == 0 || reqobj.getLcobusinessid() == null || reqobj.getState() == null
+					|| reqobj.getLcobusinessid() == null || reqobj.getState() == null
 					|| reqobj.getPincode() == null || reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty()
 					|| reqobj.getMail() == null || reqobj.getMail().isEmpty() || reqobj.getNameheader() == null
 					|| reqobj.getNameheader().isEmpty() || reqobj.getUserid() == null || reqobj.getUserid().isEmpty()
@@ -297,7 +297,7 @@ public class OperatorServiceImpl implements OperatorService {
 		if (reqobj.getOperatorname() == null || reqobj.getOperatorname().isEmpty() || reqobj.getAddress() == null
 				|| reqobj.getAddress().isEmpty() || reqobj.getArea() == null || reqobj.getArea().isEmpty()
 				|| reqobj.getContactnumber1() == null || reqobj.getContactnumber1().isEmpty()
-				|| reqobj.getLcobusinessid() == 0 || reqobj.getLcobusinessid() == null || reqobj.getState() == null
+				|| reqobj.getLcobusinessid() == null || reqobj.getState() == null
 				|| reqobj.getPincode() == null || reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty()
 				|| reqobj.getMail() == null || reqobj.getMail().isEmpty() || reqobj.getNameheader() == null
 				|| reqobj.getNameheader().isEmpty() || reqobj.getUserid() == null || reqobj.getUserid().isEmpty()
