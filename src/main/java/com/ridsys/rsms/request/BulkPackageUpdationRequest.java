@@ -23,6 +23,6 @@ public class BulkPackageUpdationRequest {
 	private Integer packageid;
 	@NotNull(message = "operatorid is must")
 	private Integer operatorid;
-	private Boolean isallpack;
+//	private Boolean isallpack;
 
 }

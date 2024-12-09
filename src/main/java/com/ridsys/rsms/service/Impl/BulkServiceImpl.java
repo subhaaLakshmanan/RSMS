@@ -834,14 +834,14 @@ public class BulkServiceImpl implements BulkService {
 					double cus_amount_single = c.customer_amount_calculation(days, package_id);
 //                  System.out.println("cus_amount_single:" + cus_amount_single);
 					double pack_amount_lco = (lco_amount_single * count);
-//                  System.out.println("pack_amount_lco:" + pack_amount_lco);
+					System.out.println("pack_amount_lco:" + pack_amount_lco);
 					double pack_amount_cus = (cus_amount_single * count);
-//                  System.out.println("pack_amount_cus:" + pack_amount_cus);
+					System.out.println("pack_amount_cus:" + pack_amount_cus);
 					BulkPackageDTO rl = new BulkPackageDTO();
 					rl.setPackagename(c.getPackageMasterByBase(package_id).getProductname());
-					rl.setLcoamount(Double.valueOf(df2.format(pack_amount_lco)));
-					rl.setMrp(Double.valueOf(df2.format(pack_amount_cus)));
-					rl.setLcocommission(Double.valueOf(df2.format(lco_amount_single)));
+					rl.setTotallcoamount(Double.valueOf(df2.format(pack_amount_lco)));
+					rl.setTotalcustamount(Double.valueOf(df2.format(pack_amount_cus)));
+					rl.setLcoprice(Double.valueOf(df2.format(lco_amount_single)));
 					rl.setCustomeramount(Double.valueOf(df2.format(cus_amount_single)));
 					rl.setDays(days);
 					rl.setCount(count);
@@ -851,9 +851,12 @@ public class BulkServiceImpl implements BulkService {
 					total_customerprice += pack_amount_cus;
 					rl_list.add(rl);
 				}
+
+				System.out.println("total_lco_amount=" + lco_balance + "totallcoprice:" + total_lco_price);
+				System.out.println("totalcustomerprice:" + total_customerprice);
 				BulkPackageDTO rl = new BulkPackageDTO();
 				rl.setLcobalance(Double.valueOf(df2.format(lco_balance))); // lco_balance
-				rl.setTotallcoamount(Double.valueOf(df2.format(total_lco_price))); // sum of lco_price
+				rl.setTotal_lcoamount(Double.valueOf(df2.format(total_lco_price))); // sum of lco_price
 				rl.setTotalcustomeramount(Double.valueOf(df2.format(total_customerprice))); // sum_of_customer_ price
 				if (c.checkOperatorBalanceForUpdation(operatorid, total_lco_price)) {
 					rl.setAmountstatus(is.true_isactive);
@@ -866,8 +869,13 @@ public class BulkServiceImpl implements BulkService {
 				double total_customerprice = 0.0;
 				double lco_balance = c.getOperatorBalance(operatorid);
 //				int castype = c.getSubAccountsDetailsBySmartcard(smartcard).getCastype();
-				int package_id = packagemasterRepository.getbyReferenceCasAndType(packageid, pt.rcastype, pt.basetype)
-						.getId();
+				int package_id = 0;
+				PackageMaster pm = packagemasterRepository.getbyReferenceCasAndType(packageid, pt.rcastype,
+						pt.basetype);
+				if (pm != null) {
+					package_id = pm.getId();
+
+				}
 
 				int count = listsize;
 //	                System.out.println("count:" + count);
@@ -880,26 +888,33 @@ public class BulkServiceImpl implements BulkService {
 				double pack_amount_cus = (cus_amount_single * count);
 //	                System.out.println("pack_amount_cus:" + pack_amount_cus);
 				BulkPackageDTO rl = new BulkPackageDTO();
-				rl.setPackagename(c.getPackageMasterByBase(package_id).getProductname());
-				rl.setLcoamount(Double.valueOf(df2.format(pack_amount_lco)));
-				rl.setMrp(Double.valueOf(df2.format(pack_amount_cus)));
-				rl.setLcocommission(Double.valueOf(df2.format(lco_amount_single)));
+				String packagename = "";
+				PackageMaster p = c.getPackageMasterByBase(package_id);
+				if (p != null) {
+					packagename = p.getProductname();
+				}
+				rl.setPackagename(packagename);
+				rl.setTotallcoamount(Double.valueOf(df2.format(pack_amount_lco)));
+				rl.setTotalcustamount(Double.valueOf(df2.format(pack_amount_cus)));
+				rl.setLcoprice(Double.valueOf(df2.format(lco_amount_single)));
 				rl.setCustomeramount(Double.valueOf(df2.format(cus_amount_single)));
 				rl.setDays(days);
 				rl.setCount(count);
 
-//	                System.out.println("total_lco_amount=" + pack_amount_lco);
+				System.out.println("total_lco_amount=" + pack_amount_lco);
 				total_lco_price += pack_amount_lco;
 				total_customerprice += pack_amount_cus;
 				rl_list.add(rl);
 
 				rl.setLcobalance(Double.valueOf(df2.format(lco_balance))); // lco_balance
-				rl.setTotallcoamount(Double.valueOf(df2.format(total_lco_price))); // sum of lco_price
-				rl.setTotalcustomeramount(Double.valueOf(df2.format(total_customerprice))); // sum_of_customer_ price
+//				rl.setTotal_lcoamount(Double.valueOf(df2.format(total_lco_price))); // sum of lco_price
+//				rl.setTotalcustomeramount(Double.valueOf(df2.format(total_customerprice))); // sum_of_customer_ price
 				if (c.checkOperatorBalanceForUpdation(operatorid, total_lco_price)) {
 					rl.setAmountstatus(is.true_isactive);
 				}
-
+				System.out.println("total_lco_amount=" + total_lco_price + "totalcustomerprice:+total_customerprice"
+						+ total_customerprice);
+				System.out.println("totalcustomerprice:+total_customerprice" + total_customerprice);
 			}
 			if (!rl_list.isEmpty()) {
 				return ResponseEntity.ok(rl_list);
@@ -914,87 +929,97 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	public ResponseEntity<?> bulkPackageUpdation(List<SubscriberDetails> selectedsublist, int packageid, String role,
-			boolean isallpack, int opid, int plantype) {
+			int opid, int plantype) {
 		try {
-			List<Integer> producttype = new ArrayList<>();
-			BulkOperation bo = new BulkOperation();
+//			List<Integer> producttype = new ArrayList<>();
+			
 			int userAgent = c.getUseragentByRole(role);
 			Long before_id = c.getmaxBulkId();
-
-			if (isallpack) {
-				producttype.add(pt.basetype);
-				producttype.add(pt.addontype);
-				producttype.add(pt.channeltype);
-			} else {
-				producttype.add(pt.basetype);
-			}
-
-			for (Integer ptype : producttype) {
-				for (SubscriberDetails sp : selectedsublist) {
-					bo.setSmartcard(sp.getSmartcard());
-					bo.setBoxId(sp.getBoxid());
-					bo.setCasName(sp.getCasname());
-					bo.setRemarks1(role);
-					bo.setCusMobileNo(sp.getMobileno());
-					bo.setCusAddress(sp.getAddress());
-					bo.setOperatorName(c.getOperator(opid).getOperatorname());
-					bo.setOperationType(pt.basetype); // package updation=1
-					bo.setProductType(ptype);// base package1
-					bo.setCasType(sp.getCastype());
-					bo.setNewExpiryDate(sp.getExpirydate());
-					bo.setOperatorId(opid);
-					bo.setCustomerName(sp.getCustomername());
-					bo.setUserAgent(userAgent);
-					bo.setPlanId(plantype);
+			System.out.println("packageid:******" + packageid + "size:" + selectedsublist.size());
+//			if (isallpack) {
+//				producttype.add(pt.basetype);
+//				producttype.add(pt.addontype);
+//				producttype.add(pt.channeltype);
+//			} else {
+//				producttype.add(pt.basetype);
+//			}
+//			producttype.add(pt.basetype);
+//			for (Integer ptype : producttype) {
+			for (SubscriberDetails sp : selectedsublist) {
+				BulkOperation bo = new BulkOperation();
+				bo.setSmartcard(sp.getSmartcard());
+				bo.setBoxId(sp.getBoxid());
+				bo.setCasName(sp.getCasname());
+				bo.setRemarks1(role);
+				bo.setCusMobileNo(sp.getMobileno());
+				bo.setCusAddress(sp.getAddress());
+				bo.setOperatorName(c.getOperator(opid).getOperatorname());
+				bo.setOperationType(pt.basetype); // package updation=1
+				bo.setProductType(pt.basetype);// base package1
+				bo.setCasType(sp.getCastype());
+				bo.setNewExpiryDate(sp.getExpirydate());
+				bo.setOperatorId(opid);
+				bo.setCustomerName(sp.getCustomername());
+				bo.setUserAgent(userAgent);
+				bo.setPlanId(plantype);
 //	                    System.out.println(" customer name :  "+ sp.getCustomer_name_display());
 
-					if (ptype == pt.basetype) {
-						if (packageid == 0) {
-							bo.setNewPackageId(Integer.parseInt(sp.getPackageid()));
-						} else {
-							int new_package_id = packagemasterRepository
-									.getbyReferenceCasAndType(packageid, sp.getCastype(), pt.basetype).getId();
-							bo.setNewPackageId(new_package_id);
-						}
-						bo.setPrePackageId(Integer.parseInt(sp.getPackageid()));
-						bo.setPreExpiryDate(sp.getExpirydate());
-						bo.setProductName(sp.getProductname());
-						bo.setCreatedDate(Dateformat.getCurrentDatetime());
-						bulkoperationRepository.save(bo);
-
-					} else if (ptype == pt.addontype) {
-						List<PackageMasterDTO> addonlist = packagemasterRepository
-								.getAddondetailsBySmartcard(sp.getSmartcard());
-
-						if (!addonlist.isEmpty()) {
-							for (PackageMasterDTO addon : addonlist) {
-								bo.setPrePackageId(addon.getPackageid());
-								bo.setPreExpiryDate(addon.getExpirydate());
-								bo.setProductName(addon.getProductname());
-								bo.setNewPackageId(addon.getPackageid());
-								bo.setCreatedDate(Dateformat.getcurrentdatetime());
-								bulkoperationRepository.save(bo);
-							}
-						}
-
-					} else if (ptype == pt.channeltype) {
-						List<PackageMasterDTO> alacartelist = packagemasterRepository
-								.getAlacartedetailsBySmartcard(sp.getSmartcard());
-
-						if (!alacartelist.isEmpty()) {
-							for (PackageMasterDTO a : alacartelist) {
-								bo.setPrePackageId((int) a.getPackageid());
-								bo.setPreExpiryDate(a.getExpirydate());
-								bo.setProductName(a.getProductname());
-								bo.setNewPackageId((int) a.getPackageid());
-								bulkoperationRepository.save(bo);
-							}
-						}
+//					if (ptype == pt.basetype) {
+				if (packageid == 0) {
+					bo.setNewPackageId(Integer.parseInt(sp.getPackageid()));
+				} else {
+					PackageMaster pm = packagemasterRepository.getbyReferenceCasAndType(packageid, sp.getCastype(),
+							pt.basetype);
+					int new_package_id = 0;
+					if (pm != null) {
+						pm.getId();
 					}
-
+					bo.setNewPackageId(new_package_id);
 				}
+				bo.setPrePackageId(Integer.parseInt(sp.getPackageid()));
+				bo.setPreExpiryDate(sp.getExpirydate());
+				bo.setProductName(sp.getProductname());
+				bo.setCreatedDate(Dateformat.getCurrentDatetime());
+				bulkoperationRepository.save(bo);
+System.out.println("inserted:***********");
+				
+//					}
+
+//					else if (ptype == pt.addontype) {
+//						List<PackageMasterDTO> addonlist = packagemasterRepository
+//								.getAddondetailsBySmartcard(sp.getSmartcard());
+//
+//						if (!addonlist.isEmpty()) {
+//							for (PackageMasterDTO addon : addonlist) {
+//								bo.setPrePackageId(addon.getPackageid());
+//								bo.setPreExpiryDate(addon.getExpirydate());
+//								bo.setProductName(addon.getProductname());
+//								bo.setNewPackageId(addon.getPackageid());
+//								bo.setCreatedDate(Dateformat.getcurrentdatetime());
+//								bulkoperationRepository.save(bo);
+//							}
+//						}
+//
+//					}
+//else if (ptype == pt.channeltype) {
+//						List<PackageMasterDTO> alacartelist = packagemasterRepository
+//								.getAlacartedetailsBySmartcard(sp.getSmartcard());
+//
+//						if (!alacartelist.isEmpty()) {
+//							for (PackageMasterDTO a : alacartelist) {
+//								bo.setPrePackageId((int) a.getPackageid());
+//								bo.setPreExpiryDate(a.getExpirydate());
+//								bo.setProductName(a.getProductname());
+//								bo.setNewPackageId((int) a.getPackageid());
+//								bulkoperationRepository.save(bo);
+//							}
+//						}
+//					}
+//					
 
 			}
+
+//			}
 
 			Long after_id = c.getmaxBulkId();
 			if (after_id > before_id) {
@@ -1004,7 +1029,7 @@ public class BulkServiceImpl implements BulkService {
 
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(new MessageResponse("Bulk package updated Failed"));
+						.body(new MessageResponse("Bulk package updation Failed"));
 			}
 
 		} catch (Exception e) {
@@ -1060,7 +1085,7 @@ public class BulkServiceImpl implements BulkService {
 			List<String> addonlist, String role, int type, boolean iscollected, int retailerid, int optype,
 			HttpServletRequest httprequest) {
 		String result = "";
-		System.out.println("addolistsize************:"+addonlist.size()+"addonlist:"+addonlist);
+		System.out.println("addolistsize************:" + addonlist.size() + "addonlist:" + addonlist);
 		if (file != null && !file.isEmpty() && type != 0 && optype != 0 && castype != 0 && !addonlist.equals("0")) {
 
 			String filepath = c.uploadFileCommon(file, optype);
@@ -2118,4 +2143,25 @@ public class BulkServiceImpl implements BulkService {
 		return result;
 	}
 
+	@Override
+	public ResponseEntity<?> getPackageListBulkPackageUpdation(int type) {
+		Map<String, Object> packageMap = new LinkedHashMap<>();
+		try {
+
+			for (PackageMasterDTO p : packagemasterRepository.getallPackageListByType(type)) {
+
+				String key = p.getProductname() + "(" + p.getPackageid() + ")";
+				packageMap.put(key, p.getPackageid());
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+		if (!packageMap.isEmpty()) {
+			return ResponseEntity.ok(packageMap);
+		} else {
+			return ResponseEntity.noContent().build();
+		}
+
+	}
 }

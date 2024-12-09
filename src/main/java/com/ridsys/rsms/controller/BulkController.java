@@ -156,7 +156,7 @@ public class BulkController {
 	public ResponseEntity<?> bulkPackageUpdation(@Valid @RequestBody BulkPackageUpdationRequest bulkreq) {
 
 		return bulkService.bulkPackageUpdation(bulkreq.getExpiredsubscriberlist(), bulkreq.getPackageid(),
-				bulkreq.getRole(), bulkreq.getIsallpack(), bulkreq.getOperatorid(), bulkreq.getPlantype());
+				bulkreq.getRole(),bulkreq.getOperatorid(), bulkreq.getPlantype());
 
 	}
 
@@ -380,6 +380,15 @@ public class BulkController {
 
 		return bulkService.uploadFileForBulkLcoTransfer(file, operatorid, areaid, streetid, role, type, retailerid,
 				optype, httprequest);
+
+	}
+	@GetMapping("/getPackageListBulkPackageUpdation")
+	public ResponseEntity<?> getPackageListBulkPackageUpdation(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+
+		return bulkService.getPackageListBulkPackageUpdation(type);
 
 	}
 }

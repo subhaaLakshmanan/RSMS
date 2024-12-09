@@ -341,17 +341,17 @@ public class PackageManage {
 				rddpv.setPackinfo(packInfo);
 				rddpv.setDays(viewableDays);
 				rddpv.setBalance(amount);
-				rddpv.setRechargeamount(amount);
+				rddpv.setRechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(dayperview * 30)));
-				rddpv.setDayperview(dayperview);
-				rddpv.setLastrechargeamount(amount);
+				rddpv.setDayperview(Double.valueOf(df2.format(dayperview)));
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setLastrechargedate(currentdatetime);
 				rddpv.setRemovepackageinfo(new ArrayList<>());
 				rddpv.setRemoveproductlist("0");
 				rddpv.setTotalrefundtolco(0.0);
 				rddpv.setCardoldbalance(0.00);
 				rddpv.setIp("");
-				rddpv.setTotalamountrecharge(amount);
+				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(amount)));
 				rddpv.setRemarks(null);
 				rddpv.setSuspendflag(0);
 				rddpv.setSuspendedby(0);
@@ -397,10 +397,10 @@ public class PackageManage {
 				rddpv.setProductlist(newChannelList);
 				rddpv.setProductListLog(newChannelList);
 				rddpv.setBalance(amount);
-				rddpv.setRechargeamount(amount);
+				rddpv.setRechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(dayperview * 30)));
-				rddpv.setDayperview(dayperview);
-				rddpv.setLastrechargeamount(amount);
+				rddpv.setDayperview(Double.valueOf(df2.format(dayperview)));
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setLastrechargedate(currentdatetime);
 				rddpv.setPackinfo(packInfo);
 				rddpv.setRemovepackageinfo(new ArrayList<>());
@@ -408,7 +408,7 @@ public class PackageManage {
 				rddpv.setTotalrefundtolco(0.0);
 				rddpv.setCardoldbalance(0.00);
 				rddpv.setIp("");
-				rddpv.setTotalamountrecharge(amount);
+				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(amount)));
 				rddpv.setRemarks(remarks);
 				rddpv.setSuspendflag(0);
 				rddpv.setSuspendedby(0);
@@ -506,7 +506,7 @@ public class PackageManage {
 				rddpv.setWithoutbaseamount(withoutbaseamount);
 				rddpv.setCardoldbalance(0.00);
 				rddpv.setIp("");
-				rddpv.setTotalamountrecharge(amount);
+				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(amount)));
 				rddpv.setRemarks(remarks);
 				rddpv.setSuspendflag(0);
 				rddpv.setSuspendedby(0);
@@ -553,7 +553,7 @@ public class PackageManage {
 				rddpv.setRechargeamount(0);
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(0 * 30)));
 				rddpv.setDayperview(0);
-				rddpv.setLastrechargeamount(amount);
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setRemovepackageinfo(removepackInfo);
 				rddpv.setRemoveproductlist(old_channellist);
@@ -628,7 +628,7 @@ public class PackageManage {
 				System.out.println("suspend remainingDays-----" + remainingDays + "expirydate:" + expiryDate + ":");
 				List<PackageInformation> packInfo = getPerDayAmountByLcoGroup(productlist, viewableDays,
 						Object.getLcogroupid());
-
+				System.out.println("packinfo-----" + packInfo);
 				rddpv.setRemainingDays(remainingDays);
 				rddpv.setLco(lco);
 				rddpv.setMso(mso);
@@ -645,8 +645,9 @@ public class PackageManage {
 				rddpv.setBalance(balance);
 				rddpv.setRechargeamount(0);
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(newDayPerView * 30)));
-				rddpv.setDayperview(newDayPerView);
-				rddpv.setLastrechargeamount(smartRecharInfo.getLastRechargeAmount());
+				rddpv.setDayperview(Double.valueOf(df2.format(newDayPerView)));
+							
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setRemovepackageinfo(new ArrayList<>());
 				rddpv.setRemoveproductlist("");
@@ -654,7 +655,7 @@ public class PackageManage {
 				rddpv.setCardoldbalance(c.getcardbalance(smartcard, userAgent));
 				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(balance)));
 				rddpv.setIp(ip);
-				rddpv.setRemarks(remarks);
+				rddpv.setRemarks("");
 				rddpv.setSuspendflag(1);
 				rddpv.setSuspendedby(0);
 				if (userAgent == 1 || userAgent == 9) {
@@ -668,7 +669,7 @@ public class PackageManage {
 				rddpv.setDiscountcustomeramount(0.00);
 				rddpv.setMrpcustomeramount(0.00);
 				rddpv.setExpirydate(expiryDate);
-
+System.out.println("dayperview:"+rddpv.getDayperview());
 				break;
 			}
 			case 6: { // product add
@@ -740,9 +741,9 @@ public class PackageManage {
 				rddpv.setPackinfo(packInfo);
 				rddpv.setDays(remainingDays);
 				rddpv.setBalance(Double.valueOf(df2.format(Last_total_amount_recharge)));
-				rddpv.setRechargeamount(amount);
+				rddpv.setRechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(dayperview * 30)));
-				rddpv.setDayperview(dayperview);
+				rddpv.setDayperview(Double.valueOf(df2.format(dayperview)));
 				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setRemovepackageinfo(new ArrayList<>());
@@ -835,7 +836,7 @@ public class PackageManage {
 				rddpv.setBalance(Double.valueOf(df2.format(balance)));
 				rddpv.setCardoldbalance(previousbalance);
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(dayperview * 30)));
-				rddpv.setDayperview(dayperview);
+				rddpv.setDayperview(Double.valueOf(df2.format(dayperview)));
 				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setSuspendflag(0);
@@ -844,7 +845,7 @@ public class PackageManage {
 				rddpv.setRemoveproductlist(removelist);
 				rddpv.setCustomerpayrate(removeamount);
 				rddpv.setPackinfo(packInfo);
-				rddpv.setTotalamountrecharge(balance);
+				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(balance)));
 				rddpv.setRemovepackageinfo(removepackInfo);
 				rddpv.setResumeby(0);
 				rddpv.setMsoamount(totalrefundtolco);
@@ -970,7 +971,7 @@ public class PackageManage {
 				rddpv.setBalance(calc_balance);
 				rddpv.setCardoldbalance(0.00);
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(dayperview * 30)));
-				rddpv.setDayperview(dayperview);
+				rddpv.setDayperview(Double.valueOf(df2.format(dayperview)));
 				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setSuspendflag(0);
@@ -1115,14 +1116,14 @@ public class PackageManage {
 				rddpv.setMso(mso);
 				rddpv.setTotalrefundtolco(totalrefundtolco);
 				rddpv.setCustomerpayamount(0.00);
-				rddpv.setRechargeamount(amount);
+				rddpv.setRechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setRemainingDays(remainingDays);
 				rddpv.setDays(viewableDays);
 				rddpv.setBalance(amount);
 				rddpv.setCardoldbalance(0.00);
 				rddpv.setMonthlyrental(0.00);
-				rddpv.setDayperview(dayperview);
-				rddpv.setLastrechargeamount(amount);
+				rddpv.setDayperview(Double.valueOf(df2.format(dayperview)));
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setLastrechargedate(Dateformat.getcurrentdate_ymd());
 				rddpv.setSuspendflag(0);
 				rddpv.setProductlist(new_channelist);
@@ -1130,7 +1131,7 @@ public class PackageManage {
 				rddpv.setRemoveproductlist("0");
 				rddpv.setCustomerpayrate(0.00);
 				rddpv.setPackinfo(packInfo);
-				rddpv.setTotalamountrecharge(amount);
+				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(amount)));
 				rddpv.setRemovepackageinfo(removepackInfo);
 				rddpv.setResumeby(0);
 				rddpv.setMsoamount(Double.valueOf(df2.format(msoamount)));
@@ -1287,10 +1288,10 @@ public class PackageManage {
 				rddpv.setPackinfo(packInfo);
 				rddpv.setDays(newviewableDays);
 				rddpv.setBalance(Double.valueOf(df2.format(amount)));
-				rddpv.setRechargeamount(amount);
+				rddpv.setRechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(newDayPerView * 30)));
-				rddpv.setDayperview(newDayPerView);
-				rddpv.setLastrechargeamount(smartRecharInfo.getLastRechargeAmount());
+				rddpv.setDayperview(Double.valueOf(df2.format(newDayPerView)));
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setLastupdateddate(Dateformat.getcurrentdatetime());
 				rddpv.setExpirydate(expiryDate);
@@ -1453,10 +1454,10 @@ public class PackageManage {
 				rddpv.setPackinfo(packInfo);
 				rddpv.setDays(viewableDays);
 				rddpv.setBalance(Double.valueOf(df2.format(new_recharge_amount)));
-				rddpv.setRechargeamount(amount);
+				rddpv.setRechargeamount(Double.valueOf(df2.format(amount)));
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(newDayPerView * 30)));
-				rddpv.setDayperview(newDayPerView);
-				rddpv.setLastrechargeamount(smartRecharInfo.getLastRechargeAmount());
+				rddpv.setDayperview(Double.valueOf(df2.format(newDayPerView)));
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setLastupdateddate(Dateformat.getcurrentdatetime());
 				rddpv.setExpirydate(expiryDate);
@@ -1776,9 +1777,11 @@ public class PackageManage {
 				if (isChecked) {
 					pm = commonClass.getPerDayAmountUnderLcoGroup(id, days, lco_group_id);
 					System.out.println("ishcecked:" + pm.getMsoamount());
+					System.out.println("rate ischecked:" + pm.getRate());
 				} else {
 					pm = packagemasterRepository.getPerDayAmountComm(id);
 					System.out.println("else:" + pm.getMsoamount());
+					System.out.println("rate else:" + pm.getRate());
 				}
 
 				if (pm != null) {
@@ -1883,7 +1886,8 @@ public class PackageManage {
 		subscriberInfo.setSmsCode(ms.getSmsCode());
 		subscriberInfo.setBalance(Double.valueOf(df2.format(cardbal.getBalance())));
 		subscriberInfo.setMonthlyRental(cardbal.getMonthlyrental());
-		subscriberInfo.setDayPerView(newDayPerView);
+//		subscriberInfo.setDayPerView(Double.valueOf(df2.format(newDayPerView)));
+		subscriberInfo.setDayPerView(cardbal.getDayperview());
 		subscriberInfo.setLastRechargedAmount(cardbal.getLastrechargeamount());
 		subscriberInfo.setLastRechargedDate(currentdatetime);
 		subscriberInfo.setExpiryDate(cardbal.getExpirydate());

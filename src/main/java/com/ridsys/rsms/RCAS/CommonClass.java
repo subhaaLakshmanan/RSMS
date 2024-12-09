@@ -1622,14 +1622,25 @@ public class CommonClass {
 	public double customer_amount_calculation(int days, int package_id) { // for customer price
 		double amount = 0.00;
 		try {
+			
+			if(package_id!=0)
+			{
 			PackageMaster pm = packagemasterRepository.getById(package_id);
-			double product_rate = pm.getRate().doubleValue();
-			double tax = pm.getTax();
-			double selling_price = product_rate + tax;
+			
+			double product_rate = 0.00;
+			double tax = 0.00;
+			double selling_price = 0.00;
+			if(pm!=null)
+			{
+				 product_rate = pm.getRate().doubleValue();
+				 tax = pm.getTax();
+				 selling_price = product_rate + tax;
+			}
 
 			double day_amount = selling_price / 30;
 			amount = days * day_amount;
 			amount = Double.valueOf(df2.format(amount));
+			}
 		} catch (Exception e) {
 			System.out.println("Exception in customer amount calculation:" + e.getMessage());
 		}
@@ -1663,11 +1674,20 @@ public class CommonClass {
 		double amount = 0.00;
 		DecimalFormat df2 = new DecimalFormat(".##");
 		try {
+			
+			if(package_id!=0)
+			{
 			PackageMaster pm = packagemasterRepository.getById(package_id);
 
-			double product_rate = pm.getRate().doubleValue();
-			double tax = pm.getTax();
-			double lco_commision = pm.getLcocommission();
+			double product_rate = 0.00;
+			double tax = 0.00;
+			double lco_commision = 0.00;
+			if (pm != null) {
+				product_rate = pm.getRate().doubleValue();
+				tax = pm.getTax();
+				lco_commision = pm.getLcocommission();
+			}
+
 			double selling_price = product_rate + tax;
 			double buying_price = selling_price - lco_commision;
 
@@ -1675,6 +1695,8 @@ public class CommonClass {
 			amount = days * day_amount;
 
 			amount = Double.valueOf(df2.format(amount));
+			
+			}
 		} catch (Exception e) {
 			System.out.println("Exception in common class amount calculation:" + e.getMessage());
 		}
@@ -2427,16 +2449,17 @@ public class CommonClass {
 				double commission_value = info.getLcocommission();
 
 				if (info.isIspercentage()) {
-					commission_value = (info.getCustomeramount().doubleValue() / 100) * commission_value;
-					double mso_amount = (info.getCustomeramount().doubleValue() - commission_value) / 30;
+					
+					commission_value = Math.round((info.getCustomeramount().doubleValue() / 100) * commission_value);
+					double mso_amount = Math.round((info.getCustomeramount().doubleValue() - commission_value) / 30);
 
 					info.setMsoamount(BigDecimal.valueOf(mso_amount));
 				} else {
-					double mso_amount = (info.getCustomeramount().doubleValue() - commission_value) / 30;
+					double mso_amount = Math.round((info.getCustomeramount().doubleValue() - commission_value) / 30);
 					info.setMsoamount(BigDecimal.valueOf(mso_amount));
 				}
 
-				double customer_amount = info.getCustomeramount().doubleValue() / 30;
+				double customer_amount = Math.round(info.getCustomeramount().doubleValue() / 30);
 				commission_value = commission_value / 30;
 
 				info.setDays(days);
@@ -6498,32 +6521,29 @@ public class CommonClass {
 		}
 		return result;
 	}
-	
-	public List<OperatorDTO> getOperatorListByLcogroupId(int lcogroupid)
-	{
-		List<OperatorDTO> list=new ArrayList<>();
-		try
-		{
-			String oplist=operatorRepository.getLcoList();
-			
-			list = operatorRepository.getOperatorListByLcogroupIdOplist(lcogroupid,oplist);
-		}
-		catch(Exception e)
-		{
+
+	public List<OperatorDTO> getOperatorListByLcogroupId(int lcogroupid) {
+		List<OperatorDTO> list = new ArrayList<>();
+		try {
+			String oplist = operatorRepository.getLcoList();
+
+			list = operatorRepository.getOperatorListByLcogroupIdOplist(lcogroupid, oplist);
+		} catch (Exception e) {
 			System.out.println("Exception in common class getOperatorListByLcogroupId:" + e.getMessage());
 		}
 		return list;
 	}
+
 	public boolean isServerConnected(String serverIp, int serverPort, int timeout) {
-        try  {
-        	Socket socket=new Socket();
+		try {
+			Socket socket = new Socket();
 //        	InetSocketAddress sa=new InetSocketAddress(serverIp, serverPort);
 //        	socket.connect(sa, timeout);
-            socket.connect(new java.net.InetSocketAddress(serverIp, serverPort), timeout);
-            return true;  // Server is reachable
-        } catch (Exception e) {
-            System.out.println("Connection timed out."+e.getMessage());
-        } 
-        return false;  // Server is unreachable
-    }
+			socket.connect(new java.net.InetSocketAddress(serverIp, serverPort), timeout);
+			return true; // Server is reachable
+		} catch (Exception e) {
+			System.out.println("Connection timed out." + e.getMessage());
+		}
+		return false; // Server is unreachable
+	}
 }
