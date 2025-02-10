@@ -3592,7 +3592,7 @@ public class ReportServiceImpl implements ReportService {
 	public ResponseEntity<?> GetTotalOperatorReport(int reporttype, String role, HttpServletResponse response) {
 
 		try {
-			if (reporttype != 0) {
+			if (reporttype == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}

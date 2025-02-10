@@ -50,6 +50,7 @@ import com.ridsys.rsms.models.AreaMst;
 import com.ridsys.rsms.models.Authentication;
 import com.ridsys.rsms.models.ERole;
 import com.ridsys.rsms.models.LcoBusiness;
+import com.ridsys.rsms.models.Login;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.Operator;
 import com.ridsys.rsms.models.OperatorInvoice;
@@ -63,6 +64,7 @@ import com.ridsys.rsms.repository.AreaMstRepository;
 import com.ridsys.rsms.repository.AuthenticationRepository;
 import com.ridsys.rsms.repository.LcoBusinessRepository;
 import com.ridsys.rsms.repository.LcoGroupMasterRepository;
+import com.ridsys.rsms.repository.LoginRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorInvoiceRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
@@ -135,6 +137,9 @@ public class OperatorServiceImpl implements OperatorService {
 
 	@Autowired
 	private UsernamePassword namecheck;
+	
+	@Autowired
+	private LoginRepository loginRepository;
 
 	private static final String[] MONTHS = { "January", "February", "March", "April", "May", "June", "July", "August",
 			"September", "October", "November", "December" };
@@ -953,7 +958,9 @@ public class OperatorServiceImpl implements OperatorService {
 			// Check if the user exists and the password matches
 //			User u = userRepository.getLoginDetails(userid);
 			System.out.println("userid:" + userid + "password:" + password + "type:" + type);
-			Authentication au = authenticationRepository.getByUsernameAndPassword(userid, password, type);
+			role=is.lco;
+			Login au=loginRepository.checkusernameAndPassword(userid, password, role);
+//			Authentication au = authenticationRepository.getByUsernameAndPassword(userid, password, type);
 //			System.out.println("dpbassword" + u.getPassword() + "converpassword");
 //			if (u != null && passwordEncoder.matches(password, u.getPassword())) {
 //				// Check if the role is valid

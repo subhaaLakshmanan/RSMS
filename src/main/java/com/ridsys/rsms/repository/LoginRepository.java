@@ -35,4 +35,8 @@ Integer CheckLicense(String role);
 
 @Query(nativeQuery = true)
 Login getLoginByRole(String role);
+
+
+@Query(value="select * from login",nativeQuery = true)
+List<Login>getAllLogin();
 }

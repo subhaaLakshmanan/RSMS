@@ -179,6 +179,10 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Failed to update Lco commission."));
 				}
+				else
+				{
+					result=true;
+				}
 
 				// Update PackageMaster if necessary
 				if (lcm.getLcogroupid() == pt.notinmembership) { // 1 is not a membership

@@ -30,6 +30,7 @@ import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.UsernamePassword;
 import com.ridsys.rsms.service.Impl.UserDetailsImpl;
+import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.ERole;
 import com.ridsys.rsms.models.Login;
@@ -80,6 +81,12 @@ public class AuthController {
 	@Autowired
 	private IsactiveService is;
 
+	@Autowired
+	private CommonClass c;
+
+	@Autowired
+	private ProductTypeService pt;
+
 	@GetMapping("/user")
 	public String helloUser() {
 //		System.out.println("next monthdate"+new Dateformat().addMonth(new Dateformat().getcurrentdate(), 1));
@@ -102,7 +109,7 @@ public class AuthController {
 			sub_notification_msg = "Expiry Date :" + log.getExpiryDate();
 //						Integer remainingdays = roleRepository.getRemainingDays(log.getId());
 //			Integer remainingdays = loginRepository.getRemainingDays(log.getId());
-			Integer remainingdays=log.getRemainingdays();
+			Integer remainingdays = log.getRemainingdays();
 			System.out.println("remainingdays:" + remainingdays);
 
 			if (remainingdays != null) {
@@ -110,7 +117,7 @@ public class AuthController {
 					System.out.println("remainingdays:" + notification);
 					notification = true;
 					notification_msg = "Your RSMS license expired";
-				} else if ((remainingdays > 0 || remainingdays==0) && remainingdays <= 5) {
+				} else if ((remainingdays > 0 || remainingdays == 0) && remainingdays <= 5) {
 					notification = true;
 					notification_msg = "Your SMS Service license will expire soon";
 				}
@@ -251,7 +258,7 @@ public class AuthController {
 
 		System.out.println("username:" + loginRequest.getUsername());
 		System.out.println("password:" + loginRequest.getPassword());
-
+		insertdatainusersifnotexist();//to insert login data to users table for new client
 		Authentication authentication = authenticationManager.authenticate(
 				new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
 		System.out.println("6");
@@ -265,6 +272,8 @@ public class AuthController {
 				.collect(Collectors.toList());
 		System.out.println("roles:" + roles);
 
+		
+
 		User loginDetails = userRepository.getLoginDetails(loginRequest.getUsername());
 		System.out.println("logindetails:" + loginDetails.getId());
 		UserRole user = userroleRepository.findbyid(loginDetails.getId());
@@ -276,7 +285,7 @@ public class AuthController {
 			if (ismatch(s)) {
 				System.out.println("checklicense" + rl.getName());
 //				checkLicense = roleRepository.CheckLicense(rl.getName().toString());
-				String rol=getRole(rl.getName().toString());
+				String rol = getRole(rl.getName().toString());
 				checkLicense = loginRepository.CheckLicense(rol);
 				System.out.println("checklicense--" + checkLicense);
 
@@ -298,6 +307,37 @@ public class AuthController {
 //					userDetails.getEmail(), roles));
 
 //		return ResponseEntity.badRequest().body(new MessageResponse("Login failed!"));
+	}
+
+	public void insertdatainusersifnotexist() {
+		try {
+
+			for (Login l : loginRepository.getAllLogin()) {
+				int count = userRepository.checkcountByUsernamePassword(l.getUsername(),
+						encoder.encode(l.getPassword()));
+				System.out.println("count:" + count);
+				String role = getRoleName(l.getRole());
+				int roleid=roleRepository.getRoleidByRoleName(role);
+				System.out.println("role:"+role);
+				if (count == 0) {
+					String email = c.generateemail(l.getUsername(), l.getPassword(), "gmail.com");
+					System.out.println("email:" + email);
+					User user = new User(l.getUsername(), email, encoder.encode(l.getPassword()),
+							Dateformat.getCurrentDatetime(), l.getUsername());
+					userRepository.save(user);
+					
+					Long userid=userRepository.getMaxUserId();
+					UserRole ur=new UserRole(userid,roleid);
+					userroleRepository.save(ur);
+
+				}
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in insertdatainusersifnotexist" + e.getMessage());
+		}
+
 	}
 
 	private boolean ismatch(String name) {
@@ -358,6 +398,44 @@ public class AuthController {
 				break;
 			case "ROLE_CUSSERVICE":
 				role = is.cusservice;
+				break;
+			default:
+				break;
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getrole:" + e.getMessage());
+		}
+		return role;
+
+	}
+
+	public String getRoleName(String rolename) {
+		String role = "";
+		try {
+			switch (rolename) {
+			case "Admin":
+				role = pt.admin;
+				break;
+			case "Special":
+				role = pt.special;
+				break;
+			case "Inventory":
+				role = pt.inventory;
+				break;
+			case "Reception":
+				role = pt.reception;
+				break;
+			case "cus_service":
+				role = pt.cusservice;
+				break;
+			case "Developer":
+				role = pt.developer;
+				break;
+
+			case "service_center":
+				role = pt.servicecenter;
 				break;
 			default:
 				break;
