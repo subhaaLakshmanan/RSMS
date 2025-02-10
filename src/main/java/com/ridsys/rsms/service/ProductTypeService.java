@@ -28,6 +28,7 @@ public int enscurity=7;
 public int telecaschannelid=1;
 public int msgidzero=0;
 public String reception="ROLE_RECEPTION";
+public String admin="ROLE_ADMIN";
 public String cusservice="ROLE_CUSSERVICE";
 public String lco="ROLE_LCO";
 public String fcasname="FCAS";
@@ -59,6 +60,7 @@ public int islog0=0;
 public String isenabled="1";
 public int packageauthenticationtype=1;//for mso
 public int packageauthenticationtypelco=2;//for lco
+public int dashboardtype=4;
 public int subDiscountType=3;
 public int managecaltypeforexpiry=11;
 public int managechangebasetypeexpiry=9;
@@ -81,16 +83,18 @@ public String bulkSubscriptionExtendFilterRemarks="update_subscription";
 public String bulkSubscriptionExtendRemarks="Subscription Extend";
 public String bulkBaseChangeFilterRemarks="Bulk Base Change";
 public String bulkBaseChangeRemarks="Base Change B@";
-public String bulkSubscriptionCancelFilterRemarks="cancel_supscription";
+public String bulkSubscriptionCancelFilterRemarks="cancel_subscription";
 public String bulkSubscriptionCancelRemarks="AS PER THE CLIENT REQUEST";
 public String localchannelname="local";
 public int userAgent4=4;
+public int userAgent5=5;
 public int commandid6=6;
 public int commandid10=10;
 public int commandid0=0;
 public int commandid3=3;
 public byte areacode=1;
 public String ppid="180501";
+
 
 
 }

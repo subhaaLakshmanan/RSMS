@@ -20,10 +20,13 @@ import com.ridsys.rsms.DTO.LcoMembershipFUPDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
+import com.ridsys.rsms.models.AddonPackage;
 import com.ridsys.rsms.models.LcoCommissionMaster;
 import com.ridsys.rsms.models.LcoGroupMaster;
 import com.ridsys.rsms.models.Operator;
 import com.ridsys.rsms.models.PackageMaster;
+import com.ridsys.rsms.models.Packages;
+import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.models.operatorMembershipFUP;
 import com.ridsys.rsms.repository.ChannelRepository;
 import com.ridsys.rsms.repository.LcoCommissionMasterRepository;
@@ -281,8 +284,8 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 				if (commission.getRate() > 0 && lcoCommission < commission.getRate()) {
 
-					int count = lcocommissionmasterRepository.getCountByProductIdProductType(commission.getProductid(),
-							producttype);
+					int count = lcocommissionmasterRepository.getCountByProductIdProductTypeLcogroupid(
+							commission.getProductid(), producttype, lcogroupid);
 					if (count == 0) {
 
 						LcoCommissionMaster lcm = new LcoCommissionMaster(commission.getProductid(),
@@ -309,9 +312,9 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 								double customerAmount = rate + taxAmount;
 								double msoAmount = customerAmount - commissionAmount;
 
-								if (packagemasterRepository.updateCasProduct_Rate(rate, pm.getCasproductid(),
-										pm.getProductname(), taxAmount, commissionAmount, customerAmount, msoAmount,
-										pm.getReferenceid(), pm.getCastype(), commission.getProducttype()) > 0) {
+								if (packagemasterRepository.updateCasProduct(taxAmount, commissionAmount,
+										customerAmount, msoAmount, pm.getReferenceid(),
+										commission.getProducttype()) > 0) {
 									System.out.println("testing******4");
 									System.out.println("updateresult" + rate);
 									result = true;
@@ -323,14 +326,14 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 						}
 					} else {
 //						logger.warn("Lco Commission creation failed for product ID: {}", commission.getProductid());
-						return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
-								"Lco Commission creation failed for product ID:" + commission.getProductid()));
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Lco Commission creation failed"));
 					}
 				} else {
 //					logger.warn("Commission value exceeds or equals product rate for product ID: {}",
 //							commission.getProductid());
-					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
-							"Commission value less than product rate:" + commission.getProductid()));
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+							new MessageResponse("Commission value less than product rate:" + commission.getRate()));
 				}
 			}
 		} catch (Exception e) {
@@ -350,11 +353,14 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 	private double getProductRate(int producttype, int productid) {
 		if (producttype == pt.basetype) {
-			return packageRepository.getByOrderid(productid).getPackagerate();
+			Packages p = packageRepository.getByOrderid(productid);
+			return p != null ? p.getPackagerate() : 0.00;
 		} else if (producttype == pt.addontype) {
-			return addonpackageRepository.getAddonpackageByOrderId(productid).getAddon_package_rate();
+			AddonPackage ad = addonpackageRepository.getAddonpackageByOrderId(productid);
+			return ad != null ? ad.getAddon_package_rate() : 0.00;
 		} else {
-			return channelRepository.getChannelBychannelId(productid).getInramount();
+			channel c = channelRepository.getChannelBychannelId(productid);
+			return c != null ? c.getInramount() : 0.00;
 		}
 
 	}
@@ -437,7 +443,9 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 			if (lcogroupid != 0) {
 
 				list = c.getOperatorListByLcogroupId(lcogroupid);
-												
+				System.out.println("size:" + list.size());
+System.out.println("test:************");
+
 				if (list.isEmpty()) {
 					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 				}
@@ -644,10 +652,13 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 			}
 			double msoamt = packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(lcm.getProductid(),
 					lcm.getProducttype(), pt.rcastype);// default fetching rcas
+			
+			double customeramount = packagemasterRepository.getCustomeramountByProductIdTypeAndCastype(lcm.getProductid(),
+					lcm.getProducttype(), pt.rcastype);// default fetching rcas
 			System.out.println("msoamt:" + msoamt + "msoamount:" + msoamount);
 			double lco_commission = msoamount - msoamt;
 
-			if (msoamt < msoamount && lcm.getCustomeramount() > msoamount) {
+			if (msoamt < msoamount && customeramount > msoamount) {
 
 				if (lcocommissionmasterRepository.updateLcoCommissionValue(lco_commission, lcm.isIspercentage(),
 						id) > 0) {
@@ -715,15 +726,16 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 			for (LcoCommissionDTO s : id) {
 				double lco_commission = 0;
-				double msoamt = packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(s.getProductid(),
+			
+				Double msoamt=packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(s.getProductid(),
 						s.getProducttype(), lcogroupid);
-
+				msoamt=msoamt!=null?msoamt:0.00;
 				lco_commission = s.getMsoamount() - msoamt;
 				if (msoamt <= s.getMsoamount() && s.getCustomeramount() >= s.getMsoamount()) {
 
-					int count = lcocommissionmasterRepository.getCountByProductIdProductType(s.getProductid(),
-							producttype);// check if product is already available in lco commission master
-					if (count == 0) {
+					Integer count = lcocommissionmasterRepository.getCountByProductIdProductType(s.getProductid(),
+							producttype,lcogroupid);// check if product is already available in lco commission master
+					if (count == 0 && count!=null) {
 						LcoCommissionMaster lcm = new LcoCommissionMaster(s.getProductid(), lco_commission,
 								is.true_isactive, Dateformat.getCurrentDatetime(), s.getProducttype(),
 								s.getProductname(), lcogroupid, is.true_isactive);
@@ -741,7 +753,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 						.body(new MessageResponse("Distributor Product Details Added Successfully"));
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
-						"Commission Value wrong,It must less than Customer Amount and Greater than Mso Amount"));
+						"It must less than Customer Amount and Greater than Mso Amount"));
 			}
 
 		} catch (Exception e) {
@@ -829,14 +841,14 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}
-			System.out.println("distributorid:" + distributorid+"distributorlist"+distributorlist);
+			System.out.println("distributorid:" + distributorid + "distributorlist" + distributorlist);
 			if (operatorRepository.UpdateLcoList(distributorlist, distributorid) > 0) {
 				int lcogroupid = operatorRepository.getLcoGroupIdByOperatorId(distributorid);
 				System.out.println("lcogroupid:" + lcogroupid);
 				operatorRepository.UpdateLcoGroupIdByOplistAndLcogroupId(lcogroupid, distributorlist);
-					return ResponseEntity.status(HttpStatus.OK)
-							.body(new MessageResponse("Distributor Updated Successfully"));
-				
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Distributor Updated Successfully"));
+
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Distributor Updation Failed"));

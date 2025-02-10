@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.MessageHistoryReporDTO;
 import com.ridsys.rsms.models.MessageHistory;
 
 import javax.transaction.Transactional;
@@ -42,4 +43,7 @@ public interface MessageHistoryRepository extends JpaRepository<MessageHistory, 
 	
 	@Query(nativeQuery = true)
 	MessageHistory getByForceactivelastrecord(String intendid);
+	
+	@Query(nativeQuery = true)
+	List<MessageHistoryReporDTO> getMessageHistoryByFromdateTodate(String fromdate,String todate);
 }

@@ -47,6 +47,17 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
+//
+@NamedNativeQuery(name = "ComboPackageUpdateHistory.GetAllPackageIdbyReferenceId", query = "SELECT id,package_id as packageid,package_name as packagename,date(log_date) as logdate,product_type as producttype FROM combopackage_update_history WHERE id IN (SELECT MAX(id) FROM combopackage_update_history WHERE package_type=:packagetype and DATE(log_date) <=:pdate GROUP BY package_id, product_type) AND REPLACE(CONCAT(CONCAT(',', new_reference_id), ','), ' ', '') LIKE :id AND package_type =:packagetype AND DATE(log_date) <=:pdate", resultSetMapping = "Mapping.getAddonpackcombolist")
+@SqlResultSetMapping(name = "Mapping.getAddonpackcombolist", classes = {
+		@ConstructorResult(targetClass = ComboPackageModificationDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "packagename", type = String.class),
+				@ColumnResult(name = "logdate", type = String.class),
+				@ColumnResult(name = "producttype", type = Integer.class)
+		}) })
+
 @Entity
 @Data
 @AllArgsConstructor

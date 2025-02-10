@@ -120,7 +120,7 @@ public class CASAPI {
 	private MsoMasterRepository msomasterRepository;
 	@Autowired
 	private PackageManage packobj;
-	
+
 	@Autowired
 	private RetailerMasterRepository retailermasterRepository;
 	@Autowired
@@ -164,7 +164,9 @@ public class CASAPI {
 				// Get user agent and remarks
 				int userAgent = c.getUseragentByRole(obj.getRole());
 				int retailer_id = obj.getRetailerid();
-				String userAgentRemarks = c.getUseAgentRemarksByRole(userAgent, obj.getType());
+//				String userAgentRemarks = c.getUseAgentRemarksByRole(userAgent, obj.getType());
+				String userAgentRemarks=obj.getUseragentremarks();
+				System.out.println("usergentremarks:"+userAgentRemarks);
 				String remarks = userAgentRemarks + ":::" + ip;
 				List<Integer> addonlist = new ArrayList<>();
 				// Get SubscriberInfo object
@@ -172,6 +174,8 @@ public class CASAPI {
 						amount, userAgent, retailer_id, obj.getType(), viewabledays, dayperview, ip, remarks, addonlist,
 						obj.getPlantype());
 
+				System.out.println("msoinfomcecasapi:***********"+subinfo.getMsoIncomes());
+				System.out.println("lcoinfomcecasapi:***********"+subinfo.getMsoIncomes());
 				// Log subscriber information
 				log.info("First time activation: opId={}, intendTo={}, expiryDate={}", subinfo.getOpId(),
 						subinfo.getIntendTo(), subinfo.getExpiryDate());
@@ -185,9 +189,10 @@ public class CASAPI {
 				log.info("Is EMI enabled: {}", isEmi);
 
 				if (isEmi) {
+					Olddue_amount=smartcardallocationRepository.getBySmartcard(smartcard).getDueamount();
 					emi_amt = Double.parseDouble(df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays()));
-
-					if (emi_amt <= Olddue_amount) {
+System.out.println("emiamount:*****"+emi_amt+"days:"+subinfo.getDays());
+if (emi_amt <= Olddue_amount) {
 						result = processActivation(smartcard, newPackageId, subinfo, userAgent, userAgentRemarks,
 								retailer_id, isEmi);
 					} else {
@@ -240,7 +245,7 @@ public class CASAPI {
 				int userAgent = c.getUseragentByRole(obj.getRole());
 				int retailer_id = obj.getRetailerid();
 //				String userAgentRemarks = c.getUseAgentRemarksByRole(userAgent, obj.getType());
-				String remarks = obj.getRole() + ":::" + httprequest.getRemoteAddr();
+				String remarks = obj.getUseragentremarks();
 
 				List<Integer> addonlist = new ArrayList<>();
 				// Get SubscriberInfo object
@@ -321,9 +326,9 @@ public class CASAPI {
 //						boolean status = c.isServerConnected(ip, port, 9000);
 //						System.out.println("status:" + status);
 //						if (status) {
-							result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-									subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
-							System.out.println("resultin vcsub*****:" + result);
+						result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+								subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
+						System.out.println("resultin vcsub*****:" + result);
 //						} else {
 //							result = "Server not connected";
 //						}
@@ -401,6 +406,9 @@ public class CASAPI {
 				break;
 			}
 			if (result.contains("Success")) {
+				
+				System.out.println("msoincome*********:"+subinfo.getMsoIncomes());
+				System.out.println("lcoincome************:"+subinfo.getLcoIncomes());
 				c.smartcardRechargeInsert(subinfo, userAgent, userAgentRemarks, is.rechargeremarks);
 
 				if (!subinfo.getLcoIncomes().isEmpty()) {
@@ -765,6 +773,7 @@ public class CASAPI {
 				}
 			} else if (castype == pt.fcastype) {
 				if (c.alacarteUsed(smartcard, channel_id)) {
+					System.out.println("alacarteupdate:"+expiry_date);
 					c.alacarteUpdate(smartcard, channel_id, expiry_date, is.false_isactive);
 				} else {
 					c.alacarteInsert(smartcard, channel_id, expiry_date, castype, is.false_isactive);
@@ -3570,7 +3579,7 @@ public class CASAPI {
 		return result;
 	}
 
-	public String product_add_activestatus(String smartcard, List<Integer> addonlist, double amount, int useragent,
+	public  String product_add_activestatus(String smartcard, List<Integer> addonlist, double amount, int useragent,
 			String user_agent_remarks, int retailerid, boolean iscollected, String ip, int type) {
 		String result = "Failed";
 		try {
@@ -3590,6 +3599,7 @@ public class CASAPI {
 			} else {
 				result = "Please Recharge";
 			}
+			
 			if (result.contains("Success")) {
 				System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
 				if (!subinfo.getLcoIncomes().isEmpty()) {
@@ -3638,6 +3648,8 @@ public class CASAPI {
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
 			SubscriberInfo subinfo = packobj.Product_Remove(smartcard, removelist, useragent, type, ip);
+			
+			System.out.println("lastupdateddate:"+subinfo.getLastUpdatedDate());
 			result = productremoveCASAPI(smartcard, subinfo, castype, object, removelist, useragent);
 			if (result.contains("Success")) {
 				c.smartcardRechargeInsert(subinfo, useragent, user_agent_remarks, "REMOVE");
@@ -3721,6 +3733,7 @@ public class CASAPI {
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
 			SubscriberInfo subinfo = packobj.changeBasePackagenew(smartcard, newPackageId, userAgent, retailer_id, type,
 					ip);
+			System.out.println("expirydate in changebase not expiry:"+subinfo.getExpiryDate()+"remarks:"+subinfo.getRemarks());
 			boolean checkBal = false;
 			String wallet_responce = "";
 			boolean isretailer_wallet = false;
@@ -3764,11 +3777,12 @@ public class CASAPI {
 
 					if (object.getCastype() == 1) {
 						String new_expiry_date = subinfo.getExpiryDate();
-						subinfo.setExpiryDate(Dateformat.getcurrentdate_ymd());
+						System.out.println("newexpirydate:"+new_expiry_date+"smartcard:"+smartcard);
+						subinfo.setExpiryDate(Dateformat.getcurrentdatetime());
 						rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getLogPackInfo(),
 								subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
 						subinfo.setExpiryDate(new_expiry_date);
-						Thread.sleep(1000);
+//						Thread.sleep(1000);
 						result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
 								subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
 
@@ -4201,7 +4215,10 @@ public class CASAPI {
 				c.update_subscriber_accounts_change_base(subinfo);
 
 				if (userAgent == 5) {
-//			                        pobj.insert_subscriber_recharge_log_package(castype, smartcard, subinfo.getExpiry_date(), subinfo.getLcoIncomes(), user_agentremarks, result, "Package Update", subinfo.getCustomer_pay_amount());
+
+					packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getLcoIncomes(), useragentremarks, result, "Package Update",
+							subinfo.getCustomerPayAmount());
 
 				} else if (userAgent == 4 && isretailer_wallet) {
 					packobj.recharge_logDetectFromretailer(castype, smartcard, subinfo.getExpiryDate(), subinfo,
@@ -4328,6 +4345,7 @@ public class CASAPI {
 			List<Integer> addonlist, int useragent) {
 		String result = "Failed";
 		try {
+			System.out.println("subinfoproductadd:******"+subinfo);		
 			String p_list = "";
 			switch (castype) {
 			case 1: // rcas

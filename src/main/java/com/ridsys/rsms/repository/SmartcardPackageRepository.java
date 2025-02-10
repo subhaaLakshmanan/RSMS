@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.AllServiceDTO;
 import com.ridsys.rsms.DTO.AsonDateActiveOrDeactiveSubscriptionDTO;
 import com.ridsys.rsms.DTO.PackageDate;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
@@ -101,7 +102,7 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	@Query(nativeQuery = true)
 	List<SmartcardPackageDTO> getActiveProductList_OldRecord(String smartcard, int castype);
 
-	@Query(value = "SELECT  COALESCE(updated_date, created_date,now()) AS date FROM smartcard_package WHERE smartcard = :smartcard", nativeQuery = true)
+	@Query(value = "SELECT  COALESCE(updated_date, created_date) AS date FROM smartcard_package WHERE smartcard = :smartcard", nativeQuery = true)
 	String getUpdatedDateBySmartcard(String smartcard);
 
 	@Query(nativeQuery = true)
@@ -148,42 +149,53 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	@Query(nativeQuery = true)
 	List<SubscriberDetails> getExpirySubscriberDetailsByDatePackOperatorid(String fromdate, String todate,
 			int operatorid);
+
 	@Query(nativeQuery = true)
 	List<SubscriberDetails> getExpirySubscriberDetailsByDatePackOperatoridAndOrderId(String fromdate, String todate,
 			int operatorid, int orderid);
-	
+
 	@Query(nativeQuery = true)
-	SmartcardPackage getSubscribtionBy7DaysReception(int days,int enddays,String date);
-	
+	SmartcardPackage getSubscribtionBy7DaysReception(int days, int enddays, String date);
+
 	@Query(nativeQuery = true)
-	SmartcardPackage getSubscribtionBy7DaysAll(int days,int enddays,String date);
-	
-	@Query(value="SELECT COUNT(sp.smartcard) AS count FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sa.smartcard = sp.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id  WHERE sp.expiry_date > NOW() AND sa.isblock_box = false AND sa.suspend_status = 0 AND sa.status = 1 AND find_in_set(sm.area_id,:areaid)",nativeQuery = true)
+	SmartcardPackage getSubscribtionBy7DaysAll(int days, int enddays, String date);
+
+	@Query(value = "SELECT COUNT(sp.smartcard) AS count FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sa.smartcard = sp.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id  WHERE sp.expiry_date > NOW() AND sa.isblock_box = false AND sa.suspend_status = 0 AND sa.status = 1 AND find_in_set(sm.area_id,:areaid)", nativeQuery = true)
 	Integer getCountActiveCountByAreaId(String areaid);
-	
+
 	@Query(nativeQuery = true)
 	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionAllOperatorActiveSubscriberReport(String date);
-	
+
 	@Query(nativeQuery = true)
-	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionOperatorActiveSubscriberReport(String date,int operatorid);
-	
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionOperatorActiveSubscriberReport(String date,
+			int operatorid);
+
 	@Query(nativeQuery = true)
 	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionAllOperatorDectiveSubscriberReport(String date);
-	
+
 	@Query(nativeQuery = true)
-	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionOperatorDectiveSubscriberReport(String date,int operatorid);
-	
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getReceptionOperatorDectiveSubscriberReport(String date,
+			int operatorid);
+
 	@Query(nativeQuery = true)
 	List<AsonDateActiveOrDeactiveSubscriptionDTO> getAllOperatorActiveSubscriberReport(String date);
-	
+
 	@Query(nativeQuery = true)
-	List<AsonDateActiveOrDeactiveSubscriptionDTO> getOperatorActiveSubscriberReport(String date,int operatorid);
-	
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getOperatorActiveSubscriberReport(String date, int operatorid);
+
 	@Query(nativeQuery = true)
 	List<AsonDateActiveOrDeactiveSubscriptionDTO> getAllOperatorDectiveSubscriberReport(String date);
-	
+
 	@Query(nativeQuery = true)
-	List<AsonDateActiveOrDeactiveSubscriptionDTO> getOperatorDectiveSubscriberReport(String date,int operatorid);
-	
-	
+	List<AsonDateActiveOrDeactiveSubscriptionDTO> getOperatorDectiveSubscriberReport(String date, int operatorid);
+
+	@Query(nativeQuery = true)
+	List<AllServiceDTO> getAllServiceReportByFromdateTodate(String fromdate, String todate);
+
+	@Query(nativeQuery = true)
+	List<AllServiceDTO> getAllServiceReportBySmartcardFromdateAndTodate(String smartcard, String fromdate,
+			String todate);
+
+	@Query(nativeQuery = true)
+	List<SmartcardPackageDTO> getCurrentPackages(String productlist);
 }

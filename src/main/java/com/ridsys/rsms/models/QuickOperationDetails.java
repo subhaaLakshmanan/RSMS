@@ -23,8 +23,8 @@ public class QuickOperationDetails {
 	private String statusdisplay;
 	private String pinnumber;
 	private String address;
+	private int tcount;
 	private int acount;
-	private int bcount;
 	private int dcount;
 	private int operatorid;
 	private String areaname;
@@ -38,8 +38,8 @@ public class QuickOperationDetails {
 	private int castype;
 	private int subid;
 	private int totalchannels;
-	private int paychannels;
-	private int ftachannels;
+	private int dchannels;
+	private int achannels;
 	private int suspendstatus;
 	private boolean isrecuring;
 	private int packageid;

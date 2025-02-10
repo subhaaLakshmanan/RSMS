@@ -2,6 +2,7 @@ package com.ridsys.rsms.models;
 
 import org.antlr.v4.runtime.misc.NotNull;
 
+import com.ridsys.rsms.DTO.AlacarteDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 
@@ -44,12 +45,12 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "created_date", type = String.class),
 				@ColumnResult(name = "channel_logo", type = String.class),
 				@ColumnResult(name = "updated_date", type = String.class),
-				@ColumnResult(name="isactive",type = Boolean.class),
-				@ColumnResult(name="ispaid",type = Boolean.class),
-				@ColumnResult(name="broadcasterid",type = Integer.class),
-				@ColumnResult(name="categoryid",type = Integer.class),
-				@ColumnResult(name="distributorid",type = Integer.class),
-				@ColumnResult(name="channeltypeid",type = Integer.class),
+				@ColumnResult(name = "isactive", type = Boolean.class),
+				@ColumnResult(name = "ispaid", type = Boolean.class),
+				@ColumnResult(name = "broadcasterid", type = Integer.class),
+				@ColumnResult(name = "categoryid", type = Integer.class),
+				@ColumnResult(name = "distributorid", type = Integer.class),
+				@ColumnResult(name = "channeltypeid", type = Integer.class),
 
 		}) })
 
@@ -84,6 +85,8 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "channel.getalacarteList", query = "select c.channel_id,c.channel_name,c.service_id,c.product_id,c.inr_amt from channel c left join(select channel_id from channel where find_in_set(channel_id,:alllist)) excluded on excluded.channel_id=c.channel_id where broadcaster_id=:broadcasterid  and isactive=1 and excluded.channel_id is null", resultSetMapping = "Mapping.GetalacartechanDetails")
 @NamedNativeQuery(name = "channel.getchanneldetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:chanlist)", resultSetMapping = "Mapping.GetalacartechanDetails")
 @NamedNativeQuery(name = "channel.getChannelDetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:chanlist) and isactive=1", resultSetMapping = "Mapping.GetalacartechanDetails")
+//@NamedNativeQuery(name = "channel.getExistChannelDetails", query = "select channel_id,channel_name,service_id,product_id,inr_amt from channel where find_in_set(channel_id,:existchanlist) and find_in_set(channel_id,:newchanlist)", resultSetMapping = "Mapping.GetalacartechanDetails")
+
 @SqlResultSetMapping(name = "Mapping.GetalacartechanDetails", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "channel_id", type = Integer.class),
@@ -96,6 +99,7 @@ import lombok.NoArgsConstructor;
 
 //@NamedNativeQuery(name = "channel.getAddedalacartelistbychan", query = "select ch.channel_id,ch.channel_name,ch.service_id,ch.product_id,ch.inr_amt,bm.broadcaster_name as broadcastername from channel ch,broadcaster_master  bm where bm.id=ch.broadcaster_id and find_in_set(ch.channel_id,:chanlist) and ch.channel_id not in (:addonlist)", resultSetMapping = "Mapping.GetDetails")
 @NamedNativeQuery(name = "channel.getAddedalacartelistbychan", query = "select ch.channel_id,ch.channel_name,ch.service_id,ch.product_id,ch.inr_amt,bm.broadcaster_name as broadcastername from channel ch join broadcaster_master bm on bm.id=ch.broadcaster_id  left join (select channel_id from channel where find_in_set(channel_id,:addonlist)) excluded on ch.channel_id=excluded.channel_id where excluded.channel_id is null and find_in_set(ch.channel_id,:chanlist)", resultSetMapping = "Mapping.GetDetails")
+
 @SqlResultSetMapping(name = "Mapping.GetDetails", classes = {
 		@ConstructorResult(targetClass = ChannelDTO.class, columns = {
 				@ColumnResult(name = "channel_id", type = Integer.class),
@@ -107,7 +111,7 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "channel.getAlacarteList", query = "SELECT c.channel_id as packageid, c.channel_name as productname, c.product_id as orderid FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id WHERE pm.is_delete = 0 GROUP BY c.channel_id, c.channel_name, c.product_id;", resultSetMapping = "Mapping.GetAlacarteList")
+@NamedNativeQuery(name = "channel.getAlacarteList", query = "SELECT c.channel_id as packageid, c.channel_name as productname, c.product_id as orderid FROM channel AS c JOIN package_master AS pm ON pm.reference_id = c.channel_id WHERE pm.is_delete = 0 GROUP BY c.channel_id, c.channel_name, c.product_id", resultSetMapping = "Mapping.GetAlacarteList")
 @SqlResultSetMapping(name = "Mapping.GetAlacarteList", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 				@ColumnResult(name = "packageid", type = Integer.class),
@@ -131,7 +135,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "channeltypename", type = String.class),
 				@ColumnResult(name = "categoryid", type = Integer.class),
 				@ColumnResult(name = "channeltypeid", type = Integer.class),
-				@ColumnResult(name="pid",type = Integer.class),
+				@ColumnResult(name = "pid", type = Integer.class),
 				@ColumnResult(name = "channel_id", type = Integer.class),
 				@ColumnResult(name = "product_id", type = Integer.class),
 				@ColumnResult(name = "casproductid", type = Integer.class),
@@ -139,14 +143,12 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "broadcasterid", type = Integer.class),
 				@ColumnResult(name = "broadcastername", type = String.class),
 				@ColumnResult(name = "channel_name", type = String.class),
-				@ColumnResult(name = "rate", type = Double.class),
-				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "rate", type = Double.class), @ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "lcocommission", type = Double.class),
-				@ColumnResult(name="customeramount",type=Double.class),
+				@ColumnResult(name = "customeramount", type = Double.class),
 				@ColumnResult(name = "lcoamount", type = Double.class),
 
-		}) })	
-
+		}) })
 
 @NamedNativeQuery(name = "channel.getLocalChannelList", query = "SELECT channel_id as channelid,channel_name as channelname,service_id as serviceid,product_id FROM  channel WHERE broadcaster_id = :broadcasterid AND isactive = 1 AND service_id NOT IN (SELECT service_id FROM payment_channel) order by channel_name", resultSetMapping = "Mapping.GetLocalList")
 @SqlResultSetMapping(name = "Mapping.GetLocalList", classes = {
@@ -155,7 +157,52 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "channelname", type = String.class),
 				@ColumnResult(name = "serviceid", type = Integer.class),
 				@ColumnResult(name = "product_id", type = Integer.class),
-				
+
+		}) })
+//
+@NamedNativeQuery(name = "channel.GetAllCasChannelByBroadcasterId", query = "select c.channel_id as channelid,ucase(c.channel_name) as channelname,pm.cas_type as castype,ucase(ca.cas_name) as casname from channel c,package_master pm,cas_master ca where c.isactive=true and c.broadcaster_id=:bid and pm.is_delete=false and pm.is_active=true and pm.reference_id=c.channel_id and pm.type=3 and ca.id=pm.cas_type  and ca.isactive=1 order by channel_name", resultSetMapping = "Mapping.getchannellist")
+@SqlResultSetMapping(name = "Mapping.getchannellist", classes = {
+		@ConstructorResult(targetClass = channel.class, columns = {
+				@ColumnResult(name = "channelid", type = Integer.class),
+				@ColumnResult(name = "channelname", type = String.class),
+				@ColumnResult(name = "castype", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "channel.getAllFtaChannels", query = "select channel_id as channelid,channel_name as channelname,service_id as serviceid,bm.broadcaster_name as broadcastername,product_id,inr_amt as inramount  from channel ch join broadcaster_master bm on bm.id=ch.broadcaster_id where find_in_set(channel_id,:chanlist) and inr_amt=0  order by broadcaster_name", resultSetMapping = "Mapping.MappinAllLocalChannels")
+@NamedNativeQuery(name = "channel.getAllChannels", query = "select channel_id as channelid,channel_name as channelname,service_id as serviceid,bm.broadcaster_name as broadcastername,product_id,round(inr_amt) as inramount from channel ch join broadcaster_master bm on bm.id=ch.broadcaster_id where find_in_set(channel_id,:chanlist)", resultSetMapping = "Mapping.MappinAllLocalChannels")
+@SqlResultSetMapping(name = "Mapping.MappinAllLocalChannels", classes = {
+		@ConstructorResult(targetClass = channel.class, columns = {
+				@ColumnResult(name = "channelid", type = Integer.class),
+				@ColumnResult(name = "channelname", type = String.class),
+				@ColumnResult(name = "serviceid", type = Integer.class),
+				@ColumnResult(name = "broadcastername", type = String.class),
+				@ColumnResult(name = "product_id", type = Integer.class),
+				@ColumnResult(name = "inramount", type = Double.class),
+
+		}) })
+
+@NamedNativeQuery(name = "channel.getAlacartelistByCastype", query = "select pm.cas_product_id casproductid,pm.product_name as productname,ch.channel_name as channelname,ch.inr_amt as rate,pm.type as type,pm.is_active as isactive,ch.service_id as serviceid from package_master as pm join channel as ch on ch.channel_id=pm.reference_id where pm.type=3 and pm.cas_type=:castype", resultSetMapping = "Mapping.GetallalacarteChannels")
+@SqlResultSetMapping(name = "Mapping.GetallalacarteChannels", classes = {
+		@ConstructorResult(targetClass = AlacarteDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "channelname", type = String.class),
+				@ColumnResult(name = "rate", type = Double.class), @ColumnResult(name = "type", type = Integer.class),
+				@ColumnResult(name = "isactive", type = Boolean.class),
+				@ColumnResult(name = "serviceid", type = Integer.class)
+
+		}) })
+
+@NamedNativeQuery(name = "channel.getchannelId", query = " select c.channel_id as channelid,c.channel_name as channelname,c.inr_amt as inramount,b.broadcaster_name as broadcastername from channel c join broadcaster_master b on b.id=c.broadcaster_id where c.channel_id=:channelid", resultSetMapping = "Mapping.GetChanneldetails")
+@SqlResultSetMapping(name = "Mapping.GetChanneldetails", classes = {
+		@ConstructorResult(targetClass = channel.class, columns = {
+				@ColumnResult(name = "channelid", type = Integer.class),
+				@ColumnResult(name = "channelname", type = String.class),
+				@ColumnResult(name = "inramount", type = Double.class),
+				@ColumnResult(name = "broadcastername", type = String.class)
+
 		}) })
 
 @Entity
@@ -175,43 +222,43 @@ public class channel {
 	private String channellogo;
 	@Column(name = "channel_freq")
 	@NotNull
-	private double channelfrequency=0.00;
+	private double channelfrequency = 0.00;
 	@Column(name = "channel_desc")
 	@NotNull
 	private String channeldescription;
 	@NotNull
 	@Column(name = "t_id")
-	private int tsid=0;
+	private int tsid = 0;
 	@NotNull
 	@Column(name = "service_id")
-	private int serviceid=0;
+	private int serviceid = 0;
 	@NotNull
 	@Column(name = "broadcaster_rate")
-	private int broadcasterrate=0;
+	private int broadcasterrate = 0;
 	@NotNull
 	@Column(name = "broadcaster_id")
-	private int broadcasterid=0;
+	private int broadcasterid = 0;
 	@NotNull
 	@Column(name = "category_id")
-	private int categoryid=0;
+	private int categoryid = 0;
 	@NotNull
 	@Column(name = "distributor_id")
-	private int distributorid=0;
+	private int distributorid = 0;
 	@NotNull
 	@Column(name = "inr_amt")
-	private double inramount=0.00;
+	private double inramount = 0.00;
 	@NotNull
 	@Column(name = "channel_type_id")
-	private int channeltypeid=0;
+	private int channeltypeid = 0;
 	@Column(name = "mso_id")
-	private Integer msoid=0;
+	private Integer msoid = 0;
 	@NotNull
-	private boolean ispaid=false;
+	private boolean ispaid = false;
 	@NotNull
 	@Column(name = "product_id")
-	private int product_id=0;
+	private int product_id = 0;
 	@Column(name = "isactive")
-	private boolean isactive=true;
+	private boolean isactive = true;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "updated_date")
@@ -234,6 +281,10 @@ public class channel {
 	private String distributorname;
 	@Transient
 	private String filepath;
+	@Transient
+	private int castype;
+	@Transient
+	private String casname;
 
 	public channel(String channelname, double channelfrequency, int tsid, int serviceid, int broadcasterid,
 			int categoryid, int distributorid, double inramount, int channeltypeid, boolean isactive,
@@ -305,4 +356,34 @@ public class channel {
 		this.product_id = product_id;
 	}
 
+	public channel(int channelid, String channelname, int castype, String casname) {
+		super();
+		this.channelid = channelid;
+		this.channelname = channelname;
+		this.castype = castype;
+		this.casname = casname;
+
+	}
+
+	public channel(int channelid, String channelname, int serviceid, String broadcastername, int product_id,
+			double inramount) {
+		super();
+		this.channelid = channelid;
+		this.channelname = channelname;
+		this.serviceid = serviceid;
+		this.product_id = product_id;
+		this.broadcastername = broadcastername;
+		this.inramount = inramount;
+	}
+
+	public channel(int channelid, String channelname,double inramount, String broadcastername) {
+		super();
+		this.channelid = channelid;
+		this.channelname = channelname;
+		this.broadcastername = broadcastername;
+		this.inramount = inramount;
+	}
+
+	
+	
 }

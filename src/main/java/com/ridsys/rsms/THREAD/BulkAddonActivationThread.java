@@ -11,7 +11,7 @@ import com.ridsys.rsms.models.BulkServiceHistory;
 import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.service.ProductTypeService;
 
-public class BulkAddonActivationThread implements Runnable {
+public class BulkAddonActivationThread extends Thread {
 
 	private final BulkServiceHistoryRepository bulkservicehistoryRepository;
 	private final ProductTypeService pt;
@@ -33,8 +33,8 @@ public class BulkAddonActivationThread implements Runnable {
 			boolean iscollected, int type, String ip,BulkServiceHistoryRepository bulkservicehistoryRepository,ProductTypeService pt,CommonClass c,CASAPI casapi) {
 		this.name = thread;
 //        System.out.println("111111111111");
-		t = new Thread(this, name);
-		this.smartcardlist = smartcardlist;
+//		t = new Thread(this, name);
+		this.smartcardlist = new ArrayList<>(smartcardlist);
 
 //        this.addon_package_id = addon_package_id;
 		this.retailerid = retailerid;
@@ -49,7 +49,7 @@ public class BulkAddonActivationThread implements Runnable {
 
 //        addonlist.add(addon_package_id);
 
-		t.start();
+//		t.start();
 	}
 
 	@Override
@@ -61,6 +61,7 @@ public class BulkAddonActivationThread implements Runnable {
 
 			for (String smartcard : smartcardlist) {
 				String result = "";
+				System.out.println("smartcard");
 				BulkServiceHistory bsobj = bulkservicehistoryRepository
 						.getBulkServiceHistoryBySmartcardAndRemarks(smartcard, "%" + pt.bulkAddonfilterRemarks + "%");
 				if (c.getCountBySmartcard(smartcard) == 1) {

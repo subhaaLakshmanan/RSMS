@@ -22,7 +22,7 @@ public interface AlacarteRepository extends JpaRepository<Alacarte, Integer> {
 	@Modifying
 	@Transactional
 	@Query(value = "update alacarte set expiry_date =:expirydate, is_recuring=:isrecurring where smartcard =:smartcard and channel_id=:channelid", nativeQuery = true)
-	Integer updatealacarte(String expirydate, String smartcard, boolean isrecurring);
+	Integer updatealacarte(String expirydate, String smartcard, boolean isrecurring,int channelid);
 
 	@Query(value = "select count(id) as count from alacarte where smartcard=:smartcard and channel_id=:channelid", nativeQuery = true)
 	Integer alacartUsed(String smartcard, String channelid);

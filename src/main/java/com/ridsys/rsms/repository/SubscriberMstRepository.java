@@ -8,9 +8,22 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.DTO.AreaChangeDTO;
+import com.ridsys.rsms.DTO.BlockReportDTO;
+import com.ridsys.rsms.DTO.DashboardBlockDTO;
+import com.ridsys.rsms.DTO.DashboardCustomerBoxDTO;
+import com.ridsys.rsms.DTO.DashboardDTO;
+import com.ridsys.rsms.DTO.DashboardLcoBoxDTO;
+import com.ridsys.rsms.DTO.DashboardMsoDTO;
+import com.ridsys.rsms.DTO.DashboardNewDTO;
+import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
 import com.ridsys.rsms.DTO.LcoChangeDTO;
+import com.ridsys.rsms.DTO.OpDashboardProductWiseDTO;
+import com.ridsys.rsms.DTO.PairedBoxReportDTO;
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
+import com.ridsys.rsms.DTO.SubscriberCurrentPackDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
+import com.ridsys.rsms.DTO.SuspendReportDTO;
+import com.ridsys.rsms.DTO.TotalReportDTO;
 import com.ridsys.rsms.models.SubscriberMst;
 
 import javax.transaction.Transactional;
@@ -83,6 +96,19 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 
 	@Query(nativeQuery = true)
 	List<SubscriberMst> getBlockSubscriebrListAll();
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberMst> getInactiveSubscriebrListReception();
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberMst> getInactiveSubscriebrListAll();
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberMst> getAllSubscriebrList();
+	
 
 	@Query(nativeQuery = true)
 	List<SubscriberMst> getSublistByOperatorid(int opid);
@@ -159,4 +185,123 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	
 	@Query(value = "select count(id) as count from subscriber_mst where email=:email and id!=:id", nativeQuery = true)
 	int getCountByEmailAndId(String email,int id);
+	
+	@Query(nativeQuery = true)
+	List<DashboardDTO>getDashboardReceptionActiveOrDeactiveReport(int status);
+	
+	@Query(nativeQuery = true)
+	List<DashboardDTO>getDashboardAllActiveOrDeactiveReport(int status);
+	
+	
+	@Query(nativeQuery = true)
+	List<DashboardNewDTO>getDashboardReceptionNewReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardNewDTO>getDashboardAllNewReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardNotExpiryDTO>getDashboardReceptionNotExpiryReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardNotExpiryDTO>getDashboardAllNotExpiryReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardNotExpiryDTO>getDashboardReceptionExpiryReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardNotExpiryDTO>getDashboardAllExpiryReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardBlockDTO>getDashboardReceptionBlockReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardMsoDTO>getDashboardReceptionMsoBoxReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardMsoDTO>getDashboardAllMsoBoxReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardLcoBoxDTO>getDashboardReceptionLcoBoxReport();
+	
+	
+	@Query(nativeQuery = true)
+	List<DashboardLcoBoxDTO>getDashboardAllLcoBoxReport();
+	
+	@Query(nativeQuery = true)
+	List<DashboardCustomerBoxDTO>getDashboardReceptionCustomerBoxReport();
+	
+	
+	@Query(nativeQuery = true)
+	List<DashboardCustomerBoxDTO>getDashboardAllCustomerBoxReport();
+	
+	@Query(nativeQuery = true)
+	List<OpDashboardProductWiseDTO> getBaseProductwiseSubscriberByOperatorid(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OpDashboardProductWiseDTO> getAddonProductwiseSubscriberByOperatorid(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OpDashboardProductWiseDTO> getAlacarteProductwiseSubscriberByOperatorid(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<TotalReportDTO> getTotalSmartcardReportReception();
+	
+	@Query(nativeQuery = true)
+	List<TotalReportDTO> getTotalSmartcardReportAll();
+	
+	@Query(nativeQuery = true)
+	List<PairedBoxReportDTO> getAllPairedBoxReport();
+	
+	@Query(nativeQuery = true)
+	List<BlockReportDTO> getAllBlockReport();
+	
+	@Query(nativeQuery = true)
+	List<SuspendReportDTO>getSuspendReportReception(String date);
+	
+	@Query(nativeQuery = true)
+	List<SuspendReportDTO>getSuspendReportAll(String date);
+	
+//	@Query(nativeQuery = true)
+//	List<SuspendReportDTO> getSuspendReportReceptionFromdateTodate(String fromdate,String todate);
+//	
+//	@Query(nativeQuery = true)
+//	List<SuspendReportDTO> getSuspendReportAllFromdateTodate(String fromdate,String todate);
+	
+	@Query(nativeQuery = true)
+	List<SuspendReportDTO>getSuspendHisReportReceptionFromdateTodate(String fromdate,String todate);
+	
+	@Query(nativeQuery = true)
+	List<SuspendReportDTO>getSuspendHisReportAllFromdateTodate(String fromdate,String todate);
+	
+	@Query(nativeQuery = true)
+	List<SuspendReportDTO>getSuspendHisReportReceptionSmartcardFromdateTodate(String fromdate,String todate,String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SuspendReportDTO>getSuspendHisReportAllSmartcardFromdateTodate(String fromdate,String todate,String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberCurrentPackDTO>getCurrentPackByOpidPackid(int operatorid,int packid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberCurrentPackDTO>getCurrentAddonPackByOpidPackid(int operatorid,int packid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberCurrentPackDTO>getCurrentAlacartePackByOpidPackid(int operatorid,int packid);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update subscriber_mst set  email=:email  where id=:id", nativeQuery = true)
+	int updateemail(String email, int id);
+
+	@Query(value="select smartcard from subscriber_accounts where smartcard like :searchname",nativeQuery = true)
+	List<String> getSearchSmartcard(String searchname);
+
+	
+	@Modifying
+	@Transactional
+	@Query(value="update subscriber_mst set balance=:amount where id =:subid",nativeQuery = true)
+	Integer creditBalance(double amount,int subid);
+	
+	@Query(value = "select operator_id from subscriber_mst where  id=:subid", nativeQuery = true)
+	Integer findOperatorIdBySubid(int subid);
 }

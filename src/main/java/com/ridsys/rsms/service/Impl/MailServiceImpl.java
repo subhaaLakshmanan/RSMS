@@ -67,8 +67,9 @@ public class MailServiceImpl implements MailService {
 			if (mail.getCastype() == pt.icastype) {
 				display_type = mail.getD_type();
 			}
-			int mid = (maillogRepository.getMaxId() + 1);
-
+			Integer ms =maillogRepository.getMaxId();
+			int mid=ms!=null?ms+1:0;
+					
 			mid = (mid > 24) ? 1 : mid;
 
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();

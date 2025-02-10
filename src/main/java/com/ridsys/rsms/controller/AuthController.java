@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,20 +26,25 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ridsys.rsms.responce.JwtResponse;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.service.IsactiveService;
+import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.UsernamePassword;
 import com.ridsys.rsms.service.Impl.UserDetailsImpl;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.ERole;
+import com.ridsys.rsms.models.Login;
 import com.ridsys.rsms.models.Role;
 import com.ridsys.rsms.models.User;
 import com.ridsys.rsms.models.UserRole;
 import com.ridsys.rsms.request.SignupRequest;
+import com.ridsys.rsms.repository.LoginRepository;
 import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.repository.UserRoleRepository;
 import com.ridsys.rsms.request.LoginRequest;
 import com.ridsys.rsms.security.jwt.JwtUtils;
-
+import javax.validation.constraints.NotBlank;
+import org.springframework.web.bind.annotation.RequestParam;
 import javax.net.ssl.SSLEngineResult.Status;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -65,12 +71,60 @@ public class AuthController {
 
 	@Autowired
 	JwtUtils jwtUtils;
+	@Autowired
+	private ProductTypeService producttypeService;
+
+	@Autowired
+	private LoginRepository loginRepository;
+
+	@Autowired
+	private IsactiveService is;
 
 	@GetMapping("/user")
 	public String helloUser() {
 //		System.out.println("next monthdate"+new Dateformat().addMonth(new Dateformat().getcurrentdate(), 1));
 		System.out.println("currentdate:" + new Dateformat().getcurrentdate());
 		return "Hello User";
+	}
+
+	@GetMapping("/checkNotification")
+	public ResponseEntity<?> checkNotification() {
+		Map<String, String> response = new HashMap<>();
+
+		try {
+
+			String sub_notification_msg = "";
+			String notification_msg = "";
+			boolean notification = false;
+			Login log = loginRepository.getLoginByRole(is.admin);
+//			int id = roleRepository.getRoleidByRoleName(producttypeService.admin);
+//			Role rol = roleRepository.findRoleId(id);
+			sub_notification_msg = "Expiry Date :" + log.getExpiryDate();
+//						Integer remainingdays = roleRepository.getRemainingDays(log.getId());
+//			Integer remainingdays = loginRepository.getRemainingDays(log.getId());
+			Integer remainingdays=log.getRemainingdays();
+			System.out.println("remainingdays:" + remainingdays);
+
+			if (remainingdays != null) {
+				if (remainingdays < 0) {
+					System.out.println("remainingdays:" + notification);
+					notification = true;
+					notification_msg = "Your RSMS license expired";
+				} else if ((remainingdays > 0 || remainingdays==0) && remainingdays <= 5) {
+					notification = true;
+					notification_msg = "Your SMS Service license will expire soon";
+				}
+			}
+
+			System.out.println("notification***********:" + notification);
+			response.put("notificationmsg", notification_msg);
+			response.put("sub_notification_msg", sub_notification_msg);
+			response.put("notification", String.valueOf(notification));
+
+		} catch (Exception e) {
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+		return ResponseEntity.ok(response);
 	}
 
 	@PostMapping("/signup")
@@ -143,7 +197,7 @@ public class AuthController {
 							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
 					roles.add(lcoRole);
 					break;
-					
+
 				case "ROLE_SUBLCO":
 					Role sublcoRole = roleRepository.findByName(ERole.ROLE_SUBLCO)
 							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
@@ -164,7 +218,13 @@ public class AuthController {
 							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
 					roles.add(adminsmsRole);
 					break;
-					
+
+				case "ROLE_INVENTORY":
+					Role inventoryRole = roleRepository.findByName(ERole.ROLE_INVENTORY)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(inventoryRole);
+					break;
+
 				default:
 					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
@@ -210,19 +270,22 @@ public class AuthController {
 		UserRole user = userroleRepository.findbyid(loginDetails.getId());
 		Role rl = roleRepository.findRoleId(user.getRole_id());
 		System.out.println("role:****" + rl.getName());
-		
+
 		Integer checkLicense = 0;
 		for (String s : roles) {
-			if (!ismatch(s)) {
-				System.out.println("checklicense");
-				checkLicense = roleRepository.CheckLicense(rl.getName().toString());
+			if (ismatch(s)) {
+				System.out.println("checklicense" + rl.getName());
+//				checkLicense = roleRepository.CheckLicense(rl.getName().toString());
+				String rol=getRole(rl.getName().toString());
+				checkLicense = loginRepository.CheckLicense(rol);
 				System.out.println("checklicense--" + checkLicense);
+
 			} else {
-				checkLicense=1;
+				checkLicense = 1;
 			}
 
 		}
-		System.out.println("role:$$$$$$" + rl.getName()+"CHECKLICENSE"+checkLicense);
+		System.out.println("role:$$$$$$" + rl.getName() + "CHECKLICENSE" + checkLicense);
 		if (checkLicense == 0) {
 
 			return ResponseEntity.badRequest().body(new MessageResponse("License Expired!"));
@@ -245,12 +308,67 @@ public class AuthController {
 //				|| name.equals(userpass.rolename3);
 
 		boolean isMatch = false;
-		isMatch = name.equals(userpass.rolename1.trim());
-		System.out.println("Comparing with rolename1: " + isMatch);
-		isMatch = name.equals(userpass.rolename2.trim());
-		System.out.println("Comparing with rolename2: " + isMatch);
-		isMatch = name.equals(userpass.rolename3.trim());
-		System.out.println("Comparing with rolename3: " + isMatch);
+		switch (name) {
+		case "ROLE_ADMIN":
+			isMatch = name.equals(userpass.rolename1.trim());
+			System.out.println("Comparing with rolename1: " + isMatch);
+			break;
+
+		case "ROLE_RECEPTION":
+			isMatch = name.equals(userpass.rolename2.trim());
+			System.out.println("Comparing with rolename2: " + isMatch);
+			break;
+		case "ROLE_SPECIAL":
+			isMatch = name.equals(userpass.rolename3.trim());
+			System.out.println("Comparing with rolename3: " + isMatch);
+			break;
+
+		case "ROLE_INVENTORY":
+			isMatch = name.equals(userpass.rolename6.trim());
+			System.out.println("Comparing with rolename6: " + isMatch);
+			break;
+
+		case "ROLE_OPERATOR":
+			isMatch = name.equals(userpass.rolename4.trim());
+			System.out.println("Comparing with rolename6: " + isMatch);
+			break;
+		default:
+			break;
+
+		}
+
 		return isMatch;
 	}
+
+	public String getRole(String rolename) {
+		String role = "";
+		try {
+			switch (rolename) {
+			case "ROLE_ADMIN":
+				role = is.admin;
+				break;
+			case "ROLE_SPECIAL":
+				role = is.special;
+				break;
+			case "ROLE_INVENTORY":
+				role = is.inventory;
+				break;
+			case "ROLE_RECEPTION":
+				role = is.reception;
+				break;
+			case "ROLE_CUSSERVICE":
+				role = is.cusservice;
+				break;
+			default:
+				break;
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getrole:" + e.getMessage());
+		}
+		return role;
+
+	}
+
 }

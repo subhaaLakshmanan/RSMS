@@ -18,8 +18,11 @@ public interface SubscriberPackageHistoryRepository extends JpaRepository<Subscr
 	List<SubscriberPackHistoryDTO> getSubscriberAllPackHistoryByFromDateTodate(String fromdate, String todate);
 
 	@Query(nativeQuery = true)
-	List<SubscriberPackHistoryDTO> getSubscriberAddonPackHistoryByFromDateTodate(String fromdate,String todate);
-	
+	List<SubscriberPackHistoryDTO> getSubscriberAddonPackHistoryByFromDateTodate(String fromdate, String todate);
+
 	@Query(nativeQuery = true)
-	List<SubscriberPackHistoryDTO> getSubscriberAlacarteHistoryByFromDateTodate(String fromdate,String todate);
+	List<SubscriberPackHistoryDTO> getSubscriberAlacarteHistoryByFromDateTodate(String fromdate, String todate);
+
+	@Query(value = "select count(id) as c from subscriber_package_history where id in(select max(id) from subscriber_package_history where date(created_date)<=:tdate group by smartcard) and smartcard in(select smartcard from subscriber_accounts) and date(created_date)<=:tdate and new_package_id=:id and date(expiry_date)>=:tdate", nativeQuery = true)
+	int getbasepackagecount(int id, String tdate);
 }

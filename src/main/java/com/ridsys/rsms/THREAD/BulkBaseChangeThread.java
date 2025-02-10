@@ -7,7 +7,9 @@ import com.ridsys.rsms.RCAS.CASAPI;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.BulkServiceHistory;
+import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.SmartcardPackage;
+import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.smartcardRecharge;
 import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
@@ -15,7 +17,7 @@ import com.ridsys.rsms.service.ProductTypeService;
 
 import javax.servlet.http.HttpServletRequest;
 
-public class BulkBaseChangeThread implements Runnable {
+public class BulkBaseChangeThread extends Thread {
 
 	private final CommonClass c;
 	private final ProductTypeService pt;
@@ -38,8 +40,8 @@ public class BulkBaseChangeThread implements Runnable {
 			BulkServiceHistoryRepository bulkservicehistoryRepository, ProductTypeService pt, CommonClass c,
 			CASAPI casapi) {
 		this.name = thread;
-		t = new Thread(this, name);
-		this.smartcard = smartcard;
+//		t = new Thread(this, name);
+		this.smartcard =new ArrayList<>(smartcard);
 		this.packageId = packageId;
 		this.useragent = useragent;
 		this.billtype = billtype;
@@ -53,25 +55,31 @@ public class BulkBaseChangeThread implements Runnable {
 		this.paidamount = paidamount;
 		this.dueamount = dueamount;
 
-		t.start();
+//		t.start();
 	}
 
 	@Override
 	public void run() {
 
 		try {
-			System.out.println("smartcardlist: " + smartcard.size() + "packageId   " + packageId);
+			System.out.println("smartcardlist: " + smartcard.size() + "packageId   " + packageId+"type:"+type);
 
 			Thread.sleep(250);
 
 			for (String smartcard_one : smartcard) {
+				System.out.println("smartcard:" + smartcard);
+				SubscriberAccounts sub=c.getSubAccountsDetailsBySmartcard(smartcard_one);
+				
+				PackageMaster pm=c.getpackagemasterByCastypeTypeOrderId(packageId, sub.getCastype(), 1);//1 for base getting packageid
+				System.out.println("pacakgeid:"+pm.getId());
+				int packageid=pm!=null?pm.getId():0;
 
 				String result = "";
-				System.out.println("smartcard:" + smartcard);
+				
 				smartcardRecharge smart_info = c.getSmartcardInfo(smartcard_one, useragent);
 				if (c.is_not_expired(Dateformat.ymdhmss(smart_info.getNewExpiryDate()))) { // change base for active
 
-					result = casapi.changeBaseNotExpiry(smartcard_one, packageId, useragent, pt.bulkBaseChangeRemarks,
+					result = casapi.changeBaseNotExpiry(smartcard_one, packageid, useragent, pt.bulkBaseChangeRemarks,
 							retailerid, paidamount, dueamount, billtype, ip, type);
 
 				} else {
@@ -81,13 +89,14 @@ public class BulkBaseChangeThread implements Runnable {
 				System.out.println("result:" + result);
 				BulkServiceHistory blog = new BulkServiceHistory();
 				blog.setStatus(result);
-				blog.setPackageid(String.valueOf(packageId));
+				blog.setPackageid(String.valueOf(packageid));
 				blog.setRemarks(pt.bulkBaseChangeFilterRemarks);
 				blog.setSmartcard(smartcard_one);
 				blog.setExtenddate(sp.getExpirydate());
 				blog.setCreateddate(Dateformat.getcurrentdatetime());
 
 				bulkservicehistoryRepository.save(blog);
+				System.out.println("bulk base change:");
 
 			}
 

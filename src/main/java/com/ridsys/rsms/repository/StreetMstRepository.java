@@ -15,12 +15,12 @@ import com.ridsys.rsms.models.StreetMst;
 @Repository
 public interface StreetMstRepository extends JpaRepository<StreetMst, Integer> {
 	@Query(value = "select id from street_mst where name=:streetname and area_id=:areaid", nativeQuery = true)
-	int getStreetIdByStreetnameAreaid(String streetname, int areaid);
+	Integer getStreetIdByStreetnameAreaid(String streetname, int areaid);
 
 	@Query(value = "SELECT street_mst.*, area_mst.name AS areaname FROM street_mst JOIN  area_mst ON area_mst.id = street_mst.area_id WHERE area_mst.operator_id = :opid LIMIT 1", nativeQuery = true)
 	StreetMst getByOpid(int opid);
 
-	@Query(value = "select * from street_mst where area_id=:areaid order by id", nativeQuery = true)
+	@Query(value = "select * from street_mst where area_id=:areaid order by name", nativeQuery = true)
 	List<StreetMst> getallByAreaid(int areaid);
 
 	@Query(nativeQuery = true)
@@ -42,4 +42,16 @@ public interface StreetMstRepository extends JpaRepository<StreetMst, Integer> {
 	@Transactional
 	@Query(value="update street_mst set is_delete=:isdelete where id=:id",nativeQuery = true)
 	Integer updateIsdelete(int id,boolean isdelete);
+	
+	@Query(value="select id from street_mst where area_id=:areaid limit 1",nativeQuery = true)
+	Integer getStreetId(int areaid);
+	
+	@Query(nativeQuery = true)
+	List<StreetDTO> getAllStreetListByOpidAreaid(int operatorid,int areaid);
+	
+	@Query(value="select count(sa.smartcard) as activecount from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join area_mst as ar on ar.id=sm.area_id join operator as op on op.operator_id=sm.operator_id join street_mst as st on st.id=sm.street_id where  sm.operator_id=:operatorid and op.operator_id=ar.operator_id and  sm.area_id=:areaid and st.area_id=ar.id and sa.status=:status and st.id=:streetid group by st.id",nativeQuery = true)
+	Integer getActiveOrDeactiveCountByopAreaStrAndStatus(int operatorid,int areaid,int streetid,int status);
+	
+	@Query(value = "select id from street_mst where  area_id=:areaid limit 1", nativeQuery = true)
+	Integer getStreetIdByAreaid(int areaid);
 }

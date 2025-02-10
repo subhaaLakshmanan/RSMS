@@ -11,6 +11,9 @@ import javax.persistence.NamedNativeQuery;
 import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 import javax.persistence.Transient;
+
+import com.ridsys.rsms.DTO.MailHistoryReportDTO;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -29,6 +32,23 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "casname", type = String.class),
 
 		}) })
+
+@NamedNativeQuery(name = "MailLog.getMailHistoryByFromdateTodate", query = "select m.intend_id as intendid,m.intend_to as intendto,m.sender,m.mail_title as mailtitle,m.message,m.log_date as sentdate,m.expiry_date as expirydate,ca.cas_name as casname from mail_log m join cas_master ca on ca.id=m.castype where m.is_resend=0 and date(m.log_date) between :fromdate and :todate", resultSetMapping = "Mapping.GetMailHistoryReport")
+@SqlResultSetMapping(name = "Mapping.GetMailHistoryReport", classes = {
+		@ConstructorResult(targetClass = MailHistoryReportDTO.class, columns = {
+
+				@ColumnResult(name = "intendid", type = String.class),
+				@ColumnResult(name = "intendto", type = String.class),
+				@ColumnResult(name = "sender", type = String.class),
+				@ColumnResult(name = "mailtitle", type = String.class),
+				@ColumnResult(name = "message", type = String.class),
+				@ColumnResult(name = "sentdate", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+
+		}) })
+
+
 
 @Entity
 @Data

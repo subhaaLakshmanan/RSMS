@@ -7,5 +7,7 @@ import com.ridsys.rsms.models.ForceTuning;
 
 @Service
 public interface ForceTuningService {
-ResponseEntity<?>sendForce(ForceTuning ft);
+	ResponseEntity<?> sendForce(ForceTuning ft);
+
+	ResponseEntity<?> getForceTuningList();
 }

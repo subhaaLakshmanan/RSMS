@@ -4,15 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.ridsys.rsms.RCAS.CASAPI;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.BulkServiceHistory;
+import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.service.ProductTypeService;
 
-public class BulkAlacarteRemoveThread implements Runnable {
+public class BulkAlacarteRemoveThread extends Thread {
 
 	private final CommonClass c;
 	private final PackageMasterRepository packagemasterRepository;
@@ -23,22 +26,20 @@ public class BulkAlacarteRemoveThread implements Runnable {
 	String name;
 	List<String> smartcard_List;
 	List<String> package_id = new ArrayList<>();
-	int castype;
 	private int useragent;
 	private int retailerid;
 	private boolean iscollected;
 	private String ip;
 	private int type;
 
-	public BulkAlacarteRemoveThread(String thread, List<String> smartcard_List, List<String> package_id, int castype,
-			int useragent, int retailerid, boolean iscollected, int type, String ip,
-			PackageMasterRepository packagemasterRepository, BulkServiceHistoryRepository bulkservicehistoryRepository,
-			ProductTypeService pt, CommonClass c, CASAPI casapi) {
+	public BulkAlacarteRemoveThread(String thread, List<String> smartcard_List, List<String> package_id, int useragent,
+			int retailerid, boolean iscollected, int type, String ip, PackageMasterRepository packagemasterRepository,
+			BulkServiceHistoryRepository bulkservicehistoryRepository, ProductTypeService pt, CommonClass c,
+			CASAPI casapi) {
 		this.name = thread;
-		t = new Thread(this, name);
-		this.smartcard_List = smartcard_List;
+//		t = new Thread(this, name);
+		this.smartcard_List = new ArrayList<>(smartcard_List);
 		this.package_id = package_id;
-		this.castype = castype;
 		this.useragent = useragent;
 		this.retailerid = retailerid;
 		this.iscollected = iscollected;
@@ -49,7 +50,7 @@ public class BulkAlacarteRemoveThread implements Runnable {
 		this.pt = pt;
 		this.c = c;
 		this.casapi = casapi;
-		t.start();
+//		t.start();
 
 	}
 
@@ -59,38 +60,47 @@ public class BulkAlacarteRemoveThread implements Runnable {
 			Thread.sleep(250);
 			System.out.println("pacakgeid:" + package_id);
 			List<Integer> product_list = package_id.stream().map(s -> Integer.parseInt(s)).collect(Collectors.toList());
-
+			String adding_product_ids_alacarte = (StringUtils.join(product_list, ","));
 			for (String smartcard : smartcard_List) {
 				String result = "";
+				SubscriberAccounts sub = c.getSubAccountsDetailsBySmartcard(smartcard);
+				List<Integer> Idlist = new ArrayList<>();
 				StringBuilder s = new StringBuilder();
+				String selectedalacarteidlist = packagemasterRepository.packageIdList(adding_product_ids_alacarte,
+						sub.getCastype(), pt.channeltype);// getting package master id
+
+				System.out.println("selectedalacarteidlist:" + selectedalacarteidlist);
+				String[] idvalue = selectedalacarteidlist.split(",");
+				for (String pa : idvalue) {
+					Idlist.add(Integer.parseInt(pa));
+				}
+				if (Idlist != null && !Idlist.isEmpty()) {
+
+					for (Integer i : Idlist) {
+						s.append(i).append(",");
+					}
+				}
+
+				System.out.println("s:" + s);
 				if (c.getCountBySmartcard(smartcard) == 1) {
 					System.out.println("product_list:" + product_list + "smartcard:" + smartcard);
 					if (c.checkSmartcardExpiryStatus(smartcard)) {
 						System.out.println("smartcard:" + smartcard);
-						
-						if(product_list!=null && !product_list.isEmpty())
-						{
-						
-						for (Integer i : product_list) {
-							s.append(i).append(",");
-						}
-						}
-						
-						System.out.println("s:" + s);
-						String get_channel_id="";
-						 get_channel_id =s!=null? s.substring(0, s.length() - 1):"0";
+
+						String get_channel_id = "";
+						get_channel_id = s != null ? s.substring(0, s.length() - 1) : "0";
 						System.out.println("getchannelid" + get_channel_id);
 
 						List<String> channel_id = packagemasterRepository.getReferenceIdByPackageid(get_channel_id);
 						System.out.println("channel_id  :  *********" + channel_id);
 						String passing_channel_id = "";
-						if (!channel_id.isEmpty() && channel_id!=null) {
+						if (!channel_id.isEmpty() && channel_id != null) {
 							StringBuilder s1 = new StringBuilder();
 							for (String i : channel_id) {
 								s1.append(i).append(",");
 							}
 
-							passing_channel_id = s1!=null?s1.substring(0, s1.length() - 1):"0";
+							passing_channel_id = s1 != null ? s1.substring(0, s1.length() - 1) : "0";
 						}
 						System.out.println("passing_channel_id   " + passing_channel_id);
 						int check = c.checkAlacarteExpiry(smartcard, passing_channel_id);
@@ -99,7 +109,7 @@ public class BulkAlacarteRemoveThread implements Runnable {
 
 							// alacarte
 
-							result = casapi.productremove(smartcard, product_list, useragent, pt.bulkAddonRemoveRemarks,
+							result = casapi.productremove(smartcard, Idlist, useragent, pt.bulkAlacarteRemoveRemarks,
 									retailerid, iscollected, ip, type);
 
 							if (result.equals("Success")) {
@@ -125,12 +135,12 @@ public class BulkAlacarteRemoveThread implements Runnable {
 					result = "Smartcard Does Not Exist";
 				}
 
-				for (Integer i : product_list) {
+				for (Integer i : Idlist) {
 					s.append(i).append(",");
 				}
 				BulkServiceHistory blog = new BulkServiceHistory();
 				blog.setRemarks(pt.bulkAlacarteRemovefilterRemarks);
-				blog.setPackageid(s!=null?s.substring(0, s.length() - 1):"0");
+				blog.setPackageid(s != null ? s.substring(0, s.length() - 1) : "0");
 				blog.setCreateddate(Dateformat.getcurrentdatetime());
 				blog.setSmartcard(smartcard);
 				blog.setStatus(result);

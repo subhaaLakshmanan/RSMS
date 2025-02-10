@@ -23,7 +23,7 @@ import javax.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "AreaMst.getAllAreaListByOperatorId", query = "SELECT am.id, am.name,am.pincode, am.is_active as isactive,if(am.is_delete,'Deactive','Active') as statusdisplay,COALESCE(subscriber_count.count, 0) AS subscribercount,am.operator_id as operatorid,op.operator_name as operatorname,am.is_delete as isdelete FROM area_mst AS am JOIN operator AS op ON op.Operator_ID = am.operator_id LEFT JOIN (SELECT area_id, COUNT(id) AS count  FROM  subscriber_mst WHERE operator_id = :opid GROUP BY area_id) AS subscriber_count ON am.id =subscriber_count.area_id WHERE am.operator_id = :opid GROUP BY am.id, am.name, am.pincode, am.is_active, subscriber_count.count", resultSetMapping = "Mapping.GetAreaList")
+@NamedNativeQuery(name = "AreaMst.getAllAreaListByOperatorId", query = "SELECT am.id, am.name,am.pincode, am.is_active as isactive,if(am.is_delete,'Deactive','Active') as statusdisplay,COALESCE(subscriber_count.count, 0) AS subscribercount,am.operator_id as operatorid,op.operator_name as operatorname,am.is_delete as isdelete FROM area_mst AS am JOIN operator AS op ON op.Operator_ID = am.operator_id LEFT JOIN (SELECT area_id, COUNT(id) AS count  FROM  subscriber_mst WHERE operator_id = :opid GROUP BY area_id) AS subscriber_count ON am.id =subscriber_count.area_id WHERE am.operator_id = :opid GROUP BY am.id, am.name, am.pincode, am.is_active, subscriber_count.count order by am.id desc", resultSetMapping = "Mapping.GetAreaList")
 @SqlResultSetMapping(name = "Mapping.GetAreaList", classes = {
 		@ConstructorResult(targetClass = AreaMstDTO.class, columns = { 
 				@ColumnResult(name = "id", type = Integer.class),
@@ -100,14 +100,15 @@ public class AreaMst {
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "retailer_id")
-	private String retailerid;
+	private int retailerid=0;
 
-	public AreaMst(String name, int operatorid, boolean isactive, String createddate) {
+	public AreaMst(String name, int operatorid, boolean isactive, String createddate,int pincode) {
 		super();
 		this.name = name;
 		this.isactive = isactive;
 		this.operatorid = operatorid;
 		this.createddate = createddate;
+		this.pincode=pincode;
 	}
 
 	public AreaMst(String name, int pincode, boolean isactive, int operatorid, String createddate) {
@@ -117,6 +118,7 @@ public class AreaMst {
 		this.pincode = pincode;
 		this.operatorid = operatorid;
 		this.createddate = createddate;
+		
 	}
 
 }

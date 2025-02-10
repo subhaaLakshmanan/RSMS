@@ -1,6 +1,7 @@
 package com.ridsys.rsms.repository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,8 +10,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.AllOpDTO;
 import com.ridsys.rsms.DTO.LcoGroupDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
+import com.ridsys.rsms.DTO.OperatorDashboardActiveDTO;
+import com.ridsys.rsms.DTO.OperatorDashboardBoxDTO;
+import com.ridsys.rsms.DTO.OperatorDashboardTotalDTO;
 import com.ridsys.rsms.models.Operator;
 
 import javax.transaction.Transactional;
@@ -57,7 +62,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	void setOnlinePaymentPermission(int opid, boolean status);
 
 	@Query(value = "select group_id from operator where operator_id=:opid", nativeQuery = true)
-	int getGroupid(int opid);
+	String getGroupid(int opid);
 
 	@Query(value = "select count(id) as count from smartcard_allocation where operator_id>0 and box_id=:boxid", nativeQuery = true)
 	int getOpCount(String boxid);
@@ -66,12 +71,15 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	List<Operator> findByIsactive(String isactive);
 
 	@Query(nativeQuery = true)
+	List<Operator> findByIsactiveDeactive();
+
+	@Query(nativeQuery = true)
 	List<Operator> findAllByOperatorid(String isactive, int operatorid);
 
-	@Query(value = "select * from operator where Isactive='true' and isfcas=0 order by Operator_ID", nativeQuery = true)
+	@Query(value = "select * from operator where Isactive='true' and isfcas=0 order by Operator_Name", nativeQuery = true)
 	List<Operator> getAllFcas();
 
-	@Query(value = "select * from operator where Isactive='true' order by Operator_ID desc", nativeQuery = true)
+	@Query(value = "select * from operator where Isactive='true' order by Operator_Name", nativeQuery = true)
 	List<Operator> getAll();
 
 	@Modifying
@@ -83,6 +91,8 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Transactional
 	@Query(value = "UPDATE operator set balance=(balance + :amount) WHERE operator_id=:opid", nativeQuery = true)
 	void creditBalance(int opid, double amount);
+
+
 
 	@Modifying
 	@Transactional
@@ -119,7 +129,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	List<OperatorDTO> getOperatorListByLcogroupId(int lcogroupid);
 
 	@Query(nativeQuery = true)
-	List<OperatorDTO> getOperatorListByLcogroupIdOplist(int lcogroupid,String oplist);
+	List<OperatorDTO> getOperatorListByLcogroupIdOplist(int lcogroupid, String oplist);
 
 	@Modifying
 	@Transactional
@@ -161,7 +171,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	Integer UpdateDistributor(boolean isdistributor, int operatorid);
 
 //	@Query(value="SELECT GROUP_CONCAT(lco_list,'') AS lcolist FROM operator",nativeQuery = true)
-	@Query(value = "SELECT GROUP_CONCAT(DISTINCT lco_list ORDER BY lco_list ASC) AS lcolist FROM operator WHERE lco_list IS NOT NULL AND lco_list != 0", nativeQuery = true)
+	@Query(value = "SELECT coalesce(GROUP_CONCAT(DISTINCT lco_list ORDER BY lco_list ASC),0) AS lcolist FROM operator WHERE lco_list IS NOT NULL AND lco_list != 0", nativeQuery = true)
 	String getLcoList();
 
 	@Query(nativeQuery = true)
@@ -192,7 +202,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Query(nativeQuery = true)
 	List<OperatorDTO> getDistributorMembershipListByLcogroupId(int lcogroupid);
 
-	@Query(value = "SELECT IF((SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND operator_id = :opid) > 0  OR (SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND FIND_IN_SET(1, lco_list) > 0) > 0,TRUE,FALSE) AS result", nativeQuery = true)
+	@Query(value = "SELECT IF((SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND operator_id = :opid) > 0  OR (SELECT COUNT(*) FROM operator WHERE isDistributor = TRUE AND FIND_IN_SET(:opid, lco_list) > 0) > 0,TRUE,FALSE) AS result", nativeQuery = true)
 	Integer checkIsDistributor(int opid);
 
 	@Query(value = "SELECT CASE  WHEN EXISTS ( SELECT 1 FROM operator  WHERE isDistributor = TRUE  AND FIND_IN_SET(:opid, REPLACE(lco_list, ' ', '')) > 0) THEN TRUE ELSE FALSE  END AS result", nativeQuery = true)
@@ -206,5 +216,65 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 
 	@Query(nativeQuery = true)
 	List<OperatorDTO> getOperatorEmptyDataByOperatorid(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionUseragentUptoThreeTotalReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionUseragentFourTotalReport(int opid, String arealist);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionNewUseragentUptoThreeTotalReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionNewUseragentFourTotalReport(int opid, String arealist);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllUseragentUptoThreeTotalReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllUseragentFourTotalReport(int opid, String arealist);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllNewUseragentUptoThreeTotalReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllNewUseragentFourTotalReport(int opid, String arealist);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardReceptionActivePackageReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardReceptionDeactivePackageReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardReceptionBlockReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardAllActivePackageReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardAllDeactivePackageReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardAllBlockReport(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardBoxDTO> getOpDashboardReceptionBoxInHand(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardBoxDTO> getOpDashboardReceptionTotalBox(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardBoxDTO> getOpDashboardAllBoxInHand(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardBoxDTO> getOpDashboardAllTotalBox(int operatorid);
+
+	@Query(nativeQuery = true)
+	List<AllOpDTO> getAllOprList();
+	
+	@Query(nativeQuery = true,value = "select Operator_ID,Operator_Name,Contact_Number1,Area,address,pincode,user_id  from operator where Isactive='true' and isfcas=0")
+	List<Map<String, Object>> getAllOperatorListReport();
 
 }

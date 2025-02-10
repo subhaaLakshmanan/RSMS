@@ -1,11 +1,25 @@
 package com.ridsys.rsms.models;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.AreaChangeDTO;
+import com.ridsys.rsms.DTO.BlockReportDTO;
+import com.ridsys.rsms.DTO.DashboardBlockDTO;
+import com.ridsys.rsms.DTO.DashboardCustomerBoxDTO;
+import com.ridsys.rsms.DTO.DashboardDTO;
+import com.ridsys.rsms.DTO.DashboardLcoBoxDTO;
+import com.ridsys.rsms.DTO.DashboardMsoDTO;
+import com.ridsys.rsms.DTO.DashboardNewDTO;
+import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
 import com.ridsys.rsms.DTO.LcoChangeDTO;
+import com.ridsys.rsms.DTO.OpDashboardProductWiseDTO;
+import com.ridsys.rsms.DTO.PairedBoxReportDTO;
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
+import com.ridsys.rsms.DTO.SubscriberCurrentPackDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
+import com.ridsys.rsms.DTO.SuspendReportDTO;
+import com.ridsys.rsms.DTO.TotalReportDTO;
 
 import javax.persistence.Column;
 import javax.persistence.ColumnResult;
@@ -23,10 +37,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select sm.id, sm.balance,sm.customer_name AS customername,sm.user_name AS username,sm.password,sm.is_lock AS islock,sm.area_id AS areaid,IF(sm.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,sm.verification_status AS verificationstatus,sm.operator_id AS operatorid,sm.street_id AS streetid,sm.email,sm.address,sm.mobile_no AS mobileno,sm.employee_id AS employeeid,st.name AS streetname,o.Operator_Name AS operatorname,am.name AS areaname from subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN operator o ON o.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts sa ON sa.sub_id = sm.id  WHERE sm.is_delete = FALSE  AND (sa.sub_id IS NULL OR (sa.sub_id IS NOT NULL AND sa.status = 0))  ORDER BY sm.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select sm.id, sm.balance,sm.customer_name AS customername,sm.user_name AS username,sm.password,sm.is_lock AS islock,sm.area_id AS areaid,IF(sm.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,sm.verification_status AS verificationstatus,sm.operator_id AS operatorid,sm.street_id AS streetid,sm.email,sm.address,sm.mobile_no AS mobileno,sm.employee_id AS employeeid,st.name AS streetname,o.Operator_Name AS operatorname,am.name AS areaname from subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN operator o ON o.Operator_ID = sm.operator_id and sm.id not in(select sub_id from subscriber_accounts) WHERE sm.is_delete = FALSE   ORDER BY sm.customer_name", resultSetMapping = "Mapping.GetSubDetails")
 //@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
 //@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_mst.customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email as email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator where operator.isfcas=0 and subscriber_mst.is_delete=false and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and subscriber_mst.id  not in(select sub_id from subscriber_accounts) order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetSubDetails")
-@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "SELECT sm.id, sm.balance,sm.customer_name AS customername,sm.user_name AS username,sm.password,sm.is_lock AS islock,sm.area_id AS areaid,IF(sm.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,sm.verification_status AS verificationstatus,sm.operator_id AS operatorid,sm.street_id AS streetid,sm.email,sm.address,sm.mobile_no AS mobileno,sm.employee_id AS employeeid,st.name AS streetname,o.Operator_Name AS operatorname,am.name AS areaname FROM subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN operator o ON o.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts sa ON sa.sub_id = sm.id  WHERE o.isfcas = 0 AND sm.is_delete = FALSE  AND (sa.sub_id IS NULL OR (sa.sub_id IS NOT NULL AND sa.status = 0))  ORDER BY sm.customer_name", resultSetMapping = "Mapping.GetSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getNewSubscriberListAll", query = "SELECT sm.id, sm.balance,sm.customer_name AS customername,sm.user_name AS username,sm.password,sm.is_lock AS islock,sm.area_id AS areaid,IF(sm.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,sm.verification_status AS verificationstatus,sm.operator_id AS operatorid,sm.street_id AS streetid,sm.email,sm.address,sm.mobile_no AS mobileno,sm.employee_id AS employeeid,st.name AS streetname,o.Operator_Name AS operatorname,am.name AS areaname FROM subscriber_mst sm JOIN area_mst am ON am.id = sm.area_id JOIN street_mst st ON st.id = sm.street_id JOIN operator o ON o.Operator_ID = sm.operator_id  WHERE o.isfcas = 0 AND sm.is_delete = FALSE  AND sm. id not in(select sub_id from subscriber_accounts)  ORDER BY sm.customer_name", resultSetMapping = "Mapping.GetSubDetails")
 
 @SqlResultSetMapping(name = "Mapping.GetSubDetails", classes = {
 		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
@@ -58,6 +72,10 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "SubscriberMst.getSuspendSubscriberListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and cm.isactive=1 and subscriber_mst.is_delete=false  and subscriber_accounts.suspend_status=1 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
 @NamedNativeQuery(name = "SubscriberMst.getBlockSubscriberListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false and subscriber_accounts.isblock_box=1 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
 @NamedNativeQuery(name = "SubscriberMst.getBlockSubscriebrListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and cm.isactive=1 and subscriber_mst.is_delete=false and subscriber_accounts.isblock_box=1 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getInactiveSubscriebrListReception", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false and subscriber_mst.current_status=0 and subscriber_accounts.status=0 and subscriber_accounts.suspend_status=0 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getInactiveSubscriebrListAll", query = "select subscriber_mst.id,subscriber_mst.balance,subscriber_accounts.smartcard,customer_name as customername,subscriber_mst.user_name as username,subscriber_mst.password,subscriber_mst.is_lock as islock,subscriber_mst.area_id as areaid,if(subscriber_mst.verification_status=1,'Verified','Not Verified') as vstatus_display,subscriber_mst.verification_status as verificationstatus,subscriber_mst.operator_id as operatorid,subscriber_mst.street_id as streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,subscriber_mst.employee_id as employeeid,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname from subscriber_mst,area_mst,street_mst,operator,subscriber_accounts,smartcard_allocation sal,cas_master cm where sal.smartcard=subscriber_accounts.smartcard and sal.castype=cm.id and subscriber_mst.is_delete=false and subscriber_mst.current_status=0 and subscriber_accounts.status=0 and subscriber_accounts.suspend_status=0 and subscriber_accounts.isblock_box=0 and area_mst.id=subscriber_mst.area_id and subscriber_accounts.sub_id=subscriber_mst.id and street_mst.id=subscriber_mst.street_id and operator.Operator_ID=subscriber_mst.operator_id and cm.isactive=1  order by subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+@NamedNativeQuery(name = "SubscriberMst.getAllSubscriebrList", query = "SELECT subscriber_mst.id, subscriber_mst.balance,coalesce(subscriber_accounts.smartcard,'-') as smartcard,subscriber_mst.customer_name AS customername,subscriber_mst.user_name AS username, subscriber_mst.password,subscriber_mst.is_lock AS islock,subscriber_mst.area_id AS areaid,IF(subscriber_mst.verification_status = 1, 'Verified', 'Not Verified') AS vstatus_display,subscriber_mst.verification_status AS verificationstatus,subscriber_mst.operator_id AS operatorid,subscriber_mst.street_id AS streetid,subscriber_mst.email,subscriber_mst.address,subscriber_mst.mobile_no AS mobileno,subscriber_mst.employee_id AS employeeid,street_mst.name AS streetname,operator.Operator_Name AS operatorname,area_mst.name AS areaname FROM subscriber_mst left JOIN area_mst ON area_mst.id = subscriber_mst.area_id left JOIN street_mst ON street_mst.id = subscriber_mst.street_id left JOIN operator ON operator.Operator_ID = subscriber_mst.operator_id left JOIN subscriber_accounts ON subscriber_accounts.sub_id = subscriber_mst.id left JOIN smartcard_allocation sal ON sal.smartcard = subscriber_accounts.smartcard left JOIN cas_master cm ON sal.castype = cm.id WHERE subscriber_mst.is_delete = FALSE AND (subscriber_accounts.status IN (2, 0, 1) OR subscriber_accounts.isblock_box = 1 OR subscriber_accounts.suspend_status = 1 OR subscriber_mst.current_status = 0 OR subscriber_mst.id NOT IN (SELECT sub_id FROM subscriber_accounts)) ORDER BY subscriber_mst.customer_name", resultSetMapping = "Mapping.GetActiveSubDetails")
+
 @SqlResultSetMapping(name = "Mapping.GetActiveSubDetails", classes = {
 		@ConstructorResult(targetClass = SubscriberMst.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "balance", type = Double.class),
@@ -235,6 +253,233 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionActiveOrDeactiveReport", query = "select op.operator_name as operatorname,sa.smartcard,sa.expiry_date as expirydate,sa.boxid,sa.activation_date as activationdate,ca.cas_name as casname,sa.sub_id as subid,sm.customer_name as customername,pm.product_name as productname,pm.id as packageid from subscriber_accounts as sa join cas_master as ca on ca.id=sa.castype join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  join packages as p on p.order_id=pm.reference_id join smartcard_allocation as sall on sall.castype=ca.id and sall.smartcard=sa.smartcard join operator as op on op.operator_id=sall.operator_id where  sa.isblock_box=false and sa.status=:status and sa.smartcard in(select smartcard from smartcard_package)", resultSetMapping = "Mapping.GetDashboardActiveReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllActiveOrDeactiveReport", query = "select op.operator_name as operatorname,sa.smartcard,sa.expiry_date as expirydate,sa.boxid,sa.activation_date as activationdate,ca.cas_name as casname,sa.sub_id as subid,sm.customer_name as customername,pm.product_name as productname,pm.id as packageid from subscriber_accounts as sa join cas_master as ca on ca.id=sa.castype join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  join packages as p on p.order_id=pm.reference_id join smartcard_allocation as sall on sall.castype=ca.id and sall.smartcard=sa.smartcard join operator as op on op.operator_id=sall.operator_id where  sa.isblock_box=false and sa.status=:status and sa.smartcard in(select smartcard from smartcard_package) and   ca.isactive=1", resultSetMapping = "Mapping.GetDashboardActiveReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardActiveReport", classes = {
+		@ConstructorResult(targetClass = DashboardDTO.class, columns = {
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "activationdate", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionNewReport", query = "select op.operator_name as operatorname,sa.smartcard,sa.boxid,sa.created_date as createddate,ca.cas_name as casname,sa.sub_id as subid,sm.customer_name as customername from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master as ca on ca.id=sall.castype join operator as op on op.operator_id=sall.operator_id where  sa.status=0 ", resultSetMapping = "Mapping.GetDashboardNewReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllNewReport", query = "select op.operator_name as operatorname,sa.smartcard,sa.boxid,sa.created_date as createddate,ca.cas_name as casname,sa.sub_id as subid,sm.customer_name as customername from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master as ca on ca.id=sall.castype join operator as op on op.operator_id=sall.operator_id where ca.isactive=1 and sa.status=0", resultSetMapping = "Mapping.GetDashboardNewReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardNewReport", classes = {
+		@ConstructorResult(targetClass = DashboardNewDTO.class, columns = {
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "customername", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionNotExpiryReport", query = "select op.operator_name as operatorname,pm.product_name as productname,sm.customer_name as customername,sa.sub_id as subid,sp.smartcard,sp.expiry_date as expirydate,sp.updated_date as updateddate,cm.cas_name as casname,pm.cas_product_id as casproductid,sa.boxid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id  join subscriber_accounts as sa on sa.smartcard=sp.smartcard  join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master as cm on cm.id=sall.castype join operator as op on op.operator_id=sall.operator_id where sp.expiry_date>=now() and sa.status=1 ", resultSetMapping = "Mapping.GetDashboardNotExpiryReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllNotExpiryReport", query = "select op.operator_name as operatorname,pm.product_name as productname,sm.customer_name as customername,sa.sub_id as subid,sp.smartcard,sp.expiry_date as expirydate,sp.updated_date as updateddate,cm.cas_name as casname,pm.cas_product_id as casproductid,sa.boxid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id  join subscriber_accounts as sa on sa.smartcard=sp.smartcard  join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master as cm on cm.id=sall.castype join operator as op on op.operator_id=sall.operator_id where sp.expiry_date>=now() and sa.status=1 and cm.isactive=1", resultSetMapping = "Mapping.GetDashboardNotExpiryReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionExpiryReport", query = "select op.operator_name as operatorname,pm.product_name as productname,sm.customer_name as customername,sa.sub_id as subid,sp.smartcard,sp.expiry_date as expirydate,sp.updated_date as updateddate,cm.cas_name as casname,pm.cas_product_id as casproductid,sa.boxid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id  join subscriber_accounts as sa on sa.smartcard=sp.smartcard  join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master as cm on cm.id=sall.castype join operator as op on op.operator_id=sall.operator_id where sp.expiry_date<now() and sa.status=1 ", resultSetMapping = "Mapping.GetDashboardNotExpiryReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllExpiryReport", query = "select op.operator_name as operatorname,pm.product_name as productname,sm.customer_name as customername,sa.sub_id as subid,sp.smartcard,sp.expiry_date as expirydate,sp.updated_date as updateddate,cm.cas_name as casname,pm.cas_product_id as casproductid,sa.boxid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id  join subscriber_accounts as sa on sa.smartcard=sp.smartcard  join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master as cm on cm.id=sall.castype join operator as op on op.operator_id=sall.operator_id where sp.expiry_date<now() and sa.status=1 and cm.isactive=1", resultSetMapping = "Mapping.GetDashboardNotExpiryReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardNotExpiryReport", classes = {
+		@ConstructorResult(targetClass = DashboardNotExpiryDTO.class, columns = {
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "updateddate", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "boxid", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionBlockReport", query = "select op.operator_name as operatorname,sm.customer_name as customername,sm.mobile_no mobileno,sa.smartcard,sa.updated_date as blockeddate,sa.sub_id as subid,sa.boxid,ca.cas_name as casname,sp.package_id as packageid,sp.expiry_date as expirydate,pm.product_name as productname from smartcard_package sp join subscriber_accounts sa on sa.smartcard=sp.smartcard join subscriber_mst sm on sm.id=sa.sub_id  join package_master pm on pm.id=sp.package_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master ca on ca.id=sall.castype join operator op on op.operator_id=sall.operator_id where sa.isblock_box=true", resultSetMapping = "Mapping.GetDashboardBlockReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllBlockReport", query = "select op.operator_name as operatorname,sm.customer_name as customername,sm.mobile_no mobileno,sa.smartcard,sa.updated_date as blockeddate,sa.sub_id as subid,sa.boxid,ca.cas_name as casname,sp.package_id as packageid,sp.expiry_date as expirydate,pm.product_name as productname from smartcard_package sp join subscriber_accounts sa on sa.smartcard=sp.smartcard join subscriber_mst sm on sm.id=sa.sub_id  join package_master pm on pm.id=sp.package_id join smartcard_allocation as sall on sall.smartcard=sa.smartcard join cas_master ca on ca.id=sall.castype join operator op on op.operator_id=sall.operator_id where sa.isblock_box=true and  ca.isactive=1", resultSetMapping = "Mapping.GetDashboardBlockReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardBlockReport", classes = {
+		@ConstructorResult(targetClass = DashboardBlockDTO.class, columns = {
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "blockeddate", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class), @ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionMsoBoxReport", query = "SELECT case when sal.cottonbox is null then 'No cottonbox' when sal.cottonbox = '0' then 'No cottonbox' else sal.cottonbox end as cottonboxdisplay,sal.smartcard,sal.box_id as boxid,cm.cas_name as casname,is_allocated as isallocated,if(is_allocated,'Allocated','Not Allocated') as statusdisplay  FROM smartcard_allocation sal JOIN cas_master cm ON cm.id = sal.castype WHERE sal.operator_id = 0 AND sal.is_allocated = 0", resultSetMapping = "Mapping.GetDashboardMsoReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllMsoBoxReport", query = "SELECT case when sal.cottonbox is null then 'No cottonbox' when sal.cottonbox = '0' then 'No cottonbox'else sal.cottonbox end as cottonboxdisplay,sal.smartcard,sal.box_id as boxid,cm.cas_name as casname,is_allocated as isallocated,if(is_allocated,'Allocated','Not Allocated') as statusdisplay  FROM smartcard_allocation sal JOIN cas_master cm ON cm.id = sal.castype WHERE sal.operator_id = 0 AND sal.is_allocated = 0 and cm.isactive=1", resultSetMapping = "Mapping.GetDashboardMsoReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardMsoReport", classes = {
+		@ConstructorResult(targetClass = DashboardMsoDTO.class, columns = {
+				@ColumnResult(name = "cottonboxdisplay", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "isallocated", type = Boolean.class),
+				@ColumnResult(name = "statusdisplay", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionLcoBoxReport", query = "select case when sal.cottonbox is null then 'No cottonbox' when sal.cottonbox = '0' then 'No cottonbox'else sal.cottonbox end as cottonboxdisplay,sal.smartcard,sal.box_id as boxid,cm.cas_name as casname,is_allocated as isallocated,if(is_allocated,'Allocated','Not Allocated') as statusdisplay,op.operator_name as operatorname from smartcard_allocation sal join cas_master cm on cm.id=sal.castype join operator op on op.operator_id=sal.operator_id where sal.operator_id!=0 and (sal.sub_id=0 or sal.sub_id is null)", resultSetMapping = "Mapping.GetDashboardLcoReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllLcoBoxReport", query = "select case when sal.cottonbox is null then 'No cottonbox' when sal.cottonbox = '0' then 'No cottonbox'else sal.cottonbox end as cottonboxdisplay,sal.smartcard,sal.box_id as boxid,cm.cas_name as casname,is_allocated as isallocated,if(is_allocated,'Allocated','Not Allocated') as statusdisplay,op.operator_name as operatorname  from smartcard_allocation sal join cas_master cm on cm.id=sal.castype join operator op on op.operator_id=sal.operator_id where cm.isactive=1 and sal.operator_id!=0 and (sal.sub_id=0 or sal.sub_id is null)", resultSetMapping = "Mapping.GetDashboardLcoReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardLcoReport", classes = {
+		@ConstructorResult(targetClass = DashboardLcoBoxDTO.class, columns = {
+				@ColumnResult(name = "cottonboxdisplay", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "isallocated", type = Boolean.class),
+				@ColumnResult(name = "statusdisplay", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getDashboardReceptionCustomerBoxReport", query = "select sa.smartcard,sa.boxid,cm.cas_name as casname,is_allocated as isallocated,if(is_allocated,'Allocated','Not Allocated') as statusdisplay,op.operator_name as operatorname,sm.customer_name as customername,sm.mobile_no as mobileno  from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join cas_master cm on cm.id=sal.castype join subscriber_mst sm on sm.id=sa.sub_id join operator op on op.operator_id=sal.operator_id where sa.status=0", resultSetMapping = "Mapping.GetDashboardCustomerReport")
+@NamedNativeQuery(name = "SubscriberMst.getDashboardAllCustomerBoxReport", query = "select sa.smartcard,sa.boxid,cm.cas_name as casname,is_allocated as isallocated,if(is_allocated,'Allocated','Not Allocated') as statusdisplay,op.operator_name as operatorname,sm.customer_name as customername,sm.mobile_no as mobileno from smartcard_allocation sal join subscriber_accounts sa on sa.smartcard=sal.smartcard join cas_master cm on cm.id=sal.castype join subscriber_mst sm on sm.id=sa.sub_id join operator op on op.operator_id=sal.operator_id where sa.status=0 and cm.isactive=1", resultSetMapping = "Mapping.GetDashboardCustomerReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardCustomerReport", classes = {
+		@ConstructorResult(targetClass = DashboardCustomerBoxDTO.class, columns = {
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "isallocated", type = Boolean.class),
+				@ColumnResult(name = "statusdisplay", type = String.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getBaseProductwiseSubscriberByOperatorid", query = "select distinct sp.package_id as packageid,pm.product_name as productname,round(pm.rate,2) as rate,count(distinct sa.sub_id) as subcount,GROUP_CONCAT(CONCAT(sm.customer_name, ' | ', sm.mobile_no, ' | ', sa.smartcard, ' | ', sa.boxid, ' | ', DATE_FORMAT(sp.created_date, '%d-%m-%Y %h:%m:%s'), ' | ', DATE_FORMAT(sp.expiry_date, '%d-%m-%Y %h:%m:%s') ) ORDER BY sm.customer_name SEPARATOR '\\n') AS subscriberdetails from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join smartcard_package sp on sp.smartcard=sa.smartcard join package_master pm on pm.id=sp.package_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where  cm.isactive=1 and sm.operator_id=:operatorid and pm.is_active=true and pm.is_delete=false group by sp.package_id order by sp.expiry_date,sm.customer_name asc", resultSetMapping = "Mapping.GetOpDashboardProductwiseReport")
+@NamedNativeQuery(name = "SubscriberMst.getAddonProductwiseSubscriberByOperatorid", query = "select am.package_id as packageid,pm.product_name as productname,round(pm.rate,2) as rate,count(distinct sa.sub_id) as subcount,  COUNT(DISTINCT sa.sub_id) AS subscriber_count,GROUP_CONCAT(CONCAT(sm.customer_name, ' | ', sm.mobile_no, ' | ', sa.smartcard, ' | ', sa.boxid, ' | ', DATE_FORMAT(am.created_at, '%d-%m-%Y %h:%m:%s'), ' | ', DATE_FORMAT(am.expiry_date, '%d-%m-%Y %h:%m:%s')) ORDER BY sm.customer_name SEPARATOR '\\n' ) AS subscriberdetails   from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join addonpackage_mst am on am.smartcard=sa.smartcard join package_master pm on pm.id=am.package_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where  cm.isactive=1 and sm.operator_id=:operatorid and pm.is_active=true and pm.is_delete=false group by pm.id order by am.expiry_date,sm.customer_name asc", resultSetMapping = "Mapping.GetOpDashboardProductwiseReport")
+@NamedNativeQuery(name = "SubscriberMst.getAlacarteProductwiseSubscriberByOperatorid", query = "select distinct al.channel_id as packageid,c.channel_name as productname,round(inr_amt,2) as rate,  COUNT(DISTINCT sa.sub_id) AS subcount,  GROUP_CONCAT(CONCAT(sm.customer_name, ' | ', sm.mobile_no, ' | ', sa.smartcard, ' | ', sa.boxid, ' | ', DATE_FORMAT(al.created_at, '%d-%m-%Y %h:%m:%s'), ' | ', DATE_FORMAT(al.expiry_date, '%d-%m-%Y %h:%m:%s') )  ORDER BY sm.customer_name SEPARATOR '\\n' ) AS subscriberdetails  from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join alacarte al on al.smartcard=sa.smartcard join channel c on c.channel_id=al.channel_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where cm.isactive=1 and sm.operator_id=:operatorid group by c.channel_id order by al.expiry_date,sm.customer_name asc", resultSetMapping = "Mapping.GetOpDashboardProductwiseReport")
+@SqlResultSetMapping(name = "Mapping.GetOpDashboardProductwiseReport", classes = {
+		@ConstructorResult(targetClass = OpDashboardProductWiseDTO.class, columns = {
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "rate", type = BigDecimal.class),
+				@ColumnResult(name = "subcount", type = Integer.class),
+				@ColumnResult(name = "subscriberdetails", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getTotalSmartcardReportReception", query = "SELECT CASE WHEN status = 0 THEN 'New' WHEN status = 2 THEN CASE WHEN sa.isblock_box = TRUE THEN 'Blocked' WHEN sp.expiry_date < NOW() THEN 'Deactive' ELSE 'Active' END WHEN status = 1 THEN            CASE WHEN sa.suspend_status = 1 THEN 'Suspend' WHEN sp.expiry_date > NOW() THEN 'Active'ELSE 'Expired' END ELSE 'Undefine' END AS status,sm.casform_id AS casformid,sm.email AS email, sm.landline_number AS landline, IF(sm.install_address IS NULL, sm.address, sm.install_address) AS installaddress, sm.user_name as username,sm.password,IF(sm.is_lock = 0, 'Disable', 'Enable') AS lockstatus, sa.sub_id AS subid, sa.created_date AS createddate,pm.product_name AS productname,sm.customer_name AS customername,sm.mobile_no AS mobileno,sa.boxid AS boxid,sm.address AS address,sa.smartcard AS smartcard FROM    subscriber_mst AS sm JOIN subscriber_accounts AS sa ON sm.id = sa.sub_id JOIN smartcard_package AS sp ON sp.smartcard = sa.smartcard JOIN cas_master AS cm ON cm.id = (SELECT castype FROM smartcard_allocation WHERE smartcard = sa.smartcard)LEFT JOIN package_master AS pm ON pm.id = sp.package_id LEFT JOIN smartcard_allocation AS sal ON sal.smartcard = sa.smartcard ", resultSetMapping = "Mapping.GetTotalSmartcardReport")
+@NamedNativeQuery(name = "SubscriberMst.getTotalSmartcardReportAll", query = "SELECT CASE WHEN status = 0 THEN 'New' WHEN status = 2 THEN CASE WHEN sa.isblock_box = TRUE THEN 'Blocked' WHEN sp.expiry_date < NOW() THEN 'Deactive' ELSE 'Active' END WHEN status = 1 THEN            CASE WHEN sa.suspend_status = 1 THEN 'Suspend' WHEN sp.expiry_date > NOW() THEN 'Active'ELSE 'Expired' END ELSE 'Undefine' END AS status,sm.casform_id AS casformid,sm.email AS email, sm.landline_number AS landline, IF(sm.install_address IS NULL, sm.address, sm.install_address) AS installaddress, sm.user_name as username,sm.password,IF(sm.is_lock = 0, 'Disable', 'Enable') AS lockstatus, sa.sub_id AS subid, sa.created_date AS createddate,pm.product_name AS productname,sm.customer_name AS customername,sm.mobile_no AS mobileno,sa.boxid AS boxid,sm.address AS address,sa.smartcard AS smartcard FROM    subscriber_mst AS sm JOIN subscriber_accounts AS sa ON sm.id = sa.sub_id JOIN smartcard_package AS sp ON sp.smartcard = sa.smartcard JOIN cas_master AS cm ON cm.id = (SELECT castype FROM smartcard_allocation WHERE smartcard = sa.smartcard)LEFT JOIN package_master AS pm ON pm.id = sp.package_id LEFT JOIN smartcard_allocation AS sal ON sal.smartcard = sa.smartcard where cm.isactive=1", resultSetMapping = "Mapping.GetTotalSmartcardReport")
+@SqlResultSetMapping(name = "Mapping.GetTotalSmartcardReport", classes = {
+		@ConstructorResult(targetClass = TotalReportDTO.class, columns = {
+				@ColumnResult(name = "status", type = String.class),
+				@ColumnResult(name = "casformid", type = String.class),
+				@ColumnResult(name = "email", type = String.class),
+				@ColumnResult(name = "landline", type = String.class),
+				@ColumnResult(name = "installaddress", type = String.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "password", type = String.class),
+				@ColumnResult(name = "lockstatus", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getAllPairedBoxReport", query = "select sm.address as address,sa.smartcard as smartcard,sa.boxid as boxid,sa.created_date as createddate,sa.sub_id as subid,sm.customer_name as customername,sm.operator_id as operatorid,cm.cas_name as casname from subscriber_mst sm  join subscriber_accounts as sa on sa.sub_id=sm.id join smartcard_allocation as sal on sal.smartcard=sa.smartcard  join cas_master as cm on cm.id=sal.castype  where  isblock_box=0 and cm.isactive=1", resultSetMapping = "Mapping.GetPaireddReport")
+@SqlResultSetMapping(name = "Mapping.GetPaireddReport", classes = {
+		@ConstructorResult(targetClass = PairedBoxReportDTO.class, columns = {
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class), }) })
+
+@NamedNativeQuery(name = "SubscriberMst.getAllBlockReport", query = "select op.operator_name as operatorname,sm.customer_name as customername,sm.mobile_no as mobileno,sa.smartcard,sa.updated_date as blockeddate,sa.sub_id as subid,sa.boxid,ca.cas_name as casname,sp.package_id as packageid,sp.expiry_date as expirydate,pm.product_name as productname from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id  join smartcard_package sp on sp.smartcard=sa.smartcard join smartcard_allocation as sal on sal.smartcard=sa.smartcard join cas_master ca on ca.id=sal.castype join package_master pm on pm.id=sp.package_id join operator as op on op.operator_id=sal.operator_id where sa.isblock_box=true and  ca.isactive=1", resultSetMapping = "Mapping.GetBlockReport")
+@SqlResultSetMapping(name = "Mapping.GetBlockReport", classes = {
+		@ConstructorResult(targetClass = BlockReportDTO.class, columns = {
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "blockeddate", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class), @ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "productname", type = String.class) }) })
+
+@NamedNativeQuery(name = "SubscriberMst.getSuspendReportReception", query = "select ss.issuspend,ss.id,ss.smartcard,if(ss.issuspend is true,ss.remaining_days,0) as remainingdays,DATEDIFF(if(ss.updated_date is null,now(),ss.updated_date),ss.created_date) as dayssuspend,if(ss.issuspend is true,'Suspend','Resumed') as status,ss.created_date as createddate,if(ss.updated_date is null,'-',ss.updated_date) as updateddate,DATE(DATE_ADD(ss.created_date,INTERVAL ss.remaining_days DAY)) as oldexpirydate,if(ss.issuspend is true,DATE(sp.expiry_date),DATE(DATE_ADD(ss.updated_date,INTERVAL ss.remaining_days DAY))) as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_package sp join smartcard_suspend ss on ss.smartcard=sp.smartcard join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  date(ss.created_date)<=:date and issuspend=1 ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendReport")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendReportAll", query = "select ss.issuspend,ss.id,ss.smartcard,if(ss.issuspend is true,ss.remaining_days,0) as remainingdays,DATEDIFF(if(ss.updated_date is null,now(),ss.updated_date),ss.created_date) as dayssuspend,if(ss.issuspend is true,'Suspend','Resumed') as status,ss.created_date as createddate,if(ss.updated_date is null,'-',ss.updated_date) as updateddate,DATE(DATE_ADD(ss.created_date,INTERVAL ss.remaining_days DAY)) as oldexpirydate,if(ss.issuspend is true,DATE(sp.expiry_date),DATE(DATE_ADD(ss.updated_date,INTERVAL ss.remaining_days DAY))) as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_package sp join smartcard_suspend ss on ss.smartcard=sp.smartcard join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  date(ss.created_date)<=:date and issuspend=1 and ca.isactive=1 ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendReport")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendHisReportReceptionFromdateTodate", query = "select ss.issuspend,ss.id,ss.smartcard,if(ss.issuspend is true,ss.remaining_days,0) as remainingdays,DATEDIFF(if(ss.updated_date is null,now(),ss.updated_date),ss.created_date) as dayssuspend,if(ss.issuspend is true,'Suspend','Resumed') as status,ss.created_date as createddate,if(ss.updated_date is null,'-',ss.updated_date) as updateddate,DATE(DATE_ADD(ss.created_date,INTERVAL ss.remaining_days DAY)) as oldexpirydate,if(ss.issuspend is true,DATE(sp.expiry_date),DATE(DATE_ADD(ss.updated_date,INTERVAL ss.remaining_days DAY))) as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_package sp join smartcard_suspend ss on ss.smartcard=sp.smartcard join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  date(ss.created_date)>=:fromdate and date(ss.created_date)<=:todate and issuspend=1  ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendReport")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendHisReportAllFromdateTodate", query = "select ss.issuspend,ss.id,ss.smartcard,if(ss.issuspend is true,ss.remaining_days,0) as remainingdays,DATEDIFF(if(ss.updated_date is null,now(),ss.updated_date),ss.created_date) as dayssuspend,if(ss.issuspend is true,'Suspend','Resumed') as status,ss.created_date as createddate,if(ss.updated_date is null,'-',ss.updated_date) as updateddate,DATE(DATE_ADD(ss.created_date,INTERVAL ss.remaining_days DAY)) as oldexpirydate,if(ss.issuspend is true,DATE(sp.expiry_date),DATE(DATE_ADD(ss.updated_date,INTERVAL ss.remaining_days DAY))) as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_package sp join smartcard_suspend ss on ss.smartcard=sp.smartcard join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  date(ss.created_date)>=:fromdate and date(ss.created_date)<=:todate and issuspend=1 and ca.isactive=1  ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendReport")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendHisReportReceptionSmartcardFromdateTodate", query = "select ss.issuspend,ss.id,ss.smartcard,if(ss.issuspend is true,ss.remaining_days,0) as remainingdays,DATEDIFF(if(ss.updated_date is null,now(),ss.updated_date),ss.created_date) as dayssuspend,if(ss.issuspend is true,'Suspend','Resumed') as status,ss.created_date as createddate,if(ss.updated_date is null,'-',ss.updated_date) as updateddate,DATE(DATE_ADD(ss.created_date,INTERVAL ss.remaining_days DAY)) as oldexpirydate,if(ss.issuspend is true,DATE(sp.expiry_date),DATE(DATE_ADD(ss.updated_date,INTERVAL ss.remaining_days DAY))) as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_package sp join smartcard_suspend ss on ss.smartcard=sp.smartcard join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  date(ss.created_date)>=:fromdate and date(ss.created_date)<=:todate and issuspend=1 and ss.smartcard=:smartcard ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendReport")
+@NamedNativeQuery(name = "SubscriberMst.getSuspendHisReportAllSmartcardFromdateTodate", query = "select ss.issuspend,ss.id,ss.smartcard,if(ss.issuspend is true,ss.remaining_days,0) as remainingdays,DATEDIFF(if(ss.updated_date is null,now(),ss.updated_date),ss.created_date) as dayssuspend,if(ss.issuspend is true,'Suspend','Resumed') as status,ss.created_date as createddate,if(ss.updated_date is null,'-',ss.updated_date) as updateddate,DATE(DATE_ADD(ss.created_date,INTERVAL ss.remaining_days DAY)) as oldexpirydate,if(ss.issuspend is true,DATE(sp.expiry_date),DATE(DATE_ADD(ss.updated_date,INTERVAL ss.remaining_days DAY))) as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_package sp join smartcard_suspend ss on ss.smartcard=sp.smartcard join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  date(ss.created_date)>=:fromdate and date(ss.created_date)<=:todate and issuspend=1 and ss.smartcard=:smartcard and ca.isactive=1 ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendReport")
+@SqlResultSetMapping(name = "Mapping.GetSuspendReport", classes = {
+		@ConstructorResult(targetClass = SuspendReportDTO.class, columns = {
+				@ColumnResult(name = "issuspend", type = Boolean.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "remainingdays", type = Integer.class),
+				@ColumnResult(name = "dayssuspend", type = Integer.class),
+				@ColumnResult(name = "status", type = String.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "updateddate", type = String.class),
+				@ColumnResult(name = "oldexpirydate", type = String.class),
+				@ColumnResult(name = "newexpirydate", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class)
+
+		}) })
+
+@NamedNativeQuery(name = "SubscriberMst.getCurrentPackByOpidPackid", query = "select sm.customer_name as customername,sm.mobile_no as mobileno,sa.smartcard,sa.boxid,DATE_FORMAT(sp.created_date, '%d-%m-%Y %H:%m:%s') as createddate,DATE_FORMAT(sp.expiry_date, '%d-%m-%Y %H:%m:%s') as expirydate from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join smartcard_package sp on sp.smartcard=sa.smartcard where  sm.operator_id =:operatorid and sp.package_id=:packid  ORDER BY sp.expiry_date,sm.customer_name ASC", resultSetMapping = "Mapping.GetCurrentPackDetails")
+@NamedNativeQuery(name = "SubscriberMst.getCurrentAddonPackByOpidPackid", query = "select sm.customer_name as customername,sm.mobile_no as mobileno,sa.smartcard,sa.boxid, DATE_FORMAT(am.created_at, '%d-%m-%Y %H:%m:%s') as createddate ,DATE_FORMAT(am.expiry_date, '%d-%m-%Y %h:%m:%s') as expirydate from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join addonpackage_mst am on am.smartcard=sa.smartcard where   sm.operator_id =:operatorid and am.package_id=:packid  ORDER BY am.expiry_date,sm.customer_name ASC", resultSetMapping = "Mapping.GetCurrentPackDetails")
+@NamedNativeQuery(name = "SubscriberMst.getCurrentAlacartePackByOpidPackid", query = "select sm.customer_name as customername,sm.mobile_no as mobileno,sa.smartcard,sa.boxid,DATE_FORMAT(al.created_at, '%d-%m-%Y %H:%m:%s') as createddate ,DATE_FORMAT(al.expiry_date, '%d-%m-%Y %h:%m:%s') as expirydate from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join alacarte al on al.smartcard=sa.smartcard where sm.operator_id = :operatorid and al.channel_id=:packid  ORDER BY al.expiry_date,sm.customer_name ASC", resultSetMapping = "Mapping.GetCurrentPackDetails")
+@SqlResultSetMapping(name = "Mapping.GetCurrentPackDetails", classes = {
+		@ConstructorResult(targetClass = SubscriberCurrentPackDTO.class, columns = {
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name="createddate",type = String.class),
+				@ColumnResult(name = "expirydate", type = String.class)
+	}) })
+
+//@NamedNativeQuery(name = "SubscriberMst.getSuspendReportReceptionFromdateTodate", query = "select ss.smartcard,ss.created_date as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_suspend ss join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where  issuspend=true and date(ss.created_date) between :fromdate and :todate group by smartcard ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendDatewiseReport")
+//@NamedNativeQuery(name = "SubscriberMst.getSuspendReportAllFromdateTodate", query = "select ss.smartcard,ss.created_date as newexpirydate,ss.sub_id as subid,ca.cas_name as casname,sm.customer_name as customername,sm.mobile_no as mobileno,pm.product_name as productname,sa.boxid,ss.package_id as packageid from smartcard_suspend ss join subscriber_mst sm on sm.id=ss.sub_id join subscriber_accounts sa on sa.smartcard=ss.smartcard join package_master pm on pm.id=ss.package_id join cas_master ca on ca.id=ss.castype where   issuspend=true and date(ss.created_date) between :fromdate and :todate and ca.isactive=1 group by smartcard ORDER BY ss.created_date", resultSetMapping = "Mapping.GetSuspendDatewiseReport")
+//@SqlResultSetMapping(name = "Mapping.GetSuspendDatewiseReport", classes = {
+//		@ConstructorResult(targetClass = SuspendReportDTO.class, columns = {
+//				@ColumnResult(name = "smartcard", type = String.class),
+//				@ColumnResult(name = "newexpirydate", type = String.class),
+//				@ColumnResult(name = "subid", type = Integer.class),
+//				@ColumnResult(name = "casname", type = String.class),
+//				@ColumnResult(name = "customername", type = String.class),
+//				@ColumnResult(name = "mobileno", type = String.class),
+//				@ColumnResult(name = "productname", type = String.class),
+//				@ColumnResult(name = "boxid", type = String.class),
+//				@ColumnResult(name = "packageid", type = Integer.class),
+//
+//		}) })
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -359,6 +604,8 @@ public class SubscriberMst {
 	private String role;
 	@Transient
 	private double opbalance;
+	@Transient
+	private boolean isinsert;
 
 	public SubscriberMst(String casformid, String customername, String customernamelast, String fathername,
 			String dateofbirth, int areaid, int streetid, String address, String mobileno, String idproof,

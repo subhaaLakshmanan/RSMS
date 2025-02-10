@@ -49,6 +49,14 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
+@NamedNativeQuery(name = "StreetMst.getAllStreetListByOpidAreaid", query = " select st.id as id ,st.name as name from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join area_mst as ar on ar.id=sm.area_id join operator as op on op.operator_id=sm.operator_id join street_mst as st on st.id=sm.street_id where  sm.operator_id=:operatorid and op.operator_id=ar.operator_id and  sm.area_id=:areaid and st.area_id=ar.id  group by st.id", resultSetMapping = "Mapping.GetStreetByOPArea")
+@SqlResultSetMapping(name = "Mapping.GetStreetByOPArea", classes = {
+		@ConstructorResult(targetClass = StreetDTO.class, columns = { 
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "name", type = String.class),
+				
+		}) })
+
 @Entity
 @Data
 @NoArgsConstructor

@@ -3,6 +3,10 @@ package com.ridsys.rsms.DTO;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.persistence.ColumnResult;
+
+import lombok.Data;
+@Data
 public class DashboardDTO {
 //
 //	private Map<String, Long> cardcountinfo;
@@ -30,5 +34,31 @@ public class DashboardDTO {
 //		super();
 //		this.cardcountinfo = cardcountinfo;
 //	}
+	
+	private String operatorname;
+	private String smartcard;
+	private String expirydate;
+	private String boxid;
+	private String activationdate;
+	private String casname;
+	private int subid;
+	private String customername;
+	private String productname;
+	private int packageid;
+	public DashboardDTO(String operatorname, String smartcard, String expirydate, String boxid, String activationdate,
+			String casname, int subid, String customername, String productname, int packageid) {
+		super();
+		this.operatorname = operatorname;
+		this.smartcard = smartcard;
+		this.expirydate = expirydate;
+		this.boxid = boxid;
+		this.activationdate = activationdate;
+		this.casname = casname;
+		this.subid = subid;
+		this.customername = customername;
+		this.productname = productname;
+		this.packageid = packageid;
+	}
+	
 	
 }

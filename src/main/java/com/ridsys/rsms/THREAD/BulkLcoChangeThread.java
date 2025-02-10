@@ -1,5 +1,6 @@
 package com.ridsys.rsms.THREAD;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.ridsys.rsms.DTO.SubscriberInfo;
@@ -10,7 +11,7 @@ import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.Impl.PackageManage;
 
-public class BulkLcoChangeThread implements Runnable {
+public class BulkLcoChangeThread extends Thread {
 	Thread t;
 	String name;
 	List<String> smartcard;
@@ -36,8 +37,8 @@ public class BulkLcoChangeThread implements Runnable {
 			CommonClass c, RSMSAPI a, IsactiveService is, SubscriberAccountsRepository subscriberaccountsRepository,
 			PackageManage pm) {
 		this.name = thread;
-		t = new Thread(this, name);
-		this.smartcard = smartcard;
+//		t = new Thread(this, name);
+		this.smartcard = new ArrayList<>(smartcard);
 		this.operatorid = operatorid;
 		this.areaid = areaid;
 		this.streetid = streetid;
@@ -54,7 +55,7 @@ public class BulkLcoChangeThread implements Runnable {
 		this.remarks = remarks;
 		this.subscriberaccountsRepository = subscriberaccountsRepository;
 		this.pm = pm;
-		t.start();
+//		t.start();
 
 	}
 
@@ -74,7 +75,7 @@ public class BulkLcoChangeThread implements Runnable {
 
 						SubscriberInfo subinfo = pm.getSubscriberInfo(s, role, retailerid, type, ip, remarks);
 						result = a.changeLco(s, areaid, streetid, is.intendto, operatorid, oldopid, subid, subid,
-								useragent, msoid, pswd, subinfo);
+								useragent, msoid, pswd, subinfo,is.false_isactive);
 
 					} else {
 

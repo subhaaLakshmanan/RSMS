@@ -92,13 +92,13 @@ public class MsoServiceImpl implements MsoService {
 				result = "Please select a valid file";
 
 			}
-
+System.out.println("result:"+result);
 		} catch (Exception e) {
 			result = e.getMessage();
 			System.out.println("Exception:" + e.getMessage());
 		}
 		if (result.contains("Success")) {
-			return ResponseEntity.ok(result);
+			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
 		}
@@ -112,9 +112,9 @@ public class MsoServiceImpl implements MsoService {
 
 			String filepath = uploadDir + "/" + fileName;
 			result = saveFile(uploadDir, fileName, file);
-			if (result.contains("Success")) {
-				result = filepath;
-			}
+//			if (result.contains("Success")) {
+//				result = filepath;
+//			}
 			System.out.println("upload result:" + result);
 		} catch (IOException e) {
 			result = e.getMessage();
@@ -156,6 +156,14 @@ public class MsoServiceImpl implements MsoService {
 			result = ioe.getMessage();
 			throw new IOException("Could not save image file: " + fileName, ioe);
 
+		}
+		if(result.contains("Success"))
+		{
+			result = "File uploaded Successfully";
+		}
+		else
+		{
+			result = "File upload Failed";
 		}
 		return result;
 	}

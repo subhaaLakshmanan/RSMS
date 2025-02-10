@@ -40,6 +40,7 @@ import com.ridsys.rsms.models.DistributorMaster;
 import com.ridsys.rsms.models.ERole;
 import com.ridsys.rsms.models.IdProofTypeMst;
 import com.ridsys.rsms.models.LocalProduct;
+import com.ridsys.rsms.models.Login;
 import com.ridsys.rsms.models.PackagePlan;
 import com.ridsys.rsms.models.Role;
 import com.ridsys.rsms.models.TaxMaster;
@@ -53,6 +54,7 @@ import com.ridsys.rsms.repository.ChannelTypeRepository;
 import com.ridsys.rsms.repository.DistributorRepository;
 import com.ridsys.rsms.repository.IdProofTypeMstRepository;
 import com.ridsys.rsms.repository.LocalProductRepository;
+import com.ridsys.rsms.repository.LoginRepository;
 import com.ridsys.rsms.repository.PackagePlanRepository;
 import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
@@ -121,6 +123,9 @@ public class MasterServiceImpl implements MasterService {
 
 	@Autowired
 	private PasswordEncoder encoder;
+
+	@Autowired
+	private LoginRepository loginRepository;
 
 	@Override
 	public ResponseEntity<?> createBroadcaster(Broadcaster brodcaster) {
@@ -292,7 +297,7 @@ public class MasterServiceImpl implements MasterService {
 
 			}
 
-			return ResponseEntity.ok(new MessageResponse("Category Deleted Successfully"));
+			return ResponseEntity.ok(new MessageResponse("Category Deactivated Successfully"));
 		} else {
 			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Category for Delete"));
 		}
@@ -317,7 +322,7 @@ public class MasterServiceImpl implements MasterService {
 
 				}
 
-				return ResponseEntity.ok(new MessageResponse("Category Actived Successfully"));
+				return ResponseEntity.ok(new MessageResponse("Category Activated Successfully"));
 			} else {
 				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Category for Active"));
 			}
@@ -345,9 +350,9 @@ public class MasterServiceImpl implements MasterService {
 					broadcasterRepository.save(bm);
 				}
 			}
-			return ResponseEntity.ok(new MessageResponse("Broadcaster Deleted Successfully"));
+			return ResponseEntity.ok(new MessageResponse("Broadcaster Deactivated Successfully"));
 		} else {
-			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Broadcaster for Delete"));
+			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Broadcaster for Deactivate"));
 		}
 
 	}
@@ -368,9 +373,9 @@ public class MasterServiceImpl implements MasterService {
 						broadcasterRepository.save(bm);
 					}
 				}
-				return ResponseEntity.ok(new MessageResponse("Broadcaster Actived Successfully"));
+				return ResponseEntity.ok(new MessageResponse("Broadcaster Activated Successfully"));
 			} else {
-				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Broadcaster for Active"));
+				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Broadcaster for Activate"));
 			}
 
 		} catch (Exception e) {
@@ -393,9 +398,9 @@ public class MasterServiceImpl implements MasterService {
 					channeltypeRepository.save(ctm);
 				}
 			}
-			return ResponseEntity.ok(new MessageResponse("Channel Type Deleted Successfully"));
+			return ResponseEntity.ok(new MessageResponse("Channel Type Deactivated Successfully"));
 		} else {
-			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Channel Type for Delete"));
+			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Channel Type for Deactivate"));
 		}
 	}
 
@@ -417,7 +422,7 @@ public class MasterServiceImpl implements MasterService {
 				}
 				return ResponseEntity.ok(new MessageResponse("Channel Type Actived Successfully"));
 			} else {
-				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Channel Type for Active"));
+				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Channel Type for Activate"));
 			}
 
 		} catch (Exception e) {
@@ -441,9 +446,9 @@ public class MasterServiceImpl implements MasterService {
 					distributorRepository.save(dm);
 				}
 			}
-			return ResponseEntity.ok(new MessageResponse("Distributor Deleted Successfully"));
+			return ResponseEntity.ok(new MessageResponse("Distributor Deactivated Successfully"));
 		} else {
-			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Distributor for Delete"));
+			return ResponseEntity.ok(new MessageResponse("Please Select atleast one Distributor for Deactivate"));
 		}
 
 	}
@@ -465,9 +470,9 @@ public class MasterServiceImpl implements MasterService {
 						distributorRepository.save(dm);
 					}
 				}
-				return ResponseEntity.ok(new MessageResponse("Distributor Actived Successfully"));
+				return ResponseEntity.ok(new MessageResponse("Distributor Activated Successfully"));
 			} else {
-				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Distributor for Active"));
+				return ResponseEntity.ok(new MessageResponse("Please Select atleast one Distributor for Activate"));
 			}
 
 		} catch (Exception e) {
@@ -1225,8 +1230,8 @@ public class MasterServiceImpl implements MasterService {
 		boolean result = is.false_isactive;
 
 		try {
-			
-			System.out.println("type:"+type);
+
+			System.out.println("type:" + type);
 			if (id == null || id.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please select atleast one taxname"));
@@ -1294,12 +1299,10 @@ public class MasterServiceImpl implements MasterService {
 				Long maxid = userRepository.getMaxUserId();
 				UserRole ur = new UserRole(maxid, ar.getRoleid());
 				userroleRepository.save(ur);
-				if(ur!=null)
-				{
-				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("New user Added Successfully"));
-				}
-				else
-				{
+				if (ur != null) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("New user Added Successfully"));
+				} else {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("New User Added Failed"));
 				}
@@ -1317,8 +1320,8 @@ public class MasterServiceImpl implements MasterService {
 	@Override
 	public ResponseEntity<?> updateUser(UpdateUserRequest ur) {
 		try {
-			if (ur.getUname() != null && ur.getUsername() != null && ur.getRole() != null
-					&& ur.getRoleid() != null && ur.getRoleid() != 0 && ur.getStatus() != null && ur.getId() != null) {
+			if (ur.getUname() != null && ur.getUsername() != null && ur.getRole() != null && ur.getRoleid() != null
+					&& ur.getRoleid() != 0 && ur.getStatus() != null && ur.getId() != null) {
 				User u = userRepository.getUserById(ur.getId());
 				if (u == null) {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -1338,13 +1341,45 @@ public class MasterServiceImpl implements MasterService {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Given user role is Not Found"));
 				}
-				
+
 				user.setRole_id(ur.getRoleid());
 				userroleRepository.save(user);
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("New user Updated Successfully"));
 			} else {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT)
 						.body(new MessageResponse("Please check your input"));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getLoginList() {
+		List<Login> list = new ArrayList<>();
+		try {
+			list = loginRepository.getAllLoginDetails();
+			if (list.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+			} else {
+				return ResponseEntity.ok(list);
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> updateLiscense(String date) {
+		try {
+			String expirydate = date + is.endtime;
+			if (loginRepository.updateLiscense(expirydate) > 0) {
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("License Updated Successfully"));
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("License Updation Failed"));
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));

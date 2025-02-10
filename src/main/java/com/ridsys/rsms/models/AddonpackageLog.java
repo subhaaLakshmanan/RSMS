@@ -39,7 +39,7 @@ public class AddonpackageLog {
 	@Column(name = "addonpackage_name")
 	private String addonpackagename;
 	private int castype=0;
-	@Column(name = "udpated_date")
+	@Column(name = "updated_date")
 	private String updateddate;
 	public AddonpackageLog(int subid, int addonpackageid, String expirydate, String channellist,boolean isactive, String smartcard, String addonpackagename, int castype, String logdate
 			) {

@@ -11,7 +11,7 @@ import com.ridsys.rsms.models.BulkServiceHistory;
 import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.service.ProductTypeService;
 
-public class BulkSubscriptionExtendThread implements Runnable {
+public class BulkSubscriptionExtendThread extends Thread {
 	private final BulkServiceHistoryRepository bulkservicehistoryRepository;
 	private final ProductTypeService pt;
 	private final CASAPI casapi;
@@ -30,8 +30,8 @@ public class BulkSubscriptionExtendThread implements Runnable {
 	public BulkSubscriptionExtendThread(String thread, List<String> smartcard, int days, int useragent, int retailerid,
 			boolean iscollected, int type, String ip,BulkServiceHistoryRepository bulkservicehistoryRepository,ProductTypeService pt,CommonClass c,CASAPI casapi) {
 		this.name = thread;
-		t = new Thread(this, name);
-		this.smartcard = smartcard;
+//		t = new Thread(this, name);
+		this.smartcard = new ArrayList<>(smartcard);
 		this.days = days;
 		this.useragent = useragent;
 		this.retailerid = retailerid;
@@ -43,7 +43,7 @@ public class BulkSubscriptionExtendThread implements Runnable {
 		this.c=c;
 		this.casapi=casapi;
 
-		t.start();
+//		t.start();
 	}
 
 	@Override
@@ -56,7 +56,7 @@ public class BulkSubscriptionExtendThread implements Runnable {
 				System.out.println("getExtend_date    :  " + bsobj.getExtenddate());
 				String result = "NotSend";
 				String new_expiry_date = "";
-
+				System.out.println("smartcard: " + smartcard_one);
 				if (c.getCountBySmartcard(smartcard_one) == 1) {
 					new_expiry_date = Dateformat.adddaysbyexpdate(bsobj.getExtenddate(), days) + " 23:59:59";
 
@@ -66,7 +66,7 @@ public class BulkSubscriptionExtendThread implements Runnable {
 					String productlist = c.GetCardCurrentChannellist(smartcard_one, useragent);
 					for (String s : Arrays.asList(productlist.split("\\s*,\\s*"))) {
 						plist.add(Integer.parseInt(s));
-						System.out.println("  split aaitu varuthunga ==============   :  " + s);
+						
 					}
 					String expirydate = c.getexistingSmartcardRechargeExpiryDate(smartcard_one);
 

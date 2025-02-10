@@ -12,7 +12,6 @@ public class ChannelRequest {
 private int channel_id;
 @NotBlank(message="channel name is must")
 private String channel_name;
-@NotNull(message="channel logo is must")
 private MultipartFile channel_logo;
 @NotNull(message="channel freq not empty")
 private Double channel_freq;
@@ -47,6 +46,8 @@ private String role;
 private String username;
 @NotNull(message = "ispercentage is must")
 private Boolean ispercentage;
+@NotNull(message = "type is must")
+private Boolean type;
 
 	
 }

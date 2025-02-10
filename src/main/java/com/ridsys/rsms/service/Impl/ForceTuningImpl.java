@@ -1,12 +1,18 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.ridsys.rsms.DTO.ForceTuningDTO;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.models.ForceTuning;
 import com.ridsys.rsms.models.MsoMaster;
+import com.ridsys.rsms.repository.ForceTuningRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.ForceTuningService;
@@ -16,6 +22,8 @@ public class ForceTuningImpl implements ForceTuningService {
 	@Autowired
 	MsoMasterRepository msomasterRepository;
 	private final RSMSAPI a;
+	@Autowired
+	private ForceTuningRepository forcetuningRepository;
 
 	@Autowired
 	public ForceTuningImpl(RSMSAPI a) {
@@ -51,6 +59,19 @@ public class ForceTuningImpl implements ForceTuningService {
 			return ResponseEntity.ok(new MessageResponse(result));
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse(result));
+		}
+	}
+
+	public ResponseEntity<?> getForceTuningList() {
+		List<ForceTuningDTO> forcelist = new ArrayList<>();
+		try {
+			forcelist = forcetuningRepository.getAllForceTuningData();
+			if (forcelist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+			return ResponseEntity.ok(forcelist);
+		} catch (Exception e) {
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
 		}
 	}
 }

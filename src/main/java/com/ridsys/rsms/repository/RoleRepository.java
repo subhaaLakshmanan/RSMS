@@ -32,5 +32,8 @@ public interface RoleRepository extends JpaRepository<Role, Integer> {
 
 	@Query(nativeQuery = true)
 	List<Role> FindAllRoles();
+	
+	@Query(value="select coalesce(datediff(date(expiry_date),date(now())),0) as remainingdays from roles where id=:id",nativeQuery = true)
+	Integer getRemainingDays(int id);
 
 }

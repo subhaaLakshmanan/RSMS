@@ -6,6 +6,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -71,4 +72,5 @@ public class ScrollingController {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check Your Input"));
 		}
 	}
+	
 }

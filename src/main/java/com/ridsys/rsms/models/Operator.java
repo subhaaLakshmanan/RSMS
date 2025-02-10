@@ -1,8 +1,12 @@
 package com.ridsys.rsms.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.DTO.AllOpDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
+import com.ridsys.rsms.DTO.OperatorDashboardActiveDTO;
+import com.ridsys.rsms.DTO.OperatorDashboardBoxDTO;
+import com.ridsys.rsms.DTO.OperatorDashboardTotalDTO;
 import com.ridsys.rsms.comm.Dateformat;
 
 import java.math.BigDecimal;
@@ -12,8 +16,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "Operator.findByIsactive", query = "select Operator_ID as operatorid,Operator_Name as operatorname from operator where Isactive=:isactive order by operator_id", resultSetMapping = "Mapping.GetOpDetails")
-@NamedNativeQuery(name = "Operator.findAllByOperatorid", query = "select op.Operator_ID as operatorid,op.Operator_Name as operatorname from operator op  left join (select operator_id from operator where find_in_set(operator_id,:operatorid)) excluded on excluded.operator_id=op.operator_id  where Isactive=:isactive and excluded.operator_id is null order by op.Operator_ID", resultSetMapping = "Mapping.GetOpDetails")
+@NamedNativeQuery(name = "Operator.findByIsactive", query = "select Operator_ID as operatorid,Operator_Name as operatorname from operator where Isactive=:isactive order by operator_name", resultSetMapping = "Mapping.GetOpDetails")
+@NamedNativeQuery(name = "Operator.findByIsactiveDeactive", query = "select Operator_ID as operatorid,Operator_Name as operatorname from operator  order by operator_name", resultSetMapping = "Mapping.GetOpDetails")
+@NamedNativeQuery(name = "Operator.findAllByOperatorid", query = "select op.Operator_ID as operatorid,op.Operator_Name as operatorname from operator op  left join (select operator_id from operator where find_in_set(operator_id,:operatorid)) excluded on excluded.operator_id=op.operator_id  where Isactive=:isactive and excluded.operator_id is null order by op.Operator_Name", resultSetMapping = "Mapping.GetOpDetails")
 @SqlResultSetMapping(name = "Mapping.GetOpDetails", classes = {
 		@ConstructorResult(targetClass = Operator.class, columns = {
 				@ColumnResult(name = "operatorid", type = Integer.class),
@@ -36,12 +41,12 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "Operator.getOperatorlistByOperatorid", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance, op.contact_number1 as contactnumber1, op.user_id as userid, op.password, op.is_online_payment as isonlinepayment, op.enable_force as enableforce, op.sublco_recharge as sublcorecharge, lb.name AS businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL and sa.smartcard=sal.smartcard and sa.isblock_box=0 THEN sa.smartcard END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() and sa.smartcard=sp.smartcard and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() and sa.smartcard=sal.smartcard and sa.smartcard=sp.smartcard and sa.isblock_box=0 THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard not in(select smartcard from subscriber_accounts)  THEN sal.id END) AS boxinhand,COUNT(DISTINCT case when sal.operator_id is not null then sal.smartcard end) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive FROM operator AS op JOIN lco_business AS lb ON op.lco_business_id = lb.id LEFT JOIN subscriber_mst AS sm ON op.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts AS sa ON sm.id = sa.sub_id LEFT JOIN smartcard_package AS sp ON sa.smartcard = sp.smartcard LEFT JOIN smartcard_allocation AS sal ON sal.operator_id = op.operator_id  left join cas_master as cm on cm.id=sal.castype where op.operator_id=:operatorid and cm.isactive=1  and sal.operator_id>0 GROUP BY op.Operator_ID ORDER BY op.Operator_ID", resultSetMapping = "Mapping.GetAllOpDetails")
-@NamedNativeQuery(name = "Operator.getOperatorEmptyDataByOperatorid", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance, op.contact_number1 as contactnumber1, op.user_id as userid, op.password, op.is_online_payment as isonlinepayment, op.enable_force as enableforce, op.sublco_recharge as sublcorecharge, lb.name AS businessname,0 as connectioncount,0 as activecount,0 as expiredcount,0 as newcount,0 as blockcount,0 as boxinhand,0 as totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive FROM operator AS op JOIN lco_business AS lb ON op.lco_business_id = lb.id LEFT JOIN subscriber_mst AS sm ON op.Operator_ID = sm.operator_id   where op.operator_id=:operatorid", resultSetMapping = "Mapping.GetAllOpDetails")
+@NamedNativeQuery(name = "Operator.getOperatorlistByOperatorid", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance, op.contact_number1 as contactnumber1, op.user_id as userid, op.password, op.is_online_payment as isonlinepayment, op.enable_force as enableforce, op.sublco_recharge as sublcorecharge, lb.name AS businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL and sa.smartcard=sal.smartcard and sa.isblock_box=0 THEN sa.smartcard END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() and sa.smartcard=sp.smartcard and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() and sa.smartcard=sal.smartcard and sa.smartcard=sp.smartcard and sa.isblock_box=0 THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard not in(select smartcard from subscriber_accounts)  THEN sal.id END) AS boxinhand,COUNT(DISTINCT case when sal.operator_id is not null then sal.smartcard end) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive,op.is_chat as ischat,op.is_remote as isremote,op.is_date_adjust as isdateadjust,op.is_suspend as issuspend FROM operator AS op JOIN lco_business AS lb ON op.lco_business_id = lb.id LEFT JOIN subscriber_mst AS sm ON op.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts AS sa ON sm.id = sa.sub_id LEFT JOIN smartcard_package AS sp ON sa.smartcard = sp.smartcard LEFT JOIN smartcard_allocation AS sal ON sal.operator_id = op.operator_id  left join cas_master as cm on cm.id=sal.castype where op.operator_id=:operatorid and cm.isactive=1  and sal.operator_id>0 GROUP BY op.Operator_ID ORDER BY op.Operator_ID", resultSetMapping = "Mapping.GetAllOpDetails")
+@NamedNativeQuery(name = "Operator.getOperatorEmptyDataByOperatorid", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance, op.contact_number1 as contactnumber1, op.user_id as userid, op.password, op.is_online_payment as isonlinepayment, op.enable_force as enableforce, op.sublco_recharge as sublcorecharge, lb.name AS businessname,0 as connectioncount,0 as activecount,0 as expiredcount,0 as newcount,0 as blockcount,0 as boxinhand,0 as totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive,op.is_chat as ischat,op.is_remote as isremote,op.is_date_adjust as isdateadjust,op.is_suspend as issuspend FROM operator AS op JOIN lco_business AS lb ON op.lco_business_id = lb.id LEFT JOIN subscriber_mst AS sm ON op.Operator_ID = sm.operator_id   where op.operator_id=:operatorid group by op.operator_id", resultSetMapping = "Mapping.GetAllOpDetails")
 //@NamedNativeQuery(name = "Operator.getOperatorlistByOperatorid", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance, op.contact_number1 as contactnumber1, op.user_id as userid, op.password, op.is_online_payment as isonlinepayment, op.enable_force as enableforce, op.sublco_recharge as sublcorecharge, lb.name AS businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() and sa.smartcard=sp.smartcard and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() and sa.smartcard=sal.smartcard and sa.smartcard=sp.smartcard THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard not in(select smartcard from subscriber_accounts)  THEN sal.id END) AS boxinhand,COUNT(DISTINCT case when sal.operator_id is not null then sal.smartcard end) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive FROM operator AS op JOIN lco_business AS lb ON op.lco_business_id = lb.id LEFT JOIN subscriber_mst AS sm ON op.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts AS sa ON sm.id = sa.sub_id LEFT JOIN smartcard_package AS sp ON sa.smartcard = sp.smartcard LEFT JOIN smartcard_allocation AS sal ON sal.operator_id = op.operator_id  left join cas_master as cm on cm.id=sal.castype where op.operator_id=:operatorid and cm.isactive=1 and sa.isblock_box=0 and sal.operator_id>0 GROUP BY op.Operator_ID ORDER BY op.Operator_ID", resultSetMapping = "Mapping.GetAllOpDetails")
 //@NamedNativeQuery(name="Operator.getAllOperatorList",query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance, op.contact_number1 as contactnumber1, op.user_id as userid, op.password, op.is_online_payment as isonlinepayment, op.enable_force as enableforce, op.sublco_recharge as sublcorecharge, lb.name AS businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL THEN sa.smartcard END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard IS NOT NULL THEN sal.id END) AS boxinhand,COUNT(DISTINCT sa.smartcard) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive FROM operator AS op JOIN lco_business AS lb ON op.lco_business_id = lb.id LEFT JOIN subscriber_mst AS sm ON op.Operator_ID = sm.operator_id LEFT JOIN subscriber_accounts AS sa ON sm.id = sa.sub_id LEFT JOIN smartcard_package AS sp ON sa.smartcard = sp.smartcard LEFT JOIN smartcard_allocation AS sal ON sa.smartcard = sal.smartcard  GROUP BY op.Operator_ID ORDER BY op.Operator_ID",resultSetMapping = "Mapping.GetAllOpDetails")
 //@NamedNativeQuery(name = "Operator.getAllOperatorList", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance,op.contact_number1 as contactnumber1,op.user_id as userid,op.password,op.is_online_payment as isonlinepayment,op.enable_force as enableforce,op.sublco_recharge as sublcorecharge,lb.name as businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL THEN sa.smartcard END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard IS NOT NULL THEN sal.id END) AS boxinhand,COUNT(DISTINCT sa.smartcard) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive from operator op join lco_business lb on lb.id=op.lco_business_id left JOIN smartcard_allocation AS sal ON sal.operator_id = op.operator_id left join subscriber_accounts sa on sa.smartcard=sal.smartcard left join smartcard_package sp on sp.smartcard=sa.smartcard left join subscriber_mst sm on sm.id=sa.sub_id GROUP BY op.Operator_ID ORDER BY op.Operator_ID", resultSetMapping = "Mapping.GetAllOpDetails")
-@NamedNativeQuery(name = "Operator.getAllOperatorList", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance,op.contact_number1 as contactnumber1,op.user_id as userid,op.password,op.is_online_payment as isonlinepayment,op.enable_force as enableforce,op.sublco_recharge as sublcorecharge,lb.name as businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL and sa.smartcard=sal.smartcard and cm.isactive=1 and sa.isblock_box=0 THEN sa.smartcard  END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() and sa.smartcard=sp.smartcard and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() and sa.smartcard=sal.smartcard and sa.smartcard=sp.smartcard and cm.isactive=1 and sa.isblock_box=0 THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 and sa.smartcard=sal.smartcard and cm.isactive=1 THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard not in(select smartcard from subscriber_accounts) THEN sal.id END) AS boxinhand,COUNT(DISTINCT case when sal.operator_id is not null and cm.isactive=1 then sal.smartcard end) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive from operator op join lco_business lb on lb.id=op.lco_business_id left JOIN smartcard_allocation AS sal ON sal.operator_id = op.operator_id and sal.operator_id>0 left join subscriber_accounts sa on sa.smartcard=sal.smartcard left join smartcard_package sp on sp.smartcard=sa.smartcard left join subscriber_mst sm on sm.id=sa.sub_id left join cas_master as cm on cm.id=sal.castype  GROUP BY op.Operator_ID ORDER BY op.Operator_ID", resultSetMapping = "Mapping.GetAllOpDetails")
+@NamedNativeQuery(name = "Operator.getAllOperatorList", query = "SELECT op.Operator_ID as operatorid, op.Operator_Name as operatorname, op.area, ROUND(op.balance, 2) AS balance,op.contact_number1 as contactnumber1,op.user_id as userid,op.password,op.is_online_payment as isonlinepayment,op.enable_force as enableforce,op.sublco_recharge as sublcorecharge,lb.name as businessname,COUNT(DISTINCT CASE WHEN sa.smartcard IS NOT NULL and sa.smartcard=sal.smartcard and cm.isactive=1 and sa.isblock_box=0 THEN sa.smartcard  END) AS connectioncount,COUNT(DISTINCT CASE WHEN sp.expiry_date > NOW() and sa.smartcard=sp.smartcard and sa.smartcard=sal.smartcard THEN sa.smartcard END) AS activecount,COUNT(DISTINCT CASE WHEN sp.expiry_date < NOW() and sa.smartcard=sal.smartcard and sa.smartcard=sp.smartcard and cm.isactive=1 and sa.isblock_box=0 THEN sa.smartcard END) AS expiredcount,COUNT(DISTINCT CASE WHEN sa.status = 0 and sa.smartcard=sal.smartcard and cm.isactive=1 THEN sa.smartcard END) AS newcount,COUNT(DISTINCT CASE WHEN sa.isblock_box = 1 THEN sa.smartcard END) AS blockcount,COUNT(DISTINCT CASE WHEN sal.smartcard not in(select smartcard from subscriber_accounts) THEN sal.id END) AS boxinhand,COUNT(DISTINCT case when sal.operator_id is not null and cm.isactive=1 then sal.smartcard end) AS totalbox,op.address,op.state,op.pincode,op.mail_id as mail,op.lco_business_id as lcobusinessid,op.name_header as nameheader,op.payment_id as paymentid,op.is_label as islabel,op.sublco_recharge as offlinepaymentsublco,op.is_wallet_share as walletshare,op.is_bulk as bulk,op.is_recuring as recurring,op.is_cancel as iscancel,op.is_full_refund as fullrefund,op.is_ridpay as isridpay,op.isplan as plan,op.isdate as date,op.isdatetodate as datetodate,op.subscriber_lock as subscriberlock,op.isactive,op.is_chat as ischat,op.is_remote as isremote,op.is_date_adjust as isdateadjust,op.is_suspend as issuspend from operator op join lco_business lb on lb.id=op.lco_business_id left JOIN smartcard_allocation AS sal ON sal.operator_id = op.operator_id and sal.operator_id>0 left join subscriber_accounts sa on sa.smartcard=sal.smartcard left join smartcard_package sp on sp.smartcard=sa.smartcard left join subscriber_mst sm on sm.id=sa.sub_id left join cas_master as cm on cm.id=sal.castype  GROUP BY op.Operator_ID ORDER BY op.Operator_ID", resultSetMapping = "Mapping.GetAllOpDetails")
 @SqlResultSetMapping(name = "Mapping.GetAllOpDetails", classes = {
 		@ConstructorResult(targetClass = OperatorDTO.class, columns = {
 				@ColumnResult(name = "operatorid", type = Integer.class),
@@ -78,12 +83,16 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "plan", type = Boolean.class), @ColumnResult(name = "date", type = Boolean.class),
 				@ColumnResult(name = "datetodate", type = Boolean.class),
 				@ColumnResult(name = "subscriberlock", type = Boolean.class),
-				@ColumnResult(name = "isactive", type = String.class)
+				@ColumnResult(name = "isactive", type = String.class),
+				@ColumnResult(name="ischat",type = Boolean.class),
+				@ColumnResult(name="isremote",type = Boolean.class),
+				@ColumnResult(name="isdateadjust",type = Boolean.class),
+				@ColumnResult(name="issuspend",type = Boolean.class)
 
 		}) })
 
 @NamedNativeQuery(name = "Operator.getOperatorListByLcogroupId", query = "SELECT operator_id AS operatorid,operator_name AS operatorname,lco_group_id AS lcogroupid,COALESCE(lco_group_updated_date, '--') AS lcogroupupdateddate FROM operator WHERE isactive ='true' AND lco_group_id = :lcogroupid", resultSetMapping = "Mapping.GetOpMembershipDetails")
-@NamedNativeQuery(name = "Operator.getOperatorListByLcogroupIdOplist", query = "SELECT op.operator_id AS operatorid,op.operator_name AS operatorname,op.lco_group_id AS lcogroupid,COALESCE(op.lco_group_updated_date, '--') AS lcogroupupdateddate FROM operator op join (select operator_id from operator where find_in_set(operator_id,:oplist)) as excluded on excluded.operator_id=op.operator_id WHERE isactive ='true' AND lco_group_id = :lcogroupid and isDistributor=false and excluded.operator_id is null", resultSetMapping = "Mapping.GetOpMembershipDetails")
+@NamedNativeQuery(name = "Operator.getOperatorListByLcogroupIdOplist", query = "SELECT op.operator_id AS operatorid,op.operator_name AS operatorname,op.lco_group_id AS lcogroupid,COALESCE(op.lco_group_updated_date, '--') AS lcogroupupdateddate FROM operator op left join (select operator_id from operator where find_in_set(operator_id,:oplist)) as excluded on excluded.operator_id=op.operator_id WHERE isactive ='true' AND lco_group_id = :lcogroupid and isDistributor=false and excluded.operator_id is null", resultSetMapping = "Mapping.GetOpMembershipDetails")
 @NamedNativeQuery(name = "Operator.getDistributorMembershipListByLcogroupId", query = "SELECT operator_id AS operatorid,operator_name AS operatorname,lco_group_id AS lcogroupid,COALESCE(lco_group_updated_date, '--') AS lcogroupupdateddate FROM operator WHERE isactive ='true' and isDistributor=true AND lco_group_id = :lcogroupid", resultSetMapping = "Mapping.GetOpMembershipDetails")
 @SqlResultSetMapping(name = "Mapping.GetOpMembershipDetails", classes = {
 		@ConstructorResult(targetClass = OperatorDTO.class, columns = {
@@ -96,6 +105,7 @@ import lombok.NoArgsConstructor;
 
 @NamedNativeQuery(name = "Operator.getLocalChannelOperatorList", query = "select Operator_ID as operatorid,Operator_Name as operatorname,Contact_Number1 as contactnumber1,balance,address,Created_Date as createddate,user_id as userid,password  from operator where is_local=1 order by operator_id", resultSetMapping = "Mapping.GetlocalchannelOpList")
 @NamedNativeQuery(name = "Operator.getAllDistributorList", query = "select Operator_ID as operatorid,Operator_Name as operatorname,Contact_Number1 as contactnumber1,balance,address,Created_Date as createddate,user_id as userid,password  from operator where Isactive='true' and isDistributor=true", resultSetMapping = "Mapping.GetlocalchannelOpList")
+@NamedNativeQuery(name = "Operator.getAllOpList", query = "select Operator_ID as operatorid,Operator_Name as operatorname,Contact_Number1 as contactnumber1,balance,address,Created_Date as createddate,user_id as userid,password  from operator where Isactive='true' ", resultSetMapping = "Mapping.GetlocalchannelOpList")
 @NamedNativeQuery(name = "Operator.getDistributorListByLcoGroupId", query = "select Operator_ID as operatorid,Operator_Name as operatorname,Contact_Number1 as contactnumber1,balance,address,Created_Date as createddate,user_id as userid,password  from operator where Isactive='true' and isDistributor=true and lco_group_id=:lcogroupid", resultSetMapping = "Mapping.GetlocalchannelOpList")
 @SqlResultSetMapping(name = "Mapping.GetlocalchannelOpList", classes = {
 		@ConstructorResult(targetClass = Operator.class, columns = {
@@ -109,6 +119,93 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "password", type = String.class)
 
 		}) })
+
+@NamedNativeQuery(name = "Operator.getOperatorDashboarReceptionUseragentUptoThreeTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id  where  sm.operator_id=:operatorid and sa.isblock_box=0", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarReceptionUseragentFourTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id  where sm.operator_id=:opid and find_in_set(sm.area_id,:arealist) and sa.isblock_box=0", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarReceptionNewUseragentUptoThreeTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id  where  sm.operator_id= :operatorid and  sa.isblock_box=0 and sa.status=0", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarReceptionNewUseragentFourTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay  from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id  where  sm.operator_id=:opid and find_in_set(sm.area_id,:arealist) and sa.isblock_box=0 and sa.status=0", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarAllUseragentUptoThreeTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id  where  sm.operator_id=:operatorid and sa.isblock_box=0 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarAllUseragentFourTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id   where sm.operator_id=:opid and find_in_set(sm.area_id,:arealist) and sa.isblock_box=0 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarAllNewUseragentUptoThreeTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id  where  sm.operator_id= :operatorid and  sa.isblock_box=0 and sa.status=0 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@NamedNativeQuery(name = "Operator.getOperatorDashboarAllNewUseragentFourTotalReport", query = "select if(sa.status = 0,'-',sa.expiry_date) as expirydate,if(sa.activation_date is NULL,'-',sa.activation_date) as activationdate,sm.customer_name_l as customernamelast,sm.area_id as areaid,sm.photo,sm.is_lock as islock,sm.user_name as username,sm.password,op.operator_id as operatorid,op.operator_name as operatorname,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,am.name as areaname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay  from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id   where  sm.operator_id=:opid and find_in_set(sm.area_id,:arealist) and sa.isblock_box=0 and sa.status=0 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboarTotalReport")
+@SqlResultSetMapping(name = "Mapping.GetOperatorDashboarTotalReport", classes = {
+		@ConstructorResult(targetClass = OperatorDashboardTotalDTO.class, columns = {
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "activationdate", type = String.class),
+				@ColumnResult(name = "customernamelast", type = String.class),
+				@ColumnResult(name = "areaid", type = Integer.class),
+				@ColumnResult(name = "photo", type = String.class),
+				@ColumnResult(name = "islock", type = Boolean.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "password", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "isblockbox", type = Boolean.class),
+				@ColumnResult(name = "status", type = Integer.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "areaname", type = String.class),
+				@ColumnResult(name = "statusdisplay", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "Operator.getOpDashboardReceptionActivePackageReport", query = "select coalesce(sm.customer_name_l,'-',sm.customer_name_l) as customernamelast,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,sp.package_id as packageid,sp.expiry_date as expirydate ,pm.product_name as productname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  where sm.operator_id=:operatorid and sp.expiry_date>now() and sa.isblock_box=0", resultSetMapping = "Mapping.GetOperatorDashboardActiveReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardReceptionDeactivePackageReport", query = "select coalesce(sm.customer_name_l,'-',sm.customer_name_l) as customernamelast,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,sp.package_id as packageid,sp.expiry_date as expirydate ,pm.product_name as productname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  where sm.operator_id=:operatorid and sp.expiry_date<now() and sa.isblock_box=0", resultSetMapping = "Mapping.GetOperatorDashboardActiveReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardReceptionBlockReport", query = "select coalesce(sm.customer_name_l,'-',sm.customer_name_l) as customernamelast,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,sp.package_id as packageid,sp.expiry_date as expirydate ,pm.product_name as productname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  where  sm.operator_id=:operatorid and sa.isblock_box=1", resultSetMapping = "Mapping.GetOperatorDashboardActiveReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardAllActivePackageReport", query = "select coalesce(sm.customer_name_l,'-',sm.customer_name_l) as customernamelast,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,sp.package_id as packageid,sp.expiry_date as expirydate ,pm.product_name as productname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  where sm.operator_id=:operatorid and sp.expiry_date>now() and sa.isblock_box=0 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboardActiveReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardAllDeactivePackageReport", query = "select coalesce(sm.customer_name_l,'-',sm.customer_name_l) as customernamelast,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,sp.package_id as packageid,sp.expiry_date as expirydate ,pm.product_name as productname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  where sm.operator_id=:operatorid and sp.expiry_date<now() and sa.isblock_box=0 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboardActiveReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardAllBlockReport", query = "select coalesce(sm.customer_name_l,'-',sm.customer_name_l) as customernamelast,sm.id as subid,cm.cas_name as casname,sa.smartcard as smartcard, sa.isblock_box as isblockbox, sa.status as status,sa.boxid as boxid,sm.customer_name as customername,sm.address as address,sm.mobile_no as mobileno,sp.package_id as packageid,sp.expiry_date as expirydate ,pm.product_name as productname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate from smartcard_allocation sal join cas_master as cm on cm.id=sal.castype join subscriber_accounts as sa on sa.smartcard=sal.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_package as sp on sp.smartcard=sa.smartcard join package_master as pm on pm.id=sp.package_id  where  sm.operator_id=:operatorid and sa.isblock_box=1 and cm.isactive=1", resultSetMapping = "Mapping.GetOperatorDashboardActiveReport")
+@SqlResultSetMapping(name = "Mapping.GetOperatorDashboardActiveReport", classes = {
+		@ConstructorResult(targetClass = OperatorDashboardActiveDTO.class, columns = {
+				@ColumnResult(name = "customernamelast", type = String.class),
+				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "isblockbox", type = Boolean.class),
+				@ColumnResult(name = "status", type = Integer.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "customername", type = String.class),
+				@ColumnResult(name = "address", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "expirydate", type = String.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "statusdisplay", type = String.class),
+				@ColumnResult(name="activationdate",type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "Operator.getOpDashboardReceptionBoxInHand", query = "select  CONCAT(SUBSTRING(smartcard, 1, 4), '-', SUBSTRING(smartcard, 5)) AS smartcard,box_id as boxid,cm.cas_name as casname,sa.created_date as connectiondate from smartcard_allocation sa join cas_master cm on cm.id=sa.castype where smartcard not in(select smartcard from subscriber_accounts) and operator_id=:operatorid  order by sa.created_date", resultSetMapping = "Mapping.GetOperatorDashboardBoxHandReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardReceptionTotalBox", query = "select CONCAT(SUBSTRING(smartcard, 1, 4), '-', SUBSTRING(smartcard, 5)) AS smartcard,box_id as boxid,cm.cas_name as casname,sa.created_date as connectiondate from smartcard_allocation sa join cas_master cm on cm.id=sa.castype where operator_id=1  order by sa.created_date", resultSetMapping = "Mapping.GetOperatorDashboardBoxHandReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardAllBoxInHand", query = "select  CONCAT(SUBSTRING(smartcard, 1, 4), '-', SUBSTRING(smartcard, 5)) AS smartcard,box_id as boxid,cm.cas_name as casname,sa.created_date as connectiondate from smartcard_allocation sa join cas_master cm on cm.id=sa.castype where smartcard not in(select smartcard from subscriber_accounts) and operator_id=:operatorid and cm.isactive=1  order by sa.created_date", resultSetMapping = "Mapping.GetOperatorDashboardBoxHandReport")
+@NamedNativeQuery(name = "Operator.getOpDashboardAllTotalBox", query = "select CONCAT(SUBSTRING(smartcard, 1, 4), '-', SUBSTRING(smartcard, 5)) AS smartcard,box_id as boxid,cm.cas_name as casname,sa.created_date as connectiondate from smartcard_allocation sa join cas_master cm on cm.id=sa.castype where operator_id=1 and cm.isactive=1 order by sa.created_date", resultSetMapping = "Mapping.GetOperatorDashboardBoxHandReport")
+@SqlResultSetMapping(name = "Mapping.GetOperatorDashboardBoxHandReport", classes = {
+		@ConstructorResult(targetClass = OperatorDashboardBoxDTO.class, columns = {
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "connectiondate", type = String.class)
+
+		}) })
+
+@NamedNativeQuery(name = "Operator.getAllOprList", query = "select Operator_ID as operatorid,Operator_Name as operatorname,Contact_Number1 as contactnumber1,balance  from operator where Isactive='true' ", resultSetMapping = "Mapping.GetMappingAllOpDetails")
+@SqlResultSetMapping(name = "Mapping.GetMappingAllOpDetails", classes = {
+		@ConstructorResult(targetClass = AllOpDTO.class, columns = {
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "contactnumber1", type = String.class),
+				@ColumnResult(name = "balance", type = BigDecimal.class),
+				
+		}) })
+
+
+
+
 
 @Entity
 @Data
@@ -142,23 +239,23 @@ public class Operator {
 	@Column(name = "Created_Date")
 	private String createddate;
 	private String isactive;
-	private BigDecimal balance;
+	private BigDecimal balance=BigDecimal.ZERO;
 	@Column(name = "is_online_payment")
 	private boolean isonlinepayment = false;
 	@Column(name = "is_bulk")
-	private boolean isbulk = false;
+	private boolean isbulk = true;
 	@Column(name = "is_recuring")
-	private boolean isrecurring = false;
+	private boolean isrecurring = true;
 	@Column(name = "is_chat")
-	private boolean ischat = false;
+	private boolean ischat = true;
 	@Column(name = "is_cancel")
-	private boolean iscancel = false;
+	private boolean iscancel = true;
 	@Column(name = "lco_list")
 	private String lcolist;
 	@Column(name = "subscriber_discount")
 	private int subscriberdiscount;
 	@Column(name = "is_collection")
-	private boolean iscollection = false;
+	private boolean iscollection = true;
 	@Column(name = "group_id")
 	private String groupid;
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -173,9 +270,9 @@ public class Operator {
 	@Column(name = "lco_group_id")
 	private int lcogroupid = 0;
 	@Column(name = "is_live_tv")
-	private boolean islivetv = false;
+	private boolean islivetv = true;
 	@Column(name = "is_dashboard")
-	private boolean isdashboard = false;
+	private boolean isdashboard = true;
 	@Column(name = "is_discount")
 	private boolean isdiscount = false;
 	@Column(name = "sublco_recharge")
@@ -190,14 +287,14 @@ public class Operator {
 	private int lcobusinessid = 0;
 	@Column(name = "is_full_refund")
 	private boolean isfullrefund = false;
-	private boolean isplan = false;
-	private boolean isdate = false;
-	private boolean isdatetodate = false;
+	private boolean isplan = true;
+	private boolean isdate = true;
+	private boolean isdatetodate = true;
 	private boolean isfcas = false;
 	@Column(name = "enable_force")
 	private boolean enableforce = false;
 	@Column(name = "is_ridpay")
-	private boolean isridpay = false;
+	private boolean isridpay = true;
 	@Column(name = "is_label")
 	private boolean islabel = false;
 	@Column(name = "payment_id")
@@ -208,9 +305,16 @@ public class Operator {
 	private String createdby;
 	@Column(name = "Mail_ID")
 	private String mail;
+	@Column(name="is_remote")
+	private boolean isremote=true;
+	@Column(name="is_date_adjust")
+	private boolean isdateadjust=true;
+	@Column(name="is_suspend")
+	private boolean issuspend=true;
 
 	public Operator(int operatorid, String operatorname) {
 		super();
+		System.out.println("operatorname***************:"+operatorname);
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
 	}
@@ -255,7 +359,7 @@ public class Operator {
 
 	public Operator(String operatorname, String address, String area, String state, String pincode,
 			String contactnumber1, String mail, String createddate, String isactive, String userid, String password,
-			String nameheader, boolean islocal, int lcobusinessid, int lcogroupid) {
+			String nameheader, boolean islocal, int lcobusinessid, int lcogroupid,String contactnumber2) {
 		super();
 		this.operatorname = operatorname;
 		this.address = address;
@@ -271,6 +375,7 @@ public class Operator {
 		this.mail = mail;
 		this.lcobusinessid = lcobusinessid;
 		this.lcogroupid = lcogroupid;
+		this.contactnumber2=contactnumber2;
 
 	}
 

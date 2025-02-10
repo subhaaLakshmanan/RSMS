@@ -248,31 +248,36 @@ public class MessageServiceImpl implements MessageService {
 	public ResponseEntity<?> stopMessage(int id) {
 		String result = "";
 		try {
+
 			MessageHistory message = messagehistoryRepository.getMessage(id);
-			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
-			String msoid = mm.getMsoUserid();
-			String password = mm.getMsoMasterPassword();
-			String intend_id = "";
-			String intend_to = "";
-			if (message.getIntendto().contains("mso")) {
-				intend_id = "1";
-				intend_to = "mso";
-				message.setIntendto("1");
 
-			} else if (message.getIntendto().contains("lco")) {
-				intend_id = String.valueOf(message.getIntendid());
-				intend_to = "lco";
-				message.setIntendto("3");
+			if (message.getId() != 0) {
+				MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+				String msoid = mm.getMsoUserid();
+				String password = mm.getMsoMasterPassword();
+				String intend_id = "";
+				String intend_to = "";
+				if (message.getIntendto().contains("mso")) {
+					intend_id = "1";
+					intend_to = "mso";
+					message.setIntendto("1");
+
+				} else if (message.getIntendto().contains("lco")) {
+					intend_id = String.valueOf(message.getIntendid());
+					intend_to = "lco";
+					message.setIntendto("3");
+				} else {
+					intend_id = message.getIntendid();
+					intend_to = "cardonly";
+					message.setIntendto("2");
+				}
+				result = a.stop_force_osd(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
+						message.getDuration(), message.getRepeatfor(), message.getTimegap(), message.getFontsize(),
+						message.getBgcolor(), message.getFontcolor(), message.getTransparency(),
+						message.getMsgcontent(), false, true, false, message.getId(), msoid, password);
 			} else {
-				intend_id = message.getIntendid();
-				intend_to = "cardonly";
-				message.setIntendto("2");
+				result = "Given message is not available";
 			}
-			result = a.stop_force_osd(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
-					message.getDuration(), message.getRepeatfor(), message.getTimegap(), message.getFontsize(),
-					message.getBgcolor(), message.getFontcolor(), message.getTransparency(), message.getMsgcontent(),
-					false, true, false, message.getId(), msoid, password);
-
 		} catch (Exception e) {
 			System.out.println("Exception in stop message:" + e.getMessage());
 		}

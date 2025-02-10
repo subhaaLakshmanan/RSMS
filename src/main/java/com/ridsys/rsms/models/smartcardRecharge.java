@@ -84,7 +84,7 @@ import javax.persistence.ConstructorResult;
 
 		}) })
 
-@NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeDetails", query = "SELECT id, smartcard,log_date as logDate,old_day_per_view as oldDayPerView,new_day_per_view as newDayPerView,old_expiry_date as oldExpiryDate,new_expiry_date as newExpiryDate,old_balance as oldBalance,recharge_amount as rechargeAmount,new_balance as newBalance,remarks1,remarks2,CONCAT(new_base, ',', new_addon, ',', new_alacarte) AS newProduct,CONCAT(old_base, ',', old_addon, ',', old_alacarte) AS oldProduct from smartcard_recharge where smartcard=:smartcard order by id desc", resultSetMapping = "Mapping.SmartcardRechargeInfo")
+@NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeDetails", query = "SELECT id, smartcard,log_date as logDate,old_day_per_view as oldDayPerView,new_day_per_view as newDayPerView,old_expiry_date as oldExpiryDate,new_expiry_date as newExpiryDate,old_balance as oldBalance,recharge_amout as rechargeAmount,new_balance as newBalance,remarks1,remarks2,CONCAT(new_base, ',', new_addon, ',', new_alacarte) AS newProduct,CONCAT(old_base, ',', old_addon, ',', old_alacarte) AS oldProduct from smartcard_recharge where smartcard=:smartcard order by id desc", resultSetMapping = "Mapping.SmartcardRechargeInfo")
 @SqlResultSetMapping(name = "Mapping.SmartcardRechargeInfo", classes = {
 		@ConstructorResult(targetClass = smartcardRecharge.class, columns = {
 				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "smartcard", type = String.class),

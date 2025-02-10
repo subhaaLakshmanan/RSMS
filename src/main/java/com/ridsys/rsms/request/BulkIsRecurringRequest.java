@@ -16,6 +16,8 @@ public class BulkIsRecurringRequest {
 	private String role;
 	@NotBlank(message = "username is must")
 	private String username;
+	@NotNull(message = "isrecurring is must")
+	private Boolean isrecurring;
 	
 
 }

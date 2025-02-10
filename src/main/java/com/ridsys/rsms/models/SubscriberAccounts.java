@@ -116,7 +116,7 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "SubscriberAccounts.getSubaccountsDetailsBySubid", query = "select id,smartcard,boxid from subscriber_accounts where isblock_box=false and sub_id =:subid", resultSetMapping = "Mapping.getsmartcardList")
 @SqlResultSetMapping(name = "Mapping.getsmartcardList", classes = {
 		@ConstructorResult(targetClass = SubscriberAccounts.class, columns = {
-				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "id", type = Long.class),
 				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "boxid", type = String.class),
 

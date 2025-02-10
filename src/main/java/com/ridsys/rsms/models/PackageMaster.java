@@ -1,6 +1,9 @@
 package com.ridsys.rsms.models;
 
 import com.ridsys.rsms.DTO.AsonDateProductwiseSubscriptionDTO;
+import com.ridsys.rsms.DTO.DashboardChannelDTO;
+import com.ridsys.rsms.DTO.DashboardPackageDTO;
+import com.ridsys.rsms.DTO.OverallReportDTO;
 import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.DTO.WeeklySubscriptionDTO;
@@ -38,13 +41,11 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isrecurring", type = Boolean.class),
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
-				@ColumnResult(name = "type", type = Integer.class), 
-				@ColumnResult(name = "ptype", type = String.class),
+				@ColumnResult(name = "type", type = Integer.class), @ColumnResult(name = "ptype", type = String.class),
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "rate", type = BigDecimal.class),
 				@ColumnResult(name = "lcocommission", type = Double.class),
-				@ColumnResult(name = "tax", type = Double.class), 
-				@ColumnResult(name = "lcoamount", type = Double.class)
+				@ColumnResult(name = "tax", type = Double.class), @ColumnResult(name = "lcoamount", type = Double.class)
 
 		}) })
 
@@ -74,6 +75,7 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "PackageMaster.getAlacarteProductReferenceDetails", query = "select ch.channel_id as id,ch.channel_name as productname,ch.inr_amt as packagerate,ch.channel_id as orderid,case when coalesce(pm.cas_product_id,0)=0 then ch.product_id else coalesce(pm.cas_product_id,0) end as casproductid from channel ch left join package_master pm on pm.reference_id=ch.channel_id and pm.type=3 and pm.cas_type=:castype where ch.isactive=true", resultSetMapping = "Mapping.GetproductReferenceDetails")
 @NamedNativeQuery(name = "PackageMaster.getAddonlistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  addonpackage a ON a.order_id = pm.reference_id WHERE pm.is_active = TRUE AND pm.cas_type =:castype AND pm.type = 2 order by pm.product_name", resultSetMapping = "Mapping.GetproductReferenceDetails")
 @NamedNativeQuery(name = "PackageMaster.getAlacartelistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  channel ch ON ch.channel_id = pm.reference_id WHERE pm.is_active = TRUE and pm.is_delete=0 AND pm.cas_type =:castype AND pm.type = 3 order by pm.product_name", resultSetMapping = "Mapping.GetproductReferenceDetails")
+@NamedNativeQuery(name = "PackageMaster.getBaselistByCastype", query = "SELECT pm.id, pm.product_name as productname,rate as packagerate, pm.reference_id  as orderid,cas_product_id as casproductid FROM package_master pm JOIN  channel ch ON ch.channel_id = pm.reference_id WHERE pm.is_active = TRUE and pm.is_delete=0 AND pm.cas_type =:castype AND pm.type = 1 order by pm.product_name", resultSetMapping = "Mapping.GetproductReferenceDetails")
 @SqlResultSetMapping(name = "Mapping.GetproductReferenceDetails", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -83,28 +85,30 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "casproductid", type = Integer.class) }) })
 
 @NamedNativeQuery(name = "PackageMaster.getallPackageListByType", query = "select pm.product_name as productname,pm.id as packageid,cm.cas_name as casname,pm.cas_product_id as casproductid from package_master as pm join cas_master cm on cm.id=pm.cas_type where cm.isactive=1 and pm.type=:type and pm.is_delete=false and pm.is_active=1 order by pm.product_name", resultSetMapping = "Mapping.GetPackageList")
+@NamedNativeQuery(name = "PackageMaster.getBaseListAdminByTypeCastype", query = "select pm.product_name as productname,pm.id as packageid,cm.cas_name as casname,pm.cas_product_id as casproductid from package_master pm join cas_master cm on cm.id=pm.cas_type where pm.is_active=1 and pm.is_delete=false and pm.type=:type and pm.cas_type=:castype order by pm.product_name", resultSetMapping = "Mapping.GetPackageList")
+@NamedNativeQuery(name = "PackageMaster.getBaseListAdminByTypeCastypeExceptPackid", query = "select pm.product_name as productname,pm.id as packageid,cm.cas_name as casname,pm.cas_product_id as casproductid from package_master pm join cas_master cm on cm.id=pm.cas_type where pm.is_active=1 and pm.is_delete=false and pm.type=:type and pm.cas_type=:castype and pm.id not in(select id from package_master where id=:packageid) order by pm.product_name", resultSetMapping = "Mapping.GetPackageList")
 @SqlResultSetMapping(name = "Mapping.GetPackageList", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "packageid", type = Integer.class),
 				@ColumnResult(name = "casname", type = String.class),
-				@ColumnResult(name="casproductid",type = Integer.class)
-				
+				@ColumnResult(name = "casproductid", type = Integer.class)
+
 		}) })
 
-@NamedNativeQuery(name = "PackageInfo.getPerDayAmountUnderLcoGroup", query = "select pm.id as packageid,pm.type,pm.product_name as productname,pm.cas_product_id as casproductid,round((pm.rate/30),2) as rate,round((pm.tax/30),2) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.isDistributor=0 and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.PackageMasterDTORenamed")
-@SqlResultSetMapping(name = "Mapping.PackageMasterDTORenamed", classes = {
-		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
-				@ColumnResult(name = "packageid", type = Integer.class),
-				@ColumnResult(name = "productname", type = String.class),
-				@ColumnResult(name = "casproductid", type = String.class),
-				@ColumnResult(name = "type", type = Integer.class),
-				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = double.class),
-				@ColumnResult(name = "customeramount", type = BigDecimal.class),
-				@ColumnResult(name = "commissionvalue", type = double.class),
-				@ColumnResult(name = "ispercentage", type = boolean.class),
-				@ColumnResult(name = "referenceid", type = Integer.class), }) })
+//@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderLcoGroup", query = "select pm.id as packageid,pm.type,pm.product_name as productname,pm.cas_product_id as casproductid,round((pm.rate/30),2) as rate,round((pm.tax/30),2) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.isDistributor=0 and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.PackageMasterDTORenamed")
+//@SqlResultSetMapping(name = "Mapping.PackageMasterDTORenamed", classes = {
+//		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
+//				@ColumnResult(name = "packageid", type = Integer.class),
+//				@ColumnResult(name = "productname", type = String.class),
+//				@ColumnResult(name = "casproductid", type = String.class),
+//				@ColumnResult(name = "type", type = Integer.class),
+//				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = double.class),
+//				@ColumnResult(name = "customeramount", type = BigDecimal.class),
+//				@ColumnResult(name = "commissionvalue", type = double.class),
+//				@ColumnResult(name = "ispercentage", type = boolean.class),
+//				@ColumnResult(name = "referenceid", type = Integer.class), }) })
 
 @NamedNativeQuery(name = "PackageMaster.findByProductSubscriptionDetails", query = "SELECT pm.id,pm.reference_id as referenceid,pm.product_name as productname,pm.cas_product_id as casproductid,pm.type,CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type = 2 THEN 'ADDON'  ELSE 'ALACARTE' END AS ptype,:days as days FROM  package_master pm WHERE pm.is_active = TRUE AND pm.is_delete = FALSE AND find_in_set(pm.id, :productlist)", resultSetMapping = "Mapping.GetSubscriptionDetails")
 @SqlResultSetMapping(name = "Mapping.GetSubscriptionDetails", classes = {
@@ -118,7 +122,8 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "PackageMaster.getAllBaseByCastypeTypeAndProductList", query = "SELECT pm.product_name as productname,pm.id AS id,pm.mso_amount AS msoamount,ROUND(pm.tax) AS tax,ROUND(pm.rate) AS rate,ROUND(pm.lco_commission) AS lcocommission,pm.cas_product_id as casproductid, pm.reference_id as referenceid,p.disply_order as displayorder,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(((pm.rate + pm.tax) - pm.lco_commission), 2) AS lcoamount,pm.type, case when (pm.type=1) then 'BASE' else  (case when (pm.type=2) then 'ADDON' else 'ALACARTE ' end )  end as ptype FROM package_master AS pm JOIN packages AS p ON p.order_id = pm.reference_id WHERE  pm.cas_type = :castype AND pm.type = :type AND pm.is_delete = FALSE AND pm.is_active = 1 AND find_in_set(p.package_id,:productlist) ORDER BY p.disply_order", resultSetMapping = "Mapping.GetallBaseproductlist")
+@NamedNativeQuery(name = "PackageMaster.getAllBaseByCastypeTypeAndProductList", query = "SELECT pm.product_name as productname,pm.id AS id,pm.mso_amount AS msoamount,ROUND(pm.tax) AS tax,ROUND(pm.rate) AS rate,ROUND(pm.lco_commission) AS lcocommission,pm.cas_product_id as casproductid, pm.reference_id as referenceid,p.disply_order as displayorder,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(((pm.rate + pm.tax) - pm.lco_commission), 2) AS lcoamount,pm.type, case when (pm.type=1) then 'BASE' else  (case when (pm.type=2) then 'ADDON' else 'ALACARTE ' end )  end as ptype FROM package_master AS pm JOIN packages AS p ON p.order_id = pm.reference_id WHERE  pm.cas_type = :castype AND pm.type = :type AND pm.is_delete = FALSE AND pm.is_active = 1 AND find_in_set(p.package_id,:productlist) ORDER BY pm.product_name", resultSetMapping = "Mapping.GetallBaseproductlist")
+@NamedNativeQuery(name = "PackageMaster.getAllBaseByCastypeTypeAndProductListPackid", query = "SELECT pm.product_name as productname,pm.id AS id,pm.mso_amount AS msoamount,ROUND(pm.tax) AS tax,ROUND(pm.rate) AS rate,ROUND(pm.lco_commission) AS lcocommission,pm.cas_product_id as casproductid, pm.reference_id as referenceid,p.disply_order as displayorder,ROUND((pm.rate + pm.tax), 2) AS customeramount,ROUND(((pm.rate + pm.tax) - pm.lco_commission), 2) AS lcoamount,pm.type, case when (pm.type=1) then 'BASE' else  (case when (pm.type=2) then 'ADDON' else 'ALACARTE ' end )  end as ptype FROM package_master AS pm JOIN packages AS p ON p.order_id = pm.reference_id WHERE  pm.cas_type = :castype AND pm.type = :type AND pm.is_delete = FALSE AND pm.is_active = 1 AND find_in_set(p.package_id,:productlist) and pm.id not in(select id from package_master where id=:packageid) ORDER BY pm.product_name", resultSetMapping = "Mapping.GetallBaseproductlist")
 @SqlResultSetMapping(name = "Mapping.GetallBaseproductlist", classes = {
 		@ConstructorResult(targetClass = PackageMaster.class, columns = {
 				@ColumnResult(name = "productname", type = String.class),
@@ -135,9 +140,10 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderLcoGroup", query = "select pm.id as packageid,pm.product_name as productname,pm.cas_product_id as casproductid,0 as msoamount,pm.type as producttype,round((pm.rate/30),2) as rate,round((pm.tax/30),2) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderDistributorGroup", query = "SELECT pm.id as packageid,pm.product_name as productname,pm.cas_product_id as casproductid, round(if(lcm.is_percentage,((pm.mso_amount+((pm.mso_amount/100) * lcm.commission_value))/30),(pm.mso_amount+lcm.commission_value)/30),2) as msoamount,pm.type as producttype, round((pm.rate / 30),2) AS rate,round((pm.tax / 30),2) AS tax, round(pm.customer_amount/30,2) as customeramount,round(lcm.commission_value/30,2) as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid FROM package_master pm INNER JOIN lco_commission_master lcm ON pm.type = lcm.product_type AND pm.reference_id = lcm.product_id WHERE lcm.isDistributor = 1 AND lcm.lco_group_id = :lcogroupid AND pm.id = :packageid", resultSetMapping = "Mapping.getPerDayAmountdetails")
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmount", query = "select id as packageid,product_name as productname,cas_product_id as casproductid,round((mso_amount/30),2) as msoamount,type as producttype,round((rate/30),2) as rate,round((tax/30),2) as tax,round((customer_amount/30),2) as customeramount,round((lco_commission/30),2) as lcocommission,0 as ispercentage,reference_id as referenceid from package_master  where id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
+//@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderLcoGroup", query = "select pm.id as packageid,pm.product_name as productname,pm.cas_product_id as casproductid,0 as msoamount,pm.type as producttype,round((pm.rate/30),2) as rate,round((pm.tax/30),2) as tax,pm.customer_amount as customeramount,lcm.commission_value as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderLcoGroup", query = "select pm.id as packageid,pm.product_name as productname,pm.cas_product_id as casproductid,if(lcm.is_percentage,((pm.customer_amount - (pm.customer_amount/100 * lcm.commission_value))/30),(pm.customer_amount-lcm.commission_value)/30) as msoamount,pm.type as producttype,round((pm.rate/30),2) as rate,round((pm.tax/30),2) as tax,(pm.customer_amount/30) as customeramount,(lcm.commission_value/30) as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid,:days as days from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=:packid and lcm.isDistributor=false", resultSetMapping = "Mapping.getPerDayAmountdetails")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderDistributorGroup", query = "SELECT pm.id as packageid,pm.product_name as productname,pm.cas_product_id as casproductid, if(lcm.is_percentage,((pm.mso_amount+((pm.mso_amount/100) * lcm.commission_value))/30),(pm.mso_amount+lcm.commission_value)/30) as msoamount,pm.type as producttype, round((pm.rate / 30),2) AS rate,round((pm.tax / 30),2) AS tax, (pm.customer_amount/30) as customeramount,(lcm.commission_value/30) as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid,0 as days FROM package_master pm INNER JOIN lco_commission_master lcm ON pm.type = lcm.product_type AND pm.reference_id = lcm.product_id WHERE lcm.isDistributor = 1 AND lcm.lco_group_id = :lcogroupid AND pm.id = :packageid", resultSetMapping = "Mapping.getPerDayAmountdetails")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmount", query = "select id as packageid,product_name as productname,cas_product_id as casproductid,round((mso_amount/30),2) as msoamount,type as producttype,round((rate/30),2) as rate,round((tax/30),2) as tax,round((customer_amount/30),2) as customeramount,round((lco_commission/30),2) as lcocommission,0 as ispercentage,reference_id as referenceid,0 as days from package_master  where id=:packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
 @SqlResultSetMapping(name = "Mapping.getPerDayAmountdetails", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
 				@ColumnResult(name = "packageid", type = Integer.class),
@@ -149,7 +155,9 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
 				@ColumnResult(name = "lcocommission", type = Double.class),
 				@ColumnResult(name = "ispercentage", type = Boolean.class),
-				@ColumnResult(name = "referenceid", type = Integer.class), }) })
+				@ColumnResult(name = "referenceid", type = Integer.class),
+				@ColumnResult(name="days",type = Integer.class)
+		}) })
 
 @NamedNativeQuery(name = "PackageMaster.getAllProductDetails", query = "select pm.cas_product_id as casproductid,pm.id as packageid, sp.smartcard as smartcard,sp.expiry_date as expirydate from smartcard_package  as sp join package_master pm on pm.id=sp.package_id where sp.smartcard=:smartcard and pm.type=1 and sp.expiry_date>now() and pm.cas_type=:castype  union all select  pm.cas_product_id as casproductid,pm.id as packageid,am.smartcard as smartcard,am.expiry_date as expirydate from addonpackage_mst  as am join package_master pm on pm.id=am.package_id where am.smartcard=:smartcard and am.expiry_date>now() and pm.type=2 and pm.cas_type=:castype union all select  pm.cas_product_id as casproductid,pm.id as packageid,al.smartcard as smartcard,al.expiry_date as expirydate from alacarte as al join package_master pm on pm.reference_id=al.channel_id where al.smartcard=:smartcard and al.expiry_date>now() and pm.type=3 and pm.cas_type=:castype", resultSetMapping = "Mapping.GetAllProductDetails")
 @SqlResultSetMapping(name = "Mapping.GetAllProductDetails", classes = {
@@ -162,8 +170,8 @@ import lombok.NoArgsConstructor;
 		}) })
 
 @NamedNativeQuery(name = "PackageMaster.getPackageInfo", query = "select product_name as productname,id as packageid,round(mso_amount,2) as msoamount,round(tax,2) as tax,round(rate,2) as rate,round(lco_commission,2) as lcocommission,cas_product_id as casproductid,reference_id as referenceid,round(customer_amount,2) as customeramount,type as producttype, case when (type=1) then 'BASE' else  (case when (type=2) then 'ADDON' else 'ALACARTE ' end )  end as producttypename from package_master where find_in_set(id,:productlist) and cas_type=:castype and id!=0 order by type", resultSetMapping = "Mapping.GetPackageInfo")
-@NamedNativeQuery(name = "PackageMaster.getPackInfoRefund", query = "SELECT pm.product_name as productname,pm.id as packageid,((rl.lco_amount /days) * 30) AS msoamount, ((rl.tax /days) * 30) AS tax,((rl.mrp /days) * 30) AS rate,  ((rl.lco_commission /days) * 30) AS lcocommission,pm.cas_product_id as casproductid,pm.reference_id as referenceid,((rl.customer_amount /days) * 30) AS customeramount,(rl.transaction_group_type - 1) AS producttype,CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type =2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename FROM package_master pm JOIN recharge_log rl ON pm.id = rl.package_id WHERE find_in_set(rl.id, :productlist);", resultSetMapping = "Mapping.GetPackageInfo")
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmountComm", query = "select product_name as productname, id as packageid,round((mso_amount/30),2) as msoamount,round((tax/30),2) as tax,round((rate/30),2) as rate,round((lco_commission/30),2) as lcocommission,cas_product_id as casproductid,reference_id as referenceid,(customer_amount/30) as customeramount,type as producttype,CASE WHEN type = 1 THEN 'BASE' WHEN type =2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename from package_master  where id=:packageid", resultSetMapping = "Mapping.GetPackageInfo")
+@NamedNativeQuery(name = "PackageMaster.getPackInfoRefund", query = "SELECT pm.product_name as productname,pm.id as packageid,coalesce(((rl.lco_amount /days) * 30),0.00) AS msoamount, coalesce(((rl.tax /days) * 30),0.00) AS tax,coalesce(((rl.mrp /days) * 30),0.00) AS rate,  coalesce(((rl.lco_commission /days) * 30),0.00) AS lcocommission,pm.cas_product_id as casproductid,pm.reference_id as referenceid,coalesce(((rl.customer_amount /days) * 30),0.00) AS customeramount,(rl.transaction_group_type - 1) AS producttype,CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type =2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename FROM package_master pm JOIN recharge_log rl ON pm.id = rl.package_id WHERE find_in_set(rl.id, :productlist)", resultSetMapping = "Mapping.GetPackageInfo")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmountComm", query = "select product_name as productname, id as packageid,(mso_amount/30) as msoamount,(tax/30) as tax,(rate/30) as rate,(lco_commission/30) as lcocommission,cas_product_id as casproductid,reference_id as referenceid,(customer_amount/30) as customeramount,type as producttype,CASE WHEN type = 1 THEN 'BASE' WHEN type =2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename from package_master  where id=:packageid", resultSetMapping = "Mapping.GetPackageInfo")
 @SqlResultSetMapping(name = "Mapping.GetPackageInfo", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
 				@ColumnResult(name = "productname", type = String.class),
@@ -185,7 +193,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "base", type = String.class), @ColumnResult(name = "addon", type = String.class),
 				@ColumnResult(name = "alacarte", type = String.class) }) })
 
-@NamedNativeQuery(name = "PackageMaster.getPerDayAmountRefund", query = "SELECT pm.id as packageid, (rl.transaction_group_type - 1) as producttype, pm.product_name as productname,(rl.lco_amount /days) as msoamount, (rl.lco_commission /days) as lcocommission, (rl.mrp / days) as rate, (rl.customer_amount /days) as customeramount, (rl.tax /days) as tax, pm.reference_id as referenceid,COALESCE(rl.extra3, 0) as useragent, COALESCE(rl.extra1, 0) as retailerid,case when (pm.type=1) then 'BASE' else  (case when (pm.type=2) then 'ADDON' else 'ALACARTE ' end )  end as producttypename FROM package_master pm JOIN recharge_log rl ON pm.id = rl.package_id WHERE rl.id IN (:idList)", resultSetMapping = "Mapping.getRefundAmount")
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmountRefund", query = "SELECT pm.id as packageid, (rl.transaction_group_type - 1) as producttype, pm.product_name as productname,(rl.lco_amount /days) as msoamount, (rl.lco_commission /days) as lcocommissions, (rl.mrp / days) as rate, (rl.customer_amount /days) as customeramount, (rl.tax /days) as tax, pm.reference_id as referenceid,COALESCE(rl.extra3, 0) as useragent, COALESCE(NULLIF(rl.extra1, ''), NULLIF(rl.extra1, 'NULL'), 0) AS retailerid,case when (pm.type=1) then 'BASE' else  (case when (pm.type=2) then 'ADDON' else 'ALACARTE ' end )  end as producttypename FROM package_master pm JOIN recharge_log rl ON pm.id = rl.package_id WHERE  find_in_set(rl.id,:idList)", resultSetMapping = "Mapping.getRefundAmount")
 @SqlResultSetMapping(name = "Mapping.getRefundAmount", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
 				@ColumnResult(name = "packageid", type = Integer.class),
@@ -194,7 +202,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "msoamount", type = BigDecimal.class),
 				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "customeramount", type = BigDecimal.class),
-				@ColumnResult(name = "lcocommission", type = double.class),
+				@ColumnResult(name = "lcocommissions", type = BigDecimal.class),
 				@ColumnResult(name = "referenceid", type = Integer.class),
 				@ColumnResult(name = "useragent", type = Integer.class),
 				@ColumnResult(name = "retailerid", type = Integer.class),
@@ -202,7 +210,7 @@ import lombok.NoArgsConstructor;
 
 @NamedNativeQuery(name = "PackageMaster.CancelCalculationForAll", query = "SELECT product_name as productname, id as packageid, cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,ROUND((mso_amount / 30) * :days, 2) AS msoamount, reference_id as referenceid, type as producttype,CASE WHEN type = 1 THEN 'BASE' ELSE CASE WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END END AS producttypename,0 as days FROM package_master WHERE find_in_set(id,:productlist) ORDER BY cas_product_id,type", resultSetMapping = "Mapping.GetcancelCalculation")
 @NamedNativeQuery(name = "PackageMaster.CancelCalculationFcas", query = "SELECT product_name as productname, id as packageid, cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,IF(fcas_mso_amount = 0, ROUND((mso_amount / 30) * :days, 2),ROUND((fcas_mso_amount / 30) *:days, 2)) AS msoamount, reference_id as referenceid, type as producttype, CASE WHEN type = 1 THEN 'BASE' ELSE CASE WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END END AS producttypename,0 as days FROM package_master WHERE find_in_set(id,:productlist) ORDER BY cas_product_id, type", resultSetMapping = "Mapping.GetcancelCalculation")
-@NamedNativeQuery(name = "PackageMaster.RemoveProdIdList", query = "SELECT pm.product_name as productname,pm.id as packageid,pm.cas_product_id as casproductid,ROUND((rl.customer_amount / days) * :days , 2) AS customeramount, rl.lco_amount as lcoamount,ROUND((rl.lco_amount / days) * :days , 2) AS msoamount,pm.reference_id as referenceid,pm.type as producttype, CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename,:days as days FROM recharge_log rl JOIN package_master pm ON pm.id = rl.package_id WHERE pm.type IN (2, 3) AND rl.id IN ( SELECT MAX(id) FROM recharge_log WHERE transaction_type = 2 AND reference_id = :smartcard AND find_in_set (package_id,:productlist) GROUP BY package_id) ORDER BY pm.type", resultSetMapping = "Mapping.GetcancelCalculation")
+@NamedNativeQuery(name = "PackageMaster.RemoveProdIdList", query = "SELECT pm.product_name as productname,pm.id as packageid,pm.cas_product_id as casproductid,coalesce(ROUND((rl.customer_amount / days) * :days , 2),0.00) AS customeramount, rl.lco_amount as lcoamount,coalesce(ROUND((rl.lco_amount / days) * :days , 2),0.00) AS msoamount,pm.reference_id as referenceid,pm.type as producttype, CASE WHEN pm.type = 1 THEN 'BASE' WHEN pm.type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename,:days as days FROM recharge_log rl JOIN package_master pm ON pm.id = rl.package_id WHERE pm.type IN (2, 3) AND rl.id IN ( SELECT MAX(id) FROM recharge_log WHERE transaction_type = 2 AND reference_id = :smartcard AND find_in_set (package_id,:productlist) GROUP BY package_id) ORDER BY pm.type", resultSetMapping = "Mapping.GetcancelCalculation")
 @NamedNativeQuery(name = "PackageMaster.getCurrentPackages", query = "SELECT product_name as productname, id as packageid,cas_product_id as casproductid, customer_amount as customeramount, mso_amount AS lcoamount,mso_amount as msoamount,reference_id as referenceid, type as producttype,CASE WHEN type = 1 THEN 'BASE'   WHEN type = 2 THEN 'ADDON' ELSE 'ALACARTE' END AS producttypename,0 as days FROM package_master WHERE find_in_set(id, :productlist)  ORDER BY cas_product_id,type", resultSetMapping = "Mapping.GetcancelCalculation")
 @SqlResultSetMapping(name = "Mapping.GetcancelCalculation", classes = {
 		@ConstructorResult(targetClass = PackageInformation.class, columns = {
@@ -252,6 +260,7 @@ import lombok.NoArgsConstructor;
 
 @NamedNativeQuery(name = "PackageMaster.getAddondetailsBySmartcard", query = "select pm.product_name as productname,pm.reference_id as referenceid,pm.cas_product_id as casproductid,am.smartcard as smartcard,am.expiry_date as expirydate,pm.id  as packageid from addonpackage_mst as am join package_master pm on am.package_id=pm.id where smartcard=:smartcard and am.expiry_date>now() order by pm.product_name", resultSetMapping = "Mapping.GetAddonDetails")
 @NamedNativeQuery(name = "PackageMaster.getAlacartedetailsBySmartcard", query = "select c.channel_name as productname,al.channel_id as referenceid,pm.cas_product_id as casproductid,al.smartcard,al.expiry_date as expirydate,pm.id as packageid from alacarte  as al join package_master pm on pm.reference_id=al.channel_id join channel as c on al.channel_id=c.channel_id where al.expiry_date>now()  and pm.type=3 and al.smartcard=:smartcard and pm.cas_type=al.castype and c.isactive=1 and pm.is_delete=0", resultSetMapping = "Mapping.GetAddonDetails")
+@NamedNativeQuery(name = "PackageMaster.getExpiryAlacartedetailsBySmartcard", query = "select c.channel_name as productname,al.channel_id as referenceid,pm.cas_product_id as casproductid,al.smartcard,al.expiry_date as expirydate,pm.id as packageid from alacarte  as al join package_master pm on pm.reference_id=al.channel_id join channel as c on al.channel_id=c.channel_id where al.expiry_date<now()  and pm.type=3 and al.smartcard=:smartcard and pm.cas_type=al.castype and c.isactive=1 and pm.is_delete=0", resultSetMapping = "Mapping.GetAddonDetails")
 @SqlResultSetMapping(name = "Mapping.GetAddonDetails", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 				@ColumnResult(name = "productname", type = String.class),
@@ -318,10 +327,10 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "PackageMaster.getAsonDateAllOperaotrActiveAllProductSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date>=:date  and pm.type=1 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date>=:date and pm.type=2 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date>=:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
-@NamedNativeQuery(name = "PackageMaster.getAsonDateOperaotrwiseActiveAllProductwiseSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date>=:date  and pm.type=1 and sa.isblock_box=0 and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date>=:date and pm.type=2 and sa.isblock_box=0 and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date>=:date and pm.type=3 and sa.isblock_box=0 and sm.operator_id=:operatorid and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
-@NamedNativeQuery(name = "PackageMaster.getAsonDateAllOperaotrDectiveAllProductSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date<:date  and pm.type=1 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date<:date and pm.type=2 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date<:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
-@NamedNativeQuery(name = "PackageMaster.getAsonDateOperaotrwiseDectiveAllProductwiseSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date<:date  and pm.type=1 and sa.isblock_box=0  and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date<:date and pm.type=2 and sa.isblock_box=0  and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date<:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype and sm.operator_id=:operatorid order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateAllOperatorActiveAllProductSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date>=:date  and pm.type=1 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date>=:date and pm.type=2 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date>=:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateOperatorwiseActiveAllProductwiseSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date>=:date  and pm.type=1 and sa.isblock_box=0 and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date>=:date and pm.type=2 and sa.isblock_box=0 and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date>=:date and pm.type=3 and sa.isblock_box=0 and sm.operator_id=:operatorid and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateAllOperatorDectiveAllProductSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date<:date  and pm.type=1 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date<:date and pm.type=2 and sa.isblock_box=0 union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date<:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
+@NamedNativeQuery(name = "PackageMaster.getAsonDateOperatorwiseDectiveAllProductwiseSubscriptionReport", query = "select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,sph.new_package_id as packageid,sph.created_date as logdate,'BASE' as type,cm.cas_name as casname from subscriber_package_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master as cm on cm.id=sal.castype join operator as op on op.operator_id=sm.operator_id where  cm.isactive=1 and  sph.id in(select max(id) from subscriber_package_history where created_date<=:date group by smartcard) and sph.created_date<=:date and sph.expiry_date<:date  and pm.type=1 and sa.isblock_box=0  and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sph.smartcard as smartcard,sa.boxid as boxid,sph.updated_date as expirydate,pm.product_name as productname,sph.addon_new_package_id as packageid,sph.prev_date as logdate,'ADDON' as type,cm.cas_name as casname from subscriber_addonpackage_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join package_master pm on pm.id=sph.addon_new_package_id join subscriber_mst as sm on sm.id=sa.sub_id join operator as op on op.operator_id=sm.operator_id join cas_master as cm on cm.id=sa.castype where   cm.isactive=1 and sph.id in(select max(id) from subscriber_addonpackage_history where prev_date<=:date group by smartcard,addon_new_package_id) and sph.prev_date<=:date and sph.updated_date<:date and pm.type=2 and sa.isblock_box=0  and sm.operator_id=:operatorid union select pm.cas_product_id as casproductid,op.operator_name as operatorname,sm.customer_name as customername,sm.id as subid,sa.smartcard,sa.boxid,sph.expiry_date as expirydate,UPPER(pm.product_name) as productname,pm.id as packageid,sph.log_date as logdate,'ALACARTE' as type,cm.cas_name as casname from alacarte_history sph join subscriber_accounts sa on sa.smartcard=sph.smartcard join channel as ch on ch.channel_id=sph.new_product_id join package_master pm on pm.reference_id=ch.channel_id join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=sa.castype join operator as op on op.operator_id=sm.operator_id where   cm.isactive=1 and  sph.id in(select max(id) from alacarte_history where log_date<=:date group by smartcard,new_product_id) and sph.log_date<=:date and sph.expiry_date<:date and pm.type=3 and sa.isblock_box=0 and pm.cas_type=sa.castype and sm.operator_id=:operatorid order by logdate", resultSetMapping = "Mapping.GetAsonDateAllProductSubscriptionReport")
 @SqlResultSetMapping(name = "Mapping.GetAsonDateAllProductSubscriptionReport", classes = {
 		@ConstructorResult(targetClass = AsonDateProductwiseSubscriptionDTO.class, columns = {
 				@ColumnResult(name = "casproductid", type = Integer.class),
@@ -333,13 +342,123 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "expirydate", type = String.class),
 				@ColumnResult(name = "productname", type = String.class),
 				@ColumnResult(name = "packageid", type = Integer.class),
-				@ColumnResult(name = "type", type = String.class), @ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "logdate", type = String.class), @ColumnResult(name = "type", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
 
 		}) })
 
+@NamedNativeQuery(name = "PackageMaster.getDashboardReceptionBaseReport", query = "SELECT p.order_id as referenceid,p.package_name as productname,p.package_rate as rate,pm.cas_product_id as casproductid,ca.cas_name as casname,p.package_id as packageid FROM package_master AS pm JOIN packages AS p ON p.order_id = pm.reference_id join cas_master ca on ca.id=pm.cas_type WHERE pm.is_active = 1 AND pm.is_delete = 0 AND pm.type = 1 group by p.order_id", resultSetMapping = "Mapping.GetDashboardPackReport")
+@NamedNativeQuery(name = "PackageMaster.getDashboardAllBaseReport", query = "SELECT p.order_id as referenceid,p.package_name as productname,p.package_rate as rate,pm.cas_product_id as casproductid,ca.cas_name as casname,p.package_id as packageid FROM package_master AS pm JOIN packages AS p ON p.order_id = pm.reference_id join cas_master ca on ca.id=pm.cas_type WHERE pm.is_active = 1 AND pm.is_delete = 0 AND pm.type = 1 and ca.isactive=1 group by p.order_id", resultSetMapping = "Mapping.GetDashboardPackReport")
+@NamedNativeQuery(name = "PackageMaster.getDashboardReceptionAddonReport", query = "select a.order_id as referenceid,a.addon_package_name as productname,a.addon_package_rate as rate,pm.cas_product_id as casproductid,ca.cas_name as casname,a.id as packageid from addonpackage as a join package_master pm on pm.reference_id=a.order_id join cas_master ca on ca.id=pm.cas_type where pm.is_active=1 and is_delete=0 and pm.type=2 group by a.order_id", resultSetMapping = "Mapping.GetDashboardPackReport")
+@NamedNativeQuery(name = "PackageMaster.getDashboardAllAddonReport", query = "select a.order_id as referenceid,a.addon_package_name as productname,a.addon_package_rate as rate,pm.cas_product_id as casproductid,ca.cas_name as casname,a.id as packageid from addonpackage as a join package_master pm on pm.reference_id=a.order_id join cas_master ca on ca.id=pm.cas_type where pm.is_active=1 and is_delete=0 and pm.type=2 and ca.isactive=1 group by a.order_id", resultSetMapping = "Mapping.GetDashboardPackReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardPackReport", classes = {
+		@ConstructorResult(targetClass = DashboardPackageDTO.class, columns = {
+				@ColumnResult(name = "referenceid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "rate", type = Double.class),
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "packageid", type = Integer.class)
+
+		}) })
+
+@NamedNativeQuery(name = "PackageMaster.getDashboardPayChannelReport", query = "select c.channel_name as channelname,c.product_id as productid,c.service_id as serviceid,c.created_date as createddate,c.inr_amt as rate from channel as c where  c.isactive=1 and c.inr_amt>0", resultSetMapping = "Mapping.GetDashboardChannelReport")
+@NamedNativeQuery(name = "PackageMaster.getDashboardFTAChannelReport", query = "select c.channel_name as channelname,c.product_id as productid,c.service_id as serviceid,c.created_date as createddate,c.inr_amt as rate from channel as c where  c.isactive=1 and c.inr_amt=0", resultSetMapping = "Mapping.GetDashboardChannelReport")
+@SqlResultSetMapping(name = "Mapping.GetDashboardChannelReport", classes = {
+		@ConstructorResult(targetClass = DashboardChannelDTO.class, columns = {
+				@ColumnResult(name = "channelname", type = String.class),
+				@ColumnResult(name = "productid", type = Integer.class),
+				@ColumnResult(name = "serviceid", type = Integer.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "rate", type = Double.class)
+
+		}) })
+
+
+//
+@NamedNativeQuery(name = "PackageMaster.getBaseData", query = "select obr.package_id as casproductid,obr.product_name as productname,castype,w1,w2,w3,w4,avg from overall_broadcaster_report obr,package_master pm where obr.package_id=pm.id and pm.is_delete=0 and obr.type=1 and month=:month and year=:year order by obr.product_name", resultSetMapping = "Mapping.overallbase")
+@SqlResultSetMapping(name = "Mapping.overallbase", classes = {
+		@ConstructorResult(targetClass = OverallReportDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "castype", type = Integer.class), @ColumnResult(name = "w1", type = Integer.class),
+				@ColumnResult(name = "w2", type = Integer.class), @ColumnResult(name = "w3", type = Integer.class),
+				@ColumnResult(name = "w4", type = Integer.class), @ColumnResult(name = "avg", type = Integer.class),
+
+		}) })
+@NamedNativeQuery(name = "PackageMaster.getpackagelistCombinedCasewise", query = "select obr.reference_id as casproductid,obr.product_name as productname,obr.castype,sum(w1) as w1,sum(w2) as w2,sum(w3) as w3,sum(w4) as w4,avg  from overall_broadcaster_report obr,package_master pm,cas_master cm where pm.id=obr.package_id and obr.castype=pm.cas_type and cm.id=pm.cas_type and cm.isactive=1 and pm.is_delete=0 and obr.broadcaster_id=:broadcasterid and obr.type=:type and month=:month and year=:year and castype=:castype group by obr.reference_id order by obr.product_name", resultSetMapping = "Mapping.getpackagelistbp")
+@NamedNativeQuery(name = "PackageMaster.getpackagelistGroupCasewise", query = "select obr.reference_id as casproductid,obr.product_name as productname,obr.castype,w1,w2,w3,w4,avg from overall_broadcaster_report obr,package_master pm,cas_master cm where pm.id=obr.package_id and obr.castype=pm.cas_type and cm.id=pm.cas_type and cm.isactive=1 and pm.is_delete=0 and obr.broadcaster_id=:broadcasterid and obr.type=:type and month=:month and year=:year and castype=:castype order by obr.product_name", resultSetMapping = "Mapping.getpackagelistbp")
+@NamedNativeQuery(name = "PackageMaster.getAddonpackageSkyvision", query = "select obr.reference_id as casproductid,obr.product_name as productname,obr.castype,w1,w2,w3,w4,avg from overall_broadcaster_report obr  where product_name like :productname and month =:month and year =:year and type=:type", resultSetMapping = "Mapping.getpackagelistbp")
+@NamedNativeQuery(name = "PackageMaster.getaddonwiseGrouped", query = "select reference_id as casproductid,product_name as productname,castype,w1,w2,w3,w4,avg from overall_broadcaster_report where broadcaster_id=0 and castype=:castype and reference_id=:refid and type=:type and month=:month and year=:year", resultSetMapping = "Mapping.getpackagelistbp")
+@NamedNativeQuery(name = "PackageMaster.getaddonwiseCombined", query = "select reference_id as casproductid,product_name as productname,castype,sum(w1) as w1,sum(w2) as w2,sum(w3) as w3,sum(w4) as w4,avg from overall_broadcaster_report where broadcaster_id=0 and reference_id=:refid and type=:type and month=:month and year=:year group by reference_id", resultSetMapping = "Mapping.getpackagelistbp")
+@NamedNativeQuery(name = "PackageMaster.getpackagelistCombined", query = "select obr.reference_id as casproductid,obr.product_name as productname,obr.castype,sum(w1) as w1,sum(w2) as w2,sum(w3) as w3,sum(w4) as w4,avg  from overall_broadcaster_report obr,package_master pm,cas_master cm where pm.id=obr.package_id and obr.castype=pm.cas_type and cm.id=pm.cas_type and cm.isactive=1 and pm.is_delete=0 and obr.broadcaster_id=:broadcasterid and obr.type=:type and month=:month and year=:year  group by obr.reference_id order by obr.product_name", resultSetMapping = "Mapping.getpackagelistbp")
+//@NamedNativeQuery(name = "PackageMaster.getpackagelistGroupwise", query = "select obr.reference_id as casproductid,obr.product_name as productname,obr.castype,w1,w2,w3,w4,avg from overall_broadcaster_report obr where  obr.broadcaster_id=:broadcasterid and obr.type=:type and month=:month and year=:year order by obr.product_name", resultSetMapping = "Mapping.getpackagelistbp")
+@NamedNativeQuery(name = "PackageMaster.getpackagelistGroupwise", query = "select obr.reference_id as casproductid,obr.product_name as productname,obr.castype,w1,w2,w3,w4,avg from overall_broadcaster_report obr,package_master pm,cas_master cm where pm.id=obr.package_id and obr.castype=pm.cas_type and cm.id=pm.cas_type and cm.isactive=1 and pm.is_delete=0 and obr.broadcaster_id=:broadcasterid and obr.type=:type and month=:month and year=:year order by obr.product_name", resultSetMapping = "Mapping.getpackagelistbp")
+@SqlResultSetMapping(name = "Mapping.getpackagelistbp", classes = {
+		
+		@ConstructorResult(targetClass = OverallReportDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "castype", type = Integer.class), @ColumnResult(name = "w1", type = Integer.class),
+				@ColumnResult(name = "w2", type = Integer.class), @ColumnResult(name = "w3", type = Integer.class),
+				@ColumnResult(name = "w4", type = Integer.class), @ColumnResult(name = "avg", type = Integer.class),
+
+		}) })
+@NamedNativeQuery(name = "PackageMaster.getpackagelist", query = "select pm.id as casproductid,pm.cas_type as castype,a.order_id as id,pm.product_name as productname from package_master pm ,addonpackage a where pm.type=:type  and (a.broadcaster_id=:broadcasterid  or a.broadcaster_id=0)  and pm.reference_id=a.order_id and pm.rate>0 order by pm.product_name", resultSetMapping = "Mapping.getpackagecasewise")
+@NamedNativeQuery(name = "PackageMaster.getpackagelistCaswise", query = "select pm.id as casproductid,pm.cas_type as castype,a.order_id as id,pm.product_name as productname  from package_master pm ,addonpackage a where pm.type=:type  and (a.broadcaster_id=:broadcasterid  or a.broadcaster_id=0)  and pm.reference_id=a.order_id and pm.rate>0 and pm.cas_type=:castype order by pm.product_name", resultSetMapping = "Mapping.getpackagecasewise")
+@SqlResultSetMapping(name = "Mapping.getpackagecasewise", classes = {
+		@ConstructorResult(targetClass = OverallReportDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "castype", type = Integer.class), @ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "PackageMaster.getAddonlist", query = "select c.channel_id as casproductid,ucase(c.channel_name) as productname,pm.cas_type as castype,ucase(ca.cas_name) as casname from channel c,package_master pm,cas_master ca where c.isactive=true and pm.is_delete=false and pm.is_active=true and pm.reference_id=c.channel_id and pm.type=:type and ca.id=pm.cas_type and broadcaster_id=:broadcasterid and ca.isactive=1  order by channel_name", resultSetMapping = "Mapping.getpackage")
+@NamedNativeQuery(name = "PackageMaster.getAddonlistCaswise", query = "select  c.channel_id as casproductid,ucase(c.channel_name) as productname,pm.cas_type as castype,ucase(ca.cas_name) as casname from channel c,package_master pm,cas_master ca where c.isactive=true and pm.is_delete=false and pm.is_active=true and pm.reference_id=c.channel_id and pm.type=:type and ca.id=pm.cas_type  and ca.isactive=1 and cas_type=:castype and broadcaster_id=:broadcasterid order by channel_name", resultSetMapping = "Mapping.getpackage")
+@SqlResultSetMapping(name = "Mapping.getpackage", classes = {
+		@ConstructorResult(targetClass = OverallReportDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "castype", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class)
+
+		}) })
+//
+@NamedNativeQuery(name = "PackageMaster.getPerDayAmountUnderSublcoGroup", query = "select id,product_type as type,product_name as productname,0 as  casproductid,0 as rate,0 as tax,0 as  customeramount,0 as  lcocommission,0  as sublcocommission,0 as ispercentage,0 as referenceid from sublco_commission_master where product_id=0 and sublco_group_id=:sublcogroupid union select pm.id,pm.type,pm.product_name as productname,pm.cas_product_id as casproductid,(pm.rate/30) as rate,(pm.tax/30) as tax,pm.customer_amount as customeramount,pm.lco_commission as lcocommission,lcm.commission_value as sublcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid from  package_master pm, sublco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.sublco_group_id=:sublcogroupid and pm.id=:packageid", resultSetMapping = "Mapping.Getsublco")
+@SqlResultSetMapping(name = "Mapping.Getsublco", classes = {
+		@ConstructorResult(targetClass = PackageInformation.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
+				@ColumnResult(name = "type", type = Integer.class),
+				@ColumnResult(name = "productname", type = String.class),
+				@ColumnResult(name = "casproductid", type = String.class),
+				@ColumnResult(name = "rate", type = BigDecimal.class),
+				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "customeramount", type = BigDecimal.class),
+				@ColumnResult(name = "lcocommission", type = Double.class),
+				@ColumnResult(name = "sublcocommission", type = double.class),
+				@ColumnResult(name = "ispercentage", type = Boolean.class),
+				@ColumnResult(name = "referenceid", type = Integer.class), }) })
+
+
+//@NamedNativeQuery(name = "PackageMaster.getPerDayAmount", query = "select pm.id as packageid,pm.product_name as productname,pm.cas_product_id as casproductid,if(lcm.is_percentage,((pm.customer_amount - (pm.customer_amount/100 * lcm.commission_value))/30),(pm.customer_amount-lcm.commission_value)/30) as msoamount,pm.type as producttype,round((pm.rate/30),2) as rate,round((pm.tax/30),2) as tax,(pm.customer_amount/30) as customeramount,(lcm.commission_value/30) as lcocommission,lcm.is_percentage as ispercentage,pm.reference_id as referenceid,:days as days from  package_master pm, lco_commission_master lcm where pm.type=lcm.product_type and pm.reference_id=lcm.product_id and lcm.lco_group_id=:lcogroupid and pm.id=packid", resultSetMapping = "Mapping.getPerDayAmountdetails")
+//@SqlResultSetMapping(name = "Mapping.getPerDayAmountdetails", classes = {
+//		@ConstructorResult(targetClass = PackageInformation.class, columns = {
+//				@ColumnResult(name = "packageid", type = Integer.class),
+//				@ColumnResult(name = "productname", type = String.class),
+//				@ColumnResult(name = "casproductid", type = Integer.class),
+//				@ColumnResult(name = "msoamount", type = BigDecimal.class),
+//				@ColumnResult(name = "producttype", type = Integer.class),
+//				@ColumnResult(name = "rate", type = BigDecimal.class), @ColumnResult(name = "tax", type = Double.class),
+//				@ColumnResult(name = "customeramount", type = BigDecimal.class),
+//				@ColumnResult(name = "lcocommission", type = Double.class),
+//				@ColumnResult(name = "ispercentage", type = Boolean.class),
+//				@ColumnResult(name = "referenceid", type = Integer.class), }) })
+
+
+
 @Entity
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "package_master")
 public class PackageMaster {
@@ -349,29 +468,29 @@ public class PackageMaster {
 	@Column(name = "product_name")
 	private String productname;
 	@Column(name = "reference_id")
-	private int referenceid=0;
+	private int referenceid = 0;
 	@Column(name = "rate")
-	private BigDecimal rate=BigDecimal.ZERO;
+	private BigDecimal rate = BigDecimal.ZERO;
 	@Column(name = "is_delete")
-	private boolean isdelete=false;
+	private boolean isdelete = false;
 	@Column(name = "is_active")
-	private boolean isactive=true;
+	private boolean isactive = true;
 	@Column(name = "created_date")
 	private String createddate;
 	@Column(name = "updated_date")
 	private String updateddate;
 	@Column(name = "cas_type")
-	private int castype=0;
+	private int castype = 0;
 	@Column(name = "type")
-	private int type=0;
+	private int type = 0;
 	@Column(name = "isdefault_package")
-	private boolean isdefault_package=false;
+	private boolean isdefault_package = false;
 	@Column(name = "cas_product_id")
-	private int casproductid=0;
+	private int casproductid = 0;
 	@Column(name = "tax")
-	private double tax=0.00;
+	private double tax = 0.00;
 	@Column(name = "lco_commission")
-	private double lcocommission=0.00;
+	private double lcocommission = 0.00;
 	@Column(name = "extra1")
 	private String extra1;
 	@Column(name = "extra2")
@@ -381,27 +500,27 @@ public class PackageMaster {
 	@Column(name = "default_expiry_date")
 	private String defaultexpirydate;
 	@Column(name = "lco_discount")
-	private BigDecimal lcodiscount=BigDecimal.ZERO;
+	private BigDecimal lcodiscount = BigDecimal.ZERO;
 	@Column(name = "mso_amount")
-	private BigDecimal msoamount=BigDecimal.ZERO;
+	private BigDecimal msoamount = BigDecimal.ZERO;
 	@Column(name = "customer_amount")
-	private BigDecimal customeramount=BigDecimal.ZERO;
+	private BigDecimal customeramount = BigDecimal.ZERO;
 	@Column(name = "lco_gst")
-	private BigDecimal lcogst=BigDecimal.ZERO;
+	private BigDecimal lcogst = BigDecimal.ZERO;
 	@Column(name = "mso_gst")
-	private BigDecimal msogst=BigDecimal.ZERO;
+	private BigDecimal msogst = BigDecimal.ZERO;
 	@Column(name = "submso_commission")
-	private BigDecimal submsocommission=BigDecimal.ZERO;
+	private BigDecimal submsocommission = BigDecimal.ZERO;
 	@Column(name = "is_fta")
-	private boolean isfta=false;
+	private boolean isfta = false;
 	@Column(name = "fcas_mso_amount")
-	private double fcasmsoamount=0.00;
+	private double fcasmsoamount = 0.00;
 	@Transient
 	private String channellist;
 	@Transient
-	private int displayorder=0;
+	private int displayorder = 0;
 	@Transient
-	private double lcoamount=0.00;
+	private double lcoamount = 0.00;
 	@Transient
 	private String broadcastername;
 	@Transient

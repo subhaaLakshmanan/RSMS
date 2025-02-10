@@ -40,5 +40,6 @@ public class SubscriptionActivation {
 	private Integer type;//get subscriber information type
 	private Integer retailerid = 0;
 	private Boolean iscollected;
+	private String useragentremarks;
 	
 }

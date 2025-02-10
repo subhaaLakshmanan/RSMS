@@ -95,7 +95,8 @@ public class ScrollVersionImpl implements ScrollVersionService {
 				}
 			}
 
-			int scrollid = scrollverisonRepository.getmaxId();
+			Integer scid = scrollverisonRepository.getmaxId();
+			int scrollid=scid!=null?scid:0;
 			if (scroll_version.getIntendto() != null && scroll_version.getIntendto().equals("1")) {
 				intend_id = "1";
 				intend_to = "mso";
@@ -149,7 +150,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 				duration = "0";
 
 			} else {
-				scroll_version.getLanguagetype();
+				scroll_version.setLanguagetype("0");
 				transaperancy = scroll_version.getTransparency();
 				repeatfor = scroll_version.getRepeatfor();
 				time_gap = scroll_version.getTimegap();
@@ -185,7 +186,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 			if (intend_to.equals("mso")) {
 				System.out.println("mso based" + intend_id + " ITO :" + scroll_version.getIntendto() + "repf : "
 						+ scroll_version.getRepeatfor() + "durat : " + duration + "time gap :" + time_gap + "msg : "
-						+ scroll_version.getMessage() + "");
+						+ scroll_version.getMessage() + ""+"scroll_version type***********:"+scroll_version.getLanguagetype());
 				result = a.sendScrollingByMSO(castype, intend_id, Integer.parseInt(scroll_version.getIntendto()),
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),
@@ -197,7 +198,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 			} else if (intend_to.equals("lco")) {
 				System.out.println("lco based" + intend_id + " ITO :" + scroll_version.getIntendto() + "repf : "
 						+ scroll_version.getRepeatfor() + "durat : " + duration + "time gap :" + time_gap + "msg : "
-						+ scroll_version.getMessage() + "");
+						+ scroll_version.getMessage() + ""+"scroll_version type***********:"+scroll_version.getLanguagetype());
 				result = a.sendScrollingByLco(castype, intend_id, Integer.parseInt(scroll_version.getIntendto()),
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),
@@ -209,7 +210,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 			} else {
 				System.out.println("Card based intendid" + intend_id + " ITO :" + scroll_version.getIntendto()
 						+ "repf : " + scroll_version.getRepeatfor() + "durat : " + duration + "time gap :" + time_gap
-						+ "msg : " + scroll_version.getMessage() + "");
+						+ "msg : " + scroll_version.getMessage() + ""+"scroll_version type***********:"+scroll_version.getLanguagetype());
 				result = a.sendScrollingBySmartcard(castype, intend_id, Integer.parseInt(scroll_version.getIntendto()),
 						scroll_version.getRepeatfor(), duration, time_gap, message, force, String.valueOf("0"), "1",
 						Integer.parseInt(scroll_version.getLanguagetype()), scroll_version.getScrollcolor(),

@@ -38,6 +38,7 @@ import com.ridsys.rsms.repository.StreetMstRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.repository.UserRoleRepository;
+import com.ridsys.rsms.DTO.AllOpDTO;
 import com.ridsys.rsms.DTO.AreaMstDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.DTO.Operator_permissionDTO;
@@ -80,6 +81,7 @@ import com.ridsys.rsms.service.OperatorService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.UsernamePassword;
 
+import javax.persistence.ColumnResult;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
@@ -180,12 +182,12 @@ public class OperatorServiceImpl implements OperatorService {
 			if (reqobj.getOperatorname() == null || reqobj.getOperatorname().isEmpty() || reqobj.getAddress() == null
 					|| reqobj.getAddress().isEmpty() || reqobj.getArea() == null || reqobj.getArea().isEmpty()
 					|| reqobj.getContactnumber1() == null || reqobj.getContactnumber1().isEmpty()
-					|| reqobj.getLcobusinessid() == null || reqobj.getState() == null
-					|| reqobj.getPincode() == null || reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty()
-					|| reqobj.getMail() == null || reqobj.getMail().isEmpty() || reqobj.getNameheader() == null
-					|| reqobj.getNameheader().isEmpty() || reqobj.getUserid() == null || reqobj.getUserid().isEmpty()
-					|| reqobj.getPassword() == null || reqobj.getPassword().isEmpty() || reqobj.getRole() == null
-					|| reqobj.getRole().isEmpty() || reqobj.getUsername() == null || reqobj.getUsername().isEmpty()) {
+					|| reqobj.getLcobusinessid() == null || reqobj.getState() == null || reqobj.getPincode() == null
+					|| reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty() || reqobj.getMail() == null
+					|| reqobj.getMail().isEmpty() || reqobj.getNameheader() == null || reqobj.getNameheader().isEmpty()
+					|| reqobj.getUserid() == null || reqobj.getUserid().isEmpty() || reqobj.getPassword() == null
+					|| reqobj.getPassword().isEmpty() || reqobj.getRole() == null || reqobj.getRole().isEmpty()
+					|| reqobj.getUsername() == null || reqobj.getUsername().isEmpty()) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}
@@ -297,13 +299,13 @@ public class OperatorServiceImpl implements OperatorService {
 		if (reqobj.getOperatorname() == null || reqobj.getOperatorname().isEmpty() || reqobj.getAddress() == null
 				|| reqobj.getAddress().isEmpty() || reqobj.getArea() == null || reqobj.getArea().isEmpty()
 				|| reqobj.getContactnumber1() == null || reqobj.getContactnumber1().isEmpty()
-				|| reqobj.getLcobusinessid() == null || reqobj.getState() == null
-				|| reqobj.getPincode() == null || reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty()
-				|| reqobj.getMail() == null || reqobj.getMail().isEmpty() || reqobj.getNameheader() == null
-				|| reqobj.getNameheader().isEmpty() || reqobj.getUserid() == null || reqobj.getUserid().isEmpty()
-				|| reqobj.getPassword() == null || reqobj.getPassword().isEmpty() || reqobj.getRole() == null
-				|| reqobj.getRole().isEmpty() || reqobj.getUsername() == null || reqobj.getUsername().isEmpty()
-				|| reqobj.getPaymentid() == 0 || reqobj.getPaymentid() == null) {
+				|| reqobj.getLcobusinessid() == null || reqobj.getState() == null || reqobj.getPincode() == null
+				|| reqobj.getState().isEmpty() || reqobj.getPincode().isEmpty() || reqobj.getMail() == null
+				|| reqobj.getMail().isEmpty() || reqobj.getNameheader() == null || reqobj.getNameheader().isEmpty()
+				|| reqobj.getUserid() == null || reqobj.getUserid().isEmpty() || reqobj.getPassword() == null
+				|| reqobj.getPassword().isEmpty() || reqobj.getRole() == null || reqobj.getRole().isEmpty()
+				|| reqobj.getUsername() == null || reqobj.getUsername().isEmpty() || reqobj.getPaymentid() == 0
+				|| reqobj.getPaymentid() == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 
@@ -327,6 +329,7 @@ public class OperatorServiceImpl implements OperatorService {
 //			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 //					.body(new MessageResponse("Mail is already exists in User"));
 		}
+
 		// Additional check to user Repository
 		if (!opObj.getUserid().isEmpty() && opObj.getUserid() != null) {
 			System.out.println("useridold:" + opObj.getUserid());
@@ -413,8 +416,9 @@ public class OperatorServiceImpl implements OperatorService {
 				|| reqobj.getEnableforce() == null || reqobj.getWalletshare() == null || reqobj.getBulk() == null
 				|| reqobj.getRecurring() == null || reqobj.getIscancel() == null || reqobj.getFullrefund() == null
 				|| reqobj.getIsridpay() == null || reqobj.getPlan() == null || reqobj.getDate() == null
-				|| reqobj.getDatetodate() == null || reqobj.getIsactive() == null
-				|| reqobj.getSubscriberlock() == null) {
+				|| reqobj.getDatetodate() == null || reqobj.getIsactive() == null || reqobj.getSubscriberlock() == null
+				|| reqobj.getIsremote() == null || reqobj.getIschat() == null || reqobj.getIsdateadjust() == null
+				|| reqobj.getIssuspend() == null) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 		// update the permission
@@ -433,6 +437,10 @@ public class OperatorServiceImpl implements OperatorService {
 		opObj.setIsdatetodate(reqobj.getDatetodate());
 		opObj.setIsactive(String.valueOf(reqobj.getIsactive()));
 		opObj.setSubscriberlock(reqobj.getSubscriberlock());
+		opObj.setIsremote(reqobj.getIsremote());
+		opObj.setIschat(reqobj.getIschat());
+		opObj.setIsdateadjust(reqobj.getIsdateadjust());
+		opObj.setIssuspend(reqobj.getIssuspend());
 		// save the operator permission
 		operatorsRepository.save(opObj);
 		return ResponseEntity.ok(new MessageResponse("Operator Permission Updated Successfully"));
@@ -471,7 +479,11 @@ public class OperatorServiceImpl implements OperatorService {
 		for (int i = 0; i < length; i++) {
 			ch[i] = num.charAt(random.nextInt(num.length()));
 		}
-
+		if (firstname.length() > 20) {
+			firstname = firstname.substring(0, 18);
+		}
+		System.out.println("firstname*****:" + firstname);
+		System.out.println("userid*****:" + String.valueOf(ch));
 		String userid = firstname + String.valueOf(ch);
 		System.out.println("userid&&&&:" + userid);
 		// Construct the email
@@ -499,10 +511,14 @@ public class OperatorServiceImpl implements OperatorService {
 
 	}
 
-	public ResponseEntity<?> getOperatorList() {
+	public ResponseEntity<?> getOperatorList(int type) {
 		Map<String, Integer> operatorlist = new HashMap<>();
 		try {
-			operatorlist = c.getOperatorlist();
+			System.out.println("*****type******" + type);
+			boolean isactive = type == 1 ? is.true_isactive : is.false_isactive;
+			System.out.println("***********" + isactive);
+			operatorlist = c.getOperatorlist(isactive);
+
 		} catch (Exception e) {
 			System.out.println("Exception:" + e.getMessage());
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
@@ -564,8 +580,11 @@ public class OperatorServiceImpl implements OperatorService {
 			} else {
 				// Fetch details for a specific operator
 				list = operatorsRepository.getOperatorlistByOperatorid(operatorid);
+				System.out.println("list size:" + list.size());
 				if (list.size() == 0) {
-					list = operatorsRepository.getOperatorEmptyDataByOperatorid(operatorid);
+					list = operatorsRepository.getOperatorEmptyDataByOperatorid(operatorid);// getting newly added so
+																							// package data not exisitng
+																							// operator data
 				}
 			}
 
@@ -579,6 +598,33 @@ public class OperatorServiceImpl implements OperatorService {
 		} catch (Exception e) {
 			// Return a bad request response with the error message
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getAllOperatorDetails() {
+		List<Map<String, Object>> list = new ArrayList<>();
+		try {
+			List<AllOpDTO> oplist = operatorsRepository.getAllOprList();
+			
+			
+			for (AllOpDTO o : oplist) {
+				Map<String, Object> responsemap = new HashMap<>();
+				responsemap.put("operatorid", o.getOperatorid());
+				responsemap.put("operatorname", o.getOperatorname());
+				responsemap.put("contactnumber1", o.getContactnumber1());
+				list.add(responsemap);
+			}
+			
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+		if (list.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+		} else {
+			return ResponseEntity.ok(list);
 		}
 
 	}
@@ -784,7 +830,16 @@ public class OperatorServiceImpl implements OperatorService {
 		if (packageid <= 0) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
-
+//		if(packageid==0)
+//		{
+//			
+//			List<RechargeLogDTO> baselist=rechargelogRepository.getRechargeDetailsForPieChart(pt.addontype, operatorid);//2 is base for transaction group type
+//			List<RechargeLogDTO> addonlist=rechargelogRepository.getRechargeDetailsForPieChart(pt.channeltype, operatorid);// 3 is addon for transaction group type
+//			List<RechargeLogDTO> alacartelist=rechargelogRepository.getRechargeDetailsForPieChart(pt.userAgent4, operatorid);// 4 id alacarte for transaction group type 
+//			
+//			
+//			
+//		}
 		try {
 			// Retrieve recharge log details
 			System.out.println("testing:*****" + "packageid" + packageid + "operatorid" + operatorid);
@@ -1275,14 +1330,17 @@ public class OperatorServiceImpl implements OperatorService {
 			boolean isenablesmartcard, HttpServletRequest request) {
 
 		boolean result = false;
-System.out.println("isenablesmartcard****:"+isenablesmartcard);
+		String packname = "";
+		System.out.println("isenablesmartcard****:" + isenablesmartcard);
 		try {
+
 			if (id != 0 && remarks != null && amount != 0) {
 
 				Operator op = operatorsRepository.getByOperatorid(operatorid);
 				String ip = request.getRemoteAddr();
 				String refund_date = Dateformat.getcurrentdates();
 				RechargeLog rcl = rechargelogRepository.getById(id);
+				packname = c.getPackageMasterByBase(rcl.getPackageId()).getProductname();
 				RechargeLog rl = new RechargeLog();
 				int transaction_group_type = 0;
 				int transaction_type = 0;
@@ -1308,7 +1366,7 @@ System.out.println("isenablesmartcard****:"+isenablesmartcard);
 					transaction_group_type = 6; // for detuction from lco account -debit from lco
 					transaction_type = 6;
 					is_refund_type = "MSO:::RECHRAGE";
-					rl.setId(rcl.getId());
+//					rl.setId(rcl.getId());
 					rl.setTransactionRemarks2("RECHARGE_LOG_ID:::" + rcl.getId());
 				}
 
@@ -1329,15 +1387,18 @@ System.out.println("isenablesmartcard****:"+isenablesmartcard);
 				rl.setCustomerAmount(rcl.getCustomerAmount());
 				rl.setReferenceId(rcl.getReferenceId());
 				rl.setIp(ip);
+				rl.setTransactionDate(Dateformat.getCurrentDatetime());
 
 				if (rechargelogRepository.UpdateRechargeLogIsRefundAmount(is.true_isactive, is_refund_type, remarks,
 						rcl.getId()) > 0) {
-
+					rl.setId(0);// for inserting the recharge log date
+					System.out.println("refund:***********");
 					rechargelogRepository.save(rl);
 					if (rl != null) {
 						if (refund_type == 1) {
+							System.out.println("refund:***********");
 //							String expirydate = c.getexistingPackageExpiryDate(rcl.getReferenceId());
-							System.out.println("expirydate************:"+rcl.getExpiryDate());
+							System.out.println("expirydate************:" + rcl.getExpiryDate());
 							if (rcl.getExpiryDate() != null && Dateformat.is_not_expierd(rcl.getExpiryDate())) {
 								if (operatorsRepository.updateCreditBalance(op.getBalance().doubleValue() + amount,
 										operatorid) > 0) {
@@ -1345,6 +1406,7 @@ System.out.println("isenablesmartcard****:"+isenablesmartcard);
 								}
 							}
 						} else {
+							System.out.println("refund debit:***********");
 							if (operatorsRepository.updateCreditBalance(op.getBalance().doubleValue() - amount,
 									operatorid) > 0) {
 								result = true;
@@ -1365,7 +1427,9 @@ System.out.println("isenablesmartcard****:"+isenablesmartcard);
 		if (result) {
 			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Amount refunded Successfully"));
 		} else {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Amount refunded failed, Due to Package is already Expired!"));
+
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Amount refunded failed," + packname + "is already Expired!"));
 		}
 	}
 

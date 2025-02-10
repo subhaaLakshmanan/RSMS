@@ -23,10 +23,10 @@ public interface BroadcasterRepository extends JpaRepository<Broadcaster, Intege
 	@Query(value = "select if(count(isactive)=0,'true','false') as value from broadcaster_master where broadcaster_name=:broadcastername and id!=:id", nativeQuery = true)
 	boolean checkbroadcasternameId(String broadcastername, int id);
 
-	@Query(value = "select id,broadcaster_name,isactive,if(mso_id is null,0,mso_id) as mso_id,created_date,updated_date from broadcaster_master where isactive=true order by id desc", nativeQuery = true)
+	@Query(nativeQuery = true)
 	List<Broadcaster> getallactivelist();
 
-	@Query(value = "select id,broadcaster_name,isactive,if(isactive is true,'Active','Deactive') as statusdisplay,if(mso_id is null,0,mso_id) as mso_id,created_date,updated_date from broadcaster_master order by id desc", nativeQuery = true)
+	@Query(nativeQuery = true)
 	List<Broadcaster> getall();
 
 	@Query(value = "update broadcaster_master set broadcaster_name=:broadcastername, isactive=:isactive,updated_date=:date,mso_id=0 where id=:id", nativeQuery = true)
@@ -34,4 +34,7 @@ public interface BroadcasterRepository extends JpaRepository<Broadcaster, Intege
 
 	@Query(value = "update broadcaster_master set isactive=:isactive,updated_date=now(),mso_id=0 where id=:id", nativeQuery = true)
 	void updateIsactive(boolean isactive, int id);
+
+	@Query(value = "select broadcaster_name from broadcaster_master where id=:id", nativeQuery = true)
+	String findBroadcasternameById(int id);
 }

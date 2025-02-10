@@ -492,4 +492,18 @@ public class MasterController {
 	public ResponseEntity<?> updateUser(@Valid @RequestBody UpdateUserRequest ur) {
 		return masterService.updateUser(ur);
 	}
+	
+	@GetMapping("/getLoginList")
+	public ResponseEntity<?> getLoginList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+		return masterService.getLoginList();
+
+	}
+	@PostMapping("/updateLicense")
+	public ResponseEntity<?> updateLiscense(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "date is required") String date) {
+		return masterService.updateLiscense(date);
+	}
+	
 }

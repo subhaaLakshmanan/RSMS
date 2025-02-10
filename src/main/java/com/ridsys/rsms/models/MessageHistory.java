@@ -13,6 +13,7 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.DTO.MessageHistoryReporDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -47,8 +48,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "msgcontent", type = String.class),
 				@ColumnResult(name = "sentdate", type = String.class),
 				@ColumnResult(name = "intendid", type = String.class),
-				@ColumnResult(name = "intendto", type = String.class),
-				@ColumnResult(name = "uid", type = String.class),
+				@ColumnResult(name = "intendto", type = String.class), @ColumnResult(name = "uid", type = String.class),
 				@ColumnResult(name = "forcemsg", type = Boolean.class),
 				@ColumnResult(name = "deletemsg", type = Boolean.class),
 				@ColumnResult(name = "scrollmsg", type = Boolean.class),
@@ -66,6 +66,30 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "serviceid", type = Integer.class),
 				@ColumnResult(name = "timegap", type = String.class),
 				@ColumnResult(name = "transparency", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "MessageHistory.getMessageHistoryByFromdateTodate", query = "select mh.msg_content as messagecontent,mh.sent_date as sentdate,CASE WHEN LENGTH(mh.intend_id) = 20 OR mh.intend_id = 1 THEN mh.intend_id ELSE (SELECT op.operator_name  FROM operator op WHERE mh.intend_id = op.operator_id  LIMIT 1)  END AS intendid,upper(mh.intend_to) as intendto,mh.uid,mh.force_msg as forcemsg,mh.delete_msg as deletemsg,mh.scroll_msg as scrollmsg,mh.language_type as languagetype,mh.font_color as fontcolor,mh.bg_color as bgcolor,mh.repeat_for as repeatfor,mh.duration,mh.transaparancy as transparency,mh.time_gap as timegap,ca.cas_name as casname, coalesce(CASE WHEN mh.font_color IS NULL OR mh.font_color = '' OR mh.font_color ='0' THEN 'Not available' WHEN mh.font_color = '0,128,0' THEN 'Green'  WHEN mh.font_color = '0,0,255' THEN 'Blue' WHEN mh.font_color = '255,255,0' THEN 'Yellow' WHEN mh.font_color = '255,105,180' THEN 'Pink' WHEN mh.font_color = '0,0,0' THEN 'Black' WHEN mh.font_color = '255,0,0' THEN 'Red' ELSE 'White' end,'Not available') as fontcolordisplay,coalesce(CASE WHEN mh.bg_color IS NULL OR mh.bg_color = '' OR mh.bg_color='0' THEN 'Not available' WHEN mh.bg_color = '0,128,0' THEN 'Green' WHEN mh.bg_color = '0,0,255' THEN 'Blue'  WHEN mh.bg_color = '255,255,0' THEN 'Yellow' WHEN mh.bg_color = '255,105,180' THEN 'Pink' WHEN mh.bg_color = '0,0,0' THEN 'Black' WHEN mh.bg_color = '255,0,0' THEN 'Red'  ELSE 'White' end,'Not available') as bgcolordisplay from message_history mh join cas_master ca on ca.id=mh.castype where mh.is_resend=0 and date(mh.sent_date) between :fromdate and :todate", resultSetMapping = "Mapping.GetMessageHistoryReport")
+@SqlResultSetMapping(name = "Mapping.GetMessageHistoryReport", classes = {
+		@ConstructorResult(targetClass = MessageHistoryReporDTO.class, columns = {
+				@ColumnResult(name = "messagecontent", type = String.class),
+				@ColumnResult(name = "deletemsg", type = Boolean.class),
+				@ColumnResult(name = "scrollmsg", type = Boolean.class),
+				@ColumnResult(name = "languagetype", type = String.class),
+				@ColumnResult(name = "fontcolor", type = String.class),
+				@ColumnResult(name = "bgcolor", type = String.class),
+				@ColumnResult(name = "repeatfor", type = String.class),
+				@ColumnResult(name = "duration", type = String.class),
+				@ColumnResult(name = "transparency", type = String.class),
+				@ColumnResult(name = "timegap", type = String.class),
+				@ColumnResult(name = "sentdate", type = String.class),
+				@ColumnResult(name = "intendid", type = String.class),
+				@ColumnResult(name = "intendto", type = String.class), 
+				@ColumnResult(name = "uid", type = String.class),
+				@ColumnResult(name = "forcemsg", type = Boolean.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "fontcolordisplay", type = String.class),
+				@ColumnResult(name = "bgcolordisplay", type = String.class)
 
 		}) })
 
@@ -87,18 +111,18 @@ public class MessageHistory {
 	private String sentdate;
 	private String uid;
 	@Column(name = "force_msg")
-	private boolean forcemsg=false;
+	private boolean forcemsg = false;
 	@Column(name = "delete_msg")
-	private boolean deletemsg=false;
+	private boolean deletemsg = false;
 	@Column(name = "mso_id")
-	private int msoid=0;
+	private int msoid = 0;
 	@Column(name = "intend_id")
 	private String intendid;
 	@Column(name = "scroll_msg")
-	private boolean scrollmsg=false;
+	private boolean scrollmsg = false;
 	@Column(name = "language_type")
 	private String languagetype;
-	private int castype=0;
+	private int castype = 0;
 	@Column(name = "font_color")
 	private String fontcolor;
 	@Column(name = "bg_color")
@@ -112,14 +136,14 @@ public class MessageHistory {
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String deletedate;
 	@Column(name = "is_resend")
-	private boolean isresend=false;
+	private boolean isresend = false;
 	@Column(name = "transaparancy")
 	private String transparency;
 	private String position;
 	@Column(name = "font_size")
 	private String fontsize;
 	@Column(name = "service_id")
-	private int serviceid=0;
+	private int serviceid = 0;
 	@Transient
 	private String forcedis;
 	@Transient
@@ -130,10 +154,7 @@ public class MessageHistory {
 	private String fontcolordisplay;
 	@Transient
 	private String bgcolordisplay;
-	
 
-	
-	
 	public MessageHistory(String intendid, String intendto, String msgcontent, String fontcolor, String bgcolor,
 			String repeatfor, String duration, String timegap, boolean forcemsg, int castype, boolean isresend,
 			String transparency, int serviceid, String fontsize, String sentdate) {
@@ -208,13 +229,11 @@ public class MessageHistory {
 		this.deletemsg = deletemsg;
 
 	}
-	
-	
 
-	public MessageHistory(int id, String msgcontent,String sentdate,String intendid,  String intendto,  String uid, boolean forcemsg,
-			boolean deletemsg, boolean scrollmsg, String languagetype,int castype,String bgcolor, String deletedate, String duration,String fontcolor,   String fontsize,boolean isresend,int msoid, String position,
-					 String repeatfor,  int serviceid,String timegap, String transparency	
-			) {
+	public MessageHistory(int id, String msgcontent, String sentdate, String intendid, String intendto, String uid,
+			boolean forcemsg, boolean deletemsg, boolean scrollmsg, String languagetype, int castype, String bgcolor,
+			String deletedate, String duration, String fontcolor, String fontsize, boolean isresend, int msoid,
+			String position, String repeatfor, int serviceid, String timegap, String transparency) {
 		super();
 		this.id = id;
 		this.msgcontent = msgcontent;
@@ -241,8 +260,4 @@ public class MessageHistory {
 		this.serviceid = serviceid;
 	}
 
-	
-	
-	
-	
 }

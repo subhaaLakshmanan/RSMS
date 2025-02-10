@@ -13,11 +13,17 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
+import javax.servlet.http.HttpServletRequest;
+
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -28,14 +34,19 @@ import org.hamcrest.core.IsSame;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.ICAS.ICAS_API;
+import com.ridsys.rsms.RCAS.CASAPI;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.differentcastype;
+import com.ridsys.rsms.models.AmountCalculationByPlan;
+import com.ridsys.rsms.models.BulkServiceHistory;
 import com.ridsys.rsms.models.CasMaster;
 import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.models.MsoMaster;
@@ -44,21 +55,31 @@ import com.ridsys.rsms.models.PairHistory;
 import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
+import com.ridsys.rsms.models.User;
+import com.ridsys.rsms.models.UserRole;
 import com.ridsys.rsms.models.smartcard_allocation;
+import com.ridsys.rsms.repository.AreaMstRepository;
+import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.repository.CasMasterRepository;
 import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
 import com.ridsys.rsms.repository.PairHistoryRepository;
 import com.ridsys.rsms.repository.RepairSmartcardRepository;
+import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.SmartcardAllocationRepository;
+import com.ridsys.rsms.repository.StreetMstRepository;
 import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
+import com.ridsys.rsms.repository.UserRepository;
+import com.ridsys.rsms.repository.UserRoleRepository;
 import com.ridsys.rsms.request.SmartcardAllocationInventoryRequest;
+import com.ridsys.rsms.request.SubscriptionActivation;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.SmartcardAllocationService;
+import com.ridsys.rsms.service.UsernamePassword;
 
 @Service
 public class SmartcardAllocationImpl implements SmartcardAllocationService {
@@ -97,6 +118,36 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 	@Autowired
 	CommonClass c;
 
+	@Autowired
+	private StreetMstRepository streetmstRepository;
+
+	@Autowired
+	private AreaMstRepository areamstRepository;
+
+	@Autowired
+	private PackageManage pm;
+
+	@Autowired
+	private CASAPI casapi;
+	
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+	
+	@Autowired
+	private UserRepository userRepository;
+	
+	@Autowired
+	private RoleRepository roleRepository;
+
+	@Autowired
+	private BulkServiceHistoryRepository bulkservicehistoryRepository;
+	
+	@Autowired
+	private UserRoleRepository userroleRepository;
+	
+	@Autowired
+	private UsernamePassword namecheck;
+
 	public ResponseEntity<?> getnotallocatedsmartcardlist(String role) {
 		List<SmartcardAllocation> smartcard_allocation_operator = new ArrayList<>();
 		ProductTypeService pt = new ProductTypeService();
@@ -112,9 +163,9 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 		{
 			int smartcardcount = 0;
 			boolean isemi = msomasterRepository.checkEmi();
-			for (CasMaster c : casmasterRepository.getallByIsactiveWithFCAS()) {
-				castype_list.put(c.getCasname(), c.getId());
-			}
+//			for (CasMaster c : casmasterRepository.getallByIsactiveWithFCAS()) {
+//				castype_list.put(c.getCasname(), c.getId());
+//			}
 
 			for (CasMaster cas : casmasterRepository.getallByIsactiveIcas()) {
 				castype_list_withoutRcas.put(cas.getCasname(), cas.getId());
@@ -169,7 +220,7 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 
 		try {
 			boolean isreception = false;
-			
+
 			Map<String, Integer> operatorid = new HashMap<>();
 			Map<String, Integer> castype_list = new HashMap<>();
 			Map<String, Object> map = new HashMap<>();
@@ -191,7 +242,7 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 
 			// Fetch allocated smartcards
 			smartcard_allocation_operator = smartcardallocationRepository.getAllocatedSmartcardlist();
-System.out.println("operatorsize:"+operatorid.size());
+			System.out.println("operatorsize:" + operatorid.size());
 			map.put("isreception", isreception);
 			map.put("castype", castype_list);
 			map.put("operatorid", operatorid);
@@ -246,20 +297,28 @@ System.out.println("operatorsize:"+operatorid.size());
 			if (scount == 1 && bcount == 1) {
 				return ResponseEntity.badRequest().body(new MessageResponse("Smartcard and Box Id Already Exists"));
 			}
+			boolean slength = c.validateAllcasSmartcardLength(smartcard, selectedsmartcard.getCastype());
+			boolean blength = c.validateAllcasBoxLength(boxid, selectedsmartcard.getCastype());
+
 			// handle case when both count zero
+
 			if (bcount == 0 && scount == 0) {
-				// determine value for smartcard and boxid
-				smartcard = (smartcard != null) ? smartcard : selectedsmartcard.getSmartcard();
-				boxid = (boxid != null) ? boxid : selectedsmartcard.getBoxid();
-				// fetch mso master details
-				MsoMaster mm = msomasterRepository.getMsoMasterDetails();
-				String msoid = mm.getMsoUserid();
-				String password = mm.getMsoMasterPassword();
+				if (slength && blength) {
+					// determine value for smartcard and boxid
+					smartcard = (smartcard != null) ? smartcard : selectedsmartcard.getSmartcard();
+					boxid = (boxid != null) ? boxid : selectedsmartcard.getBoxid();
+					// fetch mso master details
+					MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+					String msoid = mm.getMsoUserid();
+					String password = mm.getMsoMasterPassword();
 
-				// perform smartcard edit operation
-				result = a.smartcard_allocation_edit(smartcard, boxid, selectedsmartcard.getSmartcard(),
-						selectedsmartcard.getBoxid(), msoid, password, id);
+					// perform smartcard edit operation
+					result = a.smartcard_allocation_edit(smartcard, boxid, selectedsmartcard.getSmartcard(),
+							selectedsmartcard.getBoxid(), msoid, password, id);
 
+				} else {
+					return ResponseEntity.badRequest().body(new MessageResponse("Smartcard OR Box Id length mismatch"));
+				}
 			}
 
 		} catch (Exception e) {
@@ -278,7 +337,7 @@ System.out.println("operatorsize:"+operatorid.size());
 			int operatorid) {
 		String result = "";
 		try {
-			
+
 			System.out.println("isemi " + isemi + "       total_amt " + total_amount);
 			// fetch mso details
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
@@ -302,7 +361,9 @@ System.out.println("operatorsize:"+operatorid.size());
 	}
 
 //	public ResponseEntity<?> uploadsmartcardallocation(SmartcardAllocationInventoryRequest sq) {
-	public ResponseEntity<?> uploadsmartcardallocation(int opid, int castype, boolean isupload, MultipartFile file,boolean type) {
+	@Override
+	public ResponseEntity<?> uploadsmartcardallocation(int opid, int castype, boolean isupload, MultipartFile file,
+			boolean type) {
 		String result = "";
 		try {
 			System.out.println("sq");
@@ -324,13 +385,16 @@ System.out.println("operatorsize:"+operatorid.size());
 				} else {
 					System.out.println("Already Created");
 				}
+				System.out.println("contenttype:*************" + file.getContentType());
+				System.out.println("contenttype:*************" + file.getOriginalFilename());
 				// validate file type
-				if (file.getContentType().endsWith("ms-excel")) {
+				if (file.getOriginalFilename().endsWith(".xlsx") || file.getOriginalFilename().endsWith(".xls")
+						|| file.getOriginalFilename().endsWith(".csv")) {
 					if (castype != 0) {
 						System.out.println("file.getFileName(): " + file.getName() + ", cast_id: " + castype
 								+ ", opid: " + opid + ", upload: " + isupload);
 						// save file to desired path
-						result = upload(file, castype, opid, isupload,type);
+						result = upload(file, castype, opid, isupload, type);
 
 					} else {
 						return ResponseEntity.badRequest().body(new MessageResponse("Please select cas type"));
@@ -356,7 +420,7 @@ System.out.println("operatorsize:"+operatorid.size());
 
 	}
 
-	public String upload(MultipartFile file, int casid, int opid, boolean upload,boolean type) {
+	public String upload(MultipartFile file, int casid, int opid, boolean upload, boolean type) {
 		String result = "";
 		try {
 			String fileName = file.getOriginalFilename();
@@ -409,7 +473,7 @@ System.out.println("operatorsize:"+operatorid.size());
 			}
 
 		} catch (IOException ioe) {
-			throw new IOException("Could not save image file: " + fileName, ioe);
+			throw new IOException("Could not save file: " + fileName, ioe);
 		}
 	}
 
@@ -421,7 +485,7 @@ System.out.println("operatorsize:"+operatorid.size());
 
 			Sheet sheet = workbook.getSheetAt(0);
 			ICAS_API icasApi = new ICAS_API();
-		
+
 			// Fetch master details
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
@@ -429,11 +493,14 @@ System.out.println("operatorsize:"+operatorid.size());
 
 			// Fetch max count
 			int maxcount = smartcardallocationRepository.getMaxCount();
+			System.out.println("maxcount:" + maxcount);
+
 			result = processRows(sheet, castype, opid, isupload, icasApi, is, msoid, password, dc);
 
 			// Check count for file data insertion
 			int newcount = smartcardallocationRepository.getMaxCount();
-			result = newcount > maxcount ? "File is Uploaded Successfully" : "File Uploaded Failed data is already Inserted";
+			result = newcount > maxcount ? "File is Uploaded Successfully"
+					: "File Uploaded Failed data is already Inserted";
 
 		} catch (IOException e) {
 			result = "IO Exception: " + e.getMessage();
@@ -549,7 +616,8 @@ System.out.println("operatorsize:"+operatorid.size());
 		}
 		// check count for file data insertion
 		int newcount = getMaxPairHistoryId();
-		result = newcount > maxcount ? "File is Uploaded Successfully" : "File Uploaded Failed data is already Inserted";
+		result = newcount > maxcount ? "File is Uploaded Successfully"
+				: "File Uploaded Failed data is already Inserted";
 		System.out.println("insert" + result);
 		return result;
 	}
@@ -566,15 +634,107 @@ System.out.println("operatorsize:"+operatorid.size());
 		for (int j = 1; j < sheet.getPhysicalNumberOfRows(); j++) {
 			try {
 				Row row = sheet.getRow(j);
-				DataFormatter dataFormatter = new DataFormatter();
-				String smartcard = dataFormatter.formatCellValue(row.getCell(0));
-				String boxId = dataFormatter.formatCellValue(row.getCell(1));
-				String chipId = dataFormatter.formatCellValue(row.getCell(2));
-				String model = dataFormatter.formatCellValue(row.getCell(3));
+
+				String smartcard = "";
+				String boxId = "";
+				String chipId = "";
+				String model = "";
+
+				Cell cell = row.getCell(0);
+				Cell cell1 = row.getCell(1);
+				Cell cell2 = row.getCell(2);
+				Cell cell3 = row.getCell(3);
+				try {
+					if (cell != null) {
+						switch (row.getCell(0).getCellType()) {
+						case STRING:
+							smartcard = row.getCell(0).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							smartcard = String.valueOf((long) row.getCell(0).getNumericCellValue());
+							break;
+						default:
+							smartcard = "";
+							break;
+						}
+					}
+
+				} catch (Exception e) {
+					System.out.println("Exception in read xls data:" + e.getMessage());
+				} finally {
+				}
+
+				try {
+					if (cell1 != null) {
+						switch (row.getCell(1).getCellType()) {
+						case STRING:
+							boxId = row.getCell(1).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							boxId = String.valueOf((long) row.getCell(1).getNumericCellValue());
+							break;
+						default:
+							boxId = "";
+							break;
+						}
+					}
+
+				} catch (Exception e) {
+					System.out.println("Exception in read xls data:" + e.getMessage());
+				} finally {
+				}
+				try {
+					if (cell2 != null) {
+						switch (row.getCell(2).getCellType()) {
+						case STRING:
+							chipId = row.getCell(2).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							chipId = String.valueOf((long) row.getCell(2).getNumericCellValue());
+							break;
+						default:
+							chipId = "";
+							break;
+						}
+					}
+
+				} catch (Exception e) {
+					System.out.println("Exception in read xls data:" + e.getMessage());
+				} finally {
+				}
+
+				try {
+					if (cell3 != null) {
+						switch (row.getCell(3).getCellType()) {
+						case STRING:
+							model = row.getCell(3).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							model = String.valueOf((long) row.getCell(3).getNumericCellValue());
+							break;
+						default:
+							model = "";
+							break;
+						}
+					}
+
+				} catch (Exception e) {
+					System.out.println("Exception in read xls data:" + e.getMessage());
+				} finally {
+				}
+
+//				try {
+//					chipId = dataFormatter.formatCellValue(row.getCell(2));
+//					model = dataFormatter.formatCellValue(row.getCell(3));
+//				} catch (Exception e) {
+//
+//				}
+//				
 
 				smartcard = normalizeSmartcard(smartcard);
 				boxId = normalizeBoxId(boxId);
 
+				System.out.println("smartcard processrows********:" + smartcard + "boxid**********:" + boxId);
 				if (castype == dc.icas) {
 					boxId = icasApi.enableStb(smartcard);
 				}
@@ -586,18 +746,24 @@ System.out.println("operatorsize:"+operatorid.size());
 				List<String> smartcardList = new ArrayList<>();
 				smartcardList.add(smartcard);
 
-				if (validateAndSaveSmartcard(smartcard, boxId, chipId, model, castype, isactiveService)) {
+				System.out.println("smartcardlist size:" + smartcardList.size());
+				if (validateAndSaveSmartcard(smartcard.trim(), boxId.trim(), chipId.trim(), model.trim(), castype,
+						isactiveService)) {
+					System.out.println("validatesmartcard*********");
 					if (opid > 0 && !isupload) {
-						a.operatorSmartcardAllocation(smartcardList, opid, msoid, password,
-								isactiveService.true_isactive, isactiveService.false_isactive);
+						result = a.operatorSmartcardAllocation(smartcardList, opid, msoid, password,
+								isactiveService.true_isactive, isactiveService.false_isactive, is.false_isactive,
+								is.initial_double_value);
 					}
-//					result="success";
+
 				} else if (validateSmartcard(smartcard, boxId, castype, opid)) {
+					System.out.println("eslevalidatesmartcared*********");
 					if (opid > 0 && !isupload) {
-						a.operatorSmartcardAllocation(smartcardList, opid, msoid, password,
-								isactiveService.true_isactive, isactiveService.false_isactive);
+						result = a.operatorSmartcardAllocation(smartcardList, opid, msoid, password,
+								isactiveService.true_isactive, isactiveService.false_isactive, is.false_isactive,
+								is.initial_double_value);
 					}
-//					result="success";
+
 				}
 
 				else {
@@ -623,17 +789,21 @@ System.out.println("operatorsize:"+operatorid.size());
 
 	private boolean validateAndSaveSmartcard(String smartcard, String boxId, String chipId, String model, int castype,
 			IsactiveService isactiveService) {
+		System.out.println("validate and save smartcard**********:" + smartcard + "boxid:" + boxId);
 		int smartLength = masterRepository.findByCastype(castype).getSmartcardLength();
 		int boxLength = masterRepository.findByCastype(castype).getBoxLength();
 		int scount = smartcardallocationRepository.getSmartCount(smartcard);
 		int bcount = smartcardallocationRepository.getBoxCount(boxId);
-
-		if (scount == 0 && bcount == 0 && smartLength == smartcard.length() && boxLength == boxId.length()) {
+		System.out.println("smartcard**********:" + smartcard + "boxid:" + boxId);
+		System.out.println("bcount**********:" + bcount + "scount:" + scount + "smartLength:" + smartLength
+				+ "boxIdlenghth:" + boxLength);
+		System.out.println("smartcardlength:" + smartcard.trim().length() + "boxidlength:" + boxId.length());
+		if (scount == 0 && bcount == 0 && smartLength == smartcard.length()) {
 
 			if (!model.isEmpty() && (model.startsWith("c") || model.startsWith("C"))) {
-				model = model.substring(1);
+				model = model.substring(1, model.length());
 			}
-
+			System.out.println("before insert****************:");
 			SmartcardAllocation sa = new SmartcardAllocation(smartcard, boxId, 0, castype, Integer.parseInt(model),
 					chipId, Dateformat.getcurrentdatetime(), isactiveService.true_isactive,
 					isactiveService.false_isactive);
@@ -645,12 +815,13 @@ System.out.println("operatorsize:"+operatorid.size());
 	}
 
 	public boolean validateSmartcard(String smartcard, String boxId, int castype, int opid) {
-
+		System.out.println("validate smartcard:" + smartcard + "boxId:" + boxId);
 		int smartLength = masterRepository.findByCastype(castype).getSmartcardLength();
 		int boxLength = masterRepository.findByCastype(castype).getBoxLength();
 		int scount = smartcardallocationRepository.getSmartCount(smartcard);
 		int bcount = smartcardallocationRepository.getBoxCount(boxId);
 		int opcount = operatorRepository.getOpCount(boxId);
+		System.out.println("bcount:" + bcount + "opcount:" + opcount);
 		if (scount > 0 && bcount > 0 && opcount == 0 && smartLength == smartcard.length()
 				&& boxLength == boxId.length()) {
 			return true;
@@ -686,16 +857,18 @@ System.out.println("operatorsize:"+operatorid.size());
 
 			// Handle existing smartcard and boxid scenarios
 			if (bcount == 1 && scount == 1) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Smartcard and Box Id already exists"));
-				
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Smartcard and Box Id already exists"));
+
 			}
 			if (bcount == 0 && scount == 1) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Smartcard already exists"));
-				
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Smartcard already exists"));
+
 			}
 			if (bcount == 1 && scount == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Box Id already exists"));
-				
+
 			}
 			if (bcount == -1) {
 				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred");
@@ -705,8 +878,9 @@ System.out.println("operatorsize:"+operatorid.size());
 					&& !GetStatusBySmartcardBoxIdCastype(smartcard, BOX_ID, castype);
 
 			if (cardStatus) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Kindly check smartcard and Box Id length"));
-			
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Kindly check smartcard and Box Id length"));
+
 			}
 
 			// Fetch MSO details
@@ -716,20 +890,21 @@ System.out.println("operatorsize:"+operatorid.size());
 
 			// Process allocation if no existing entries and valid card status
 			if (scount == 0 && bcount == 0 && !cardStatus) {
-				System.out.println("operatorid:"+operatorid);
+				System.out.println("operatorid:" + operatorid);
 				String result = a.smartcardallocation(castype, smartcard, BOX_ID, operatorid, msoid, password,
 						is.true_isactive, is.true_isactive, is.false_isactive);
 
 				if (result.contains("Success")) {
 					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
-							
+
 				} else {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(result));
-					
+
 				}
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Kindly check smartcard and Box Id"));
-				
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Kindly check smartcard and Box Id"));
+
 			}
 		} catch (Exception e) {
 			// Log the exception for further diagnosis
@@ -781,7 +956,8 @@ System.out.println("operatorsize:"+operatorid.size());
 			}
 			// check condition based on search value
 			if (searchid.length() <= 0 && opid <= 0) {
-				return ResponseEntity.badRequest().body(new MessageResponse("Please enter a valid Key"));
+				return ResponseEntity.badRequest()
+						.body(new MessageResponse("Please enter Smartcard or Select Operator"));
 
 			} else {
 				String searchname = "";
@@ -805,11 +981,26 @@ System.out.println("operatorsize:"+operatorid.size());
 
 				} else {
 					if (isreception) {
-						list = smartcardallocationRepository.getsearchdetailsAllReception("%" + searchname + "%", opid,
-								pt.fcastype);
+
+						if (opid > 0) {
+							list = smartcardallocationRepository.getAllocatedListReceptionByOpid(opid);
+						} else {
+							list = smartcardallocationRepository
+									.getAllocatedListReceptionBySearchname("%" + searchname + "%");
+						}
+
+//						list = smartcardallocationRepository.getsearchdetailsAllReception("%" + searchname + "%", opid,
+//								pt.fcastype);
 
 					} else {
-						list = smartcardallocationRepository.getsearchdetailsAlls("%" + searchname + "%", opid);
+
+						if (opid > 0) {
+							list = smartcardallocationRepository.getAllocatedListAllByOpid(opid);
+						} else {
+							list = smartcardallocationRepository
+									.getAllocatedListAllBySearchname("%" + searchname + "%");
+						}
+//						list = smartcardallocationRepository.getsearchdetailsAlls("%" + searchname + "%", opid);
 					}
 
 				}
@@ -859,11 +1050,17 @@ System.out.println("operatorsize:"+operatorid.size());
 	public ResponseEntity<?> deleteDeallocatedSmartcard(int id) {
 		String result = "";
 		try {
-			SmartcardAllocation sm = smartcardallocationRepository.getbyId(id);
+			System.out.println("id:" + id);
 
+			SmartcardAllocation sm = smartcardallocationRepository.getbyId(id);
+			if (sm == null) {
+
+				return ResponseEntity.badRequest().body(new MessageResponse("Given Smartcard is not available"));
+
+			}
 			int bcount = subscriberaccountsRepository.getcountByBoxid(sm.getBoxid());
 			int scount = subscriberaccountsRepository.getcountBySmartcard(sm.getSmartcard());
-
+			System.out.println("bcount:" + bcount + "scount:" + scount);
 			if (scount > 0 || bcount > 0) {
 
 				return ResponseEntity.badRequest()
@@ -876,7 +1073,7 @@ System.out.println("operatorsize:"+operatorid.size());
 			String password = mm.getMsoMasterPassword();
 
 			result = a.smartcard_allocation_delete(sm.getSmartcard(), sm.getBoxid(), sm.getCastype(), msoid, password);
-
+			System.out.println("result:" + result);
 		} catch (Exception e) {
 			System.out.println("Exception:" + e.getMessage());
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -945,7 +1142,7 @@ System.out.println("operatorsize:"+operatorid.size());
 			boolean isreception = false;
 			IsactiveService is = new IsactiveService();
 			ProductTypeService pt = new ProductTypeService();
-
+			boolean isemi = msomasterRepository.checkEmi();
 			Map<String, Integer> operatorid = new HashMap<>();
 			Map<String, Integer> castype_list = new HashMap<>();
 			Map<String, Object> map = new HashMap<>();
@@ -971,6 +1168,7 @@ System.out.println("operatorsize:"+operatorid.size());
 			map.put("operatorid", operatorid);
 			map.put("reallocatedsmartcard", smartcard_reallocation_operator);
 			map.put("count", smartcard_reallocation_operator.size());
+			map.put("isemi", isemi);
 			list.add(map);
 		} catch (Exception e) {
 			System.out.print(e.getMessage());
@@ -985,7 +1183,8 @@ System.out.println("operatorsize:"+operatorid.size());
 		}
 	}
 
-	public ResponseEntity<?> smartcardReallocation(List<String> smartcard, int operatorid) {
+	public ResponseEntity<?> smartcardReallocation(List<String> smartcard, int operatorid, boolean isemi,
+			double totalamount) {
 		String result = "";
 		try {
 
@@ -1001,7 +1200,7 @@ System.out.println("operatorsize:"+operatorid.size());
 				String msoid = mm.getMsoUserid();
 				String password = mm.getMsoMasterPassword();
 				result = a.operatorSmartcardAllocation(smartcardlist, operatorid, msoid, password, is.true_isactive,
-						is.false_isactive);
+						is.false_isactive, isemi, totalamount);
 			} else {
 				return ResponseEntity.badRequest().body("Please select atlease one smartcard for Reallocation");
 			}
@@ -1022,7 +1221,7 @@ System.out.println("operatorsize:"+operatorid.size());
 	public ResponseEntity<?> getsmartcardallocsubscriberlist() {
 		List<Map<String, Object>> list = new ArrayList<>();
 		try {
-			Map<String, Integer> operatorid = new HashMap<>();
+			Map<String, Integer> operatorid = new LinkedHashMap<>();
 			List<SmartcardAllocation> sublist = new ArrayList<>();
 			Map<String, Object> map = new HashMap<>();
 			for (Operator o : operatorRepository.getAll()) {
@@ -1154,6 +1353,7 @@ System.out.println("operatorsize:"+operatorid.size());
 					Master m = masterRepository.findByCastype(sm.getCastype());
 					result = a.updatesmartcard_defective(sm.getSmartcard(), sm.getBoxid(), remarks, m.getGroupId(),
 							msoid, password, is.true_isactive, is.false_isactive, is.true_isactive, sm.getOperatorid());
+					System.out.println("result****" + result);
 				}
 
 			} else {
@@ -1236,7 +1436,8 @@ System.out.println("operatorsize:"+operatorid.size());
 		String result = "";
 		try {
 			int opid = is.initial_integer_value;
-			ResponseEntity<?> responseEntity = uploadsmartcardallocation(opid, castype, optype, file,is.false_isactive);//this method is used for anther so used as type value as boolean
+			ResponseEntity<?> responseEntity = uploadsmartcardallocation(opid, castype, optype, file,
+					is.false_isactive);// this method is used for anther so used as type value as boolean
 			ResponseEntity<MessageResponse> specificResponse = (ResponseEntity<MessageResponse>) responseEntity; // convert
 																													// message
 																													// response<?>
@@ -1395,5 +1596,524 @@ System.out.println("operatorsize:"+operatorid.size());
 		} else {
 			return new ResponseEntity<List<Map<String, Object>>>(list, HttpStatus.NO_CONTENT);
 		}
+	}
+
+	public ResponseEntity<?> getAllocationMsoSmartcardListByCastype(int castype) {
+		List<String> smartcardlist = new ArrayList<>();
+		try {
+			smartcardlist = smartcardallocationRepository.getAllocationSmartcardByCastype(castype);
+
+			if (smartcardlist.size() > 0) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+			return ResponseEntity.ok(smartcardlist);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("An error occurred: " + e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> cartonBoxUpload(MultipartFile file) {
+		String result = "";
+		try {
+			System.out.println("sq");
+
+			String path = "";
+			if (file != null) {
+
+				path = "/var/www/html/cottonbox_allocate";
+
+				File dirchecking = new File(path);
+				if (!dirchecking.exists()) {
+					System.out.println("directory created");
+					dirchecking.mkdirs();
+				} else {
+					System.out.println("Already Created");
+				}
+				System.out.println("contenttype:*************" + file.getContentType());
+				System.out.println("contenttype:*************" + file.getOriginalFilename());
+				// validate file type
+				if (file.getOriginalFilename().endsWith(".xlsx") || file.getOriginalFilename().endsWith(".xls")
+						|| file.getOriginalFilename().endsWith(".csv")) {
+
+					System.out.println("file.getFileName(): " + file.getName());
+					// save file to desired path
+
+					result = uploadCartonBox(file);// upload method is used for another
+													// operation so pass opid is 0 and
+													// upload false
+
+				} else {
+					return ResponseEntity.badRequest().body(new MessageResponse("Please select a valid file"));
+
+				}
+
+			} else {
+				return ResponseEntity.badRequest().body(new MessageResponse("Please select a valid file"));
+			}
+
+		} catch (Exception e) {
+			result = e.getMessage();
+			System.out.println("Exception:" + e.getMessage());
+		}
+		if (result.contains("Success")) {
+			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse(result));
+		}
+
+	}
+
+	public String uploadCartonBox(MultipartFile file) {
+		String result = "";
+		try {
+			String fileName = file.getOriginalFilename();
+			String uploadDir = "";
+
+			uploadDir = "/var/www/html/cottonbox_allocate";
+
+			String filepath = uploadDir + "/" + fileName;
+			saveFile(uploadDir, fileName, file);
+
+			result = readCartonBox(filepath);
+
+			System.out.println("upload result:" + result);
+		} catch (IOException e) {
+			result = e.getMessage();
+			System.out.println("Exception:" + e.getMessage());
+		}
+		return result;
+	}
+
+	public String readCartonBox(String filepath) {
+		String result;
+
+		try (InputStream inputStream = new FileInputStream(filepath);
+				Workbook workbook = WorkbookFactory.create(inputStream)) {
+
+			Sheet sheet = workbook.getSheetAt(0);
+			ICAS_API icasApi = new ICAS_API();
+
+			// Fetch master details
+			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+			String msoid = mm.getMsoUserid();
+			String password = mm.getMsoMasterPassword();
+
+			// Fetch max count
+			int maxcount = smartcardallocationRepository.getMaxCount();
+			System.out.println("maxcount:" + maxcount);
+
+			result = processCartonBoxRows(sheet, icasApi, is, msoid, password, dc);
+
+		} catch (IOException e) {
+			result = "IO Exception: " + e.getMessage();
+			System.err.println("IOException: " + e.getMessage());
+		} catch (Exception e) {
+			result = "Exception: " + e.getMessage();
+			System.err.println("Exception: " + e.getMessage());
+		}
+
+		return result;
+	}
+
+	private String processCartonBoxRows(Sheet sheet, ICAS_API icasApi, IsactiveService isactiveService, String msoid,
+			String password, differentcastype dc) {
+		String result = "";
+		List<String> smartcardList = new ArrayList<>();
+		for (int j = 1; j < sheet.getPhysicalNumberOfRows(); j++) {
+			try {
+				Row row = sheet.getRow(j);
+
+				String cartonbox = "";
+				String box_id = "";
+				try {
+					Cell cell = row.getCell(0);
+					if (cell != null) {
+						switch (row.getCell(0).getCellType()) {
+						case STRING:
+							box_id = row.getCell(0).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							box_id = String.valueOf((long) row.getCell(0).getNumericCellValue());
+							break;
+						default:
+							box_id = "";
+							break;
+						}
+					}
+
+					Cell cell1 = row.getCell(1);
+					if (cell1 != null) {
+						switch (row.getCell(1).getCellType()) {
+						case STRING:
+							cartonbox = row.getCell(1).getStringCellValue().trim();
+							break;
+						case NUMERIC:
+							cartonbox = String.valueOf((long) row.getCell(1).getNumericCellValue());
+							break;
+						default:
+							cartonbox = "";
+							break;
+						}
+					}
+				} catch (Exception e) {
+					System.out.println("Exception e" + e.getMessage());
+				}
+
+				System.out.println("boxid:" + box_id + "cottonbox:" + cartonbox);
+				String smartcard = smartcardallocationRepository.getSmartcardByBoxid(box_id);
+				smartcardList.add(smartcard);
+
+				int count = smartcardallocationRepository.getCountByCottonBox(smartcard);
+				System.out.println("count:" + count);
+				if (count == 1) {
+					if (smartcardallocationRepository.updateCottonbox(smartcard, cartonbox) > 0) {
+						result = "Cartonbox Uploaded Successfully";
+					}
+
+				} else {
+					result = "Cartonbox Already updated";
+
+				}
+
+				System.out.println("smartcardlist size:" + smartcardList.size());
+
+			} catch (Exception e) {
+				result = e.getMessage();
+				System.err.println("Exception in row processing: " + e.getMessage());
+			}
+		}
+
+		return result;
+	}
+
+	@Override
+	public ResponseEntity<?> getCottonBoxList(String model) {
+		List<Map<String, String>> responsemap = new ArrayList<>();
+		try {
+			List<String> cartonlist = smartcardallocationRepository.getCottonbox(model);
+
+			if (cartonlist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+			for (String s : cartonlist) {
+				Map<String, String> map = new LinkedHashMap<>();
+				map.put("cartonbox", s);
+				responsemap.add(map);
+			}
+			return ResponseEntity.ok(responsemap);
+
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getCartonBoxDetails(String model, List<String> cartonbox) {
+		List<SmartcardAllocation> cartonlist = new ArrayList<>();
+		try {
+			String value = "";
+			if (!cartonbox.isEmpty()) {
+				for (String s : cartonbox) {
+					value += s + ",";
+				}
+				value = value.endsWith(",") ? value.substring(0, value.length() - 1) : value;
+
+				value = value != null ? value : "0";
+			}
+			cartonlist = smartcardallocationRepository.getCartonBoxDetails(model, value);
+			if (cartonlist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+			return ResponseEntity.ok(cartonlist);
+
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> UploadCartonBox(boolean isEmi, double dueamount, int operatorid, int type,
+			String subscribername, int areaid, int streetid, int packageid, int days, List<String> smartcardlist,
+			String role, String username, HttpServletRequest httprequest) {
+		String result = "";
+		try {
+
+			List<SubscriberMst> subcriber_list = new ArrayList<>();
+			int street_id = 0;
+			if (smartcardlist.isEmpty()) {
+				return ResponseEntity.badRequest().body(new MessageResponse("Please select atleast one smartcard"));
+			}
+			if (type == 1) {
+				if (operatorid == 0) {
+					return ResponseEntity.badRequest().body(new MessageResponse("Please select operatorid"));
+				}
+			}
+
+			if (type == 2) {
+				if (operatorid == 0 || areaid == 0 || streetid == 0) {
+					return ResponseEntity.badRequest()
+							.body(new MessageResponse("Please select operatorid,area and street"));
+				}
+			}
+			if (type == 3) {
+				if (operatorid == 0 || areaid == 0 || streetid == 0) {
+					return ResponseEntity.badRequest()
+							.body(new MessageResponse("Please select operatorid,area and street"));
+				}
+				if (packageid == 0 || days == 0) {
+					return ResponseEntity.badRequest()
+							.body(new MessageResponse("Please select package and Enter value for days"));
+				}
+			}
+
+			int useragent = c.getUseragentByRole(role);
+			String opname = c.getoperatorname(operatorid);
+			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+			String msoid = mm.getMsoUserid();
+			String pswd = mm.getMsoMasterPassword();
+
+			for (String s : smartcardlist) {
+				String smartcard = s;
+				List<String> slist = new ArrayList<>();
+				slist.add(smartcard);
+				if (type == 1 || type == 2 || type == 3) {
+					System.out.println("testing:" + smartcardlist.size());
+					result = a.operatorSmartcardAllocation(slist, operatorid, isEmi, dueamount, msoid, pswd, opname,
+							is.true_isactive, is.false_isactive);
+
+				}
+
+				if (result.contains("Success")) {
+
+					if (type == 2 || type == 3) {
+
+						if (street_id == 0) {
+							street_id = streetmstRepository.getStreetIdByAreaid(areaid);
+
+						}
+
+						String areaname = areamstRepository.getAreaById(areaid).getName();
+
+						String streetname = streetmstRepository.getStreetById(street_id).getName();
+
+						String casformid = c.generateCasformid();
+						String l_name = "";
+						String Father_name = "";
+						String date_of_birth = "1998-03-09";
+						String address_proof_no = "";
+						String mobileno = c.generateMobileNo();
+//					String mailid = "nomail@gmail.com";
+						String mailid = c.generateemail(subscribername, is.lastname, "gmail.com");
+						int address_proof_type = 0;
+						try {
+
+							if (address_proof_no.length() == 12) {
+								address_proof_type = 5;
+							} else {
+								address_proof_type = 2;
+								address_proof_no = "0";
+							}
+						} catch (Exception e) {
+							address_proof_type = 2;
+							address_proof_no = "0";
+						} finally {
+
+						}
+						SubscriberMst object = new SubscriberMst();
+						String box_id = smartcardallocationRepository.getSmartcardAllocation(smartcard).getBoxid();
+
+						object.setCasformid(casformid);
+						object.setCustomername(subscribername);
+						object.setCustomernamelast(l_name);
+						object.setFathername(Father_name);
+						object.setDateofbirth(date_of_birth);
+						object.setAreaid(areaid);
+						object.setStreetid(street_id);
+						object.setOperatorid(operatorid);
+						object.setAddress(areaname);
+						object.setMobileno(mobileno);
+						object.setIdprooftypeid(6);
+						object.setIdproof(is.initial_value);
+						object.setAddressprooftypeid(address_proof_type);
+						object.setAddressproof(address_proof_no);
+						object.setInstalladdress(areaname);
+						object.setLandlineno(mobileno);
+						object.setEmail(mailid);
+						object.setAreaname(areaname);
+						object.setStreetname(streetname);
+						object.setIslock(is.true_isactive);
+
+						object.setSmartcard(smartcard);
+						object.setBoxid(box_id);
+						object.setFormsubmissiondate(Dateformat.getcurrentdatetime());
+						object.setEmployeeid(is.initial_integer_value);
+						subcriber_list.add(object);
+
+						System.out.println("subscriberlist are ---------" + subcriber_list.size());
+
+//					for (SubscriberMst sub : subcriber_list) {
+
+						if (subscribermstRepository.save(object) != null) {// <-------- SUBSCRIBER INSERT
+							int subid = subscribermstRepository.getMaxSubId();
+													
+							String userid = String.valueOf(operatorid).concat(String.valueOf(subid));
+							String password = generatePassword();
+							subscribermstRepository.updateUsernamePassword(userid, password, subid);
+							// insert into user table
+							User u = new User();
+							u.setUsername(userid);
+							u.setPassword(passwordEncoder.encode(password));
+							u.setEmail(mailid);
+							u.setCreateddate(Dateformat.getcurrentdatetime());
+							u.setIsactive(is.true_isactive);
+							u.setCreatedby(username);
+							userRepository.save(u);
+
+							Long maxid = userRepository.getMaxUserId();
+							int roleid = roleRepository.getRoleidByRoleName(namecheck.rolename5);
+
+							UserRole ur = new UserRole();
+							ur.setUser_id(maxid);
+							ur.setRole_id(roleid);
+							userroleRepository.save(ur);
+							
+						
+							if (c.checkisallocatedtosub(smartcard, operatorid)) {
+								result = a.insert_smartcardwithRetId(smartcard, box_id, operatorid, subid,
+										is.initial_integer_value, is.true_isactive, is.false_isactive, msoid, pswd);
+								System.out.println(smartcard + " - Smartcard inserted ::: " + result);
+							}
+
+						}
+						subcriber_list = new ArrayList<>();
+					}
+
+//				}
+					String remarks = "Firsttime Activation @Inventory";
+					if (result.contains("Success")) {
+						if (type == 3) {
+							int castype = c.getSubscriberAccount(smartcard).getCastype();
+							System.out.println("packageid:" + packageid + "smartcard");
+							int new_package_id = c.getpackagemasterByCastypeTypeOrderId(packageid, castype, pt.basetype)
+									.getId();
+							System.out.println("new_package_id:" + new_package_id);
+
+							if (c.checkSmartcardStatus(smartcard)) {
+								double amount = c.getPerDayCustomerAmountByDays(String.valueOf(new_package_id), days);
+
+								System.out.println("first time activation amount ==" + amount);
+
+								int retailerid = is.initial_integer_value;
+
+								SubscriberInfo subinfo = pm.getSubscriberInfoFirsttimeActivation(smartcard, role,
+										retailerid, is.reportformat, httprequest.getRemoteAddr(), remarks, is.repeatfor,
+										String.valueOf(days), new_package_id);
+								System.out.println("subinfo:" + subinfo);
+								boolean checkbal = c.checkUseragentBalance(useragent, smartcard, new_package_id,
+										retailerid, subinfo);
+								System.out.println("checkbal" + checkbal);
+								SubscriptionActivation sub = new SubscriptionActivation();
+
+								sub.setBilltype(is.reportformat);// bill type 1 fully paid
+								sub.setPaidamt(dueamount);
+								sub.setDueamt(dueamount);
+								sub.setPackageid(new_package_id);
+								sub.setPlan(String.valueOf(days));
+								sub.setPlantype(is.repeatfor);// plan type is 5
+								sub.setSmartcard(smartcard);
+								sub.setRole(role);
+								sub.setUsername(username);
+								sub.setType(is.reportformat);// type 1 for activation
+								sub.setUseragentremarks(remarks);
+								sub.setRetailerid(retailerid);
+								List<SubscriptionActivation> list = Collections.singletonList(sub);
+
+								result = checkbal ? casapi.FirsttimeActivation(list, httprequest.getRemoteAddr())
+										: "Please Recharge";
+
+								System.out.println("Activation: " + result);
+								if (result.contains("success")) {
+									result = "BOX IS ACTIVATED SUCCESSFULLY";
+								}
+							} else {
+								result = " BOX IS ALREDY ACTIVATED ";
+								System.out.println(smartcard + " BOX IS ALREDY ACTIVATED");
+							}
+
+							BulkServiceHistory blog = new BulkServiceHistory(smartcard, result, is.invremarks,
+									Dateformat.getcurrentdatetime(), new_package_id);
+							bulkservicehistoryRepository.save(blog);
+
+						}
+
+					} else {
+						return ResponseEntity.badRequest().body(new MessageResponse(result));
+					}
+
+				} else {
+					return ResponseEntity.badRequest().body(new MessageResponse(result));
+				}
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in UploadCartonBox:" + e.getMessage());
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+		if (result.contains("Success")) {
+			return ResponseEntity.ok().body(new MessageResponse(result));
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse(result));
+		}
+
+	}
+
+	private String generatePassword() {
+
+		String number = "0123456789abcdefABCDEF";
+		int length = 6;
+		Random random = new Random();
+		char[] ch = new char[length];
+		for (int i = 0; i < length; i++) {
+			ch[i] = number.charAt(random.nextInt(number.length()));
+		}
+		return String.valueOf(ch);
+
+	}
+
+	@Override
+	public ResponseEntity<?> getAllCartonBoxList() {
+		List<SmartcardAllocation> cartonlist = new ArrayList<>();
+		try {
+
+			cartonlist = smartcardallocationRepository.getCartonboxList();
+			if (cartonlist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+			}
+			return ResponseEntity.ok(cartonlist);
+
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getEmiDetails() {
+		Map<String, String> resMap = new HashMap<>();
+		try {
+			boolean isemi = msomasterRepository.checkEmi();
+			resMap.put("isemi", String.valueOf(isemi));
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+		}
+		return ResponseEntity.ok(resMap);
 	}
 }

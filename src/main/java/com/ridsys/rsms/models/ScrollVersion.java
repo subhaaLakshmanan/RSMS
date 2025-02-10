@@ -2,6 +2,7 @@ package com.ridsys.rsms.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.ScrollHistoryReportDTO;
 
 import javax.persistence.Column;
 import javax.persistence.ColumnResult;
@@ -38,6 +39,34 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "createddate", type = String.class),
 				@ColumnResult(name = "isforce", type = Boolean.class),
 				@ColumnResult(name = "isdelete", type = Boolean.class)
+
+		}) })
+
+@NamedNativeQuery(name = "ScrollVersion.getScrollHistoryReportByFromdateTodate", query = "select sv.scroll_msg scrollmessage,sv.scroll_font_size as fontsize,sv.scroll_position as scrollposition,sv.scroll_version as scrollversion,sv.scroll_bg_color as scrollbgcolor,sv.scroll_color as scrollcolor,sv.created_date as createddate,sv.updated_date as updateddate,sv.intend_to as intendto,sv.intend_id as intendid,sv.repeat_for as repeatfor,coalesce(sv.duration,'-',sv.duration) as duration,coalesce(sv.time_gap,'-',sv.time_gap) as timegap,sv.language_type as languagetype,sv.is_force as isforce,coalesce(sv.transparency,'-',sv.transparency) as transparency,sv.castype,sv.service_id as serviceid,ca.cas_name as casname,CASE  WHEN sv.scroll_color = '0,128,0' THEN 'Green'  WHEN sv.scroll_color = '0,0,255' THEN 'Blue' WHEN sv.scroll_color = '255,255,0' THEN 'Yellow' WHEN sv.scroll_color = '255,105,180' THEN 'Pink' WHEN sv.scroll_color = '0,0,0' THEN 'Black' WHEN sv.scroll_color = '255,0,0' THEN 'Red' ELSE 'White' end as scrollcolordisplay,CASE WHEN sv.scroll_bg_color = '0,128,0' THEN 'Green' WHEN sv.scroll_bg_color = '0,0,255' THEN 'Blue'  WHEN sv.scroll_bg_color = '255,255,0' THEN 'Yellow' WHEN sv.scroll_bg_color = '255,105,180' THEN 'Pink' WHEN sv.scroll_bg_color = '0,0,0' THEN 'Black' WHEN sv.scroll_bg_color = '255,0,0' THEN 'Red'  ELSE 'White' end as scrollbgcolordisplay from scroll_version sv join cas_master ca on ca.id=sv.castype where sv.is_resend=0 and date(sv.created_date) between :fromdate and :todate", resultSetMapping = "Mapping.GetScrollHistoryReport")
+@SqlResultSetMapping(name = "Mapping.GetScrollHistoryReport", classes = {
+		@ConstructorResult(targetClass = ScrollHistoryReportDTO.class, columns = {
+
+				@ColumnResult(name = "scrollmessage", type = String.class),
+				@ColumnResult(name = "fontsize", type = String.class),
+				@ColumnResult(name = "scrollposition", type = String.class),
+				@ColumnResult(name = "scrollversion", type = Integer.class),
+				@ColumnResult(name = "scrollbgcolor", type = String.class),
+				@ColumnResult(name = "scrollcolor", type = String.class),
+				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "updateddate", type = String.class),
+				@ColumnResult(name = "intendto", type = String.class),
+				@ColumnResult(name = "intendid", type = String.class),
+				@ColumnResult(name = "repeatfor", type = String.class),
+				@ColumnResult(name = "duration", type = String.class),
+				@ColumnResult(name = "timegap", type = String.class),
+				@ColumnResult(name = "languagetype", type = String.class),
+				@ColumnResult(name = "isforce", type = Boolean.class),
+				@ColumnResult(name = "transparency", type = String.class),
+				@ColumnResult(name = "castype", type = Integer.class),
+				@ColumnResult(name = "serviceid", type = Integer.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "scrollcolordisplay", type = String.class),
+				@ColumnResult(name = "scrollbgcolordisplay", type = String.class),
 
 		}) })
 

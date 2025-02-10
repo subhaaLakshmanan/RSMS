@@ -50,4 +50,7 @@ public interface UserRepository extends JpaRepository<User, Long>{
 	@Query(value="select count(id) as count from users where username=:username and id!=:id",nativeQuery = true)
 	Long getCountByUsernameId(String username,Long id);
 	
+	@Query(value = "select id from users where username=:username and email=:email", nativeQuery = true)
+	Long finduseridbyUsernameEmail(String username,String email);
+	
 }

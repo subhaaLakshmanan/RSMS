@@ -28,7 +28,9 @@ public interface OperatorService {
 	
 	ResponseEntity<?>getOperatorDetails(String role,int operatorid);
 	
-	ResponseEntity<?>getOperatorList();
+	ResponseEntity<?>getAllOperatorDetails();
+	
+	ResponseEntity<?>getOperatorList(int type);
 	
 	ResponseEntity<?>gelcoBusinessList();
 	

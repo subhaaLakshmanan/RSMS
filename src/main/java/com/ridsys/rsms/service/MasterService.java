@@ -108,5 +108,9 @@ public interface MasterService {
 	ResponseEntity<?> addNewUser(AddNewUserRequest ar);
 	
 	ResponseEntity<?>updateUser(UpdateUserRequest ur);
+	
+	ResponseEntity<?>getLoginList();
+	
+	ResponseEntity<?>updateLiscense(String date);
 
 }

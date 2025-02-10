@@ -68,7 +68,9 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getQuickOperationDetailsBySmartcard(String smartcard, String role);
 
-	ResponseEntity<?> getAllBaselistbyOperatorIdCastypeAndType(int operatorid, int castype, int type);
+	ResponseEntity<?> getAllBaselistbyOperatorIdCastypeAndType(int operatorid, int castype, int type,String role);
+	
+	ResponseEntity<?>getAllBaselistByExceptPackId(int operatorid,int castype,int type,int packageid,String role);
 
 	ResponseEntity<?> getPlanTypeList();
 
@@ -76,7 +78,7 @@ public interface SubscriberService {
 			String role, int type, int retailerid, HttpServletRequest httprequest);
 
 	ResponseEntity<?> FirstTimeActivationOfCard(int packageid, int plantype, String plan, String smartcard, String role,
-			String username, int billtype, double paidamount, double dueamount, int type,
+			String username, int billtype, double paidamount, double dueamount, int type,int retailerid,
 			HttpServletRequest httprequest);
 
 	ResponseEntity<?> ActivationOfCard(int packageid, int plantype, String plan, String smartcard, String role,
@@ -114,7 +116,7 @@ public interface SubscriberService {
 
 	ResponseEntity<?> GetSubscriberIdListByOperatorId(int operatorid);
 
-	ResponseEntity<?> LcoTransferSmartcard(String role, int operatorid, int newsubid, int oldsubid,
+	ResponseEntity<?> LcoTransferSmartcard(String role, int operatorid, int newsubid,
 			boolean withsubscription, String smartcard, int retailerid, int type, HttpServletRequest httprequest);
 
 	ResponseEntity<?> BoxidChange(String smartcard, String boxid, String role, Integer retailerid, Integer type,
@@ -189,6 +191,8 @@ public interface SubscriberService {
 	
 	ResponseEntity<?>getDashboardSubscribtionBarChartDetails(String role,String date);
 	
+	ResponseEntity<?>getSearchSmartcard(String searchname);
 	
+	ResponseEntity<?>getCasFormActivationReport(String role,String searchname,int reporttype,HttpServletResponse response);
 	
 }

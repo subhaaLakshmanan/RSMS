@@ -86,7 +86,7 @@ public class RSMSAPI {
 	private AreaMstRepository areamstRepository;
 	@Autowired
 	private SubscriptionType subtype;
-	
+
 	@Autowired
 	private IsactiveService is;
 //	private RSMSAPI a;
@@ -168,7 +168,7 @@ public class RSMSAPI {
 			if (castype == dc.abvcas) {
 				// String ab_ppid = "180501";//for default value program provider id for sait
 
-				boolean random = false;
+				boolean random = position_type.equals("2") ? is.true_isactive : is.false_isactive;
 				int ab_overt = 0;
 				if (type.contains("1")) {
 					ab_overt = 1;
@@ -315,7 +315,8 @@ public class RSMSAPI {
 //                c.finger_print_log(intend_id, intend_id, message, position, bg_color, font_size, font_color, duration, fp_type, del, del, type, type, result, castype);
 				c.finger_print_log_new(intend_id, message, position, bg_color, font_size, font_color, duration,
 						start_date, enddate, repeat_for, castype, time_gap, transaparency, fp_type, type,
-						intend_to_disply, is_resend, is_force, service_id, position_type, x, y, show_type, "LCO BASED");
+						intend_to_disply, is_resend, is_force, service_id, position_type, x, y, show_type, "LCO BASED",
+						is_del);
 			}
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
@@ -399,13 +400,15 @@ public class RSMSAPI {
 				}
 
 				String ppid = c.getmastercastype(castype).getGroupId();
+				boolean random = position_type.equals("2") ? is.true_isactive : is.false_isactive;// position 2 random
+																									// true
 				System.out.println("ppid  :" + ppid);
 				if (type.contains("emm")) {
 
 					result = ac.fingerPrintemm(intend_to, intend_id, ppid, msgid, Integer.parseInt(duration),
 							Integer.parseInt(repeat_for), Integer.parseInt(time_gap), font_color, bg_color, overt,
 							message, 0, Integer.parseInt(font_size), Integer.parseInt(show_type), force,
-							Integer.parseInt(transaparency), 10, 13, Boolean.parseBoolean(position));
+							Integer.parseInt(transaparency), 10, 13, random);
 				} else {
 
 					List<Integer> channel_list = new ArrayList<>();
@@ -530,7 +533,7 @@ public class RSMSAPI {
 				c.finger_print_log_new(intend_id, message, position, bg_color, font_size, font_color, duration,
 						start_date, enddate, repeat_for, castype, time_gap, transaparency, fp_type, type,
 						intend_to_disply, is_resend, is_force, service_id, position_type, x, y, show_type,
-						"CARD  BASED");
+						"CARD  BASED", is_del);
 			}
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
@@ -629,7 +632,7 @@ public class RSMSAPI {
 				String txt_rgb = "0,0,0"; // rgb
 				int spark = 0; // 0 for not spark and 1 for spark
 //
-				boolean random = false;
+				boolean random = position_type.equals("2") ? is.true_isactive : false;
 				int transparency = 1;
 				int repeat = 2;
 				System.out.println("2222221");
@@ -785,7 +788,8 @@ public class RSMSAPI {
 			if (result.contains("Success")) {
 				c.finger_print_log_new(intend_id, message, position, bg_color, font_size, font_color, duration,
 						start_date, enddate, repeat_for, castype, time_gap, transaparency, fp_type, type,
-						intend_to_disply, is_resend, is_force, service_id, position_type, x, y, show_type, "MSO BASED");
+						intend_to_disply, is_resend, is_force, service_id, position_type, x, y, show_type, "MSO BASED",
+						is_del);
 			}
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
@@ -967,7 +971,7 @@ public class RSMSAPI {
 				String msg = "";
 				if (c.finger_print_log(intend_id, intend_to, msg, position, bgcolor, font_size, f_color, duration,
 						fp_type, start_date, end_date, type, covert_type, repeat_for, castype, position_type, x, y,
-						transparency, time_gap, is_force, service_id, "fingerprint")) {
+						transparency, time_gap, is_force, service_id, "fingerprint", is_del)) {
 					result = "Success";
 				}
 			}
@@ -979,8 +983,6 @@ public class RSMSAPI {
 		return result;
 	}
 
-	
-	
 	public String sendScrollingByMSO(int castype, String intend_id, int intend_to, String repeat_for, String duration,
 			String time_gap, String message, String force_msg, String del_msg, String scroll_msg, int lang_type,
 			String scolor, String f_size, String position, int version, String transaparancy, String scrol_bg_color,
@@ -1928,7 +1930,7 @@ public class RSMSAPI {
 	public String stop_force_osd(int castype, int intend_to, String intend_id, String duration, String repeat_for,
 			String interval, String font_size, String bgcolor, String font_color, String transparency, String message,
 			boolean is_force, boolean is_del, boolean is_resend, int id, String mso_id, String pswd) throws Exception {
-		
+
 		System.out.println(" RSMS API CLASS : STOP castype : " + castype + "intend_to : " + intend_to + " intend_id : "
 				+ intend_id + " duration : " + duration + " font size : " + font_size + " msg : " + message + " isf : "
 				+ is_force + " id : " + id);
@@ -2114,8 +2116,9 @@ public class RSMSAPI {
 			// ===================================================ICAS=============================================================
 			else if (castype == dc.icas) {
 				int group_id = c.getlcogroupid(Integer.parseInt(intend_id));
-				System.out.println("target_level: 4, target: " + group_id + ", display_type: " + display_type
-						+ ", title: " + title + ", message: " + message+"intedid:"+intend_to_disply+"intendid:"+intend_to);
+				System.out.println(
+						"target_level: 4, target: " + group_id + ", display_type: " + display_type + ", title: " + title
+								+ ", message: " + message + "intedid:" + intend_to_disply + "intendid:" + intend_to);
 				result = ic.BMail(4, String.valueOf(group_id), display_type, title, message);
 			}
 			if (result.contains("Success")) {
@@ -2135,7 +2138,10 @@ public class RSMSAPI {
 			String pswd) {
 		String result = "";
 		try {
-			System.out.println("send mail:" + castype);
+			System.out.println("send mail:" + castype + "intend_id:" + intend_id + "expirydate:" + expiry_date);
+			System.out.println("title:" + title + "message:" + message + "sender:" + sender);
+			System.out.println("isresend:" + is_resend + "mail_id:" + mail_id + "display_type:" + display_type
+					+ "msoid:" + mso_id);
 			String intend_to_disply = "";
 			switch (intend_to) {
 			case 1:
@@ -2385,7 +2391,7 @@ public class RSMSAPI {
 	}
 
 	public String operatorSmartcardAllocation(List<String> smartcardlist, int lcoid, String mso_id, String pswd,
-			boolean isallocated, boolean deallocated) {
+			boolean isallocated, boolean deallocated, boolean isemi, double totalamount) {
 		String result = "";
 		try {
 			System.out.println("RESULT: " + result);
@@ -2428,7 +2434,7 @@ public class RSMSAPI {
 				}
 				// if success put log
 				if (result.contains("Success")) {
-					c.updatesmartcardoperator(smartcard, lcoid, isallocated, deallocated);
+					c.updatesmartcardoperator(smartcard, lcoid, isallocated, deallocated, isemi, totalamount);
 				} else {
 					result = "Faild" + result;
 				}
@@ -2499,6 +2505,7 @@ public class RSMSAPI {
 				System.out.println("caling smartcard edit option");
 				result = gs.inventoryRemove(castype, smartcard, boxid, mso_id, pswd);
 			}
+
 			// *****************************************OTHER
 			// CAS*****************************************
 			else if (castype != dc.rcas) {
@@ -2509,6 +2516,7 @@ public class RSMSAPI {
 					result = "Success";
 				}
 			}
+			System.out.println("result:" + result);
 		} catch (Exception e) {
 			System.out.print("Exception in RSMS API dealloation smartcard delete:" + e.getMessage());
 		}
@@ -2649,12 +2657,13 @@ public class RSMSAPI {
 				// ***************************************************FCAS*************************************************
 				else if (castype == dc.fcas) {
 					System.out.println("fcas is ===");
-						result = "Success";
+					result = "Success";
 				}
 			} else {
 
 				result = result;
 			}
+			System.out.println("result******:" + result);
 			if (result.contains("Success")) {
 				c.insert_subscriber_accounts(smartcard, box_id, subid, castype, customer_id, pin, isblock);
 				c.update_smartcard_allocation(smartcard, subid, opid);
@@ -3232,7 +3241,8 @@ public class RSMSAPI {
 				result = " Not available This CAS";
 			}
 			if (result.contains("Success")) {
-				c.updatesmartcardoperator(smartcard, lcoid, isallocated, deallocated);
+				c.updatesmartcardoperator(smartcard, lcoid, isallocated, deallocated, is.false_isactive,
+						is.initial_double_value);
 			} else {
 				result = "Faild" + result;
 			}
@@ -3245,19 +3255,20 @@ public class RSMSAPI {
 		return result;
 	}
 
-	public String changeLco(String smartcard, int area_id, int street_id, String intend_to, int new_opid,
-			int old_op_id, int new_sub_id, int old_sub_id, int useragent, String mso_id, String pswd,SubscriberInfo subinfo) throws Exception {
+	public String changeLco(String smartcard, int area_id, int street_id, String intend_to, int new_opid, int old_op_id,
+			int new_sub_id, int old_sub_id, int useragent, String mso_id, String pswd, SubscriberInfo subinfo,
+			boolean type) throws Exception {
 		String result = "";
 		try {
+			System.out.println("CHANGE LCO : cas: oldusbid" + old_sub_id + "newsubid:" + new_sub_id);
 
-		
 			int checksmartcard = smartcardpackageRepository.checkSmartcardCount(smartcard);
 
 			int castype = smartcardallocationRepository.getBySmartcard(smartcard).getCastype();
 
 			int count = smartcardallocationRepository.checkCountBySmartcard(smartcard);
 
-			System.out.println("CHANGE LCO : castye:" + castype+"checksmartcard:"+checksmartcard);
+			System.out.println("CHANGE LCO : castye:" + castype + "checksmartcard:" + checksmartcard);
 			if (count == 0) {
 				if (castype == dc.rcas) {
 					result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
@@ -3303,14 +3314,19 @@ public class RSMSAPI {
 			} else {
 				result = "Success";
 			}
-System.out.println("result:"+result);
+			System.out.println("result:" + result);
 			if (result.contains("Success")) {
-				System.out.println("areaid********:"+area_id+"streetid:"+street_id+"newopid:"+new_opid+"oldopid:"+old_op_id+"newsubid:"+new_sub_id+"oldusbi:"+old_sub_id);
-				c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id,area_id,street_id,old_sub_id);
+				System.out.println("areaid********:" + area_id + "streetid:" + street_id + "newopid:" + new_opid
+						+ "oldopid:" + old_op_id + "newsubid:" + new_sub_id + "oldusbi:" + old_sub_id);
+				c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id, area_id, street_id,
+						old_sub_id);
 				c.insertSmarctardOperatorUpdateHistory(smartcard, new_sub_id, old_op_id, new_opid, old_sub_id,
 						pt.transferremarks);
-				c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_opid,old_op_id);
-				c.updateSubMstChangeLco(new_opid, area_id, street_id, old_sub_id);
+				c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_opid, old_op_id);
+				if (!type)// not update value for subsriber mst table for single smartcard transfer
+				{
+					c.updateSubMstChangeLco(new_opid, area_id, street_id, old_sub_id);
+				}
 				c.updateSubscriberAccounts(new_sub_id, smartcard);
 
 				if (checksmartcard > 0) {
@@ -3346,6 +3362,125 @@ System.out.println("result:"+result);
 			result = "Failed :" + e.getMessage();
 			System.out.print("Exception in rsms api change lco:" + e.getMessage());
 		}
+		return result;
+
+	}
+
+	public String insert_smartcardwithRetId(String smartcard, String box_id, int opid, int subid, int retId,
+			boolean isallocated, boolean deallocated, String mso_id, String pswd) {
+
+		String result = "Failed";
+		int castype = c.getSmartcardAllocationcastype(smartcard);
+
+		String customer_id = "NULL";
+		System.out.println("insert smartcard start ----");
+		try {
+			System.out.println("castye:" + castype);
+			result = c.checkSmartAllocation(smartcard, box_id, opid, isallocated, deallocated);
+			SubscriberMst subscriber = c.getSubscriberDetailsforInsertSmartcard(subid);
+			if (result.contains("Success")) {
+				if (castype == dc.rcas) {
+					System.out.println("rcas start ====");
+					result = gs.InsertSmartcard(castype, smartcard, box_id, opid, mso_id, pswd);
+				} else if (castype == dc.abvcas) {
+					int cardtype = dc.abvcas;
+
+					result = ac.smart_card_adding(smartcard, box_id, subscriber.getCustomername(),
+							subscriber.getMobileno(), subscriber.getMobileno(), subscriber.getAddress(),
+							subscriber.getInstalladdress(), subscriber.getEmail(), cardtype,
+							subscriber.getAddressproof());
+					result = "Smartcard Added Successfully";
+				} else if (castype == dc.gocas) {
+//	                    System.out.println("gocas coming for insert smartcard:" + smartcard);
+					result = "Smartcard Added Successfully";
+				} else if (castype == dc.telecas) {
+					result = "Smartcard Added Successfully";
+				} else if (castype == dc.kvcas) {
+					result = "Success";
+				} else if (castype == dc.icas) {
+					SubscriberMst object = c.getSubscriberMstDetailsbySubId(subid);
+					int group_id = Integer.parseInt(object.getCasformid());
+					if (group_id == 0) {
+						result = ic.enableGroup(object.getOperatorname());
+						if (Integer.parseInt(result) != 0) {
+
+							if (c.updateoperatorGroupId(result, object.getOperatorid()) > 0) {
+								object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(subid);
+
+							}
+						}
+					}
+					group_id = Integer.parseInt(object.getCasformid());
+					if (group_id != 0) {
+						result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getAreaid()));
+						if (result.equalsIgnoreCase("Success")) {
+							customer_id = ic.enableUser(String.valueOf(subid), object.getCustomername(),
+									object.getCustomernamelast(), smartcard, object.getMobileno(),
+									String.valueOf(object.getAreaid()), String.valueOf(object.getCasformid()));
+							if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
+								result = ic.accountInformation(object.getCustomername(), object.getCustomernamelast(),
+										smartcard, object.getMobileno(), String.valueOf(object.getAreaid()),
+										String.valueOf(object.getOperatorid()), String.valueOf(object.getCasformid()));
+								if (result.equalsIgnoreCase("Success")) {
+									result = "Success";
+								} else {
+									result = "User enabled success!.. AccountInformation not uploaded in cas";
+								}
+							} else {
+								result = "Failed";
+							}
+						}
+					} else {
+						result = "something went wrong please try again";
+					}
+				} else if (castype == dc.ensurity) {
+					int smart_card = Integer.parseInt(smartcard);
+					if (smartcard.length() == 8) {
+
+						System.out.println(smart_card + "," + subscriber.getOperatorid() + ","
+								+ subscriber.getStreetid() + "," + subscriber.getAreaid() + ","
+								+ subscriber.getOperatorid() + ",1,1," + Long.parseLong(box_id) + ","
+								+ subscriber.getId() + "," + subscriber.getOperatorname());
+
+						ResponceObject responce = ec.sendUpdateCardInformation(smart_card, subscriber.getOperatorid(),
+								subscriber.getStreetid(), subscriber.getAreaid(), subscriber.getOperatorid(), 1, 1,
+								box_id, subscriber.getId(), subscriber.getOperatorname());
+
+						result = responce.getResponce();
+						System.out.println("sendUpdateCardInformation: " + result);
+						if (result.equalsIgnoreCase("Success")) {
+							System.out
+									.println(smart_card + "," + 1 + "," + box_id + "," + subscriber.getOperatorname());
+							responce = ec.pairUnpair(smart_card, 1, box_id, subscriber.getOperatorname());
+							result = responce.getResponce();
+							System.out.println("pairUnpair: " + result);
+						}
+
+					} else {
+						result = "Smartcard length should be 8";
+						System.out.println("Not available this cas in sms");
+					}
+				} else if (castype == dc.fcas) {
+					System.out.println("fcas is ===");
+					castype = 1;
+					result = "Success";
+				}
+			} else {
+
+				result = "Failed";
+			}
+			if (result.contains("Success")) {
+				System.out.println("if success execute this =============");
+
+				c.insert_subscriber_accounts(smartcard, box_id, subid, castype, customer_id, is.pin, is.false_isactive);
+
+				c.update_smartcard_allocation(smartcard, subid, opid);
+			}
+		} catch (Exception e) {
+			result += "Failed :" + e.getMessage();
+			System.out.print("Exception in RSMS API INSERT SUBSCRIBER:" + e.getMessage());
+		}
+
 		return result;
 
 	}

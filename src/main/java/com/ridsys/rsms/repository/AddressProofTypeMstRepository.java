@@ -32,4 +32,6 @@ public interface AddressProofTypeMstRepository extends JpaRepository<AddressProo
 	@Transactional
 	@Query(value="update address_proof_type_mst set is_delete=:isdelete where id=:id",nativeQuery = true)
 	Integer updateIsdelete(int id,boolean isdelete);
+	
+	
 }

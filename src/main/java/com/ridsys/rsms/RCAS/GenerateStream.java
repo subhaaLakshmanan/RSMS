@@ -379,12 +379,12 @@ public class GenerateStream {
 		String pincode = c.getpin(Intend_id); // intend id smartcard
 //	        System.out.println("picode:" + pincode);
 //	        int lco_id = c.get_smartcard_lco(Intend_id);
-		
+
 		System.out.println("lco_id:" + lco_id + "castype:" + castype + "intend_id:" + Intend_id + "Intendto:"
 				+ Intend_to + "pack_id" + pack_id + "expiry_date" + expiry_date + "is_log" + is_log + "lco_id" + lco_id
 				+ "mso_userid:" + mso_userid + "msopass:" + mso_pass);
 		int pin = Integer.parseInt(pincode);
-		System.out.println("this is activation1=====msouserid"+mso_userid+"msopass:"+mso_pass);
+		System.out.println("this is activation1=====msouserid" + mso_userid + "msopass:" + mso_pass);
 		int force_active = 1;
 //	        System.out.println("pincode:" + pin);
 
@@ -2876,10 +2876,13 @@ public class GenerateStream {
 			List<PackageInformation> pack_info, List<PackageInformation> remove_info, int sub_type) {
 		String responce = "";
 		try {
-			System.out.println("VCSUBSCRIPTION ***mso_user:"+mso_user+"mso_pass:"+mso_pass);
+			System.out.println("VCSUBSCRIPTION ***mso_user:" + mso_user + "mso_pass:" + mso_pass);
 
-			System.out.println("subinfo ***:"+sub_info+"removinfo:"+remove_info+"packinfo:"+pack_info);
-			System.out.println("remarks -------" + sub_info.getRemarks());
+			System.out.println("subinfo ***:" + sub_info);
+			System.out.println("removinfo:" + remove_info);
+			System.out.println("packinfo:" + pack_info);
+			System.out.println(
+					"remarks -------" + sub_info.getRemarks() + "lastupdateddate:" + sub_info.getLastUpdatedDate());
 			double upi_amount = sub_info.getCustomerPayAmount();
 			System.out.println("upi amount -------" + upi_amount);
 			DateFormat df1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -2889,15 +2892,15 @@ public class GenerateStream {
 			Date d2 = df1.parse(sub_info.getExpiryDate());
 //	            System.out.println("EXPIRYDATE " + d2);
 			int end_time = (int) (d2.getTime() / 1000);
-System.out.println("end_time:"+end_time);
+			System.out.println("end_time:" + end_time);
 			Date d3 = df1.parse(sub_info.getLastUpdatedDate());
-//	            System.out.println("Last UPdated date " + d3);
+			System.out.println("Last UPdated date " + d3);
 			int last_update_time = (int) (d3.getTime() / 1000);
 
-//	            System.out.println("END TIME:" + end_time);
+			System.out.println("END TIME:" + end_time);
 			BitOutputStream os;
 			double total_recharge = sub_info.getTotalAmountRecharge();
-
+			System.out.println("total_recharge:" + total_recharge);
 			if (sub_type == 1 | sub_type == 2) {
 				os = new BitOutputStream(
 						(82 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
@@ -2913,7 +2916,7 @@ System.out.println("end_time:"+end_time);
 						+ (String.valueOf(total_recharge).length()) + (sub_info.getSmsCode().length())
 						+ (sub_info.getTollFreeNumber().length()) + (sub_info.getRmn().length())
 						+ (pack_info.size() * 3) + (remove_info.size() * 3) + (sub_info.getRemarks().length()))), 16);
-
+				System.out.println("subtype 1 or 2:" + sub_type);
 			} else if (sub_type == 3) {
 				os = new BitOutputStream(
 						(77 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
@@ -2928,7 +2931,7 @@ System.out.println("end_time:"+end_time);
 						+ (String.valueOf(sub_info.getDayPerView()).length()) + (sub_info.getTollFreeNumber().length())
 						+ (sub_info.getRmn().length()) + (String.valueOf(total_recharge).length())
 						+ (sub_info.getSmsCode().length()) + (pack_info.size() * 3) + (remove_info.size() * 3))), 16);
-
+				System.out.println("subtype 3:" + sub_type);
 			} else {
 				os = new BitOutputStream(
 						(75 + (mso_user.length() + mso_pass.length() + (String.valueOf(total_recharge).length())
@@ -2943,6 +2946,7 @@ System.out.println("end_time:"+end_time);
 						+ (String.valueOf(sub_info.getDayPerView()).length()) + (sub_info.getTollFreeNumber().length())
 						+ (sub_info.getRmn().length()) + (String.valueOf(total_recharge).length())
 						+ (sub_info.getSmsCode().length()) + (pack_info.size() * 3) + (remove_info.size() * 3))), 16);
+				System.out.println("subtype else:" + sub_type);
 			}
 
 			// user name
@@ -3073,14 +3077,14 @@ System.out.println("end_time:"+end_time);
 			// update date
 
 			os.writeFromLSB(last_update_time, 32);
-			 System.out.println("lastupdatetime:" + last_update_time);
+			System.out.println("lastupdatetime:" + last_update_time);
 //	            responce="Success";
 			System.out.println("os bytearray:" + os.toByteArray());
 			responce = sendCommand(os.toByteArray(), 1);
 			System.out.println("RESPONSE VC SUBSCRIPTION:" + responce);
 		} catch (Exception e) {
 			responce = e.getMessage();
-			System.out.println("Exception: vcsubscription" + e.getMessage());
+			System.out.println("Exception in generate stream  vcsubscription:" + e.getMessage());
 		}
 		return responce;
 	}

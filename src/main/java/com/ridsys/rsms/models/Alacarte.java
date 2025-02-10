@@ -35,7 +35,7 @@ public class Alacarte {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@Lob
+	
 	@Column(name = "channel_id")
 	private int channelid = 0;
 	@Column(name = "created_at")
@@ -51,9 +51,12 @@ public class Alacarte {
 	@Column(name = "is_recuring")
 	private boolean isrecurring = false;
 
+	
+	
 	public Alacarte(int channelid, String smartcard, boolean isactive, String expirydate, int castype,
 			boolean isrecurring, String createdat) {
 		super();
+		System.out.println("alacarte insert start**********************");
 		this.channelid = channelid;
 		this.createdat = createdat;
 		this.expirydate = expirydate;
@@ -61,6 +64,7 @@ public class Alacarte {
 		this.isactive = isactive;
 		this.smartcard = smartcard;
 		this.isrecurring = isrecurring;
+		this.smartcard=smartcard;
 	}
 
 	public Alacarte( int channelid,int id, String smartcard) {

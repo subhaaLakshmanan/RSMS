@@ -1,15 +1,46 @@
 package com.ridsys.rsms.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.DTO.OfflinePaymentSublcoDTO;
+
+import java.math.BigDecimal;
 
 import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+@NamedNativeQuery(name = "RetailerRechargeLog.getSublcoDetails", query = "select customer_amt as sublcoamount,old_balance as sublcooldbalance,new_balance as sublconewbalance from retailer_recharge_log where smartcard=:smartcard and days=:days and date(log_date)=:date and product_type=:producttype and product_id=:packageid", resultSetMapping = "Mapping.GetSubLocDetails")
+@SqlResultSetMapping(name = "Mapping.GetSubLocDetails", classes = {
+		@ConstructorResult(targetClass = SublcoDetails.class, columns = {
+				@ColumnResult(name = "sublcoamount", type = BigDecimal.class),
+				@ColumnResult(name = "sublcooldbalance", type = BigDecimal.class),
+				@ColumnResult(name = "sublconewbalance", type = BigDecimal.class),
+
+		}) })
+
+@NamedNativeQuery(name = "RetailerRechargeLog.sublcoofflinepayment", query = "SELECT rl.retailer_id as retailerid, UPPER(rm.retailer_name) AS retailername,rm.operator_id as operatorid, op.operator_name operatorname, SUM(rl.lco_amount) AS lcoamount, DATE_FORMAT(rl.log_date, '%d-%m-%Y %h:%i:%s') AS transactiondate, rm.contact_no as contact, coalesce(rl.transaction_remark,'-') as transactionremarks FROM retailer_recharge_log AS rl, retailer_master AS rm, operator AS op WHERE DATE(rl.log_date) >=:fromdate AND DATE(rl.log_date) <=:todate AND payment_mode = 4 AND (:lcoid=0 or rl.lco_id =:lcoid ) and (:retailerid=0 or rl.retailer_id=:retailerid) AND rm.operator_id = op.operator_id GROUP BY rl.retailer_id", resultSetMapping = "Mapping.subofflinerecharge")
+@SqlResultSetMapping(name = "Mapping.subofflinerecharge", classes = {
+		@ConstructorResult(targetClass = OfflinePaymentSublcoDTO.class, columns = {
+				@ColumnResult(name = "retailerid", type = Integer.class),
+				@ColumnResult(name = "retailername", type = String.class),
+				@ColumnResult(name = "operatorid", type = Integer.class),
+				@ColumnResult(name = "operatorname", type = String.class),
+				@ColumnResult(name = "lcoamount", type = BigDecimal.class),
+				@ColumnResult(name = "transactiondate", type = String.class),
+				@ColumnResult(name = "contact", type = String.class),
+				@ColumnResult(name = "transactionremarks", type = String.class),
+
+		}) })
+
 
 @Entity
 @Data

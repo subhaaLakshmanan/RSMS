@@ -91,9 +91,10 @@ public class OperatorController {
 
 	@GetMapping("/getOperatorlist")
 	public ResponseEntity<?> getoperatorlist(@RequestParam @NotBlank(message = "role is required") String role,
-			@RequestParam @NotBlank(message = "username is required") String username) {
-
-		return opertorService.getOperatorList();
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+		System.out.println("type:" + type);
+		return opertorService.getOperatorList(type);
 
 	}
 
@@ -103,9 +104,15 @@ public class OperatorController {
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotNull(message = "operatorid is required") Integer operatorid) {
 
-		
-			return opertorService.getOperatorDetails(role, operatorid);
-		
+		return opertorService.getOperatorDetails(role, operatorid);
+
+	}
+
+	@GetMapping("/getAllOperatorDetails")
+	public ResponseEntity<?> getAllOperatorDetails(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+
+		return opertorService.getAllOperatorDetails();
 
 	}
 

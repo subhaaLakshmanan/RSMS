@@ -15,6 +15,7 @@ import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import com.ridsys.rsms.DTO.OpDashboardRetailerDTO;
 import com.ridsys.rsms.comm.Dateformat;
 
 import lombok.Data;
@@ -73,6 +74,28 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "contactNo", type = String.class),
 				@ColumnResult(name = "permission", type = String.class)
 
+		}) })
+
+@NamedNativeQuery(name = "RetailerMaster.getRetailerListByOperatorId", query = "select rl.retailer_id as retailerid,rl.retailer_name as retailername,rl.contact_no2 as mobileno,am.name as areaname,rl.username,rl.balance,if(isactive,'Active','Deactive') as statusdisplay from retailer_master rl join area_mst am on am.id=rl.area_id where rl.operator_id=:operatorid", resultSetMapping = "Mapping.GetOpDashboardRetailerReport")
+@SqlResultSetMapping(name = "Mapping.GetOpDashboardRetailerReport", classes = {
+		@ConstructorResult(targetClass = OpDashboardRetailerDTO.class, columns = {
+				@ColumnResult(name = "retailerid", type = Integer.class),
+				@ColumnResult(name = "retailername", type = String.class),
+				@ColumnResult(name = "mobileno", type = String.class),
+				@ColumnResult(name="areaname",type = String.class),
+				@ColumnResult(name = "username", type = String.class),
+				@ColumnResult(name = "balance", type = BigDecimal.class),
+				@ColumnResult(name = "statusdisplay", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "RetailerMaster.getAllRetailerNameIdByOperatorId", query = "select retailer_id as retailerId,retailer_name as retailerName,operator_id as operatorId from retailer_master where operator_id=:operatorid and Isactive=1", resultSetMapping = "Mapping.GetRetailerList")
+@SqlResultSetMapping(name = "Mapping.GetRetailerList", classes = {
+		@ConstructorResult(targetClass = RetailerMaster.class, columns = {
+				@ColumnResult(name = "retailerId", type = Integer.class),
+				@ColumnResult(name = "retailerName", type = String.class),
+				@ColumnResult(name = "operatorId", type = Integer.class),
+				
 		}) })
 
 @Data
@@ -210,6 +233,14 @@ public class RetailerMaster {
 		this.permission = permission;
 	}
 
+	public RetailerMaster(int retailerId, String retailerName, Integer operatorId) {
+		super();
+		this.retailerId = retailerId;
+		this.retailerName = retailerName;
+		this.operatorId = operatorId;
+	}
+
+	
 //	    @Column(name = "online_sublco",nullable = true)
 //	    private Boolean onlineSublco = false;
 

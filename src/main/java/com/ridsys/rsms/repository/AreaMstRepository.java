@@ -18,7 +18,7 @@ public interface AreaMstRepository extends JpaRepository<AreaMst, Integer> {
 	List<AreaMst> getallactiveArea(boolean isdelete);
 
 	@Query(value = "select id from area_mst where name=:areaname and operator_id=:opid", nativeQuery = true)
-	int getAreaidByArenameOpid(String areaname, int opid);
+	Integer getAreaidByArenameOpid(String areaname, int opid);
 
 	@Query(value = "select * from area_mst where operator_id=:operatorid and is_delete=false and is_active=true order by name", nativeQuery = true)
 	List<AreaMst> getAllByOperatorid(int operatorid);
@@ -59,5 +59,15 @@ public interface AreaMstRepository extends JpaRepository<AreaMst, Integer> {
 	
 	@Query(value = "select count(*) as count from area_mst where name=:name and operator_id=:operatorid and id!=:id", nativeQuery = true)
 	int CheckNameByAreaNameOperatorIdAndId(String name, int id,int operatorid);
+	
+	@Query(value="select id from area_mst where operator_id=:operatorid limit 1",nativeQuery = true)
+	Integer getAreaId(int operatorid);
+	
+	@Query(value=" select count(sa.smartcard) as count from subscriber_mst sm join subscriber_accounts sa on sa.sub_id=sm.id join area_mst as ar on ar.id=sm.area_id join operator as op on op.operator_id=sm.operator_id join street_mst as st on st.id=sm.street_id  where  sm.operator_id=:operatorid and op.operator_id=ar.operator_id and sm.area_id=:areaid and st.area_id=ar.id and sa.status in (1,2)",nativeQuery = true)
+	Integer getAreawiseTotalCount(int operatorid,int areaid);
+	
+	@Query(value="select count(sa.smartcard) as count from subscriber_mst  sm join area_mst as ar on ar.id=sm.area_id join operator as op on op.operator_id=sm.operator_id join street_mst as st on st.id=sm.street_id  join subscriber_accounts sa on sa.sub_id=sm.id where  sm.operator_id=:operatorid and op.operator_id=ar.operator_id and sm.area_id=:areaid and st.area_id=ar.id  and sa.status=:status",nativeQuery = true)
+	Integer getTotalActiveOrDeactiveCountByOpidArea(int operatorid,int areaid,int status);
+	
 
 }

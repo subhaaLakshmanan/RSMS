@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MissingServletRequestParameterException.class)
 	public ResponseEntity<String> handleMissingParams(MissingServletRequestParameterException ex) {
 		String parameterName = ex.getParameterName();
-		String errorMessage = String.format("Missing request parameter '%s'", parameterName);
+		String errorMessage = String.format("Select or Enter value for '%s'", parameterName);
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorMessage);
 	}
 

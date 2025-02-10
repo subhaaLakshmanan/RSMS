@@ -27,12 +27,13 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "createdDate", type = String.class),
 				@ColumnResult(name = "isactiveDisplay", type = String.class), }) })
 
-@NamedNativeQuery(name = "LcoGroupMaster.getMembershipCount", query = "select lcm.id,lcm.group_name as groupname,count(op.operator_id) as count from operator op join lco_group_master lcm on lcm.id=op.lco_group_id group by op.lco_group_id order by lcm.id", resultSetMapping = "Mapping.GetReportDetails")
+@NamedNativeQuery(name = "LcoGroupMaster.getMembershipCount", query = "SELECT lcm.id,lcm.group_name as groupname,COUNT(op.operator_id) AS count,round((COUNT(op.operator_id) * 100 / (SELECT COUNT(*) FROM operator))) AS percentage FROM operator op JOIN lco_group_master lcm ON op.lco_group_id = lcm.id where op.Isactive='true' GROUP BY op.lco_group_id ORDER BY lcm.id", resultSetMapping = "Mapping.GetReportDetails")
 @SqlResultSetMapping(name = "Mapping.GetReportDetails", classes = {
 		@ConstructorResult(targetClass = LcoGroupDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
 				@ColumnResult(name = "groupname", type = String.class),
 				@ColumnResult(name = "count", type = Integer.class),
+				@ColumnResult(name="percentage",type = Integer.class)
 
 		}) })
 

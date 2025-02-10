@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.ridsys.rsms.DTO.AlacarteDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.models.channel;
@@ -89,6 +90,9 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getchanneldetails(String chanlist);
+	
+	@Query(nativeQuery = true,value="select group_concat(channel_id) as channel_name from channel where find_in_set(channel_id,:chanlist) and find_in_set(channel_id,:newchanlist)")
+	String getExistChannelId(String chanlist,String newchanlist);
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getChannelDetails(String chanlist);
@@ -118,7 +122,7 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	@Query(value = "update channel set operator_list=:oplist where channel_id=:productid", nativeQuery = true)
 	int updateChannelOplist(int productid, String oplist);
 
-	@Query(value = "select*from channel where isactive=true", nativeQuery = true)
+	@Query(value = "select*from channel where isactive=true order by channel_name", nativeQuery = true)
 	List<channel> getActiveChannellist();
 
 	@Query(value = "select*from channel where channel_id=:channelid", nativeQuery = true)
@@ -149,4 +153,45 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	@Transactional
 	@Query(value = "update channel set product_id=:orderid where channel_id=:channelid", nativeQuery = true)
 	int updateChannelProductid(int orderid, int channelid);
+	
+	@Query(value = "SELECT IFNULL(GROUP_CONCAT(channel_name, ''), '') AS channel_name  FROM channel  WHERE broadcaster_id=:broadcasterid and  FIND_IN_SET(channel_id,:referenceid) > 0", nativeQuery = true)
+	String Channelnamefindinset(int broadcasterid,String referenceid);
+	
+	@Query(value = "select group_concat(channel_name) as channel_name from channel where  FIND_IN_SET(channel_id,:channelid)", nativeQuery = true)
+	String Channelname(String channelid);
+	
+	@Query(nativeQuery = true)
+	List<channel> GetAllCasChannelByBroadcasterId(int bid);
+	
+	@Query(value = "SELECT COALESCE(GROUP_CONCAT(channel_name), 'NO CHANNEL') AS channel_name FROM channel WHERE channel_id IN (:refid) and isactive=1", nativeQuery = true)
+	String getChannelNameByRefId(String refid);
+	
+	@Query(value = "select coalesce(group_concat(channel_id),'0') as id  from channel where broadcaster_id=:broadcasterid", nativeQuery = true)
+	String getChannelListByBroadcasterId(int broadcasterid);
+	
+	@Query(nativeQuery = true)
+	List<channel>getAllFtaChannels(String chanlist);
+	
+	@Query(nativeQuery = true)
+	List<channel>getAllChannels(String chanlist);
+	
+	@Query(nativeQuery = true)
+	List<AlacarteDTO> getAlacartelistByCastype(int castype);
+	
+	@Query(value="select group_concat(channel_id,'') as channel_id from channel  where channel_id in  (select reference_id from combo_packages where package_type=2 and package_id in(select package_id from packages where order_id=:orderid))",nativeQuery = true)
+	String getComboAlacarteChannel(int orderid);
+	
+	
+	@Query(value="select coalesce((group_concat(c.channel_id,'')),'0') as channel_id from channel as c,alacarte as a where a.channel_id=c.channel_id and a.smartcard=:smartcard and a.expiry_date>now()",nativeQuery = true)
+	String getAlacarteChannelsBySmartcard(String smartcard);
+	
+	@Query(value = "select*from channel where isactive=true and channel_id=:channelid", nativeQuery = true)
+	channel getChannellist(int channelid);
+	
+	@Query(nativeQuery = true)
+	channel getchannelId(int channelid);
+	
+	@Query(value = "select group_concat(channel_name) as channel_name from channel where  FIND_IN_SET(channel_id,:channelid) and FIND_IN_SET(channel_id,:chanlist)", nativeQuery = true)
+	String ChannelnameByChanlist(String channelid,String chanlist);
+	
 }

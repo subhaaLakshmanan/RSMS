@@ -3,6 +3,9 @@ package com.ridsys.rsms.models;
 //import org.hibernate.validator.constraints.NotBlank;
 
 import com.ridsys.rsms.DTO.PackageMasterDTO;
+import com.ridsys.rsms.DTO.PackagesDTO;
+
+import java.math.BigDecimal;
 
 import javax.persistence.Column;
 import javax.persistence.ColumnResult;
@@ -21,7 +24,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "Packages.getBaseListByType", query = "SELECT p.package_id as packageid, p.package_name as productname, p.order_id as orderid FROM packages AS p JOIN package_master AS pm ON pm.reference_id = p.order_id WHERE pm.is_delete = 0 GROUP BY p.package_id, p.package_name, p.order_id;", resultSetMapping = "Mapping.GetBaseList")
+@NamedNativeQuery(name = "Packages.getBaseListByType", query = "SELECT p.package_id as packageid, p.package_name as productname, p.order_id as orderid FROM packages AS p JOIN package_master AS pm ON pm.reference_id = p.order_id WHERE pm.is_delete = 0 and pm.type=:type GROUP BY p.package_id, p.package_name, p.order_id", resultSetMapping = "Mapping.GetBaseList")
 @SqlResultSetMapping(name = "Mapping.GetBaseList", classes = {
 		@ConstructorResult(targetClass = PackageMasterDTO.class, columns = {
 
@@ -35,6 +38,31 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "operatorlist", type = String.class),
 
 		}) })
+
+@NamedNativeQuery(name = "Packages.getPackageDetailsById", query = "select ps.package_id as packageid,ps.package_name as packagename,round(pm.rate, 2) as mrp,round(pm.tax, 2) as tax,round(round(pm.rate, 2)+round(pm.tax, 2), 2) as customeramount,round(pm.rate-(pm.rate*20/100)+pm.tax, 2) as lcoamount,ps.channel_list as channellist,cm.cas_name as casname from packages ps join package_master pm on pm.reference_id=ps.order_id join cas_master cm on cm.id=pm.cas_type where ps.package_id=:packageid and  pm.type =1 group by ps.package_id", resultSetMapping = "Mapping.GetPackageDetails")
+@SqlResultSetMapping(name = "Mapping.GetPackageDetails", classes = {
+		@ConstructorResult(targetClass = PackagesDTO.class, columns = {
+				@ColumnResult(name = "packageid", type = Integer.class),
+				@ColumnResult(name = "packagename", type = String.class),
+				@ColumnResult(name = "mrp", type = BigDecimal.class),
+				@ColumnResult(name = "tax", type = Double.class),
+				@ColumnResult(name = "customeramount", type = BigDecimal.class),
+				@ColumnResult(name = "lcoamount", type = BigDecimal.class),
+				@ColumnResult(name = "channellist", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+
+		}) })
+
+@NamedNativeQuery(name = "Packages.getBaselistByCastype", query = "select pm.cas_product_id as casproductid,pk.package_name as packagename,ifnull(pk.channel_list,'0') as channellistname,pm.is_active as isactive from package_master as pm join packages as pk  on pk.order_id=pm.reference_id where pm.type=1 and pm.cas_type=:castype", resultSetMapping = "Mapping.GetBaselist")
+@SqlResultSetMapping(name = "Mapping.GetBaselist", classes = {
+		@ConstructorResult(targetClass = PackagesDTO.class, columns = {
+				@ColumnResult(name = "casproductid", type = Integer.class),
+				@ColumnResult(name = "packagename", type = String.class),
+				@ColumnResult(name = "channellistname", type = String.class),
+				@ColumnResult(name = "isactive", type = Boolean.class),
+			
+		}) })
+
 
 @Entity
 @Data

@@ -11,7 +11,7 @@ import lombok.Data;
 
 @Data
 public class ReferenceRequest {
-	@NotEmpty(message = "baselist is must")
+	@NotEmpty(message = "Please Select atleast one Package")
 private List<PackageMasterDTO> baselist;
 	@NotNull(message = "castype is must")
 private Integer castype;

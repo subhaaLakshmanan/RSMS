@@ -48,6 +48,7 @@ public class PackageInformation {
 	    private double refundproductrate;
 	    private double sublcorate;
 	    private boolean calendarrecharge;
+	    private BigDecimal lcocommissions;
 	    
 	    
 		public PackageInformation(int channelid, int productid,String channelname) {
@@ -56,8 +57,10 @@ public class PackageInformation {
 			this.channelid = channelid;
 			this.productid = productid;
 		}
-		public PackageInformation(int packageid,String productname,int casproductid,BigDecimal msoamount,int producttype,BigDecimal rate,double tax,BigDecimal customeramount,double lcocommission,boolean ispercentage,int referenceid) {
+		public PackageInformation(int packageid,String productname,int casproductid,BigDecimal msoamount,int producttype,BigDecimal rate,double tax,BigDecimal customeramount,double lcocommission,boolean ispercentage,int referenceid,int days) {
 			super();
+			
+			System.out.println("customeramount:"+customeramount+"productname:"+productname+"lcocommission:"+lcocommission);
 			this.packageid = packageid;
 			this.productname = productname;
 			this.casproductid = casproductid;
@@ -69,12 +72,16 @@ public class PackageInformation {
 			this.lcocommission = lcocommission;
 			this.ispercentage = ispercentage;
 			this.referenceid = referenceid;
+			this.days=days;
+			
+		
 		}
 		
 		
 		public PackageInformation(String productname,int packageid, BigDecimal msoamount, double tax,BigDecimal rate,double lcocommission, int casproductid,  int referenceid, 
 				BigDecimal customeramount,int type,String producttypename) {
 			super();
+			System.out.println("lcocommission************"+lcocommission);
 			this.packageid = packageid;
 			this.productname = productname;
 			this.referenceid = referenceid;
@@ -94,7 +101,7 @@ public class PackageInformation {
 			this.addon = addon;
 			this.alacarte = alacarte;
 		}
-		public PackageInformation(int packageid,int producttype,String productname,BigDecimal msoamount,BigDecimal rate,double tax,BigDecimal customeramount,double lcocommission,int referenceid,int useragent,int retailerid,String producttypename) {
+		public PackageInformation(int packageid,int producttype,String productname,BigDecimal msoamount,BigDecimal rate,double tax,BigDecimal customeramount,BigDecimal lcocommissions,int referenceid,int useragent,int retailerid,String producttypename) {
 			super();
 			this.packageid = packageid;
 			this.producttype = producttype;
@@ -103,7 +110,7 @@ public class PackageInformation {
 			this.rate = rate;
 			this.tax = tax;
 			this.customeramount = customeramount;
-			this.lcocommission = lcocommission;
+			this.lcocommissions = lcocommissions;
 			this.referenceid = referenceid;
 			this.useragent=useragent;
 			this.retailerid=retailerid;
@@ -143,6 +150,21 @@ public class PackageInformation {
 			super();
 			this.casproductid = casproductid;
 			this.msoamount = msoamount;
+		}
+		public PackageInformation(int id,int type, String productname, int casproductid,  BigDecimal rate, double tax,
+				BigDecimal customeramount, double lcocommission,double sublcocommission, boolean ispercentage, int referenceid) {
+			super();
+			this.id = id;
+			this.productname = productname;
+			this.casproductid = casproductid;
+			this.producttype = type;
+			this.rate = rate;
+			this.tax = tax;
+			this.customeramount = customeramount;
+			this.lcocommission = lcocommission;
+			this.ispercentage = ispercentage;
+			this.referenceid = referenceid;
+			this.sublcocommission=sublcocommission;
 		}
 		
 }

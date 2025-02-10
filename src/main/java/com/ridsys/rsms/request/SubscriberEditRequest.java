@@ -19,6 +19,7 @@ public class SubscriberEditRequest {
 	private String address;
 	@NotEmpty(message = "landline no is must")
 	private String landlineno;
+	@NotNull(message = "select islivetev")
 	private Boolean islivetv;
 //	@NotEmpty(message = "casform is is must")
 	private String casformid;

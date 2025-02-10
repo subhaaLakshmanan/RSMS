@@ -73,7 +73,7 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	Integer checkSmartcardStatus(String smartcard);
 
 	@Query(value = "SELECT s.status FROM subscriber_accounts s WHERE s.smartcard = :smartcard", nativeQuery = true)
-	int getStatusBySmartcard(String smartcard);
+	Integer getStatusBySmartcard(String smartcard);
 
 	@Query(nativeQuery = true) // for new status
 	SubscriberAccountsDTO getCardDetailNewStatus(String smartcard);
@@ -91,9 +91,9 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 
 //	@Query(nativeQuery = true)
 //	List<SmartcardDTO> getSmartcardListBySubId(int subid);
-	
+
 	@Query(nativeQuery = true)
-	List<SmartcardDTO>getSmartcardListForNewSubBySubId(int subid);
+	List<SmartcardDTO> getSmartcardListForNewSubBySubId(int subid);
 
 	@Query(nativeQuery = true)
 	List<SubscriberAccountsDTO> getSearchDetailsForAll(String searchname);
@@ -118,6 +118,9 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 
 	@Query(value = "SELECT sa.*, cm.cas_name FROM subscriber_accounts sa JOIN cas_master cm ON sa.castype = cm.id WHERE sa.sub_id = :subid  AND sa.isblock_box = false AND sa.isactive = true  AND (sa.status = 1 OR sa.status = 2)", nativeQuery = true)
 	List<SubscriberAccounts> getallSmartcardBySubIdStatus(int subid);
+
+	@Query(value = "SELECT sa.*, cm.cas_name FROM subscriber_accounts sa JOIN cas_master cm ON sa.castype = cm.id WHERE sa.sub_id = :subid", nativeQuery = true)
+	List<SubscriberAccounts> getallSmartcardBySubId(int subid);
 
 	@Modifying
 	@Transactional
@@ -145,78 +148,79 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	@Query(value = "select sub_id from subscriber_accounts where smartcard=:boxid", nativeQuery = true)
 	Integer getSubIdBySmartcard(String boxid);
 
+	@Query(value = "select subscriber_accounts.smartcard as smartcard from subscriber_accounts,subscriber_mst where sub_id=:subid  and subscriber_accounts.sub_id=subscriber_mst.id", nativeQuery = true)
+	List<String> getSMARTCARDByLCO(int subid);
+
 	@Modifying
 	@Transactional
 	@Query(value = "update subscriber_accounts set  boxid=:newboxid ,updated_date = now() where smartcard=:smartcard and boxid=:oldboxid", nativeQuery = true)
 	int ReplaceBoxId(String newboxid, String smartcard, String oldboxid);
-	
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set  day_per_view=:dayperview,card_balance =:balance,expiry_Date=:expirydate,updated_date=now(),current_product_list=:productlist,suspend_status=1,suspend_date=now()    where smartcard =:smartcard",nativeQuery = true)
-	int update_subscriber_accounts_suspend(double dayperview,double balance,String expirydate,String productlist,String smartcard);
-	
+	@Query(value = "update subscriber_accounts set  day_per_view=:dayperview,card_balance =:balance,expiry_Date=:expirydate,updated_date=now(),current_product_list=:productlist,suspend_status=1,suspend_date=now()    where smartcard =:smartcard", nativeQuery = true)
+	int update_subscriber_accounts_suspend(double dayperview, double balance, String expirydate, String productlist,
+			String smartcard);
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set  day_per_view=:dayperview,card_balance =:balance,expiry_Date=:expirydate,updated_date=now(),current_product_list=:productlist,suspend_status=0,resume_date=now() where smartcard =:smartcard",nativeQuery = true)
-	int update_subscriber_accounts_resume(double dayperview,double balance,String expirydate,String productlist,String smartcard);
-	
+	@Query(value = "update subscriber_accounts set  day_per_view=:dayperview,card_balance =:balance,expiry_Date=:expirydate,updated_date=now(),current_product_list=:productlist,suspend_status=0,resume_date=now() where smartcard =:smartcard", nativeQuery = true)
+	int update_subscriber_accounts_resume(double dayperview, double balance, String expirydate, String productlist,
+			String smartcard);
+
 	@Modifying
 	@Transactional
 	@Query(value = "update subscriber_accounts set status = 1,reactivation_date = now() where smartcard =:smartcard", nativeQuery = true)
 	int update_subscriber_accounts_reactivation(String smartcard);
-	
-	@Query(value="SELECT subscriber_accounts.smartcard FROM subscriber_accounts JOIN subscriber_mst ON subscriber_accounts.sub_id = subscriber_mst.id WHERE subscriber_accounts.sub_id = :subid",nativeQuery = true)
-	List<String>getSmartcardlistBySubid(int  subid);
 
-	
-	@Query(value="select castype from subscriber_accounts where sub_id=:subid order by id desc limit 1",nativeQuery = true)
+	@Query(value = "SELECT subscriber_accounts.smartcard FROM subscriber_accounts JOIN subscriber_mst ON subscriber_accounts.sub_id = subscriber_mst.id WHERE subscriber_accounts.sub_id = :subid", nativeQuery = true)
+	List<String> getSmartcardlistBySubid(int subid);
+
+	@Query(value = "select castype from subscriber_accounts where sub_id=:subid order by id desc limit 1", nativeQuery = true)
 	Integer getCastypeBysubId(int subid);
-	
+
 	@Query(nativeQuery = true)
-	List<SubscriberAccounts>getSubaccountsDetailsBySubid(int subid);
-	
+	List<SubscriberAccounts> getSubaccountsDetailsBySubid(int subid);
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set smartcard=NULL,updated_date = now(),status=0 where smartcard=:smartcard and  boxid=:boxid",nativeQuery = true)
-	Integer UpdateUnpairsmartcardSubscriberAccounts(String smartcard,String boxid);
-	
+	@Query(value = "update subscriber_accounts set smartcard=NULL,updated_date = now(),status=0 where smartcard=:smartcard and  boxid=:boxid", nativeQuery = true)
+	Integer UpdateUnpairsmartcardSubscriberAccounts(String smartcard, String boxid);
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set boxid=NULL,updated_date = now(),status=0 where smartcard=:smartcard and  boxid=:boxid",nativeQuery = true)
-	Integer UpdateUnpairBoxidSubscriberAccounts(String smartcard,String boxid);
-	
+	@Query(value = "update subscriber_accounts set boxid=NULL,updated_date = now(),status=0 where smartcard=:smartcard and  boxid=:boxid", nativeQuery = true)
+	Integer UpdateUnpairBoxidSubscriberAccounts(String smartcard, String boxid);
+
 	@Modifying
 	@Transactional
-	@Query(value="delete from subscriber_accounts where smartcard=:smartcard",nativeQuery = true)
+	@Query(value = "delete from subscriber_accounts where smartcard=:smartcard", nativeQuery = true)
 	Integer DeleteSmartcardInSubscriberAccoutns(String smartcard);
-	
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set  smartcard=:smartcard ,updated_date = now() where boxid=:boxid",nativeQuery = true)
-	Integer ReplaceSmartcardInSubscriberAccounts(String smartcard,String boxid);
-	
+	@Query(value = "update subscriber_accounts set  smartcard=:smartcard ,updated_date = now() where boxid=:boxid", nativeQuery = true)
+	Integer ReplaceSmartcardInSubscriberAccounts(String smartcard, String boxid);
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set  boxid=:boxid ,updated_date = now() where smartcard=:smartcard",nativeQuery = true)
-	Integer ReplaceBoxidInSubscriberAccounts(String smartcard,String boxid);
-	
+	@Query(value = "update subscriber_accounts set  boxid=:boxid ,updated_date = now() where smartcard=:smartcard", nativeQuery = true)
+	Integer ReplaceBoxidInSubscriberAccounts(String smartcard, String boxid);
+
 	@Modifying
 	@Transactional
-	@Query(value="update subscriber_accounts set is_recuring =:isrecuring,recurring_date=now() where smartcard =:smartcard",nativeQuery = true)
-	Integer UpdateIsrecuringSubscriberAccounts(String smartcard,boolean isrecuring);
-	
-	
-	@Query(value="select count(id) as count from subscriber_mst where balance >= :customeramount and id=:subid",nativeQuery = true)
-	Integer CheckSubscriberBalanceforUpdation(int subid,double customeramount);
-	
+	@Query(value = "update subscriber_accounts set is_recuring =:isrecuring,recurring_date=now() where smartcard =:smartcard", nativeQuery = true)
+	Integer UpdateIsrecuringSubscriberAccounts(String smartcard, boolean isrecuring);
+
+	@Query(value = "select count(id) as count from subscriber_mst where balance >= :customeramount and id=:subid", nativeQuery = true)
+	Integer CheckSubscriberBalanceforUpdation(int subid, double customeramount);
+
 	@Modifying
 	@Transactional
 	@Query(value = "update subscriber_accounts set bill_balance=:amount where smartcard =:smartcard", nativeQuery = true)
-	int updatebill_balance(String smartcard,double amount);
+	int updatebill_balance(String smartcard, double amount);
 
-	
-	@Query(value="select bill_balance from subscriber_accounts where smartcard=:smartcard",nativeQuery = true)
+	@Query(value = "select bill_balance from subscriber_accounts where smartcard=:smartcard", nativeQuery = true)
 	BigDecimal getBillBalance(String smartcard);
-	
-	
+
 }

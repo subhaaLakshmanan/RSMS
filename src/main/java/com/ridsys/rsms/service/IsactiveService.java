@@ -25,6 +25,7 @@ public class IsactiveService {
 	public String chanpaytype = "2";
 	public String chanalltype = "3";
 	public String issactivetrue = "true";
+	public String isactivefalse="false";
 	public int reportformat = 1;
 	public String pin = "4321";
 	public boolean isblock = false;
@@ -106,7 +107,22 @@ public class IsactiveService {
 	public String twentyeighthday="28";
 	public String rechargeRemarks="RECHARGE ACTIVE";
 	public String rechargeExpiryremarks="RECHARGE EXPIRY";
-	
-
+	public int pincode=456321;
+	public String invremarks="first_time_activation_Inv";
+	public String lastname="s";//for bulk inventory
+public String mso="MSO";
+public String lco="LCORECHARGE";
+public String inventory="Inventory";
+public String dashboardusername="Rid!@#$";
+public String dashboardpassword="Rid$#@!";
+public String inventoryusername="ridsysInv001";
+public String inventorypassword="pass@ridsysHARDWARE";
+public String licenseusername="ridsys@dmin";
+public String licensepassword="ridsys@dmin";
+public String admin="Admin";
+public String operator="ROLE_OPERATOR";
+public String special="Special";
+public String reception="Reception";
+public String cusservice="cus_service";
 
 }

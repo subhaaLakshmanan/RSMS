@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import com.ridsys.rsms.DTO.OpDashboardRetailerDTO;
 import com.ridsys.rsms.models.RetailerMaster;
 
 import java.util.List;
@@ -32,7 +33,7 @@ public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,I
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE retailer_master set balance=:amount WHERE retailer_id=:retailerid", nativeQuery = true)
-	void CreditBalance(int retailerid, double amount);
+	Integer CreditBalance(int retailerid, double amount);
 	
 	@Query(nativeQuery = true)
 	List<RetailerMaster>getAllRetailerByOperatorId(int operatorid);
@@ -75,5 +76,14 @@ public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,I
 	@Query(value="update retailer_master set payment_id = :paymentid where retailer_id =:retailerid",nativeQuery = true)
 	Integer UpdatePaymentId(int retailerid,int paymentid);
 	
+	@Query(value="select operator_id from retailer_master where retailer_id=:retailerid",nativeQuery = true)
+	Integer getOperatorId(int retailerid);
+	
+	
+	@Query(nativeQuery = true)
+	List<OpDashboardRetailerDTO>getRetailerListByOperatorId(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<RetailerMaster>getAllRetailerNameIdByOperatorId(int operatorid);
 	
 }

@@ -16,13 +16,19 @@ import com.ridsys.rsms.request.PackageRequest;
 import com.ridsys.rsms.request.RateRequest;
 
 public interface PackService {
-	ResponseEntity<?> getpackagelist(String role, String useranme);
+	ResponseEntity<?> getpackagelist();
 
-	ResponseEntity<?> getaddonpackagelist(String role, String username);
+	ResponseEntity<?> getpackageListforbulk();
+
+	ResponseEntity<?> getaddonpackagelist();
+	
+	ResponseEntity<?>getAddonListforbulk();
+	
+	ResponseEntity<?>getAlacarteListforbulk();
 
 	ResponseEntity<?> deletechannels(String role, String username, List<Integer> id);
-	
-	ResponseEntity<?>multiSelectChannelActive(List<Integer> id);
+
+	ResponseEntity<?> multiSelectChannelActive(List<Integer> id);
 
 //ResponseEntity<?>createchannelservice(String channelname,MultipartFile file,String channeldesc,double channelfreq,int tsid,int serviceid,
 //		int broadcasterrate,int broadcasterid,int categoryid,int distributorid,int channeltypeid,
@@ -40,7 +46,7 @@ public interface PackService {
 
 	ResponseEntity<?> getpackagemasterbasedetails(String role, String username, int type, int castype);
 
-	ResponseEntity<?> updatePackageMaster(String role, String username, List<Integer> id,boolean type);
+	ResponseEntity<?> updatePackageMaster(String role, String username, List<Integer> id, boolean type);
 
 	ResponseEntity<?> createpackageservice(String package_name, String package_desc, double package_rate,
 			MultipartFile file, int order_id, double tax_amount, double commission, double customer_amount,
@@ -97,34 +103,33 @@ public interface PackService {
 	ResponseEntity<?> saveuploadchannelist(String path);
 
 	ResponseEntity<?> getAllsubscriptionDetails();
-	
-	ResponseEntity<?>getallchannelist(String type);
-	
-	ResponseEntity<?>getCasListforPackage();
-	
-	ResponseEntity<?>getBaseProductReferenceDetails(int castype);
-	
-	ResponseEntity<?>getAddonProductReferenceDetails(int castype);
-	
-	ResponseEntity<?>getAlacarteProductReferenceDetails(int castype);
-	
-	ResponseEntity<?>saveReferenceDetails(List<PackageMasterDTO> baselist,int castype,int type);
-	
-	ResponseEntity<?>getProductTypeList();
-	
-	ResponseEntity<?>getProductListforOperator(int type);
-	
-	ResponseEntity<?>getOperatorProductListByTypeAndProductid(int type,int productid);
-	
-	ResponseEntity<?>addingOperatorListforProduct(int type,int productid,String oplist);
-	
-	ResponseEntity<?>getBasePackageByPackageId(int packageid);
-	
-	ResponseEntity<?>getAddonPackDetailsByAddonId(int packageid);
-	
-	ResponseEntity<?>getServiceList();
-	
+
+	ResponseEntity<?> getallchannelist(String type);
+
+	ResponseEntity<?> getCasListforPackage();
+
+	ResponseEntity<?> getBaseProductReferenceDetails(int castype);
+
+	ResponseEntity<?> getAddonProductReferenceDetails(int castype);
+
+	ResponseEntity<?> getAlacarteProductReferenceDetails(int castype);
+
+	ResponseEntity<?> saveReferenceDetails(List<PackageMasterDTO> baselist, int castype, int type);
+
+	ResponseEntity<?> getProductTypeList();
+
+	ResponseEntity<?> getProductListforOperator(int type);
+
+	ResponseEntity<?> getOperatorProductListByTypeAndProductid(int type, int productid);
+
+	ResponseEntity<?> addingOperatorListforProduct(int type, int productid, String oplist);
+
+	ResponseEntity<?> getBasePackageByPackageId(int packageid);
+
+	ResponseEntity<?> getAddonPackDetailsByAddonId(int packageid);
+
+	ResponseEntity<?> getServiceList();
+
 //	ResponseEntity<?>getPackageMasterDetailsByCastype(int castype);
-	
 
 }

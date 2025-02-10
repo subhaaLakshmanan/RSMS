@@ -25,8 +25,8 @@ public interface SmartcardRechargeRepository extends JpaRepository<smartcardRech
 	@Query(value="select * from smartcard_recharge where smartcard=:smartcard order by id desc limit 1",nativeQuery = true)
 	smartcardRecharge getSmartcardLastRecord(String smartcard);
 	
-	@Query(value="select if(log_date<new_expiry_date,true,false)  as result from smartcard_recharge where smartcard=:smartcard order by id desc limit 1",nativeQuery = true)
-	boolean checSmartcardPackDate(String smartcard);
+	@Query(value="select log_date<new_expiry_date as result from smartcard_recharge where smartcard=:smartcard order by id desc limit 1",nativeQuery = true)
+	Long checSmartcardPackDate(String smartcard);
 	
 	@Query(value="select if(new_expiry_date>now(),1,0) as result from smartcard_recharge where smartcard=:smartcard order by id desc limit 1",nativeQuery = true)
 	Integer checkSmartcardExpiryStatus(String smartcard);

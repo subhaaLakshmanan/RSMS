@@ -12,7 +12,7 @@ import com.ridsys.rsms.repository.BulkServiceHistoryRepository;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.Impl.PackageManage;
 
-public class BulkSubscriptionCancelThread implements Runnable {
+public class BulkSubscriptionCancelThread extends Thread {
 	private final BulkServiceHistoryRepository bulkservicehistoryRepository;
 	private final ProductTypeService pt;
 	private final CASAPI casapi;
@@ -33,8 +33,8 @@ public class BulkSubscriptionCancelThread implements Runnable {
 			CASAPI casapi, PackageManage pm, String role, String remarks) {
 
 		this.name = thread;
-		t = new Thread(this, name);
-		this.smartcard = smartcard;
+//		t = new Thread(this, name);
+		this.smartcard = new ArrayList<>(smartcard);
 		this.useragent = useragent;
 		this.retailerid = retailerid;
 		this.ip = ip;
@@ -46,7 +46,7 @@ public class BulkSubscriptionCancelThread implements Runnable {
 		this.pm = pm;
 		this.role = role;
 		this.remarks = remarks;
-		t.start();
+//		t.start();
 	}
 
 	@Override
@@ -55,12 +55,13 @@ public class BulkSubscriptionCancelThread implements Runnable {
 			Thread.sleep(250);
 			for (String s : smartcard) {
 				String result = "";
+				int packageid=0;
 				if (c.getCountBySmartcard(s) == 1) {
 					if (c.checkSmartcardExpiryStatus(s)) {
 						boolean isEmi = c.checkEmiStatus(s);
 
 						SubscriberInfo subinfo = pm.getSubscriberInfo(s, role, retailerid, type, ip, remarks);
-						int packageid = c.getSmartcardPackage(s).getPackageid();
+						 packageid = c.getSmartcardPackage(s).getPackageid();
 
 						result = casapi.cancelSubscription(s, packageid, subinfo, useragent, remarks, retailerid,
 								isEmi);
@@ -74,6 +75,7 @@ public class BulkSubscriptionCancelThread implements Runnable {
 
 				System.out.println("result:"+result);
 				BulkServiceHistory blog = new BulkServiceHistory();
+				blog.setAddingpackageid(String.valueOf(packageid));
 				blog.setStatus(result);
 				blog.setRemarks(pt.bulkSubscriptionCancelFilterRemarks);
 				blog.setSmartcard(s);

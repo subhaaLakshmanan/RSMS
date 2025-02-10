@@ -53,7 +53,7 @@ public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissi
 	List<LcoCommissionDTO> getAlacartProductMembershipDetailsByProductTypeAndLcogroupId(int producttype,
 			int lcogroupid);
 
-	@Query(value = "select * from lco_commission_master where product_id=:productid and product_type=:producttype and lco_group_id=:lcogroupid", nativeQuery = true)
+	@Query(value = "select * from lco_commission_master where product_id=:productid and product_type=:producttype and lco_group_id=:lcogroupid and isDistributor=false", nativeQuery = true)
 	LcoCommissionMaster getLcoCommissionByProductIdProductTypeGroupId(int productid, int producttype, int lcogroupid);
 
 	@Query(nativeQuery = true)
@@ -74,6 +74,11 @@ public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissi
 	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid and lco_group_id=:lcogroupid and product_type=:producttype", nativeQuery = true)
 	Integer getCountByProductIdProductTypeAndLcogroupid(int packageid, int lcogroupid,int producttype);
 	
-	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid  and product_type=:producttype", nativeQuery = true)
-	Integer getCountByProductIdProductType(int packageid,int producttype);
+	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid  and product_type=:producttype and lco_group_id=:lcogroupid and isDistributor=true", nativeQuery = true)
+	Integer getCountByProductIdProductType(int packageid,int producttype,int lcogroupid);
+	
+	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid and product_type=:producttype and lco_group_id=:lcogroupid and isDistributor=false", nativeQuery = true)
+	Integer getCountByProductIdProductTypeLcogroupid(int packageid,int producttype,int lcogroupid);
+	
+	
 }

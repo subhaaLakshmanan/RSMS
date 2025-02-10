@@ -4,16 +4,42 @@ import java.math.BigDecimal;
 
 import javax.annotation.Generated;
 import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+//@NamedNativeQuery(name = "DistributorRechargeLog.getDistributorDetails", query = "select amount as disamount,oldbalance as disoldbalance,currentbalance as disnewbalance from distributorrechargelog where smartcard= :smartcard and days=:days and date(logdate)=:date and packageid=:packageid and  (transactiongrouptype=2 or transactiongrouptype=5) and date(expirydate)=:expirydate", resultSetMapping = "Mapping.GetDissubDetails")
+//@SqlResultSetMapping(name = "Mapping.GetDissubDetails", classes = {
+//		@ConstructorResult(targetClass = DistributorDetails.class, columns = {
+//				@ColumnResult(name = "disamount", type = BigDecimal.class),
+//				@ColumnResult(name = "disoldbalance", type = BigDecimal.class),
+//				@ColumnResult(name = "disnewbalance", type = BigDecimal.class),
+//
+//		}) })
+
+
+@NamedNativeQuery(name = "DistributorRechargeLog.getDistributorDetails", query = "select amount as disamount,oldbalance as disoldbalance,currentbalance as disnewbalance from distributorrechargelog where smartcard= :smartcard and days=:days and date(logdate)=:date and packageid=:packageid and transactiongrouptype=:transactiongrouptype and date(expirydate)=:expirydate", resultSetMapping = "Mapping.GetDissubDetails")
+@SqlResultSetMapping(name = "Mapping.GetDissubDetails", classes = {
+		@ConstructorResult(targetClass = DistributorDetails.class, columns = {
+				@ColumnResult(name = "disamount", type = BigDecimal.class),
+				@ColumnResult(name = "disoldbalance", type = BigDecimal.class),
+				@ColumnResult(name = "disnewbalance", type = BigDecimal.class),
+
+		}) })
+
+
+
 
 @Entity
 @Data

@@ -20,7 +20,7 @@ public interface BulkService {
 	ResponseEntity<?> getBulkOperationRefreshList(String remarks, int optype);
 
 	ResponseEntity<?> uploadFirsttimeActivation(MultipartFile file, int packageid, int type, int plantype, String role,
-			String plan, HttpServletRequest httprequest);
+			String plan, int retailerid,HttpServletRequest httprequest);
 
 	ResponseEntity<?> getPackageListForFirstTimeActivation(int type);
 
@@ -28,7 +28,7 @@ public interface BulkService {
 //	
 //	ResponseEntity<?>getDeactivationRefresh(String remarks);
 
-	ResponseEntity<?> uploadFileforDeactivation(MultipartFile file, int type, String reason, String role,
+	ResponseEntity<?> uploadFileforDeactivation(MultipartFile file, int type, String reason, String role,int retailerid,
 			HttpServletRequest httprequest);
 
 	ResponseEntity<?> getAllBulkPackageListByOperatoridAndStatus(int operatorid, int status, int type);
@@ -43,12 +43,12 @@ public interface BulkService {
 
 	ResponseEntity<?> RecurringlistByOperatorIdSearchname(int operatorid, String searchname, int type);
 
-	ResponseEntity<?> BulkIsRecurring(List<RecurringSubscriberDTO> recurringlist);
+	ResponseEntity<?> BulkIsRecurring(List<RecurringSubscriberDTO> recurringlist,boolean isrecurring);
 
 	ResponseEntity<?> getExpirySubscriberDetailsByDatePackAndOperatorId(String fromdate, String todate, int packageid,
 			int operatorid);
 
-	ResponseEntity<?> bulkPackageUpdaionConfirmation(List<SubscriberDetails> selectedsublist, int plantype,
+	ResponseEntity<?> bulkPackageUpdationConfirmation(List<SubscriberDetails> selectedsublist, int plantype,
 			int packageid, int operatorid);
 
 	ResponseEntity<?> bulkPackageUpdation(List<SubscriberDetails> selectedsublist, int packageid, String role, int opid,
@@ -58,7 +58,7 @@ public interface BulkService {
 
 	ResponseEntity<?> getAlacartelistByCasType(int castype);
 
-	ResponseEntity<?> uploadFileForAddonAndAlacarteActivation(MultipartFile file, int castype,
+	ResponseEntity<?> uploadFileForAddonAndAlacarteActivation(MultipartFile file, 
 			List<String> selectedlist, String role, int type, boolean iscollected, int retailerid, int optype,
 			HttpServletRequest httprequest);
 
@@ -86,6 +86,6 @@ public interface BulkService {
 	ResponseEntity<?> uploadFileForBulkLcoTransfer(MultipartFile file, int operatorid, int areaid, int streetid,
 			String role, int type, int retailerid, int optype, HttpServletRequest httprequest);
 
-	ResponseEntity<?> getPackageListBulkPackageUpdation(int type);
+	ResponseEntity<?> getPackageListBulkPackageUpdation(int castype);
 
 }

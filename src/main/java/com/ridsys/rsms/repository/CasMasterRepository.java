@@ -50,13 +50,22 @@ public interface CasMasterRepository extends JpaRepository<CasMaster, Integer> {
 	@Query(value = "select count(id) as count from cas_master where  id=:castype", nativeQuery = true)
 	int getCountByCasId(int castype);
 	
-	@Query(value = "select*from cas_master", nativeQuery = true)
+	@Query(nativeQuery = true)
 	List<CasMaster> findAllCasMaster();
 	
 	@Modifying
 	@Transactional
 	@Query(value="update cas_master set isactive=:isactive where id=:id",nativeQuery = true)
 	Integer updateIsactive(int id,boolean isactive);
+	
+	@Query(value="select group_concat(cas_name) as cas_name  from cas_master where id not in (1) and isactive=1",nativeQuery = true)
+	String getCasenameWithoutRcas();
+	
+	@Query(value="select count(id) as count  from cas_master where id not in (1) and isactive=1",nativeQuery = true)
+	Integer getCountWithoutRcas();
+	
+	@Query(value="select group_concat(id) as id  from cas_master where id not in (1) and isactive=1",nativeQuery = true)
+	String getIdWithoutRcas();
 	
 //	@Query(nativeQuery = true)
 //	List<CasMaster>getallByIsactive();

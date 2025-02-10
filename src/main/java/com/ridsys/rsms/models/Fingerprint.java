@@ -1,68 +1,95 @@
 package com.ridsys.rsms.models;
 
 import javax.persistence.Column;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedNativeQuery;
+import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 import javax.persistence.Transient;
+
+import com.ridsys.rsms.DTO.FingerprintHistoryReportDTO;
+import com.ridsys.rsms.DTO.MailHistoryReportDTO;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+@NamedNativeQuery(name = "Fingerprint.getFingerprintReportByFromdateTodate", query = "select fp.intend_id as intendid,fp.message,fp.position,fp.bg_color as bgcolor,fp.font_size as fontsize,fp.font_color as fontcolor,fp.duration,fp.log_date as date,coalesce(fp.next_fp,'-',fp.next_fp) as nextfp,ca.cas_name as casname, CASE  WHEN fp.font_color = '0,128,0' THEN 'Green'  WHEN fp.font_color = '0,0,255' THEN 'Blue' WHEN fp.font_color = '255,255,0' THEN 'Yellow' WHEN fp.font_color = '255,105,180' THEN 'Pink' WHEN fp.font_color = '0,0,0' THEN 'Black' WHEN fp.font_color = '255,0,0' THEN 'Red' ELSE 'White' end as fontcolordisplay,CASE WHEN fp.bg_color = '0,128,0' THEN 'Green' WHEN fp.bg_color = '0,0,255' THEN 'Blue'  WHEN fp.bg_color = '255,255,0' THEN 'Yellow' WHEN fp.bg_color = '255,105,180' THEN 'Pink' WHEN fp.bg_color = '0,0,0' THEN 'Black' WHEN fp.bg_color = '255,0,0' THEN 'Red'  ELSE 'White' end as bgcolordisplay from finger_print_log fp join cas_master ca on ca.id=fp.castype where date(fp.log_date) between :fromdate and :todate", resultSetMapping = "Mapping.GetFingerprintReport")
+@SqlResultSetMapping(name = "Mapping.GetFingerprintReport", classes = {
+		@ConstructorResult(targetClass = FingerprintHistoryReportDTO.class, columns = {
+
+				@ColumnResult(name = "intendid", type = String.class),
+				@ColumnResult(name = "message", type = String.class),
+				@ColumnResult(name = "position", type = String.class),
+				@ColumnResult(name = "bgcolor", type = String.class),
+				@ColumnResult(name = "fontsize", type = String.class),
+				@ColumnResult(name = "fontcolor", type = String.class),
+				@ColumnResult(name = "duration", type = String.class),
+				@ColumnResult(name = "date", type = String.class), @ColumnResult(name = "nextfp", type = String.class),
+				@ColumnResult(name = "casname", type = String.class),
+				@ColumnResult(name = "fontcolordisplay", type = String.class),
+				@ColumnResult(name = "bgcolordisplay", type = String.class),
+
+		}) })
 
 @Entity
 @Data
 @NoArgsConstructor
-@Table(name="finger_print_log")
+@Table(name = "finger_print_log")
 public class Fingerprint {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	@Column(name="intend_id")
+	@Column(name = "intend_id")
 	private String intendid;
 	private String position;
 	private String message;
-	@Column(name="bg_color")
+	@Column(name = "bg_color")
 	private String bgcolor;
-	@Column(name="font_size")
+	@Column(name = "font_size")
 	private String fontsize;
-	@Column(name="font_color")
+	@Column(name = "font_color")
 	private String fontcolor;
 	private String duration;
-	@Column(name="log_date")
+	@Column(name = "log_date")
 	private String logdate;
-	@Column(name="next_fp")
+	@Column(name = "next_fp")
 	private String nextfp;
-	@Column(name="mso_id")
-	private int msoid=0;
-	@Column(name="end_date")
+	@Column(name = "mso_id")
+	private int msoid = 0;
+	@Column(name = "end_date")
 	private String enddate;
-	@Column(name="start_date")
+	@Column(name = "start_date")
 	private String startdate;
-	@Column(name="repeat_for")
+	@Column(name = "repeat_for")
 	private String repeatfor;
-	@Column(name="castype")
-	private int castype=0;
-	@Column(name="service_id")
-	private int serviceid=0;
-	@Column(name="time_gap")
+	@Column(name = "castype")
+	private int castype = 0;
+	@Column(name = "service_id")
+	private int serviceid = 0;
+	@Column(name = "time_gap")
 	private String timegap;
 	private String transparancy;
-	@Column(name="fp_type")
+	@Column(name = "fp_type")
 	private String fptype;
 	private String type;
-	@Column(name="intend_to")
+	@Column(name = "intend_to")
 	private String intendto;
-	@Column(name="is_force")
-	private boolean isforce=false;
-	@Column(name="is_resend")
-	private boolean isresend=false;
-	@Column(name="position_type")
+	@Column(name = "is_force")
+	private boolean isforce = false;
+	@Column(name = "is_resend")
+	private boolean isresend = false;
+	@Column(name = "position_type")
 	private String positiontype;
-	private int x=0;
-	private int y=0;
-	@Column(name="show_style")
-	private int showstyle=0;
+	private int x = 0;
+	private int y = 0;
+	@Column(name = "show_style")
+	private int showstyle = 0;
+	private boolean isdelete = false;
 	@Transient
 	private String extra1;
 	@Transient
@@ -89,7 +116,7 @@ public class Fingerprint {
 	private String font_style;
 	@Transient
 	private String servicename;
-	@Transient 
+	@Transient
 	private String casname;
 	@Transient
 	private String lconame;
@@ -97,10 +124,11 @@ public class Fingerprint {
 	private String fontcolordisplay;
 	@Transient
 	private String bgcolordisplay;
-	
-	public Fingerprint(String bgcolor, String duration,String fontcolor,String fontsize,String intendid,String message,String position,
-			String repeatfor,String startdate, String enddate,int castype, String positiontype,int x,int y, 
-			String type,String fptype,String timegap, String transparancy,  boolean isforce,int serviceid,  String intendto,String logdate) {
+
+	public Fingerprint(String bgcolor, String duration, String fontcolor, String fontsize, String intendid,
+			String message, String position, String repeatfor, String startdate, String enddate, int castype,
+			String positiontype, int x, int y, String type, String fptype, String timegap, String transparancy,
+			boolean isforce, int serviceid, String intendto, String logdate,boolean isdelete) {
 		super();
 		this.bgcolor = bgcolor;
 		this.duration = duration;
@@ -123,15 +151,15 @@ public class Fingerprint {
 		this.isforce = isforce;
 		this.serviceid = serviceid;
 		this.intendto = intendto;
-		this.logdate=logdate;
-		
-		
-		
+		this.logdate = logdate;
+		this.isdelete=isdelete;
+
 	}
-	
-	public Fingerprint(String bgcolor, String duration,String fontcolor,String fontsize,String intendid,String message,String position,
-			String repeatfor, String enddate,int castype, String positiontype,int x,int y, 
-			String type,String fptype,String timegap, String transparancy,  boolean isforce,int serviceid,String intendto,String startdate,String logdate) {
+
+	public Fingerprint(String bgcolor, String duration, String fontcolor, String fontsize, String intendid,
+			String message, String position, String repeatfor, String enddate, int castype, String positiontype, int x,
+			int y, String type, String fptype, String timegap, String transparancy, boolean isforce, int serviceid,
+			String intendto, String startdate, String logdate,boolean isdelete) {
 		super();
 		this.bgcolor = bgcolor;
 		this.duration = duration;
@@ -153,10 +181,9 @@ public class Fingerprint {
 		this.isforce = isforce;
 		this.serviceid = serviceid;
 		this.intendto = intendto;
-		this.startdate=startdate;
-		this.logdate=logdate;
-		
-		
-		
+		this.startdate = startdate;
+		this.logdate = logdate;
+		this.isdelete=isdelete;
+
 	}
 }

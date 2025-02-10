@@ -55,6 +55,13 @@ public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceH
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO>getBulkSubscriberExtendRefreshList(String remarks);
 	
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getReactivateFilterlist(String remarks,String date);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getReactivateRefresh(String remarks);
+	
 	@Modifying
 	@Transactional
 	@Query(value="Update  bulk_service_history set status =:status,updated_date = now(),extend_date =:extendate where id=:id",nativeQuery = true)

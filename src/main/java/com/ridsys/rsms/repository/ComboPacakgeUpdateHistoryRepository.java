@@ -28,7 +28,7 @@ public interface ComboPacakgeUpdateHistoryRepository extends JpaRepository<Combo
 	@Query(value = "select count(id) as count from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype", nativeQuery = true)
 	int getallcount(int packagetype, int producttype, int packageid);
 
-	@Query(value = "select id from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype and date(log_date)=date(now())", nativeQuery = true)
+	@Query(value = "select max(id) as id from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype and date(log_date)=date(now())", nativeQuery = true)
 	int getlastid(int packagetype, int producttype, int packageid);
 
 	@Modifying
@@ -53,4 +53,12 @@ public interface ComboPacakgeUpdateHistoryRepository extends JpaRepository<Combo
 	@Query(nativeQuery = true)
 	List<ChannelComboDTO> getChannelsByPackageidProducttype(int packageid, int producttype);
 
+	@Query(nativeQuery = true)
+	List<ComboPackageModificationDTO> GetAllPackageIdbyReferenceId(String id, String pdate, int packagetype);
+
+	@Query(value = "select new_reference_id as channellist from combopackage_update_history where package_id=:packageid and product_type=:producttype and package_type=:packagetype ", nativeQuery = true)
+	String getaddonchannellist(int packagetype, int producttype, int packageid);
+
+	@Query(value = "SELECT count(id) as count FROM combopackage_update_history WHERE id IN (SELECT MAX(id) FROM combopackage_update_history  WHERE package_type=:packagetype and DATE(log_date) <=:pdate GROUP BY package_id, product_type) AND (REPLACE(CONCAT(CONCAT(',',new_reference_id),','),' ','')) like :id AND package_type =:packagetype AND DATE(log_date) <=:pdate", nativeQuery = true)
+	int getCountByCombopackage(String id, String pdate, int packagetype);
 }
