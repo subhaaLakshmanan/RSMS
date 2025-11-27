@@ -1,7 +1,10 @@
 package com.ridsys.rsms.THREAD;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.hibernate.Hibernate;
 import org.hibernate.Session;
@@ -51,12 +54,14 @@ public class BulkActiveThread extends Thread {
 	String ip;
 	int retailerid;
 	ProductTypeService pt;
+	private boolean iscollected;
+	private int billtype;
 
 	public BulkActiveThread(String thread, List<String> smartcardlist, int base_package_id, String plan, int plantype,
 			String role, int type, String remarks, String ip, CommonClass c, CASAPI ca,
 			BulkServiceHistoryRepository bulkservicehistoryRepository, int retailerid, ProductTypeService pt,
 			PackageMasterRepository packagemasterRepository, PackageManage packmag, HttpSession session,
-			EntityManager entityManager) {
+			EntityManager entityManager,boolean iscollected,int billtype) {
 		this.name = thread;
 		this.smartcardlist = new ArrayList<>(smartcardlist); // Creating a copy of the list to avoid shared access
 		this.base_package_id = base_package_id;
@@ -73,6 +78,8 @@ public class BulkActiveThread extends Thread {
 		this.pt = pt;
 		this.packagemasterRepository = packagemasterRepository;
 		this.packmag = packmag;
+		this.iscollected=iscollected;
+		this.billtype=billtype;
 //		t = new Thread(this, name);
 //		t.start();
 	}
@@ -81,6 +88,8 @@ public class BulkActiveThread extends Thread {
 	public void run() {
 		try {
 			Thread.sleep(250); // Initial delay before starting processing
+			System.out.println("Thread started: " + name + " at " + new Date());
+
 			List<SubscriptionActivation> sublist = new ArrayList<>();
 
 			for (String smartcard : smartcardlist) {
@@ -97,7 +106,9 @@ public class BulkActiveThread extends Thread {
 																											// base
 																											// package
 					packid = pm != null ? pm.getId() : 0;
-
+					AmountCalculationByPlan amounc = c.getAmountCalculationByPlan(plantype, String.valueOf(packid),
+							plan, type, "", smartcard);
+					System.out.println("amount****" + amounc.getAmount());
 					sa.setPackageid(packid);
 					sa.setSmartcard(smartcard);
 					sa.setPlantype(plantype);
@@ -105,18 +116,21 @@ public class BulkActiveThread extends Thread {
 					sa.setRole(role);
 					sa.setType(type);
 					sa.setRetailerid(retailerid);
+					sa.setUseragentremarks(remarks);
+					sa.setBilltype(billtype);//un paid
+					sa.setDueamt(amounc.getAmount());
+					sa.setPaidamt(0.0);//bulk no amount paid
+					sa.setIscollected(iscollected);
 					sublist.add(sa);
 					int useragent = c.getUseragentByRole(role);
 					boolean checkbal = false;
 					boolean isretailer_wallet = false;
-					AmountCalculationByPlan amounc = c.getAmountCalculationByPlan(plantype, String.valueOf(packid),
-							plan, type, "", smartcard);
-					System.out.println("amount****" + amounc.getAmount());
+					
 					List<Integer> packlist = new ArrayList<>();
 					
 					SubscriberInfo subinfo = packmag.firsttimeactivation(smartcard, packid, amounc.getAmount(),
 							useragent, retailerid, type, amounc.getViewabledays(), amounc.getDayperview(), ip, remarks,
-							packlist, plantype);
+							packlist, plantype,plan);
 					if (useragent == pt.userAgent5) {
 						checkbal = c.checkSubscriberBalanceforUpdation(sub.getSubid(),
 								packagemasterRepository.getCustomerAmount(String.valueOf(packid)));
@@ -138,9 +152,9 @@ public class BulkActiveThread extends Thread {
 
 					System.out.println("checkbal****" + checkbal);
 					// Perform the first time activation
-					result = checkbal ? ca.FirsttimeActivation(sublist, ip) : "Please Recharge";
-
-					if (result.contains("success")) {
+					Map<String, String> resultMap = checkbal ? ca.FirsttimeActivation(sublist, ip) : Collections.singletonMap(smartcard,"Please Recharge");
+					String finalResult = resultMap.getOrDefault(smartcard, "UNKNOWN ERROR");
+					if (finalResult.contains("Success")) {
 						result = "BOX IS ACTIVATED SUCCESSFULLY";
 					}
 

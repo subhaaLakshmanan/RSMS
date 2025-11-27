@@ -21,23 +21,24 @@ import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.message.BasicNameValuePair;
-import org.json.JSONArray;
+import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.service.ProductTypeService;
-
+@Service
 public class GenerateStreamICAS {
 	@Autowired
 	 CommonClass c;
 //	CommonClass c=new CommonClass();
 	ProductTypeService pt=new ProductTypeService();
 	public String enableStb(String stb, String URL) {
-        String responce = "";
+        String response = "";
         try {
             System.out.println("URL:" + URL);
             Map map = new HashMap<>();
@@ -53,15 +54,16 @@ public class GenerateStreamICAS {
             ResponceObject obj = postDataForEnableStb(URL, nameValuePairs);
 
             if (obj.getError().equals("false") && !obj.getMessage().contains("All STB failed to enable")) {
-                responce = obj.getTransaction_id();
+            	response = obj.getTransaction_id();
             } else {
-                responce = obj.getMessage();
+            	response = obj.getMessage();
             }
 
         } catch (Exception e) {
             System.out.println("Exception at enableStb: " + e.getMessage());
+            response=e.getMessage();
         }
-        return responce;
+        return response;
     }
 
     public String disableStb(String stb_id, String URL) {
@@ -815,6 +817,8 @@ public class GenerateStreamICAS {
     private ResponceObject readResponceForenableStb(String responce) {
         ResponceObject obj = new ResponceObject();
         try {
+                        
+            
             Object obj1 = new JSONParser().parse(responce);
             JSONObject jo = (JSONObject) obj1;
             JSONArray jarray = (JSONArray) jo.get("stb_list");
@@ -822,7 +826,7 @@ public class GenerateStreamICAS {
             obj.setMessage(String.valueOf(jo.get("message")));
             obj.setError(String.valueOf(jo.get("error")));
 
-            for (int i = 0; i < jarray.length(); i++) {
+            for (int i = 0; i < jarray.size(); i++) {
                 JSONObject jo1 = (JSONObject) jarray.get(i);
                 obj.setTransaction_id(String.valueOf(jo1.get("id")));
             }

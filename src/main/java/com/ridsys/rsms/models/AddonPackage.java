@@ -2,6 +2,7 @@ package com.ridsys.rsms.models;
 
 import javax.persistence.SqlResultSetMapping;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.AddonPackDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 
@@ -124,7 +125,7 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "AddonPackage.getAddonPackDetails", query = "select ap.id,ap.addon_package_name as addonpackagename,ap.addon_package_rate as rate,round((ap.addon_package_rate*18/100), 2) as tax,bm.broadcaster_name as broadcastername,ap.addon_channel_list as addonchannellist,round(ap.addon_package_rate+(ap.addon_package_rate*18/100), 2) as customeramount from addonpackage ap join broadcaster_master bm on bm.id=ap.broadcaster_id where ap.is_active=1 and find_in_set(ap.id,:addonlist)  order by addon_package_rate", resultSetMapping = "Mapping.GetAddonPackDetails")
+@NamedNativeQuery(name = "AddonPackage.getAddonPackDetails", query = "select ap.id,ap.addon_package_name as addonpackagename,ap.addon_package_rate as rate,round((ap.addon_package_rate*18/100), 2) as tax,bm.broadcaster_name as broadcastername,ap.addon_channel_list as addonchannellist,round(ap.addon_package_rate+(ap.addon_package_rate*18/100), 2) as customeramount,ap.order_id as casproductid from addonpackage ap join broadcaster_master bm on bm.id=ap.broadcaster_id where ap.is_active=1 and find_in_set(ap.id,:addonlist)  order by addon_package_rate", resultSetMapping = "Mapping.GetAddonPackDetails")
 @SqlResultSetMapping(name = "Mapping.GetAddonPackDetails", classes = {
 		@ConstructorResult(targetClass = AddonPackDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -132,21 +133,27 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "rate", type = Double.class), @ColumnResult(name = "tax", type = Double.class),
 				@ColumnResult(name = "broadcastername", type = String.class),
 				@ColumnResult(name = "addonchannellist", type = String.class),
-				@ColumnResult(name = "customeramount", type = Double.class)
+				@ColumnResult(name = "customeramount", type = Double.class),
+				@ColumnResult(name = "casproductid", type = Integer.class)
 
 		}) })
 
-@NamedNativeQuery(name = "AddonPackage.getAddonListByCastype", query = "select pm.cas_product_id as casproductid,ap.addon_package_name as addonpackagename,ifnull(ap.addon_channel_list,'0') as addonchannellist,pm.is_active as isactive from addonpackage ap join package_master as pm on pm.reference_id=ap.order_id where pm.type=2 and pm.cas_type=:castype", resultSetMapping = "Mapping.GetAddonlistByCastype")
+//@NamedNativeQuery(name = "AddonPackage.getAddonListByCastype", query = "select pm.cas_product_id as casproductid,ap.addon_package_name as addonpackagename,ifnull(ap.addon_channel_list,'0') as addonchannellist,pm.is_active as isactive from addonpackage ap join package_master as pm on pm.reference_id=ap.order_id where pm.type=2 and pm.cas_type=:castype", resultSetMapping = "Mapping.GetAddonlistByCastype")
+@NamedNativeQuery(name = "AddonPackage.getAddonListByCastype", query = "select pm.cas_product_id as casproductid,ap.addon_package_name as addonpackagename,ifnull(ap.addon_channel_list,'0') as addonchannellist,pm.is_active as isactive,coalesce(bm.broadcaster_name,'-') as broadcastername from addonpackage ap join package_master as pm on pm.reference_id=ap.order_id join broadcaster_master bm on bm.id=ap.broadcaster_id where pm.type=2 and pm.cas_type=:castype", resultSetMapping = "Mapping.GetAddonlistByCastype")
 @SqlResultSetMapping(name = "Mapping.GetAddonlistByCastype", classes = {
 		@ConstructorResult(targetClass = AddonPackDTO.class, columns = {
 				@ColumnResult(name = "casproductid", type = Integer.class),
 				@ColumnResult(name = "addonpackagename", type = String.class),
 				@ColumnResult(name = "addonchannellist", type = String.class),
 				@ColumnResult(name = "isactive", type = Boolean.class),
+				@ColumnResult(name="broadcastername",type = String.class)
+
 
 		}) })
 
-@NamedNativeQuery(name = "AddonPackage.getallactivelist", query = "select a.id,a.created_date,if(created_by is null,0,created_by)as created_by,a.updated_date,is_active,addon_package_name,addon_package_rate,addon_channel_list,addon_package_description,order_id,broadcaster_id,operator_list,bm.broadcaster_name,0.00 as customeramount,false as ispercentage  from addonpackage a join broadcaster_master bm on bm.id=a.broadcaster_id where is_active=true  order by addon_package_name", resultSetMapping = "Mapping.MappingAddonDetails")
+//@NamedNativeQuery(name = "AddonPackage.getallactivelist", query = "select a.id,a.created_date,if(created_by is null,0,created_by)as created_by,a.updated_date,is_active,addon_package_name,addon_package_rate,addon_channel_list,addon_package_description,order_id,broadcaster_id,operator_list,bm.broadcaster_name,0.00 as customeramount,false as ispercentage  from addonpackage a join broadcaster_master bm on bm.id=a.broadcaster_id where is_active=true  order by addon_package_name", resultSetMapping = "Mapping.MappingAddonDetails")
+@NamedNativeQuery(name = "AddonPackage.getallactivelist", query = "select a.id,a.created_date,if(a.created_by is null,0,a.created_by)as created_by,a.updated_date,is_active,addon_package_name,addon_package_rate,addon_channel_list,addon_package_description,order_id,broadcaster_id,operator_list,bm.broadcaster_name,coalesce(lcm.commission_value,0.00) as customeramount,coalesce(lcm.is_percentage,false) as ispercentage  from addonpackage a left join broadcaster_master bm on bm.id=a.broadcaster_id left join lco_commission_master lcm on lcm.product_id=a.order_id where is_active=true and lcm.product_type=2 and lcm.lco_group_id=1 and lcm.isDistributor=false  order by a.addon_package_name", resultSetMapping = "Mapping.MappingAddonDetails")
+@NamedNativeQuery(name = "AddonPackage.getallAddonlistForOperator", query = "select a.id,a.created_date,if(a.created_by is null,0,a.created_by) as created_by,a.updated_date,is_active,addon_package_name,addon_package_rate,addon_channel_list,addon_package_description,order_id,broadcaster_id,operator_list,bm.broadcaster_name,coalesce(lcm.commission_value,0.00) as customeramount,coalesce(lcm.is_percentage,false) as ispercentage  from addonpackage a left join broadcaster_master bm on bm.id=a.broadcaster_id left join lco_commission_master lcm on lcm.product_id=a.order_id where is_active=true and lcm.product_type=2 and lcm.lco_group_id=1 and lcm.isDistributor=false and find_in_set(a.id,:productlist) order by a.addon_package_name", resultSetMapping = "Mapping.MappingAddonDetails")
 @SqlResultSetMapping(name = "Mapping.MappingAddonDetails", classes = {
 		@ConstructorResult(targetClass = AddonPackage.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -162,8 +169,8 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "broadcaster_id", type = Integer.class),
 				@ColumnResult(name = "operator_list", type = String.class),
 				@ColumnResult(name = "broadcaster_name", type = String.class),
-				@ColumnResult(name="customeramount",type =Double.class),
-				@ColumnResult(name="ispercentage",type = Boolean.class)
+				@ColumnResult(name = "customeramount", type = Double.class),
+				@ColumnResult(name = "ispercentage", type = Boolean.class)
 
 		}) })
 
@@ -194,6 +201,7 @@ public class AddonPackage {
 	private Double addon_package_rate;
 	private String addon_package_description;
 	private String addon_package_logo;
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String created_date;
 	private int order_id = 0;
 	private int broadcaster_id = 0;
@@ -246,7 +254,8 @@ public class AddonPackage {
 	}
 
 	public AddonPackage(String addon_package_name, Double addon_package_rate, String addon_package_description,
-			String created_date, int order_id, int broadcaster_id, int created_by, boolean is_active) {
+			String created_date, int order_id, int broadcaster_id, int created_by, boolean is_active,
+			String operator_list) {
 		super();
 		this.addon_package_name = addon_package_name;
 		this.addon_package_rate = addon_package_rate;
@@ -256,6 +265,7 @@ public class AddonPackage {
 		this.broadcaster_id = broadcaster_id;
 		this.created_by = created_by;
 		this.is_active = is_active;
+		this.operator_list = operator_list;
 	}
 
 	public AddonPackage(int id, String addon_package_name, Double addon_package_rate, int order_id, boolean is_active,
@@ -300,9 +310,9 @@ public class AddonPackage {
 	public AddonPackage(int id, String created_date, int created_by, String updated_date, boolean is_active,
 			String addon_package_name, Double addon_package_rate, String addon_channel_list,
 			String addon_package_description, int order_id, int broadcaster_id, String operator_list,
-			String broadcaster_name,double customeramount,boolean ispercentage) {
+			String broadcaster_name, double customeramount, boolean ispercentage) {
 		super();
-		System.out.println("broadcastername:"+broadcaster_name);
+//		System.out.println("broadcastername:"+broadcaster_name);
 		this.id = id;
 		this.addon_package_name = addon_package_name;
 		this.addon_package_rate = addon_package_rate;
@@ -316,7 +326,7 @@ public class AddonPackage {
 		this.addon_channel_list = addon_channel_list;
 		this.operator_list = operator_list;
 		this.broadcaster_name = broadcaster_name;
-		this.customeramount=customeramount;
-		this.ispercentage=ispercentage;
+		this.customeramount = customeramount;
+		this.ispercentage = ispercentage;
 	}
 }

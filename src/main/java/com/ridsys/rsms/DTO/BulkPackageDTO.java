@@ -12,9 +12,9 @@ public class BulkPackageDTO {
 	private double customeramount;
 	private int days;
 	private int count;
-	private double total_lcoamount;
-	private double totalcustomeramount;
-	private double lcobalance;
-	private boolean amountstatus;
+//	private double total_lcoamount;
+//	private double totalcustomeramount;
+//	private double lcobalance;
+//	private boolean amountstatus;
 	
 }

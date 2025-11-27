@@ -14,9 +14,13 @@ public class OfflinePaymentSublcoDTO {
 	private String transactiondate;
 	private String contact;
 	private String transactionremarks;
+	private BigDecimal oldbalance;
+	private BigDecimal newbalance;
+	private int transactiongrouptype;
+	private String tgroupname;
 	
 	public OfflinePaymentSublcoDTO(int retailerid, String retailername, int operatorid, String operatorname,
-			BigDecimal lcoamount, String transactiondate, String contact, String transactionremarks) {
+			BigDecimal lcoamount, String transactiondate, String contact, String transactionremarks,BigDecimal oldbalance,BigDecimal newbalance,int transactiongrouptype,String tgroupname) {
 		super();
 		this.retailerid = retailerid;
 		this.retailername = retailername;
@@ -26,6 +30,10 @@ public class OfflinePaymentSublcoDTO {
 		this.transactiondate = transactiondate;
 		this.contact = contact;
 		this.transactionremarks = transactionremarks;
+		this.oldbalance=oldbalance;
+		this.newbalance=newbalance;
+		this.transactiongrouptype=transactiongrouptype;
+		this.tgroupname=tgroupname;
 	}
 	
 }

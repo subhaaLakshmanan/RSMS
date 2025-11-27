@@ -21,4 +21,13 @@ public interface MasterRepository extends JpaRepository<Master, String> {
 	@Transactional
 	@Query(value = "update master set server_ip=:serverip,server_port=:serverport,smartcard_length=:smartcardlength,box_length=:boxlength where castype=:castype", nativeQuery = true)
 	Integer UpdateMaster(String serverip, String serverport, int boxlength, int smartcardlength, int castype);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update master set sms_ip=:serverip,server_port=:serverport,sms_version=8585,smartcard_length=:smartcardlength,box_length=:boxlength where castype=:castype", nativeQuery = true)
+	Integer UpdateFcasMaster(String serverip, String serverport, int boxlength, int smartcardlength, int castype);
+	
+	
+	@Query(value="select coalesce(sms_ip,'-') as sms_ip from master limit 1",nativeQuery = true)
+	String getSmsIp();
 }

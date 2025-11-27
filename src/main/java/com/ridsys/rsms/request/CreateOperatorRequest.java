@@ -38,5 +38,6 @@ public class CreateOperatorRequest {
 	private String role;
 	@NotBlank(message = "username is must")
 	private String username;
+	private boolean ishybrid=false;
 
 }

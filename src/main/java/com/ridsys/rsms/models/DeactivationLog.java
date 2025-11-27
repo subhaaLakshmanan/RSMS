@@ -1,5 +1,6 @@
 package com.ridsys.rsms.models;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.comm.Dateformat;
 
 import javax.persistence.Column;
@@ -26,6 +27,7 @@ public class DeactivationLog {
 	@Column(name = "intend_to")
 	private String intendto;
 	@Column(name = "log_date")
+	  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String logdate;
 	@Column(name = "mso_id")
 	private int msoid = 0;

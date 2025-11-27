@@ -10,12 +10,14 @@ public class SmartcardAllocationDTO {
 	private int castype;
 	private int totalcount;
 	private String casname;
-	public SmartcardAllocationDTO(int id, String smartcard, int operatorid, int castype) {
+	private String boxid;
+	public SmartcardAllocationDTO(int id, String smartcard, int operatorid, int castype,String boxid) {
 		super();
 		this.id = id;
 		this.smartcard = smartcard;
 		this.operatorid = operatorid;
 		this.castype = castype;
+		this.boxid=boxid;
 	}
 	public SmartcardAllocationDTO(int totalcount, String casname) {
 		super();

@@ -1,5 +1,6 @@
 package com.ridsys.rsms.DTO;
 
+import javax.persistence.Column;
 import javax.persistence.ColumnResult;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
@@ -25,6 +26,7 @@ public class OperatorDTO {
 	@NotNull(message = "Pincode not empty")
 	private String pincode;
 	@NotNull(message = "Contact number empty")
+	@Column(length = 10)
 	private String contactnumber1;
 	@NotBlank(message = "Mail not empty")
 	@Email(message = "mail should be valid format")
@@ -73,6 +75,7 @@ public class OperatorDTO {
 	private boolean isremote;
 	private boolean isdateadjust;
 	private boolean issuspend;
+	private boolean iscollection;
 			
 	
 
@@ -97,7 +100,16 @@ public class OperatorDTO {
 		this.isactive = isactive;
 
 	}
+	
 
+	public OperatorDTO(int operatorid,String operatorname,String address,String area,String state)
+	{
+		this.operatorid=operatorid;
+		this.operatorname=operatorname;
+		this.address=address;
+		this.area=area;
+		this.state=state;
+	}
 	
 //	public OperatorDTO(int operatorid, String operatorname, String area, double balance, String state,
 //			String contactnumber1, String userid, String password, boolean isonlinepayment, boolean enableforce,
@@ -152,9 +164,9 @@ public class OperatorDTO {
 	public OperatorDTO(int operatorid, String operatorname, String area, double balance,String contactnumber1,String userid,String password,boolean isonlinepayment,boolean enableforce,boolean sublcorecharge,
 			String businessname,int connectioncount,int activecount,int expiredcount,int newcount,int blockcount,int boxinhand,int totalbox,String address,String state,String pincode,String mail,int lcobusinessid,
 			String nameheader,int paymentid,boolean islabel,boolean offlinepaymentsublco,boolean walletshare,boolean bulk,boolean recurring,boolean iscancel,boolean fullrefund,boolean isridpay,
-			boolean plan,boolean date,boolean datetodate,boolean subscriberlock,String isactive,boolean ischat,boolean isremote,boolean isdateadjust,boolean issuspend) {
+			boolean plan,boolean date,boolean datetodate,boolean subscriberlock,String isactive,boolean ischat,boolean isremote,boolean isdateadjust,boolean issuspend,boolean iscollection) {
 		super();
-		System.out.println("operatorid:"+operatorid+"boxinhand:"+boxinhand+"totalbox:"+totalbox+"connectioncount:"+connectioncount);
+//		System.out.println("operatorid:"+operatorid+"boxinhand:"+boxinhand+"totalbox:"+totalbox+"connectioncount:"+connectioncount);
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
 		this.area = area;
@@ -198,6 +210,7 @@ public class OperatorDTO {
 		this.isremote=isremote;
 		this.isdateadjust=isdateadjust;
 		this.issuspend=issuspend;
+		this.iscollection=iscollection;
 		
 	}
 	public OperatorDTO(int operatorid, String operatorname,
@@ -209,4 +222,6 @@ public class OperatorDTO {
 		this.lcogroupid = lcogroupid;
 	}
 
+	
+	
 }

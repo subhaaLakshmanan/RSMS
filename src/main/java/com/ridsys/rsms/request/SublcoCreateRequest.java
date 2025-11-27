@@ -33,5 +33,6 @@ public class SublcoCreateRequest {
 	private String username;
 	@NotNull(message = "operatorid is must")
 	private Integer operatorid;
+	private boolean ishybrid=false;
 	
 }

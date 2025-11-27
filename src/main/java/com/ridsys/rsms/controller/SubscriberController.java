@@ -103,13 +103,13 @@ public class SubscriberController {
 	}
 
 	@GetMapping("/getAreaListByOperatorid")
-	public ResponseEntity<?> getarealistbyopid(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
+	public ResponseEntity<?> getarealistbyopid(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
 
 		if (role != null && username != null && !role.equals("") && !username.equals("") && operatorid != 0
 				&& operatorid != null) {
-			return subscriberService.getarealistbyOperatorid(operatorid);
+			return subscriberService.getarealistbyOperatorid(operatorid, role, username);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
 		}
@@ -117,8 +117,8 @@ public class SubscriberController {
 	}
 
 	@GetMapping("/getStreetListByAreaid")
-	public ResponseEntity<?> getstreetlistbyareaid(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
+	public ResponseEntity<?> getstreetlistbyareaid(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "areaid is must") Integer areaid) {
 
 		if (role != null && username != null && !role.equals("") && !username.equals("") && areaid != 0
@@ -183,7 +183,7 @@ public class SubscriberController {
 	public ResponseEntity<?> getactivecaslist(@RequestParam @NotEmpty(message = "role is required") String role,
 			@RequestParam @NotEmpty(message = "username is required") String username) {
 		if (role != null && username != null) {
-			return subscriberService.getActiveCasList();
+			return subscriberService.getActiveCasList(role);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -205,7 +205,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "subid is required") Integer subid) {
 		if (role != null && username != null && subid != 0) {
-			return subscriberService.getSmartcardListBySubId(subid);
+			return subscriberService.getSmartcardListBySubId(subid, role);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -216,7 +216,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotEmpty(message = "searchname is required") String searchname) {
 		if (role != null && username != null && searchname != null) {
-			return subscriberService.getSearchDetails(searchname, role);
+			return subscriberService.getSearchDetails(searchname, role, username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -227,7 +227,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotNull(message = "subid is required") Integer subid) {
 		if (role != null && username != null && subid != 0 && subid != null) {
-			return subscriberService.getNewSubscriberDetails(subid);
+			return subscriberService.getNewSubscriberDetails(subid, role);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -291,11 +291,15 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "subid is required") Integer subid,
 			@RequestParam @NotNull(message = "with subscriber is must") Boolean withsubscription,
 			@RequestParam @NotNull(message = "retailer is is must") Integer retailerid,
-			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest httprequest) {
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type,
+			@RequestParam @NotBlank(message = "comments is must") String comments, HttpServletRequest httprequest) {
 		if (role != null && username != null && operatorid != null && areaid != null && streetid != null
 				&& subid != null) {
 			return subscriberService.transferLcoToSubscriber(operatorid, areaid, streetid, subid, withsubscription,
-					role, retailerid, type, httprequest);
+					role, retailerid, type, android_id, device_id, ui_type, comments, username, httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -319,7 +323,7 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "islock") Boolean islock,
 			@RequestParam @NotEmpty(message = "password is required") String password) {
 		if (role != null && username != null && subid != null && islock != null && password != null) {
-			return subscriberService.UpdateLoginDetails(subid, islock, password, username);
+			return subscriberService.UpdateLoginDetails(subid, islock, password, username, role);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -330,7 +334,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotEmpty(message = "searchname is required") String searchname) {
 		if (role != null && username != null && searchname != null) {
-			return subscriberService.getQuickOperationDetailsBySearchName(searchname, role);
+			return subscriberService.getQuickOperationDetailsBySearchName(searchname, role,username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -342,7 +346,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotEmpty(message = "searchname is required") String smartcard) {
 		if (role != null && username != null && smartcard != null) {
-			return subscriberService.getQuickOperationDetailsBySmartcard(smartcard, role);
+			return subscriberService.getQuickOperationDetailsBySmartcard(smartcard, role,username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -400,7 +404,8 @@ public class SubscriberController {
 				&& sub.getPlantype() != 0 && sub.getType() != null && sub.getType() != 0) {
 			return subscriberService.FirstTimeActivationOfCard(sub.getPackageid(), sub.getPlantype(), sub.getPlan(),
 					sub.getSmartcard(), sub.getRole(), sub.getUsername(), sub.getBilltype(), sub.getPaidamt(),
-					sub.getDueamt(), sub.getType(),sub.getRetailerid(), httprequest);
+					sub.getDueamt(), sub.getType(), sub.getRetailerid(), sub.getComments(), sub.getAndroid_id(),
+					sub.getDevice_id(), sub.getUi_type(), sub.getIscollected(), httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -448,9 +453,10 @@ public class SubscriberController {
 	public ResponseEntity<?> cancelsubscriptionofsmartcarddetails(
 			@RequestParam @NotBlank(message = "role is required") String role,
 			@RequestParam @NotBlank(message = "username is required") String username,
-			@RequestParam @NotBlank(message = "smartcard is must") String smartcard) {
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard, HttpServletRequest request) {
 		if (role != null && username != null && smartcard != null) {
-			return subscriberService.CancelSubscriptionSmartcardDetails(smartcard, role);
+			int retailerid = 0;// this value need to get from ui
+			return subscriberService.CancelSubscriptionSmartcardDetails(smartcard, role, username, retailerid, request);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -462,9 +468,14 @@ public class SubscriberController {
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "type is must") Integer type,
-			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest httprequest) {
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotBlank(message = "comments is must") String comments,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type, HttpServletRequest httprequest) {
 		if (role != null && username != null && smartcard != null && type != null && retailerid != null) {
-			return subscriberService.CancelSmartcard(smartcard, role, username, type, retailerid, httprequest);
+			return subscriberService.CancelSmartcard(smartcard, role, username, type, retailerid, android_id, device_id,
+					comments, ui_type, httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -560,9 +571,11 @@ public class SubscriberController {
 	public ResponseEntity<?> getsubscriberlistbyoperatorid(
 			@RequestParam @NotBlank(message = "role is required") String role,
 			@RequestParam @NotBlank(message = "username is required") String username,
-			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "subid is must")Integer subid
+			) {
 		if (role != null && username != null && operatorid != null) {
-			return subscriberService.GetSubscriberIdListByOperatorId(operatorid);
+			return subscriberService.GetSubscriberIdListByOperatorId(operatorid,subid);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -577,14 +590,17 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "with subscription is must") Boolean withsubscription,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "type is must") Integer type,
-			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest httprequest) {
-		if (role != null && username != null && operatorid != null && smartcard != null 
-				&& newsubid != null && withsubscription != null && retailerid != null && type != null && type != 0
-				&& operatorid != 0 &&  newsubid != 0) {
-			System.out.println(
-					"starting *****newsubid:" + newsubid + "operatorid:" + operatorid);
-			return subscriberService.LcoTransferSmartcard(role, operatorid, newsubid,  withsubscription,
-					smartcard, retailerid, type, httprequest);
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "device_id is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type,
+			@RequestParam @NotBlank(message = "comments is must") String comments, HttpServletRequest httprequest) {
+		if (role != null && username != null && operatorid != null && smartcard != null && newsubid != null
+				&& withsubscription != null && retailerid != null && type != null && type != 0 && operatorid != 0
+				&& newsubid != 0) {
+			System.out.println("starting *****newsubid:" + newsubid + "operatorid:" + operatorid);
+			return subscriberService.LcoTransferSmartcard(role, operatorid, newsubid, withsubscription, smartcard,
+					retailerid, type, android_id, device_id, ui_type, comments, httprequest, username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -644,7 +660,8 @@ public class SubscriberController {
 				&& sub.getPlantype() != 0 && sub.getType() != 0 && sub.getType() != null) {
 			return subscriberService.ActivationOfCard(sub.getPackageid(), sub.getPlantype(), sub.getPlan(),
 					sub.getSmartcard(), sub.getRole(), sub.getUsername(), sub.getBilltype(), sub.getPaidamt(),
-					sub.getDueamt(), sub.getType(), httprequest);
+					sub.getDueamt(), sub.getType(), sub.getComments(), sub.getAndroid_id(), sub.getDevice_id(),
+					sub.getUi_type(), sub.getIscollected(), sub.getRetailerid(), httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -655,7 +672,9 @@ public class SubscriberController {
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
-			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest httprequest) {
+			@RequestParam @NotNull(message = "type is must") Integer type,
+
+			HttpServletRequest httprequest) {
 		if (role != null && username != null && smartcard != null && retailerid != null && type != 0) {
 			return subscriberService.ReactivationofSmartcard(smartcard, role, retailerid, type, username, httprequest);
 		} else {
@@ -736,12 +755,19 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "is check is must") Boolean ischeck,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "retailer id is must") Integer retailerid,
-			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest httprequest
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotBlank(message = "android_id is must") String android_id,
+			@RequestParam @NotBlank(message = "device_id is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type,
+			@RequestParam @NotBlank(message = "comments is must") String comments,
+
+			HttpServletRequest httprequest
 
 	) {
 		if (role != null && username != null && ischeck != null && smartcard != null && retailerid != null
 				&& type != null && type != 0) {
-			return subscriberService.UnpairdSmartcardOrBoxId(smartcard, ischeck, role, retailerid, type, httprequest);
+			return subscriberService.UnpairdSmartcardOrBoxId(smartcard, ischeck, role, retailerid, type, android_id,
+					device_id, ui_type, comments, httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -796,7 +822,9 @@ public class SubscriberController {
 			return subscriberService.managePackageRecharge(manpack.getSmartcard(), manpack.getPlantype(),
 					manpack.getPlan(), manpack.getType(), manpack.getRole(), manpack.getManagepacklist(),
 					manpack.getRetailerid(), manpack.getSelectedpacklist(), manpack.getIscollected(),
-					manpack.getUsername(), httprequest);
+					manpack.getUsername(), manpack.getComment(), manpack.getDueamount(), manpack.getPaidamount(),
+					manpack.getAndroid_id(), manpack.getDevice_id(), manpack.getUi_type(), manpack.getBilltype(),
+					httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -829,7 +857,8 @@ public class SubscriberController {
 				&& sub.getType() != null && sub.getIscollected() != null && sub.getType() != 0) {
 			return subscriberService.baseChangeofSmartcardPackage(sub.getPackageid(), sub.getPlantype(), sub.getPlan(),
 					sub.getSmartcard(), sub.getRole(), sub.getUsername(), sub.getBilltype(), sub.getPaidamt(),
-					sub.getDueamt(), sub.getType(), sub.getRetailerid(), sub.getIscollected(), httprequest);
+					sub.getDueamt(), sub.getType(), sub.getRetailerid(), sub.getIscollected(), sub.getComments(),
+					sub.getAndroid_id(), sub.getDevice_id(), sub.getUi_type(), httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -870,7 +899,9 @@ public class SubscriberController {
 				&& sub.getType() != 0) {
 
 			return subscriberService.addAdonForSmartcard(sub.getSmartcard(), sub.getRole(), sub.getUsername(),
-					sub.getType(), sub.getIscollected(), sub.getRetailerid(), sub.getAddonlist(), httprequest);
+					sub.getType(), sub.getIscollected(), sub.getRetailerid(), sub.getAddonlist(), sub.getDueamount(),
+					sub.getPaidamount(), sub.getAndroid_id(), sub.getDevice_id(), sub.getUi_type(), sub.getComments(),
+					sub.getBilltype(), httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -909,7 +940,9 @@ public class SubscriberController {
 				&& sub.getRetailerid() != null && sub.getSmartcard() != null && sub.getIscollected() != null
 				&& sub.getType() != 0) {
 			return subscriberService.addAlacarteForSmartcard(sub.getSmartcard(), sub.getRole(), sub.getUsername(),
-					sub.getType(), sub.getIscollected(), sub.getRetailerid(), sub.getAlacartelist(), httprequest);
+					sub.getType(), sub.getIscollected(), sub.getRetailerid(), sub.getAlacartelist(), sub.getDueamount(),
+					sub.getPaidamount(), sub.getAndroid_id(), sub.getDevice_id(), sub.getUi_type(), sub.getComments(),
+					sub.getBilltype(), httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -934,9 +967,9 @@ public class SubscriberController {
 		if (chanreq.getRole() != null && chanreq.getUsername() != null && chanreq.getRemoveproductlist() != null
 				&& chanreq.getSmartcard() != null && chanreq.getType() != null && chanreq.getRetailerid() != null
 				&& chanreq.getType() != 0) {
-
+			int retailerid = 0;// need to get this value form ui side
 			return subscriberService.removeProductConfirmation(chanreq.getSmartcard(), chanreq.getRole(),
-					chanreq.getType(), chanreq.getRemoveproductlist(), httprequest);
+					chanreq.getType(), chanreq.getRemoveproductlist(), httprequest, retailerid, chanreq.getUsername());
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -950,7 +983,9 @@ public class SubscriberController {
 				&& sub.getIscollected() != null && sub.getType() != 0) {
 
 			return subscriberService.removeProductForSmartcard(sub.getSmartcard(), sub.getRole(), sub.getUsername(),
-					sub.getType(), sub.getRetailerid(), sub.getIscollected(), sub.getRemoveproductlist(), httprequest);
+					sub.getType(), sub.getRetailerid(), sub.getIscollected(), sub.getRemoveproductlist(),
+					sub.getAndroid_id(), sub.getDevice_id(), sub.getUi_type(), sub.getComments(), sub.getBilltype(),
+					httprequest);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -1030,6 +1065,7 @@ public class SubscriberController {
 		return subscriberService.getSearchSmartcard(searchname);
 
 	}
+
 	@GetMapping("/getCasFormActivationReport")
 	public ResponseEntity<?> getCasFormActivationReport(@RequestParam @NotBlank(message = "role is must ") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
@@ -1037,4 +1073,161 @@ public class SubscriberController {
 			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
 		return subscriberService.getCasFormActivationReport(role, searchname, reporttype, response);
 	}
+
+	@GetMapping("/getDataBysmartcardOrBoxid")
+	public ResponseEntity<?> getDataBysmartcardOrBoxid(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletResponse response) {
+		return subscriberService.getDataBysmartcardOrBoxid(role, username, type, smartcard, response);
+
+	}
+
+	@PostMapping("/SmartcardChange")
+	public ResponseEntity<?> SmartcardChange(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "oldsmartcard is required") String oldsmartcard,
+			@RequestParam @NotBlank(message = "newsmartcard is required") String newsmartcard,
+			@RequestParam @NotNull(message = "type is required") Integer type,
+			@RequestParam @NotBlank(message = "boxid is required") String boxid, HttpServletRequest response) {
+		return subscriberService.SmartcardChange(role, username, oldsmartcard, newsmartcard, boxid, type, response);
+	}
+
+	@PostMapping("/BoxChange")
+	public ResponseEntity<?> BoxChange(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "oldboxid is required") String oldboxid,
+			@RequestParam @NotBlank(message = "newboxid is required") String newboxid,
+			@RequestParam @NotBlank(message = "smartcard is required") String smartcard, HttpServletRequest response) {
+		return subscriberService.BoxChange(role, username, oldboxid, newboxid, smartcard, response);
+	}
+
+	@GetMapping("/getSmartcardBoxidList")
+	public ResponseEntity<?> getSmartcardBoxidList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "type is required") Integer type) {
+		return subscriberService.getSmartcardBoxidList(type);
+
+	}
+
+	@PostMapping("/subscriberOnlineInitialRequest")
+	public ResponseEntity<?> subscriberOnlineInitialRequest(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, @NotNull(message = "amount is must") Double amount,
+			@NotNull(message = "subid is must") Integer subid, HttpServletRequest request) {
+		return subscriberService.subscriberOnlineInitialRequest(amount, subid, request);
+	}
+
+	@PostMapping("/subscriberOnlineFailurelRecharge")
+	public ResponseEntity<?> subscriberOnlineFailurelRecharge(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, @NotNull(message = "amount is must") Double amount,
+			@NotNull(message = "subid is must") Integer subid,
+			@NotBlank(message = "transactionid is must") String transactionid,
+			@NotBlank(message = "paymentstatus is must") String paymentstatus,
+			@NotBlank(message = "hash is must") String hash, HttpServletRequest request) {
+		return subscriberService.subscriberOnlineFailurelRecharge(amount, subid, transactionid, paymentstatus, hash,
+				role, username);
+	}
+
+	@GetMapping("/getSubscriberDetails")
+	public ResponseEntity<?> getSubscriberDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username) {
+		return subscriberService.getSubscriberDetails(role, username);
+	}
+
+	@PostMapping("/changeSubscriberPassword")
+	public ResponseEntity<?> changeSubscriberPassword(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotBlank(message = "oldpassword is must") String oldpassword,
+			@NotBlank(message = "newpassword is must") String newpassword,
+			@NotBlank(message = "confirmpassword is must") String confirmpassword,
+			@NotNull(message = "subid is must") Integer subid, HttpServletRequest request) {
+		return subscriberService.changeSubscriberPassword(oldpassword, newpassword, confirmpassword, subid);
+	}
+
+	@PostMapping("/generateQrCode")
+	public ResponseEntity<?> generateQrCode(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotBlank(message = "smartcard is must") String smartcard) {
+		return subscriberService.generateQrCode(role, username, smartcard);
+	}
+
+//	@GetMapping("/downloadQR")
+//	public ResponseEntity<?> downloadQR(@RequestParam @NotBlank(message = "role is must") String role,
+//			@NotBlank(message = "username is must") String username,
+//			@NotBlank(message = "smartcard is must") String smartcard) {
+//		return subscriberService.downloadQR(smartcard);
+//	}
+
+	@PostMapping("/swapSubscriberSmartcard")
+	public ResponseEntity<?> swapSubscriberSmartcard(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "oldsmartcard is must") String oldsmartcard,
+			@RequestParam @NotBlank(message = "newsmartcard is must") String newsmartcard,
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest request) {
+		return subscriberService.swapSubscriberSmartcard(oldsmartcard, newsmartcard, type, retailerid, role, username,
+				request);
+
+	}
+
+	@GetMapping("/getDashboardCaswiseBoxDetails")
+	public ResponseEntity<?> getDashboardCaswiseBoxDetails(
+			@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username
+
+	) {
+		if (role != null && username != null) {
+			return subscriberService.getDashboardCaswiseBoxDetails(role);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getDashboardMonthwiseFirstTimeActivationDetails")
+	public ResponseEntity<?> getDashboardMonthwiseFirstTimeActivationDetails(
+			@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username
+
+	) {
+		if (role != null && username != null) {
+			return subscriberService.getDashboardMonthwiseFirstTimeActivationDetails(role);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@PostMapping("/createSubscriberConfirmation")
+	public ResponseEntity<?> createSubscriberConfirmation(@Valid @RequestBody SubscriberCreateRequest sq) {
+		if (sq != null) {
+			return subscriberService.createSubscriberConfirmation(sq);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
+		}
+	}
+
+	@PostMapping("/QRSmartcardMigration")
+	public ResponseEntity<?> QRSmartcardMigration(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "opratorid") Integer operatorid,
+			@RequestParam @NotNull(message = "subid is must") Integer subid,
+			@RequestParam @NotBlank(message = "andoridid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id, HttpServletRequest request) {
+		return subscriberService.QRSmartcardMigration(role, username, smartcard, operatorid, subid, android_id,
+				device_id, request);
+
+	}
+	
+	@GetMapping("/updateAccountInformationIcas")
+	public ResponseEntity<?> updateAccountInformationIcas(
+			@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard
+						) {
+		
+return subscriberService.updateAccountInformationIcas(smartcard,role,username);
+	}
+
 }

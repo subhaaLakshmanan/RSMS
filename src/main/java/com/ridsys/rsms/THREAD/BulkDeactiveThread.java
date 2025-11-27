@@ -29,7 +29,6 @@ public class BulkDeactiveThread extends Thread {
 			int useragent, int forcestatus, String ip, String deactivationremarks, CASAPI casapi,
 			BulkServiceHistoryRepository bulkServiceHistoryRepository, CommonClass c) {
 		this.name = thread;
-
 		this.smartcardlist = new ArrayList<>(smartcardlist);
 		this.role = role;
 		this.type = type;
@@ -41,15 +40,13 @@ public class BulkDeactiveThread extends Thread {
 		this.bulkservicehistoryRepository = bulkServiceHistoryRepository;
 		this.casapi = casapi;
 		this.c = c;
-//		t = new Thread(this, name);
-//		t.start();
 
 	}
 
 	@Override
 	public void run() {
 		try {
-			if (smartcardlist.size() > 0) {
+			if (!smartcardlist.isEmpty()) {
 				System.out.println("deactive start smartcardlist: " + smartcardlist.size());
 //				List<String> smart = smartcardlist;
 
@@ -59,42 +56,12 @@ public class BulkDeactiveThread extends Thread {
 
 //				System.out.println("smartsize:" + smart.size());
 				for (String s : smartcardlist) {
-					try {
-						System.out
-								.println("---------------------------------------------------------------------" + s);
 
-						System.out.println("bulk deactivation start*******:" + s);
-						int force_status = 0;
-						String result = "";
-						String useragentremarks = role + ip + remarks;
-						int packid = c.getexistingpackage_id(s);
-						String expirydate=c.getexistingPackageExpiryDate(s);
-						int days=c.get_days(expirydate, Dateformat.getCurrentDatetime());
-						System.out.println("days:"+days);
-						result = casapi.deactivation(s, useragent, useragentremarks, force_status, type, ip, remarks);
-						System.out.println("result*******:" + result);
-						if (result.contains("Success")) {
-							result = "Deactivation Successfully";
-						} else {
-							result = "Deactivation failed";
-						}
-						if (result.contains("Success")) {
-							System.out.println("1");
-							BulkServiceHistory blog = new BulkServiceHistory(s, result, deactivationremarks,
-									Dateformat.getcurrentdatetime(), packid,days);
-							System.out.println("2");
-
-							bulkservicehistoryRepository.save(blog);
-							System.out.println("3");
-
-						}
-					} catch (Exception e) {
-						System.out.println("Exception in deactivation inner loop thread:" + e.getMessage());
-					}
-					
+					System.out.println("---------------------------------------------------------------------" + s);
+					processDeactivation(s);
 
 				}
-			
+
 			}
 		} catch (Exception e) {
 			System.out.println("Exception in deactivation thread:" + e.getMessage());
@@ -102,4 +69,36 @@ public class BulkDeactiveThread extends Thread {
 
 	}
 
+	private void processDeactivation(String smartcard) {
+		try {
+			System.out.println("Deactivating smartcard: " + smartcard);
+
+			int force_status = 0;
+			String useragentremarks = role + ip + remarks;
+			int packid = c.getexistingpackage_id(smartcard);
+			String expirydate = c.getexistingPackageExpiryDate(smartcard);
+			int days = c.get_days(expirydate, Dateformat.getCurrentDatetime());
+
+			System.out.println("Days till expiration: " + days);
+
+			String result = casapi.deactivation(smartcard, useragent, useragentremarks, force_status, type, ip, remarks,
+					"No Comments");
+			System.out.println("Deactivation result: " + result);
+
+			if (result.contains("Success")) {
+				result = "Deactivation Successfully";
+			} else {
+				result = "Deactivation failed";
+			}
+
+			// Create and save the history record
+			BulkServiceHistory history = new BulkServiceHistory(smartcard, result, deactivationremarks,
+					Dateformat.getcurrentdatetime(), packid, days);
+			bulkservicehistoryRepository.save(history);
+			System.out.println("Deactivation successful for smartcard: " + smartcard);
+
+		} catch (Exception e) {
+			System.err.println("Exception while processing smartcard " + smartcard + ": " + e.getMessage());
+		}
+	}
 }

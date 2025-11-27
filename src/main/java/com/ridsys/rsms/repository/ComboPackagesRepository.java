@@ -72,4 +72,11 @@ public interface ComboPackagesRepository extends JpaRepository<ComboPackages, In
 	
 	@Query(value = "select if(group_concat(package_id) is null or group_concat(package_id)='',0,group_concat(package_id)) as list from  combo_packages where find_in_set(reference_id,:packageid) and product_type=:producttype and package_type=:packagetype", nativeQuery = true)
 	String getExistingBouquetIds(String packageid,int producttype, int packagetype);
+	
+	@Query(value="select group_concat(reference_id) as referenceid from combo_packages where  package_type=:packagetype and find_in_set(package_id,:packageid)  and product_type=:producttype and reference_id!=:addonid",nativeQuery = true)
+	String getExistingReferenceid(int packagetype,int producttype,String packageid,int addonid);
+	
+	@Query(value="select coalesce(group_concat(reference_id),0) as reference_id from combo_packages where product_type=1 and package_id=:packageid",nativeQuery = true)
+	String getCombopackList(int packageid);
+	
 }

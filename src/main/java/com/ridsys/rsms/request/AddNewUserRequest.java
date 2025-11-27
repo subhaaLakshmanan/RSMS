@@ -21,5 +21,8 @@ public class AddNewUserRequest {
 	@Email(message = "email should be @gmail format")
 	@NotBlank(message = "email is must")
 	private String email;
+	@NotBlank(message = "expirydate")
+	private String expirydate;
+	
 	
 }

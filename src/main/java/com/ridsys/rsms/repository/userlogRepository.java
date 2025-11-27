@@ -14,5 +14,6 @@ public interface userlogRepository extends JpaRepository<userlog, Integer> {
 	@Query(nativeQuery = true)
 	List<userlog> getUserlistId(int userid);
 
-	
+	@Query(value="select id from user where mobile_no= :mobileno",nativeQuery = true)
+	int getidByMobileNoByUser(String mobileno);
 }

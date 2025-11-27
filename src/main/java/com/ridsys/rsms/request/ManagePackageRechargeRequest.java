@@ -30,4 +30,19 @@ public class ManagePackageRechargeRequest {
 	private List<PackageMasterDTO> selectedpacklist;
 	@NotNull(message = "iscollected is must")
 	private Boolean iscollected;
+	@NotEmpty(message="comment is must")
+	private String comment;
+	@NotNull(message = "dueamount is must")
+	private double dueamount;
+	@NotNull(message = "paidamount is must")
+	private double paidamount;
+	@NotBlank(message = "androidid is must")
+	private String android_id;
+	@NotBlank(message="deviceid is must")
+	private String device_id;
+	@NotNull(message = "uitype is must")
+	private Integer ui_type;
+	@NotNull(message="billtype is must")
+	private Integer billtype;
+	
 }

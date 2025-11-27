@@ -28,9 +28,17 @@ public class BulkAddonActivationThread extends Thread {
 	private boolean iscollected;
 	private int type;
 	private String ip;
+	private double dueamount;
+	private double paidamount;
+	private String remarks;
+	private String comments;
+	private int billtype;
+	
+	
 
 	public BulkAddonActivationThread(String thread, List<String> smartcardlist, int userAgent, int retailerid,
-			boolean iscollected, int type, String ip,BulkServiceHistoryRepository bulkservicehistoryRepository,ProductTypeService pt,CommonClass c,CASAPI casapi) {
+			boolean iscollected, int type, String ip,BulkServiceHistoryRepository bulkservicehistoryRepository,ProductTypeService pt,CommonClass c,CASAPI casapi,
+			double dueamount,double paidamount,String comments,String remarks,int billtype) {
 		this.name = thread;
 //        System.out.println("111111111111");
 //		t = new Thread(this, name);
@@ -46,6 +54,11 @@ public class BulkAddonActivationThread extends Thread {
 		this.pt=pt;
 		this.c=c;
 		this.casapi=casapi;
+		this.dueamount=dueamount;
+		this.paidamount=paidamount;
+		this.remarks=remarks;
+		this.comments=comments;
+		this.billtype=billtype;
 
 //        addonlist.add(addon_package_id);
 
@@ -76,7 +89,7 @@ public class BulkAddonActivationThread extends Thread {
 
 								System.out.println("addon_list  :  " + addon_list);
 								result = casapi.product_add_activestatus(smartcard, addon_list, amount, userAgent,
-										pt.bulkAddonActivationRemarks, retailerid, iscollected, ip, type);
+										remarks+pt.bulkAddonActivationRemarks, retailerid, iscollected, ip, type,amount,paidamount,comments,billtype,0,"0");// 0 is plantype, 0 plan
 								System.out.println("result  " + result);
 							} else {
 								result = "ADDON ALREADY EXIST";

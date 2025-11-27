@@ -1,5 +1,6 @@
 package com.ridsys.rsms.models;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.comm.Dateformat;
 
 import javax.persistence.Column;
@@ -29,8 +30,10 @@ public class AddonpackageLog {
 	@Lob
 	private String channellist;
 	@Column(name = "log_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String logdate;
 	@Column(name = "expiry_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String expirydate;
 	private boolean isactive=true;
 	@Column(name = "mso_id")
@@ -40,6 +43,7 @@ public class AddonpackageLog {
 	private String addonpackagename;
 	private int castype=0;
 	@Column(name = "updated_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updateddate;
 	public AddonpackageLog(int subid, int addonpackageid, String expirydate, String channellist,boolean isactive, String smartcard, String addonpackagename, int castype, String logdate
 			) {

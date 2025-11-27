@@ -21,7 +21,7 @@ import com.ridsys.rsms.comm.Dateformat;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "RetailerMaster.getAllRetailerByOperatorId", query = "select retailer_id as retailerId,retailer_name as retailerName,operator_id as operatorId,username,password,isactive,created_date as createdDate,area_id as areaId,balance,contact_no2 as contactNo2,updated_date as updatedDate,address,sublco_discount as sublcoDiscount,0 as activecount,contact_no as contactNo from retailer_master where operator_id=:operatorid", resultSetMapping = "Mapping.GetRetailerDetails")
+@NamedNativeQuery(name = "RetailerMaster.getAllRetailerByOperatorId", query = "select retailer_id as retailerId,retailer_name as retailerName,operator_id as operatorId,username,password,isactive,created_date as createdDate,area_id as areaId,balance,contact_no2 as contactNo2,updated_date as updatedDate,address,sublco_discount as sublcoDiscount,0 as activecount,contact_no as contactNo,false as iswallet,0 as deactivecount,0 as newcount from retailer_master where operator_id=:operatorid", resultSetMapping = "Mapping.GetRetailerDetails")
 @SqlResultSetMapping(name = "Mapping.GetRetailerDetails", classes = {
 		@ConstructorResult(targetClass = RetailerMaster.class, columns = {
 				@ColumnResult(name = "retailerId", type = Integer.class),
@@ -38,7 +38,10 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "address", type = String.class),
 				@ColumnResult(name = "sublcoDiscount", type = Integer.class),
 				@ColumnResult(name = "activecount", type = Integer.class),
-				@ColumnResult(name = "contactNo", type = String.class)
+				@ColumnResult(name = "contactNo", type = String.class),
+				@ColumnResult(name = "iswallet", type = Boolean.class),
+				@ColumnResult(name = "deactivecount", type = Integer.class),
+				@ColumnResult(name = "newcount", type = Integer.class)
 
 		}) })
 
@@ -82,7 +85,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "retailerid", type = Integer.class),
 				@ColumnResult(name = "retailername", type = String.class),
 				@ColumnResult(name = "mobileno", type = String.class),
-				@ColumnResult(name="areaname",type = String.class),
+				@ColumnResult(name = "areaname", type = String.class),
 				@ColumnResult(name = "username", type = String.class),
 				@ColumnResult(name = "balance", type = BigDecimal.class),
 				@ColumnResult(name = "statusdisplay", type = String.class),
@@ -95,7 +98,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "retailerId", type = Integer.class),
 				@ColumnResult(name = "retailerName", type = String.class),
 				@ColumnResult(name = "operatorId", type = Integer.class),
-				
+
 		}) })
 
 @Data
@@ -150,11 +153,14 @@ public class RetailerMaster {
 	@Column(name = "credit_limit")
 	private BigDecimal creditLimit = BigDecimal.ZERO;
 
-	@Column(name = "lco_group_updated_date", length = 255)
-	private String lcoGroupUpdatedDate;
+//	@Column(name = "lco_group_updated_date", length = 255)
+//	private String lcoGroupUpdatedDate;
 
 	@Column(name = "sublco_discount", nullable = true)
 	private int sublcoDiscount = 0;
+	
+	@Column(name="hybrid_id")
+	private Long hybridid;
 
 	@Transient
 	private int activecount;
@@ -162,9 +168,17 @@ public class RetailerMaster {
 	@Transient
 	private String areaname;
 
+	@Transient
+	private boolean iswallet;
+	@Transient
+	private int deactivecount;
+	@Transient
+	private int newcount;
+
 	public RetailerMaster(int retailerId, String retailerName, Integer operatorId, String username, String password,
 			Boolean isactive, String createdDate, String areaId, BigDecimal balance, String contactNo2,
-			String updatedDate, String address, int sublcoDiscount, int activecount, String contactNo) {
+			String updatedDate, String address, int sublcoDiscount, int activecount, String contactNo, boolean iswallet,
+			int deactivecount, int newcount) {
 		super();
 		this.retailerId = retailerId;
 		this.retailerName = retailerName;
@@ -181,10 +195,13 @@ public class RetailerMaster {
 		this.sublcoDiscount = sublcoDiscount;
 		this.activecount = activecount;
 		this.contactNo = contactNo;
+		this.iswallet = iswallet;
+		this.deactivecount = deactivecount;
+		this.newcount = newcount;
 	}
 
 	public RetailerMaster(String retailerName, String contactNo, String contactNo2, String address, String password,
-			Integer operatorId, Boolean isactive, String username, String createdDate, String areaId) {
+			Integer operatorId, Boolean isactive, String username, String createdDate, String areaId,Long hybridid) {
 		super();
 		this.retailerName = retailerName;
 		this.operatorId = operatorId;
@@ -197,6 +214,8 @@ public class RetailerMaster {
 		this.contactNo2 = contactNo2;
 		this.address = address;
 		this.username = username;
+		this.hybridid=hybridid;
+//		this.retailerId = retailerId;
 	}
 
 	public RetailerMaster(int retailerId, String retailerName, String contactNo, String areaId, String areaname,
@@ -240,7 +259,6 @@ public class RetailerMaster {
 		this.operatorId = operatorId;
 	}
 
-	
 //	    @Column(name = "online_sublco",nullable = true)
 //	    private Boolean onlineSublco = false;
 

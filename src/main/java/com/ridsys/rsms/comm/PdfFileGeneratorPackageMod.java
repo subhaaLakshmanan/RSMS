@@ -9,8 +9,11 @@ import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.persistence.ColumnResult;
@@ -22,10 +25,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.itextpdf.text.DocumentException;
+import com.itextpdf.text.pdf.PdfDocument;
 import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
 import com.lowagie.text.HeaderFooter;
 import com.lowagie.text.Image;
 import com.lowagie.text.PageSize;
@@ -51,6 +56,7 @@ import com.ridsys.rsms.DTO.AsonDateProductwiseSubscriptionDTO;
 import com.ridsys.rsms.DTO.BillDTO;
 import com.ridsys.rsms.DTO.BlockReportDTO;
 import com.ridsys.rsms.DTO.BulkServiceDTO;
+import com.ridsys.rsms.DTO.ChannelAgeingDTO;
 import com.ridsys.rsms.DTO.ChannelComboDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.ChannelModificationDTO;
@@ -65,6 +71,7 @@ import com.ridsys.rsms.DTO.DashboardNewDTO;
 import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
 import com.ridsys.rsms.DTO.DashboardPackageDTO;
 import com.ridsys.rsms.DTO.FingerprintHistoryReportDTO;
+import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.MailHistoryReportDTO;
 import com.ridsys.rsms.DTO.MessageHistoryReporDTO;
 import com.ridsys.rsms.DTO.OfflinePaymentSublcoDTO;
@@ -91,6 +98,7 @@ import com.ridsys.rsms.DTO.SubBillDTO;
 import com.ridsys.rsms.DTO.SublcoReportDTO;
 import com.ridsys.rsms.DTO.SubscriberBillDTO;
 import com.ridsys.rsms.DTO.SubscriberCurrentPackDTO;
+import com.ridsys.rsms.DTO.SubscriberDetails;
 import com.ridsys.rsms.DTO.SubscriberPackHistoryDTO;
 import com.ridsys.rsms.DTO.SubscriberRechargeLogDTO;
 import com.ridsys.rsms.DTO.SuspendReportDTO;
@@ -110,6 +118,7 @@ import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.SmartcardStatus;
 import com.ridsys.rsms.models.SubscriberMst;
 import com.ridsys.rsms.models.channel;
+import com.ridsys.rsms.models.smartcardRecharge;
 import com.ridsys.rsms.repository.ComboPacakgeUpdateHistoryRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
 import com.ridsys.rsms.repository.RechargeLogRepository;
@@ -143,7 +152,7 @@ public class PdfFileGeneratorPackageMod {
 	public void packageModificationPdfReport(MsoMaster msoobj, String ip, String fromdate, String todate, int type,
 			List<PackageModificationDTO> list, HttpServletResponse response) {
 		try {
-			
+
 			System.out.println("packagemodificationreportstart*********************");
 
 			Document pdf = new Document(PageSize.A4);
@@ -154,7 +163,7 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
@@ -311,7 +320,7 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
@@ -451,8 +460,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -647,8 +656,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -783,8 +792,9 @@ public class PdfFileGeneratorPackageMod {
 	}
 
 	public void getWeeklyActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String ip, String todate,
-			List<WeeklySubscriptionDTO> list, HttpServletResponse response) {
+			List<WeeklySubscriptionDTO> list, boolean type, String heading, HttpServletResponse response) {
 		try {
+
 			System.out.println("list size:" + list.size());
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
@@ -794,8 +804,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -807,7 +817,7 @@ public class PdfFileGeneratorPackageMod {
 			ph.add(new Phrase(mc));
 			ph.add(new Chunk(g));
 
-			ph.add("WEEKLY ACTIVE SUBSCRIPTION REPORT");
+			ph.add(heading);
 			ph.add(new Chunk(gg));
 //			ph.add(msoobj.getMsoName());
 			ph.add("\n");
@@ -843,7 +853,6 @@ public class PdfFileGeneratorPackageMod {
 			cell.setBorder(Rectangle.NO_BORDER);
 			table2.setWidthPercentage(100);
 			PdfAlignment pdl = new PdfAlignment();
-//             table2.addCell(pdl.getCelll6d("From Date ", from_date, "To Date", toDate));
 			table2.addCell(pdl.getCell6d(" Date", Dateformat.dmy(todate)));
 			table2.addCell(cell);
 			table2.addCell(cell);
@@ -864,7 +873,7 @@ public class PdfFileGeneratorPackageMod {
 			pdf.add(Chunk.NEWLINE);
 			Font f = new Font();
 			f.setColor(Color.MAGENTA);
-			Paragraph pa = new Paragraph(new Phrase("WEEKLY ACTIVE SUBSCRIPTION REPORT", af));
+			Paragraph pa = new Paragraph(new Phrase(heading, af));
 			pa.setAlignment(Element.ALIGN_CENTER);
 			pdf.add(pa);
 			pdf.add(Chunk.NEWLINE);
@@ -887,7 +896,6 @@ public class PdfFileGeneratorPackageMod {
 			for (WeeklySubscriptionDTO ac : list) {
 				table1.addCell(pdl.getCellA(String.valueOf(i), PdfPCell.ALIGN_CENTER));
 				table1.addCell(pdl.getCellA(String.valueOf(ac.getSubid()), PdfPCell.ALIGN_CENTER));
-//                 System.out.println("customer name:" + ac.getCustomer_name_display() + "sub_id:" + ac.getSub_id());
 				table1.addCell(pdl.getCellA(ac.getCustomername(), PdfPCell.ALIGN_LEFT));
 				table1.addCell(pdl.getCellA(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
 				table1.addCell(pdl.getCellA(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
@@ -898,7 +906,7 @@ public class PdfFileGeneratorPackageMod {
 				table1.addCell(pdl.getCellA(ac.getLogdate(), PdfPCell.ALIGN_LEFT));
 				table1.addCell(pdl.getCellA(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
 				i++;
-//                 System.out.println("Count :" + i);
+
 			}
 
 			pdf.add(table1);
@@ -909,7 +917,7 @@ public class PdfFileGeneratorPackageMod {
 		}
 	}
 
-	public void asOnDateBaseActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String ip, String date,
+	public void asOnDateBaseActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String date,
 			List<AsonDateActiveOrDeactiveSubscriptionDTO> list, boolean type, String operatorname, int opid,
 			HttpServletResponse response) {
 		try {
@@ -922,8 +930,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -1052,12 +1060,13 @@ public class PdfFileGeneratorPackageMod {
 
 	}
 
-	public void asOnDateAddonActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String ip, String date,
+	public void asOnDateAddonActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String date,
 			List<AddonPackageSubscriptionDTO> list, boolean type, String operatorname, int opid,
 			HttpServletResponse response) {
 
 		try {
 
+			System.out.println("startaddonpdfreport***************");
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
 
@@ -1066,8 +1075,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -1078,12 +1087,9 @@ public class PdfFileGeneratorPackageMod {
 			Paragraph ph = new Paragraph("", ff1);
 			ph.add(new Phrase(mc));
 			ph.add(new Chunk(g));
-			String heading = "";
-			if (type == true) {
-				heading = "As On Date Addon Active Subscription History";
-			} else {
-				heading = "As On Date Addon Deactive Subscription History";
-			}
+
+			String heading = (type) ? "As On Date Addon Active Subscription History"
+					: "As On Date Addon Deactive Subscription History";
 
 			ph.add(heading.toUpperCase());
 			ph.add(new Chunk(gg));
@@ -1171,23 +1177,24 @@ public class PdfFileGeneratorPackageMod {
 			int i = 1;
 			System.out.println(" list size:" + list.size());
 
-			for (AddonPackageSubscriptionDTO ac : list) {
-				table1.addCell(pdl.getCellA(String.valueOf(i), PdfPCell.ALIGN_CENTER));
-				table1.addCell(pdl.getCellA(String.valueOf(ac.getSubid()), PdfPCell.ALIGN_CENTER));
-				if (opid == 0) {
-					table1.addCell(pdl.getCellA(ac.getOperatorname(), PdfPCell.ALIGN_LEFT));
-				}
-				table1.addCell(pdl.getCellA(ac.getCustomername(), PdfPCell.ALIGN_LEFT));
-				table1.addCell(pdl.getCellA(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
-				table1.addCell(pdl.getCellA(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
-				table1.addCell(pdl.getCellA(ac.getProductname(), PdfPCell.ALIGN_LEFT));
-				table1.addCell(pdl.getCellA(String.valueOf(ac.getOrderid()), PdfPCell.ALIGN_CENTER));
-				table1.addCell(pdl.getCellA(ac.getLogdate(), PdfPCell.ALIGN_LEFT));
-				table1.addCell(pdl.getCellA(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
-				i++;
+			if (list.size() > 0) {
+				for (AddonPackageSubscriptionDTO ac : list) {
+					table1.addCell(pdl.getCellA(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+					table1.addCell(pdl.getCellA(String.valueOf(ac.getSubid()), PdfPCell.ALIGN_CENTER));
+					if (opid == 0) {
+						table1.addCell(pdl.getCellA(ac.getOperatorname(), PdfPCell.ALIGN_LEFT));
+					}
+					table1.addCell(pdl.getCellA(ac.getCustomername(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(pdl.getCellA(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(pdl.getCellA(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(pdl.getCellA(ac.getProductname(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(pdl.getCellA(String.valueOf(ac.getOrderid()), PdfPCell.ALIGN_CENTER));
+					table1.addCell(pdl.getCellA(ac.getLogdate(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(pdl.getCellA(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
+					i++;
 //	                System.out.println("Count :" + i);
+				}
 			}
-
 			pdf.add(table1);
 			pdf.close();
 
@@ -1196,7 +1203,7 @@ public class PdfFileGeneratorPackageMod {
 		}
 	}
 
-	public void asOnDateAlacarteActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String ip, String date,
+	public void asOnDateAlacarteActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String date,
 			List<AlacarteSubscriptionDTO> list, boolean type, HttpServletResponse response) {
 
 		try {
@@ -1208,8 +1215,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -1318,7 +1325,7 @@ public class PdfFileGeneratorPackageMod {
 		}
 	}
 
-	public void asOnDateAllProductActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String ip, String date,
+	public void asOnDateAllProductActiveOrDeactiveSubscriptionReport(MsoMaster msoobj, String date,
 			List<AsonDateProductwiseSubscriptionDTO> allproductlist, boolean type, int opid, String operatorname,
 			HttpServletResponse response) {
 		try {
@@ -1331,8 +1338,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -1454,7 +1461,7 @@ public class PdfFileGeneratorPackageMod {
 				table1.addCell(pdl.getCellA(ac.getLogdate(), PdfPCell.ALIGN_LEFT));
 				table1.addCell(pdl.getCellA(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
 				i++;
-				System.out.println("Count :" + i);
+//				System.out.println("Count :" + i);
 			}
 
 			pdf.add(table1);
@@ -1478,8 +1485,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -1682,7 +1689,7 @@ public class PdfFileGeneratorPackageMod {
 						: subscribermstRepository.getDashboardAllNotExpiryReport();
 
 				PdfPTable table8 = new PdfPTable(
-						new float[] { .5f, .7f, 2.2f, 2.2f, 2.2f, 1.4f, 1.25f, .7f, .8f, 1.25f, 1.25f });
+						new float[] { .5f, .7f, 2.2f, 2.2f, 2.2f, 1.4f, 1.25f, .7f, .8f, 1.25f, 1.25f, 1.25f });
 				table8.setWidthPercentage(100);
 				table8.addCell(p_obj.getCell1("S.N0", PdfPCell.ALIGN_CENTER));
 				table8.addCell(p_obj.getCell1("SUB ID", PdfPCell.ALIGN_CENTER));
@@ -1694,6 +1701,7 @@ public class PdfFileGeneratorPackageMod {
 				table8.addCell(p_obj.getCell1("PRODUCT ID", PdfPCell.ALIGN_CENTER));
 				table8.addCell(p_obj.getCell1("CAS NAME", PdfPCell.ALIGN_CENTER));
 				table8.addCell(p_obj.getCell1("CREATED DATE", PdfPCell.ALIGN_CENTER));
+				table8.addCell(p_obj.getCell1("ACTIVATION DATE", PdfPCell.ALIGN_CENTER));
 				table8.addCell(p_obj.getCell1("EXPIRY DATE", PdfPCell.ALIGN_CENTER));
 
 				table8.setHeaderRows(1);
@@ -1711,6 +1719,7 @@ public class PdfFileGeneratorPackageMod {
 					table8.addCell(p_obj.getCell(String.valueOf(ac.getCasproductid()), PdfPCell.ALIGN_LEFT));
 					table8.addCell(p_obj.getCell(ac.getCasname(), PdfPCell.ALIGN_LEFT));
 					table8.addCell(p_obj.getCell(ac.getUpdateddate(), PdfPCell.ALIGN_LEFT));
+					table8.addCell(p_obj.getCell(ac.getActivationdate(), PdfPCell.ALIGN_LEFT));
 					table8.addCell(p_obj.getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
 
 					q++;
@@ -1725,7 +1734,7 @@ public class PdfFileGeneratorPackageMod {
 						: subscribermstRepository.getDashboardAllExpiryReport();
 
 				PdfPTable table9 = new PdfPTable(
-						new float[] { .5f, .7f, 2.2f, 2.2f, 2.2f, 1.4f, 1.25f, .7f, .8f, 1.25f, 1.25f });
+						new float[] { .5f, .7f, 2.2f, 2.2f, 2.2f, 1.4f, 1.25f, .7f, .8f, 1.25f, 1.25f, 1.25F });
 				table9.setWidthPercentage(100);
 				table9.addCell(p_obj.getCell1("S.N0", PdfPCell.ALIGN_CENTER));
 				table9.addCell(p_obj.getCell1("SUB ID", PdfPCell.ALIGN_CENTER));
@@ -1738,6 +1747,7 @@ public class PdfFileGeneratorPackageMod {
 				table9.addCell(p_obj.getCell1("PRODUCT ID", PdfPCell.ALIGN_CENTER));
 				table9.addCell(p_obj.getCell1("CAS NAME", PdfPCell.ALIGN_CENTER));
 				table9.addCell(p_obj.getCell1("CREATED DATE", PdfPCell.ALIGN_CENTER));
+				table9.addCell(p_obj.getCell1("ACTIVATION DATE", PdfPCell.ALIGN_CENTER));
 				table9.addCell(p_obj.getCell1("EXPIRY DATE", PdfPCell.ALIGN_CENTER));
 				table9.setHeaderRows(1);
 
@@ -1753,6 +1763,7 @@ public class PdfFileGeneratorPackageMod {
 					table9.addCell(p_obj.getCell(String.valueOf(ac.getCasproductid()), PdfPCell.ALIGN_LEFT));
 					table9.addCell(p_obj.getCell(ac.getCasname(), PdfPCell.ALIGN_LEFT));
 					table9.addCell(p_obj.getCell(ac.getUpdateddate(), PdfPCell.ALIGN_LEFT));
+					table9.addCell(p_obj.getCell(ac.getActivationdate(), PdfPCell.ALIGN_LEFT));
 					table9.addCell(p_obj.getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
 					r++;
 
@@ -1766,7 +1777,7 @@ public class PdfFileGeneratorPackageMod {
 				blocklist = isreception ? subscribermstRepository.getDashboardReceptionBlockReport()
 						: subscribermstRepository.getDashboardReceptionBlockReport();
 				PdfPTable table10 = new PdfPTable(
-						new float[] { .5f, 0.7f, 1.25f, 1.25f, 1.4f, 2.4f, 1.6f, 1, 1.3f, 1.25f, 1.3f });
+						new float[] { .5f, 0.7f, 1.25f, 1.25f, 1.4f, 2.4f, 1.6f, 1, 1.3f, 1.25f, 1.3f, 1.25f });
 				table10.setWidthPercentage(100);
 				table10.addCell(p_obj.getCell1("S.N0", PdfPCell.ALIGN_CENTER));
 				table10.addCell(p_obj.getCell1("SUB ID", PdfPCell.ALIGN_CENTER));
@@ -1779,6 +1790,7 @@ public class PdfFileGeneratorPackageMod {
 				table10.addCell(p_obj.getCell1("CAS NAME", PdfPCell.ALIGN_CENTER));
 				table10.addCell(p_obj.getCell1("BLOCKED DATE", PdfPCell.ALIGN_CENTER));
 				table10.addCell(p_obj.getCell1("PACKAGE ", PdfPCell.ALIGN_CENTER));
+				table10.addCell(p_obj.getCell1("SUBSCRIPTION ACTIVATION DATE ", PdfPCell.ALIGN_CENTER));
 				table10.addCell(p_obj.getCell1("SUBSCRIPTION END DATE", PdfPCell.ALIGN_CENTER));
 
 				table10.setHeaderRows(1);
@@ -1796,6 +1808,7 @@ public class PdfFileGeneratorPackageMod {
 					table10.addCell(p_obj.getCell(ac.getCasname(), PdfPCell.ALIGN_LEFT));
 					table10.addCell(p_obj.getCell(ac.getBlockeddate(), PdfPCell.ALIGN_LEFT));
 					table10.addCell(p_obj.getCell(ac.getProductname(), PdfPCell.ALIGN_LEFT));
+					table10.addCell(p_obj.getCell(ac.getActivationdate(), PdfPCell.ALIGN_LEFT));
 					table10.addCell(p_obj.getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
 
 					s++;
@@ -1942,6 +1955,7 @@ public class PdfFileGeneratorPackageMod {
 				table11.addCell(p_obj.getCell1("CORTAN BOX", PdfPCell.ALIGN_CENTER));
 				table11.addCell(p_obj.getCell1("SMARTCARD", PdfPCell.ALIGN_CENTER));
 				table11.addCell(p_obj.getCell1("BOXID", PdfPCell.ALIGN_CENTER));
+				table11.addCell(p_obj.getCell1("CARTON BOX", PdfPCell.ALIGN_CENTER));
 				table11.addCell(p_obj.getCell1("CAS TYPE", PdfPCell.ALIGN_CENTER));
 				table11.addCell(p_obj.getCell1("ISALLOCATED", PdfPCell.ALIGN_CENTER));
 				table11.addCell(p_obj.getCell1("STATUS", PdfPCell.ALIGN_CENTER));
@@ -1954,6 +1968,7 @@ public class PdfFileGeneratorPackageMod {
 					table11.addCell(p_obj.getCell(ac.getCottonboxdisplay(), PdfPCell.ALIGN_CENTER));
 					table11.addCell(p_obj.getCell(String.valueOf(ac.getSmartcard()), PdfPCell.ALIGN_CENTER));
 					table11.addCell(p_obj.getCell(String.valueOf(ac.getBoxid()), PdfPCell.ALIGN_CENTER));
+					table11.addCell(p_obj.getCell(String.valueOf(ac.getCottonbox()), PdfPCell.ALIGN_CENTER));
 					table11.addCell(p_obj.getCell(ac.getCasname(), PdfPCell.ALIGN_CENTER));
 					table11.addCell(p_obj.getCell(String.valueOf(ac.isIsallocated()), PdfPCell.ALIGN_CENTER));
 					table11.addCell(p_obj.getCell(ac.getStatusdisplay(), PdfPCell.ALIGN_CENTER));
@@ -2044,7 +2059,8 @@ public class PdfFileGeneratorPackageMod {
 
 	}
 
-	private PdfPTable generateTable(List<?> valuelist, String[] headers, Class<?> dtoClass, int type) {
+	private PdfPTable generateTable(List<?> valuelist, String[] headers, Class<?> dtoClass, int type,
+			boolean isoperator) {
 		PdfPTable table = new PdfPTable(headers.length);
 		PdfAlignment p_obj = new PdfAlignment();
 		table.setWidthPercentage(100);
@@ -2074,6 +2090,7 @@ public class PdfFileGeneratorPackageMod {
 					table.addCell(p_obj.getCell(ac.getMobileno(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getCottonbox(), PdfPCell.ALIGN_LEFT));
 					if (type == 1) {
 						table.addCell(p_obj.getCell(ac.getActivationdate(), PdfPCell.ALIGN_LEFT));
 						table.addCell(p_obj.getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
@@ -2105,6 +2122,7 @@ public class PdfFileGeneratorPackageMod {
 					table.addCell(p_obj.getCell(ac.getMobileno(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getCottonbox(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getProductname(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getActivationdate(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
@@ -2126,14 +2144,24 @@ public class PdfFileGeneratorPackageMod {
 //					table.addCell(p_obj.getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
 //					table.addCell(p_obj.getCell(ac.getStatusdisplay(), PdfPCell.ALIGN_LEFT));
 //				}
-				else if (dto instanceof OperatorDashboardBoxDTO) {// box in hand
+				else if (dto instanceof SmartcardAllocation) {
+					SmartcardAllocation ac = (SmartcardAllocation) dto;
+
+					table.addCell(p_obj.getCell(String.valueOf(i + 1), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getCottonbox(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(String.valueOf(ac.getModel()), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getChipid(), PdfPCell.ALIGN_LEFT));
+				} else if (dto instanceof OperatorDashboardBoxDTO) {// box in hand
 					OperatorDashboardBoxDTO ac = (OperatorDashboardBoxDTO) dto;
 
 					table.addCell(p_obj.getCell(String.valueOf(i + 1), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getCottonbox(), PdfPCell.ALIGN_LEFT));
 					table.addCell(p_obj.getCell(ac.getCasname(), PdfPCell.ALIGN_LEFT));
-					table.addCell(p_obj.getCell(ac.getConnectiondate(), PdfPCell.ALIGN_LEFT));
+					table.addCell(p_obj.getCell(ac.getAllocationdate(), PdfPCell.ALIGN_LEFT));
 				}
 
 				else if (dto instanceof OperatorDashboardRechargeDTO) {// recharge
@@ -2213,7 +2241,8 @@ public class PdfFileGeneratorPackageMod {
 	}
 
 	public void getOperatorDashboardPdfReport(int type, MsoMaster msoobj, String ip, String f1, boolean isreception,
-			int count, List<?> valuelist, String operatorname, int operatorid, HttpServletResponse response) {
+			int count, List<?> valuelist, String operatorname, int operatorid, boolean isoperator,
+			HttpServletResponse response) {
 		try {
 			System.out.println("ip:" + ip);
 			Document pdf = new Document(PageSize.A4);
@@ -2225,8 +2254,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -2306,12 +2335,14 @@ public class PdfFileGeneratorPackageMod {
 				String[] headers1;
 				if (type == 1) {
 					headers1 = new String[] { "S.N0", "Subscriber ID", "Subscriber Name", "Address", "Area Name",
-							"Mobile No", "Smartcard", "Box ID", "Activation Date", "Expiry Date", "Package Status" };
+							"Mobile No", "Smartcard", "Box ID", "Carton Box", "Activation Date", "Expiry Date",
+							"Package Status" };
 				} else {
 					headers1 = new String[] { "S.N0", "Subscriber ID", "Subscriber Name", "Address", "Area Name",
-							"Mobile No", "Smartcard", "Box ID", "Status" };
+							"Mobile No", "Smartcard", "Box ID", "Carton Box", "Status" };
 				}
-				PdfPTable table1 = generateTable(valuelist, headers1, OperatorDashboardTotalDTO.class, type);
+				PdfPTable table1 = generateTable(valuelist, headers1, OperatorDashboardTotalDTO.class, type,
+						isoperator);
 				pdf.add(table1);
 
 				break;
@@ -2338,8 +2369,9 @@ public class PdfFileGeneratorPackageMod {
 			case 5:// block
 
 				String[] headers2 = { "S.N0", "Subscriber ID", "Subscriber Name", "Address", "Mobile No", "Smartcard",
-						"Box ID", "Package Name", "Activation Date", "Expiry Date", "Status" };
-				PdfPTable table_2 = generateTable(valuelist, headers2, OperatorDashboardActiveDTO.class, type);
+						"Box ID", "Carton Box", "Package Name", "Activation Date", "Expiry Date", "Status" };
+				PdfPTable table_2 = generateTable(valuelist, headers2, OperatorDashboardActiveDTO.class, type,
+						isoperator);
 				pdf.add(table_2);
 
 				break;
@@ -2347,28 +2379,34 @@ public class PdfFileGeneratorPackageMod {
 			case 6:// box in hand
 			case 7:// total box
 
-				String[] headers3 = { "S.No", "Smartcard", "Box ID", "CAS", "Allocation Date" };
-				PdfPTable table_3 = generateTable(valuelist, headers3, OperatorDashboardBoxDTO.class, type);
+				String[] headers3 = null;
+				if (isoperator) {
+					headers3 = new String[] { "S.No", "Smartcard", "Box ID", "Carton Box", "Model", "Chip Id" };
+				} else {
+					headers3 = new String[] { "S.No", "Smartcard", "Box ID", "Carton Box", "CAS", "Allocation Date" };
+				}
+				PdfPTable table_3 = generateTable(valuelist, headers3, OperatorDashboardBoxDTO.class, type, isoperator);
 				pdf.add(table_3);
 				break;
 			case 8:// recharge
 
 				String[] headers4 = { "S.No", "LCO ID", "LCO NAME", "MOBILE", "TYPE", "TRANSACTION DATE", "AMOUNT" };
-				PdfPTable table_4 = generateTable(valuelist, headers4, OperatorDashboardRechargeDTO.class, type);
+				PdfPTable table_4 = generateTable(valuelist, headers4, OperatorDashboardRechargeDTO.class, type,
+						isoperator);
 				pdf.add(table_4);
 				break;
 
 			case 9:// retailer report
 				String[] headers5 = { "S.No", "RETAILER NAME", "MOBILE", "AREA", "RETAILER USERNAME", "BALANCE",
 						"STATUS" };
-				PdfPTable table_5 = generateTable(valuelist, headers5, OpDashboardRetailerDTO.class, type);
+				PdfPTable table_5 = generateTable(valuelist, headers5, OpDashboardRetailerDTO.class, type, isoperator);
 				pdf.add(table_5);
 				break;
 			case 10:// cancel subscription
 
 				String[] headers6 = { "S.No", "SUBSCRIBER", "SMARTCARD", "PACKAGE NAME", "CANCEL DATE", "NO.OF DAYS",
 						"REFUND AMOUNT" };
-				PdfPTable table_6 = generateTable(valuelist, headers6, OpDashboardCancelSubDTO.class, type);
+				PdfPTable table_6 = generateTable(valuelist, headers6, OpDashboardCancelSubDTO.class, type, isoperator);
 				pdf.add(table_6);
 				break;
 
@@ -2575,13 +2613,13 @@ public class PdfFileGeneratorPackageMod {
 		}
 	}
 
-	public void getAllServiceHistoryReportPdf(MsoMaster msoobj, String ip, List<AllServiceDTO> servicelist,
-			String fromdate, String todate, String smartcard, HttpServletResponse response) {
+	public void getAllServiceHistoryReportPdf(MsoMaster msoobj, List<AllServiceDTO> servicelist, String fromdate,
+			String todate, String smartcard, HttpServletResponse response) {
 		try {
 
 			String from_date = Dateformat.dmy(fromdate);
 			String to_date = Dateformat.dmy(todate);
-			System.out.println("ip:" + ip);
+
 			Document pdf = new Document(PageSize.A4);
 			PdfAlignment p_obj = new PdfAlignment();
 			PdfWriter.getInstance(pdf, response.getOutputStream());
@@ -2591,8 +2629,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -2729,7 +2767,7 @@ public class PdfFileGeneratorPackageMod {
 		try {
 
 			System.out.println("ip:" + ip);
-			Document pdf = new Document(PageSize.A4);
+			Document pdf = new Document(PageSize.A4.rotate());
 			PdfAlignment p_obj = new PdfAlignment();
 			PdfWriter.getInstance(pdf, response.getOutputStream());
 
@@ -2738,8 +2776,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -2821,7 +2859,7 @@ public class PdfFileGeneratorPackageMod {
 
 			Font font14 = new Font();
 			font14.setColor(Color.decode("#a03b8a"));
-			font14.setSize(8.5f);
+			font14.setSize(16);
 			Paragraph p4 = new Paragraph(
 					"______________________________________________________________________________", font14);
 			pdf.add(p4);
@@ -2832,7 +2870,8 @@ public class PdfFileGeneratorPackageMod {
 			pa.setAlignment(Element.ALIGN_CENTER);
 			pdf.add(pa);
 			pdf.add(Chunk.NEWLINE);
-			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1, 1, 1, 1, 1.5f, 1.5f, 1, 1, 1, 1, 1 });
+			PdfPTable table1 = new PdfPTable(new float[] { 1, 1.5f, 1, 1.5f, 1.5f, 1.5f, 1.5f, 1.7f, 1.3f, 1.5f, 1.3f,
+					1, 1.3f, 1.3f, 1.3f, 1.3f, 1.2f, 1.5f, 1.5f,1.5f });
 			table1.setWidthPercentage(100);
 			table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Subscriber Name", PdfPCell.ALIGN_CENTER));
@@ -2845,8 +2884,15 @@ public class PdfFileGeneratorPackageMod {
 			table1.addCell(getCell1("Landline No", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Smartcard", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Box ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Chip ID", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Status", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Created Date", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("User Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Password", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Lock Status", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Packagename", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Operator Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Cas Name", PdfPCell.ALIGN_CENTER));
 			table1.setHeaderRows(1);
 //	            save();
 			int i = 1;
@@ -2862,8 +2908,15 @@ public class PdfFileGeneratorPackageMod {
 				table1.addCell(getCell(ac.getLandline(), PdfPCell.ALIGN_LEFT));
 				table1.addCell(getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
 				table1.addCell(getCell(ac.getBoxid(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getChipid(), PdfPCell.ALIGN_CENTER));
 				table1.addCell(getCell(ac.getStatus(), PdfPCell.ALIGN_CENTER));
 				table1.addCell(getCell(ac.getCreateddate(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getUsername(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getPassword(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getLockstatus(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getProductname(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getOperatorname(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(ac.getCasname(), PdfPCell.ALIGN_CENTER));
 				i++;
 			}
 
@@ -2875,10 +2928,10 @@ public class PdfFileGeneratorPackageMod {
 		}
 	}
 
-	public void getPairedSmartcardReportPdf(MsoMaster msoobj, String ip, List<PairedBoxReportDTO> pairlist,
+	public void getPairedSmartcardReportPdf(MsoMaster msoobj, List<PairedBoxReportDTO> pairlist,
 			HttpServletResponse response) {
 		try {
-			System.out.println("ip:" + ip);
+
 			Document pdf = new Document(PageSize.A4);
 			PdfAlignment p_obj = new PdfAlignment();
 			PdfWriter.getInstance(pdf, response.getOutputStream());
@@ -2888,8 +2941,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3026,8 +3079,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3166,8 +3219,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3399,8 +3452,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3534,8 +3587,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3662,8 +3715,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3809,8 +3862,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -3954,8 +4007,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/logo.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/logo.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -4120,17 +4173,18 @@ public class PdfFileGeneratorPackageMod {
 		cell.setBorder(Rectangle.BOX);
 		return cell;
 	}
-	 public PdfPCell getCellbb(String text, int alignment) {
-	        Font f = new Font();
-	        f.setSize(8f);
-	        PdfPCell cell = new PdfPCell(new Phrase(text, f));
-	        cell.setPadding(1);
-	        cell.setLeading(1f, 1.5f);
-	        cell.setColspan(1);
-	        cell.setHorizontalAlignment(alignment);
-	        cell.setBorder(Rectangle.BOX);
-	        return cell;
-	    }
+
+	public PdfPCell getCellbb(String text, int alignment) {
+		Font f = new Font();
+		f.setSize(8f);
+		PdfPCell cell = new PdfPCell(new Phrase(text, f));
+		cell.setPadding(1);
+		cell.setLeading(1f, 1.5f);
+		cell.setColspan(1);
+		cell.setHorizontalAlignment(alignment);
+		cell.setBorder(Rectangle.BOX);
+		return cell;
+	}
 
 	public PdfPCell getCell1b(String text, int align) {
 		Font f = new Font();
@@ -4144,20 +4198,21 @@ public class PdfFileGeneratorPackageMod {
 		return cell;
 	}
 
-	 public PdfPCell getCell1bb(String text, int align) {
-	        Font f = new Font();
-	        f.setSize(8f);
-	        f.setColor(Color.BLACK);
-	        f.setStyle(Font.BOLD);
-	        PdfPCell cell = new PdfPCell(new Phrase(text, f));
-	        cell.setPadding(6);
-	        cell.setColspan(1);
-	        cell.setLeading(1f, 1.5f);
-	        cell.setBackgroundColor(Color.WHITE);
-	        cell.setHorizontalAlignment(align);
-	        cell.setBorder(Rectangle.BOX);
-	        return cell;
-	    }
+	public PdfPCell getCell1bb(String text, int align) {
+		Font f = new Font();
+		f.setSize(8f);
+		f.setColor(Color.BLACK);
+		f.setStyle(Font.BOLD);
+		PdfPCell cell = new PdfPCell(new Phrase(text, f));
+		cell.setPadding(6);
+		cell.setColspan(1);
+		cell.setLeading(1f, 1.5f);
+		cell.setBackgroundColor(Color.WHITE);
+		cell.setHorizontalAlignment(align);
+		cell.setBorder(Rectangle.BOX);
+		return cell;
+	}
+
 	public PdfPCell getCell1b2C(String text, int align) {
 		Font f = new Font();
 		f.setSize(10f);
@@ -4471,7 +4526,7 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 			im1.scaleAbsoluteHeight(23);
 			im1.scaleAbsoluteWidth(55);
@@ -4868,7 +4923,7 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 			im1.scaleAbsoluteHeight(23);
 			im1.scaleAbsoluteWidth(55);
@@ -5170,8 +5225,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/logo.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/logo.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -5261,7 +5316,7 @@ public class PdfFileGeneratorPackageMod {
 			pdf.add(pa1);
 			pdf.add(Chunk.NEWLINE);
 
-			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1, 1, 1, 1, 1 });
+			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1, 1, 1, 1, 1, 1, 1 });
 			table1.addCell(getCell1("S.NO", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("OPERATOR NAME", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("TRANSACTION GROUP NAME", PdfPCell.ALIGN_CENTER));
@@ -5269,6 +5324,8 @@ public class PdfFileGeneratorPackageMod {
 			table1.addCell(getCell1("OLD BALANCE", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("CURRENT BALANCE", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("TRANSACTION DATE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("TRANSACTION MODE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("TRANSACTION REMARKS", PdfPCell.ALIGN_CENTER));
 
 			table1.setHeaderRows(1);
 			table1.setWidthPercentage(100);
@@ -5281,6 +5338,8 @@ public class PdfFileGeneratorPackageMod {
 				table1.addCell(getCell(String.valueOf(sa.getOldbalance()), PdfPCell.ALIGN_LEFT));
 				table1.addCell(getCell(String.valueOf(sa.getCurrentbalance()), PdfPCell.ALIGN_LEFT));
 				table1.addCell(getCell(sa.getTransactiondate(), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(sa.getMode(), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(sa.getTransactionremarks(), PdfPCell.ALIGN_LEFT));
 
 				i++;
 			}
@@ -5304,8 +5363,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/logo.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/logo.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -5507,8 +5566,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/logo.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/logo.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 
@@ -5749,8 +5808,8 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im1 = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 			im1.scaleAbsoluteHeight(23);
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
@@ -5933,7 +5992,7 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 
 			im1.scaleAbsoluteHeight(23);
@@ -6054,59 +6113,60 @@ public class PdfFileGeneratorPackageMod {
 			int j = 1;
 			List<OverallReportDTO> addonList = reportDTO.get("addonPackageList");
 			List<OverallReportDTO> alaCarteList = reportDTO.get("alacartePackageList");
+			if (!addonList.isEmpty()) {
+				for (OverallReportDTO p : addonList) {
+					double w1 = p.getW1();
+					double w2 = p.getW2();
+					double w3 = p.getW3();
+					double w4 = p.getW4();
+					long wAvg = 0;
+					switch (selectdate) {
+					case 4:
+						wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
+						break;
+					case 3:
+						wAvg = Math.round((w1 + w2 + w3) / 3);
+						break;
+					case 2:
+						wAvg = Math.round((w1 + w2) / 2);
+						break;
+					case 1:
+						wAvg = Math.round(w1);
+						break;
+					}
 
-			for (OverallReportDTO p : addonList) {
-				double w1 = p.getW1();
-				double w2 = p.getW2();
-				double w3 = p.getW3();
-				double w4 = p.getW4();
-				long wAvg = 0;
-				switch (selectdate) {
-				case 4:
-					wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
-					break;
-				case 3:
-					wAvg = Math.round((w1 + w2 + w3) / 3);
-					break;
-				case 2:
-					wAvg = Math.round((w1 + w2) / 2);
-					break;
-				case 1:
-					wAvg = Math.round(w1);
-					break;
+					table1.addCell(getCellp(String.valueOf(j), PdfPCell.ALIGN_CENTER));
+					table1.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCellp(common.getCasName(p.getCastype()), PdfPCell.ALIGN_LEFT));
+
+					switch (selectdate) {
+					case 1:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 2:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 3:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 4:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					default:
+						break;
+					}
+					j++;
 				}
-
-				table1.addCell(getCellp(String.valueOf(j), PdfPCell.ALIGN_CENTER));
-				table1.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
-				table1.addCell(getCellp(common.getCasName(p.getCastype()), PdfPCell.ALIGN_LEFT));
-
-				switch (selectdate) {
-				case 1:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 2:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 3:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 4:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				default:
-					break;
-				}
-				j++;
 			}
 			pdf.add(table1);
 			pdf.add(Chunk.NEWLINE);
@@ -6162,58 +6222,59 @@ public class PdfFileGeneratorPackageMod {
 
 			}
 			int k = 1;
+			if (!alaCarteList.isEmpty()) {
+				for (OverallReportDTO p : alaCarteList) {
+					double w1 = p.getW1();
+					double w2 = p.getW2();
+					double w3 = p.getW3();
+					double w4 = p.getW4();
+					long wAvg = 0;
+					switch (selectdate) {
+					case 4:
+						wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
+						break;
+					case 3:
+						wAvg = Math.round((w1 + w2 + w3) / 3);
+						break;
+					case 2:
+						wAvg = Math.round((w1 + w2) / 2);
+						break;
+					case 1:
+						wAvg = Math.round(w1);
+						break;
+					}
 
-			for (OverallReportDTO p : alaCarteList) {
-				double w1 = p.getW1();
-				double w2 = p.getW2();
-				double w3 = p.getW3();
-				double w4 = p.getW4();
-				long wAvg = 0;
-				switch (selectdate) {
-				case 4:
-					wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
-					break;
-				case 3:
-					wAvg = Math.round((w1 + w2 + w3) / 3);
-					break;
-				case 2:
-					wAvg = Math.round((w1 + w2) / 2);
-					break;
-				case 1:
-					wAvg = Math.round(w1);
-					break;
+					table4.addCell(getCellp(String.valueOf(k), PdfPCell.ALIGN_CENTER));
+					table4.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
+					table4.addCell(getCellp(p.getCasname(), PdfPCell.ALIGN_LEFT));
+					switch (selectdate) {
+					case 1:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 2:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 3:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 4:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					default:
+						break;
+					}
+					k++;
 				}
-
-				table4.addCell(getCellp(String.valueOf(k), PdfPCell.ALIGN_CENTER));
-				table4.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
-				table4.addCell(getCellp(p.getCasname(), PdfPCell.ALIGN_LEFT));
-				switch (selectdate) {
-				case 1:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 2:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 3:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 4:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				default:
-					break;
-				}
-				k++;
 			}
 			pdf.add(table4);
 			pdf.close();
@@ -6258,8 +6319,8 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im1 = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 
 			im1.scaleAbsoluteHeight(23);
 			im1.scaleAbsoluteWidth(55);
@@ -6362,26 +6423,28 @@ public class PdfFileGeneratorPackageMod {
 			int j = 1;
 			List<OverallReportDTO> addonList = reportDTO.get("addonPackageList");
 			List<OverallReportDTO> alaCarteList = reportDTO.get("alacartePackageList");
+			if (!addonList.isEmpty()) {
+				for (OverallReportDTO p : addonList) {
+					table3.addCell(getCell(String.valueOf(j), PdfPCell.ALIGN_CENTER));
+					table3.addCell(getCell(String.valueOf(p.getCasproductid()), PdfPCell.ALIGN_CENTER));
 
-			for (OverallReportDTO p : addonList) {
-				table3.addCell(getCell(String.valueOf(j), PdfPCell.ALIGN_CENTER));
-				table3.addCell(getCell(String.valueOf(p.getCasproductid()), PdfPCell.ALIGN_CENTER));
-
-				table3.addCell(getCell(String.valueOf(p.getProductname().toUpperCase()), PdfPCell.ALIGN_LEFT));
-				table3.addCell(getCell(p.getCasname(), PdfPCell.ALIGN_LEFT));
-				table3.addCell(getCell(String.valueOf(p.getW1()), PdfPCell.ALIGN_LEFT));
-				if (selectdate == 2 || selectdate == 3 || selectdate == 4) {
-					table3.addCell(getCell(String.valueOf(p.getW2()), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(String.valueOf(p.getProductname().toUpperCase()), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(p.getCasname(), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(String.valueOf(p.getW1()), PdfPCell.ALIGN_LEFT));
+					if (selectdate == 2 || selectdate == 3 || selectdate == 4) {
+						table3.addCell(getCell(String.valueOf(p.getW2()), PdfPCell.ALIGN_LEFT));
+					}
+					if (selectdate == 3 || selectdate == 4) {
+						table3.addCell(getCell(String.valueOf(p.getW3()), PdfPCell.ALIGN_LEFT));
+					}
+					if (selectdate == 4) {
+						table3.addCell(getCell(String.valueOf(p.getW4()), PdfPCell.ALIGN_LEFT));
+					}
+					table3.addCell(getCell(String.valueOf(p.getAvg()), PdfPCell.ALIGN_LEFT));
+					table3.addCell(
+							getCell(String.valueOf(displaymonth.toUpperCase() + "-" + year), PdfPCell.ALIGN_CENTER));
+					j++;
 				}
-				if (selectdate == 3 || selectdate == 4) {
-					table3.addCell(getCell(String.valueOf(p.getW3()), PdfPCell.ALIGN_LEFT));
-				}
-				if (selectdate == 4) {
-					table3.addCell(getCell(String.valueOf(p.getW4()), PdfPCell.ALIGN_LEFT));
-				}
-				table3.addCell(getCell(String.valueOf(p.getAvg()), PdfPCell.ALIGN_LEFT));
-				table3.addCell(getCell(String.valueOf(displaymonth.toUpperCase() + "-" + year), PdfPCell.ALIGN_CENTER));
-				j++;
 			}
 
 			pdf.add(table3);
@@ -6420,25 +6483,28 @@ public class PdfFileGeneratorPackageMod {
 			table4.addCell(getCell1("Month & Year", PdfPCell.ALIGN_LEFT));
 			table4.setHeaderRows(1);
 			int k = 1;
-			for (OverallReportDTO p1 : alaCarteList) {
-				table4.addCell(getCell(String.valueOf(k), PdfPCell.ALIGN_CENTER));
-				table4.addCell(getCell(String.valueOf(p1.getCasproductid()), PdfPCell.ALIGN_CENTER));
+			if (!alaCarteList.isEmpty()) {
+				for (OverallReportDTO p1 : alaCarteList) {
+					table4.addCell(getCell(String.valueOf(k), PdfPCell.ALIGN_CENTER));
+					table4.addCell(getCell(String.valueOf(p1.getCasproductid()), PdfPCell.ALIGN_CENTER));
 
-				table4.addCell(getCell(String.valueOf(p1.getProductname()), PdfPCell.ALIGN_LEFT));
-				table4.addCell(getCell(p1.getCasname(), PdfPCell.ALIGN_LEFT));
-				table4.addCell(getCell(String.valueOf(p1.getW1()), PdfPCell.ALIGN_LEFT));
-				if (selectdate == 2 || selectdate == 3 || selectdate == 4) {
-					table4.addCell(getCell(String.valueOf(p1.getW2()), PdfPCell.ALIGN_LEFT));
+					table4.addCell(getCell(String.valueOf(p1.getProductname()), PdfPCell.ALIGN_LEFT));
+					table4.addCell(getCell(p1.getCasname(), PdfPCell.ALIGN_LEFT));
+					table4.addCell(getCell(String.valueOf(p1.getW1()), PdfPCell.ALIGN_LEFT));
+					if (selectdate == 2 || selectdate == 3 || selectdate == 4) {
+						table4.addCell(getCell(String.valueOf(p1.getW2()), PdfPCell.ALIGN_LEFT));
+					}
+					if (selectdate == 3 || selectdate == 4) {
+						table4.addCell(getCell(String.valueOf(p1.getW3()), PdfPCell.ALIGN_LEFT));
+					}
+					if (selectdate == 4) {
+						table4.addCell(getCell(String.valueOf(p1.getW4()), PdfPCell.ALIGN_LEFT));
+					}
+					table4.addCell(getCell(String.valueOf(p1.getAvg()), PdfPCell.ALIGN_LEFT));
+					table4.addCell(
+							getCell(String.valueOf(displaymonth.toUpperCase() + "-" + year), PdfPCell.ALIGN_LEFT));
+					k++;
 				}
-				if (selectdate == 3 || selectdate == 4) {
-					table4.addCell(getCell(String.valueOf(p1.getW3()), PdfPCell.ALIGN_LEFT));
-				}
-				if (selectdate == 4) {
-					table4.addCell(getCell(String.valueOf(p1.getW4()), PdfPCell.ALIGN_LEFT));
-				}
-				table4.addCell(getCell(String.valueOf(p1.getAvg()), PdfPCell.ALIGN_LEFT));
-				table4.addCell(getCell(String.valueOf(displaymonth.toUpperCase() + "-" + year), PdfPCell.ALIGN_LEFT));
-				k++;
 			}
 
 			pdf.add(table4);
@@ -6480,7 +6546,7 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 
 			im1.scaleAbsoluteHeight(23);
@@ -6599,57 +6665,58 @@ public class PdfFileGeneratorPackageMod {
 			int j = 1;
 			List<OverallReportDTO> addonList = reportDTO.get("addonPackageList");
 			List<OverallReportDTO> alaCarteList = reportDTO.get("alacartePackageList");
+			if (!addonList.isEmpty()) {
+				for (OverallReportDTO p : addonList) {
+					double w1 = p.getW1();
+					double w2 = p.getW2();
+					double w3 = p.getW3();
+					double w4 = p.getW4();
+					long wAvg = 0;
+					switch (selectdate) {
+					case 4:
+						wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
+						break;
+					case 3:
+						wAvg = Math.round((w1 + w2 + w3) / 3);
+						break;
+					case 2:
+						wAvg = Math.round((w1 + w2) / 2);
+						break;
+					case 1:
+						wAvg = Math.round(w1);
+						break;
+					}
 
-			for (OverallReportDTO p : addonList) {
-				double w1 = p.getW1();
-				double w2 = p.getW2();
-				double w3 = p.getW3();
-				double w4 = p.getW4();
-				long wAvg = 0;
-				switch (selectdate) {
-				case 4:
-					wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
-					break;
-				case 3:
-					wAvg = Math.round((w1 + w2 + w3) / 3);
-					break;
-				case 2:
-					wAvg = Math.round((w1 + w2) / 2);
-					break;
-				case 1:
-					wAvg = Math.round(w1);
-					break;
+					table1.addCell(getCellp(String.valueOf(j), PdfPCell.ALIGN_CENTER));
+					table1.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
+					switch (selectdate) {
+					case 1:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 2:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 3:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 4:
+						table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
+						table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					default:
+						break;
+					}
+					j++;
 				}
-
-				table1.addCell(getCellp(String.valueOf(j), PdfPCell.ALIGN_CENTER));
-				table1.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
-				switch (selectdate) {
-				case 1:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 2:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 3:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 4:
-					table1.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
-					table1.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				default:
-					break;
-				}
-				j++;
 			}
 			pdf.add(table1);
 			pdf.add(Chunk.NEWLINE);
@@ -6705,57 +6772,58 @@ public class PdfFileGeneratorPackageMod {
 
 			}
 			int k = 1;
+			if (!alaCarteList.isEmpty()) {
+				for (OverallReportDTO p : alaCarteList) {
+					double w1 = p.getW1();
+					double w2 = p.getW2();
+					double w3 = p.getW3();
+					double w4 = p.getW4();
+					long wAvg = 0;
+					switch (selectdate) {
+					case 4:
+						wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
+						break;
+					case 3:
+						wAvg = Math.round((w1 + w2 + w3) / 3);
+						break;
+					case 2:
+						wAvg = Math.round((w1 + w2) / 2);
+						break;
+					case 1:
+						wAvg = Math.round(w1);
+						break;
+					}
 
-			for (OverallReportDTO p : alaCarteList) {
-				double w1 = p.getW1();
-				double w2 = p.getW2();
-				double w3 = p.getW3();
-				double w4 = p.getW4();
-				long wAvg = 0;
-				switch (selectdate) {
-				case 4:
-					wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
-					break;
-				case 3:
-					wAvg = Math.round((w1 + w2 + w3) / 3);
-					break;
-				case 2:
-					wAvg = Math.round((w1 + w2) / 2);
-					break;
-				case 1:
-					wAvg = Math.round(w1);
-					break;
+					table4.addCell(getCellp(String.valueOf(k), PdfPCell.ALIGN_CENTER));
+					table4.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
+					switch (selectdate) {
+					case 1:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 2:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 3:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 4:
+						table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					default:
+						break;
+					}
+					k++;
 				}
-
-				table4.addCell(getCellp(String.valueOf(k), PdfPCell.ALIGN_CENTER));
-				table4.addCell(getCellp(p.getProductname(), PdfPCell.ALIGN_LEFT));
-				switch (selectdate) {
-				case 1:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 2:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 3:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 4:
-					table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				default:
-					break;
-				}
-				k++;
 			}
 			pdf.add(table4);
 			pdf.close();
@@ -6897,161 +6965,162 @@ public class PdfFileGeneratorPackageMod {
 			int k = 1;
 
 			List<OverallReportDTO> alaCarteList = reportDTO.get("alacartePackageList");
-
-			for (OverallReportDTO p : alaCarteList) {
-				double c1 = 0;
-				double c2 = 0;
-				double c3 = 0;
-				double c4 = 0;
-				long cAvg = 0;
-				double w1 = p.getW1();
-				double w2 = p.getW2();
-				double w3 = p.getW3();
-				double w4 = p.getW4();
-				long wAvg = 0;
-				switch (selectdate) {
-				case 4:
-					wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
-					break;
-				case 3:
-					wAvg = Math.round((w1 + w2 + w3) / 3);
-					break;
-				case 2:
-					wAvg = Math.round((w1 + w2) / 2);
-					break;
-				case 1:
-					wAvg = Math.round(w1);
-					break;
-				}
-				c1 += w1;
-				c2 += w2;
-				c3 += w3;
-				c4 += w4;
-				cAvg += wAvg;
-
-				table4.addCell(getCella(String.valueOf(k), PdfPCell.ALIGN_CENTER));
-				table4.addCell(getCella(p.getProductname(), PdfPCell.ALIGN_LEFT));
-//  table4.addCell(getCella(String.valueOf(p.getPackage_id()), PdfPCell.ALIGN_CENTER));
-				table4.addCell(getCella("Alacarte", PdfPCell.ALIGN_LEFT));
-				table4.addCell(getCella("", PdfPCell.ALIGN_LEFT));
-				switch (selectdate) {
-				case 1:
-					table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 2:
-					table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 3:
-					table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				case 4:
-					table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-					break;
-				default:
-					break;
-				}
-				System.out.println("packagelist   " + p.getPackageDetails().size());
-				if (null != p.getPackageDetails()) {
-
-					for (OverallReportDTO pp : p.getPackageDetails()) {
-
-						w1 = pp.getW1();
-						w2 = pp.getW2();
-						w3 = pp.getW3();
-						w4 = pp.getW4();
-						switch (selectdate) {
-						case 4:
-							wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
-							break;
-						case 3:
-							wAvg = Math.round((w1 + w2 + w3) / 3);
-							break;
-						case 2:
-							wAvg = Math.round((w1 + w2) / 2);
-							break;
-						case 1:
-							wAvg = Math.round(w1);
-							break;
-						}
-						c1 += w1;
-						c2 += w2;
-						c3 += w3;
-						c4 += w4;
-						cAvg += wAvg;
-
-						table4.addCell(getCellp1("", 2, 1, PdfPCell.ALIGN_CENTER));
-						String type = pp.getType() == 1 ? "Base" : "Addon";
-						table4.addCell(getCellp(type, PdfPCell.ALIGN_LEFT));
-						table4.addCell(getCellp(pp.getProductname(), PdfPCell.ALIGN_LEFT));
-
-						switch (selectdate) {
-						case 1:
-							table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-							break;
-						case 2:
-							table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-							break;
-						case 3:
-							table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-							break;
-						case 4:
-							table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
-							table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
-							break;
-						default:
-							break;
-						}
+			if (!alaCarteList.isEmpty()) {
+				for (OverallReportDTO p : alaCarteList) {
+					double c1 = 0;
+					double c2 = 0;
+					double c3 = 0;
+					double c4 = 0;
+					long cAvg = 0;
+					double w1 = p.getW1();
+					double w2 = p.getW2();
+					double w3 = p.getW3();
+					double w4 = p.getW4();
+					long wAvg = 0;
+					switch (selectdate) {
+					case 4:
+						wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
+						break;
+					case 3:
+						wAvg = Math.round((w1 + w2 + w3) / 3);
+						break;
+					case 2:
+						wAvg = Math.round((w1 + w2) / 2);
+						break;
+					case 1:
+						wAvg = Math.round(w1);
+						break;
 					}
+					c1 += w1;
+					c2 += w2;
+					c3 += w3;
+					c4 += w4;
+					cAvg += wAvg;
 
-				}
-				table4.addCell(getCellp1("TOTAL", 4, 1, PdfPCell.ALIGN_RIGHT));
+					table4.addCell(getCella(String.valueOf(k), PdfPCell.ALIGN_CENTER));
+					table4.addCell(getCella(p.getProductname(), PdfPCell.ALIGN_LEFT));
+//  table4.addCell(getCella(String.valueOf(p.getPackage_id()), PdfPCell.ALIGN_CENTER));
+					table4.addCell(getCella("Alacarte", PdfPCell.ALIGN_LEFT));
+					table4.addCell(getCella("", PdfPCell.ALIGN_LEFT));
+					switch (selectdate) {
+					case 1:
+						table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 2:
+						table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 3:
+						table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					case 4:
+						table4.addCell(getCella(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCella(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+						break;
+					default:
+						break;
+					}
+					
+					if (null != p.getPackageDetails()) {
+						System.out.println("packagelist   " + p.getPackageDetails().size());
+						for (OverallReportDTO pp : p.getPackageDetails()) {
 
-				switch (selectdate) {
-				case 1:
-					table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
-					break;
-				case 2:
-					table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp2(String.valueOf(Math.round(c2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
-					break;
-				case 3:
-					table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp2(String.valueOf(Math.round(c2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp2(String.valueOf(Math.round(c3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
-					break;
-				case 4:
-					table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp2(String.valueOf(Math.round(c2)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp2(String.valueOf(Math.round(c3)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp2(String.valueOf(Math.round(c4)), PdfPCell.ALIGN_RIGHT));
-					table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
-					break;
-				default:
-					break;
+							w1 = pp.getW1();
+							w2 = pp.getW2();
+							w3 = pp.getW3();
+							w4 = pp.getW4();
+							switch (selectdate) {
+							case 4:
+								wAvg = Math.round((w1 + w2 + w3 + w4) / 4);
+								break;
+							case 3:
+								wAvg = Math.round((w1 + w2 + w3) / 3);
+								break;
+							case 2:
+								wAvg = Math.round((w1 + w2) / 2);
+								break;
+							case 1:
+								wAvg = Math.round(w1);
+								break;
+							}
+							c1 += w1;
+							c2 += w2;
+							c3 += w3;
+							c4 += w4;
+							cAvg += wAvg;
+
+							table4.addCell(getCellp1("", 2, 1, PdfPCell.ALIGN_CENTER));
+							String type = pp.getType() == 1 ? "Base" : "Addon";
+							table4.addCell(getCellp(type, PdfPCell.ALIGN_LEFT));
+							table4.addCell(getCellp(pp.getProductname(), PdfPCell.ALIGN_LEFT));
+
+							switch (selectdate) {
+							case 1:
+								table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+								break;
+							case 2:
+								table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+								break;
+							case 3:
+								table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+								break;
+							case 4:
+								table4.addCell(getCellp(String.valueOf(Math.round(w1)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(Math.round(w2)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(Math.round(w3)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(Math.round(w4)), PdfPCell.ALIGN_RIGHT));
+								table4.addCell(getCellp(String.valueOf(wAvg), PdfPCell.ALIGN_RIGHT));
+								break;
+							default:
+								break;
+							}
+						}
+
+					}
+					table4.addCell(getCellp1("TOTAL", 4, 1, PdfPCell.ALIGN_RIGHT));
+
+					switch (selectdate) {
+					case 1:
+						table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
+						break;
+					case 2:
+						table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp2(String.valueOf(Math.round(c2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
+						break;
+					case 3:
+						table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp2(String.valueOf(Math.round(c2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp2(String.valueOf(Math.round(c3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
+						break;
+					case 4:
+						table4.addCell(getCellp2(String.valueOf(Math.round(c1)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp2(String.valueOf(Math.round(c2)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp2(String.valueOf(Math.round(c3)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp2(String.valueOf(Math.round(c4)), PdfPCell.ALIGN_RIGHT));
+						table4.addCell(getCellp4(String.valueOf(cAvg), 1, 1, PdfPCell.ALIGN_RIGHT));
+						break;
+					default:
+						break;
+					}
+					k++;
 				}
-				k++;
 			}
 			pdf.add(table4);
 			pdf.close();
@@ -7123,7 +7192,7 @@ public class PdfFileGeneratorPackageMod {
 
 			Document pdf = new Document(PageSize.A4);
 			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
 			Image im1 = Image.getInstance(msoobj.getMsoLogo());
 
 			im1.scaleAbsoluteHeight(23);
@@ -7245,6 +7314,8 @@ public class PdfFileGeneratorPackageMod {
 			List<String> answers = new ArrayList<String>();
 			List<OverallReportDTO> alaCarteList = reportDTO.get("alacartePackageList");
 
+			if(!alaCarteList.isEmpty())
+			{
 			for (OverallReportDTO p : alaCarteList) {
 				if (null != p.getPackageDetails()) {
 					int i = 1;
@@ -7254,6 +7325,7 @@ public class PdfFileGeneratorPackageMod {
 					}
 				}
 			}
+		}
 			List<String> UniqueNumbers = answers.stream().distinct().collect(Collectors.toList());
 
 			System.out.println("  answers  " + answers);
@@ -7315,6 +7387,8 @@ public class PdfFileGeneratorPackageMod {
 			System.out.println("all_channel :   " + all_channel + "referenceid:" + reference_id);
 			int a[] = new int[5];
 			int j = 1;
+			if(!UniqueNumbers.isEmpty())
+			{
 			for (String addon_loop : UniqueNumbers) {
 				object.setWeek(String.valueOf(selectdate));
 				object.setMonth(month);
@@ -7408,6 +7482,7 @@ public class PdfFileGeneratorPackageMod {
 				}
 				j++;
 			}
+		}
 			pdf.add(table1);
 			pdf.add(Chunk.NEWLINE);
 //%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% ALACART WISE REPORT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%//
@@ -7462,6 +7537,8 @@ public class PdfFileGeneratorPackageMod {
 
 			}
 			int k = 1;
+			if(!alaCarteList.isEmpty())
+			{
 			for (OverallReportDTO p : alaCarteList) {
 				double w1 = p.getW1();
 				double w2 = p.getW2();
@@ -7514,6 +7591,7 @@ public class PdfFileGeneratorPackageMod {
 				}
 				k++;
 			}
+		}
 			pdf.add(table4);
 			pdf.close();
 
@@ -7660,7 +7738,8 @@ public class PdfFileGeneratorPackageMod {
 			System.out.println("start ------------");
 			List<OverallReportDTO> addonList = reportDTO.get("addonPackageList");
 			List<OverallReportDTO> alaCarteList = reportDTO.get("alacartePackageList");
-
+if(!addonList.isEmpty())
+{
 			for (OverallReportDTO p : addonList) {
 				String channel_name = "";
 				String channel_name1 = "";
@@ -7674,27 +7753,35 @@ public class PdfFileGeneratorPackageMod {
 				if (broadcaster_id == 0) {
 					int addon_id = common.getAddonId(p.getId());
 					String addonlist = common.getaddon_Channellist(addon_id, 1); // addon package_type=2 addon 1
-					String[] addon_ids = addonlist.split(",");
-					for (String id : addon_ids) {
-						if (id.isEmpty()) {
-							id = "0";
-						}
-						System.out.println("addon_id---" + id);
-						int order_id = common.getOrderIdByBroadcasterId(Integer.parseInt(id), broadcasterid);
-						System.out.println("order_id--id-" + order_id);
-						if (order_id != 0) {
+//					addonlist = addonlist != null ? addonlist : "0";
+					String[] addon_ids = {};
+					if (!addonlist.equals("0")) {
+						addon_ids = addonlist.split(",");
+					}
+					if (addon_ids.length > 0) {
+						for (String id : addon_ids) {
+							if (id.isEmpty()) {
+								id = "0";
+							}
+							System.out.println("addon_id---" + id);
+							int order_id = common.getOrderIdByBroadcasterId(Integer.parseInt(id), broadcasterid);
+							System.out.println("order_id--id-" + order_id);
+							if (order_id != 0) {
 //                        
-							channel_namee = common.getchannellistbyAddonOrderid(order_id);//
-							System.out.println("addonchannels---:" + channel_namee);
-							if (!channel_namee.isEmpty()) {
-								channel_name1 += channel_namee + ",";
-								System.out.println("finaladdonchannels--:" + channel_name1);
+								channel_namee = common.getchannellistbyAddonOrderid(order_id);//
+								System.out.println("addonchannels---:" + channel_namee);
+								if (!channel_namee.isEmpty()) {
+									channel_name1 += channel_namee + ",";
+									System.out.println("finaladdonchannels--:" + channel_name1);
+								}
 							}
 						}
 					}
-
 					String alacartelist = common.getaddon_Channellist(addon_id, 1);// alacarte
-					String[] alacarte_id = alacartelist.split(",");
+					String[] alacarte_id = {};
+					if (!alacartelist.equals("0")) {
+						alacarte_id = alacartelist.split(",");
+					}
 					channel_name2 = common.Channelnamefindinset(alacartelist, broadcasterid);
 					channel_name = channel_name1 + channel_name2;
 					System.out.println("channel_namesss---" + channel_name);
@@ -7709,17 +7796,29 @@ public class PdfFileGeneratorPackageMod {
 					if (casid == -1) {
 						channel_name = common.getchannellistbyAddonOrderid(p.getId());//
 					} else {
+				        if (broadcaster_id == broadcasterid) {
+				            String temp = common.getchannelist_with_broadcaster(p.getId(), broadcasterid);
+				            if (!temp.isEmpty()) {
+				                if (channel_name == null || channel_name.isEmpty()) {
+				                    channel_name = temp;
+				                } else {
+				                    channel_name += "," + temp;
+				                }
 
-						if (broadcaster_id == broadcasterid) {
-							channel_name = common.getchannelist_with_broadcaster(p.getId(), broadcasterid);//
-							if (!channel_name.isEmpty()) {
-								channel_name += channel_name;
-								System.out.println("final channelnames---@:" + channel_name);
+				                // Remove duplicates
+				                Set<String> unique = new LinkedHashSet<>();
+				                for (String part : channel_name.split(",")) {
+				                    if (!part.trim().isEmpty()) {
+				                        unique.add(part.trim());
+				                    }
+				                }
+				                channel_name = String.join(",", unique);
 
-							}
-						}
-
-					}
+				                System.out.println("final channelnames---@:" + channel_name);
+				            }
+				        }
+				    }
+					
 					String[] parts = channel_name.split(",");
 
 					for (String part : parts) {
@@ -7767,6 +7866,7 @@ public class PdfFileGeneratorPackageMod {
 
 				j++;
 			}
+		}
 
 			pdf.add(table3);
 			Paragraph pa3 = new Paragraph(new Phrase("ALACARTE  REPORT", af));
@@ -7824,7 +7924,8 @@ public class PdfFileGeneratorPackageMod {
 
 			}
 			int k = 1;
-
+if(!alaCarteList.isEmpty())
+{
 			for (OverallReportDTO p : alaCarteList) {
 				table4.addCell(getCell(String.valueOf(k), PdfPCell.ALIGN_CENTER));
 				table4.addCell(getCell(p.getProductname(), PdfPCell.ALIGN_LEFT));
@@ -7861,7 +7962,7 @@ public class PdfFileGeneratorPackageMod {
 
 				k++;
 			}
-
+		}
 			pdf.add(table4);
 			pdf.close();
 			String rename;
@@ -7966,6 +8067,8 @@ public class PdfFileGeneratorPackageMod {
 			table.addCell(header("AMOUNT", 1, 1, PdfCell.BOX));
 			DecimalFormat df2 = new DecimalFormat(".##");
 			int i = 1;
+			if(!list.isEmpty())
+			{
 			for (RechargeLogDTO s : list) {
 
 				table.addCell(records(String.valueOf(i), 1, 1, PdfCell.BOX, i, type));
@@ -7983,6 +8086,7 @@ public class PdfFileGeneratorPackageMod {
 				table.addCell(rightAlign1(String.valueOf(df2.format(s.getTotal())), 1, 1, PdfCell.BOX, i));
 				i++;
 			}
+		}
 
 			document.add(table);
 			document.add(new Paragraph("\n"));
@@ -8212,8 +8316,9 @@ public class PdfFileGeneratorPackageMod {
 
 			document.add(mergeTable);
 			Paragraph p = new Paragraph(
-					"___________________________________________________________________________________________________________________\n");
+					"______________________________________________________________________________\n");
 			p.add("\n");
+
 			document.add(p);
 
 			Paragraph p1 = new Paragraph();
@@ -8241,8 +8346,10 @@ public class PdfFileGeneratorPackageMod {
 
 			document.add(p1);
 			System.out.println("check array index before ");
-			float one[] = { 0.8f, 0.8f, 2.4f, 1.2f, 1.2f, 1.5f, 2f, 1f };
-			float two[] = { 0.8f, 0.8f, 2.4f, 1.2f, 1.2f, 1.5f, 2f, 1f };
+//			float one[] = { 0.8f, 0.8f, 2.4f, 1.2f, 1.2f, 1.5f, 2f, 1f };
+//			float two[] = { 0.8f, 0.8f, 2.4f, 1.2f, 1.2f, 1.5f, 2f, 1f };
+			float one[] = { 0.8f, 2.4f, 1.2f, 1.2f, 1.5f, 2f, 1f };
+			float two[] = { 0.8f, 2.4f, 1.2f, 1.2f, 1.5f, 2f, 1f };
 			float column[] = type == 3 ? one : two;
 			System.out.println("check array index after ");
 
@@ -8250,7 +8357,7 @@ public class PdfFileGeneratorPackageMod {
 			table.setWidthPercentage(100);
 			table.setHeaderRows(1);
 			table.addCell(header("S.No", 1, 1, PdfCell.BOX));
-			table.addCell(header("LCO ID", 1, 1, PdfCell.BOX));
+//			table.addCell(header("LCO ID", 1, 1, PdfCell.BOX));
 			table.addCell(header("LCO NAME", 1, 1, PdfCell.BOX));
 			table.addCell(header("REMARKS", 1, 1, PdfCell.BOX));
 			table.addCell(header("MODE", 1, 1, PdfCell.BOX));
@@ -8267,7 +8374,7 @@ public class PdfFileGeneratorPackageMod {
 						System.out.println("yes op");
 
 						table.addCell(records(String.valueOf(i), 1, 1, PdfCell.BOX, i, type));
-						table.addCell(records(String.valueOf(s.getOperatorid()), 1, 1, PdfCell.BOX, i, type));
+//						table.addCell(records(String.valueOf(s.getOperatorid()), 1, 1, PdfCell.BOX, i, type));
 						table.addCell(records(s.getOperatorname(), 1, 1, PdfCell.BOX, i, type));
 						table.addCell(records(s.getTransactionremarks(), 1, 1, PdfCell.BOX, i, type));
 						table.addCell(records(s.getPackagename(), 1, 1, PdfCell.BOX, i, type));
@@ -8281,7 +8388,7 @@ public class PdfFileGeneratorPackageMod {
 						int y = reportList.size();
 						if (i == 1) {
 							table.addCell(records(String.valueOf(i), 1, y, PdfCell.BOX, i, type));
-							table.addCell(records(String.valueOf(s.getOperatorid()), 1, y, PdfCell.BOX, i, type));
+//							table.addCell(records(String.valueOf(s.getOperatorid()), 1, y, PdfCell.BOX, i, type));
 							table.addCell(records(s.getOperatorname(), 1, y, PdfCell.BOX, i, type));
 							table.addCell(records(String.valueOf(s.getAddress()), 1, y, PdfCell.BOX, i, type));
 						}
@@ -8439,8 +8546,8 @@ public class PdfFileGeneratorPackageMod {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/checkbox.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/checkbox.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -9138,7 +9245,7 @@ public class PdfFileGeneratorPackageMod {
 			package3.add(g);
 
 			Paragraph line = new Paragraph("\n");
-			float column[] = { 0.8f, 1.4f, 3f, 3f };
+			float column[] = { 0.8f, 1.4f, 3f, 3f,3f };
 			PdfPTable table = new PdfPTable(column);
 			table.setWidthPercentage(100);
 			table.setHeaderRows(1);
@@ -9147,6 +9254,7 @@ public class PdfFileGeneratorPackageMod {
 			table.addCell(header("SL.NO", 1, 1, PdfCell.BOX));
 			table.addCell(header("PRODUCT ID", 1, 1, PdfCell.BOX));
 			table.addCell(header("PRODUCT NAME (Status)", 1, 1, PdfCell.BOX));
+			table.addCell(header("BROADCASTER NAME", 1, 1, PdfCell.BOX));
 			table.addCell(header("PROGRAMS", 1, 1, PdfCell.BOX));
 
 			int i = 1;
@@ -9159,7 +9267,7 @@ public class PdfFileGeneratorPackageMod {
 					table.addCell(records2(String.valueOf(s.getCasproductid()), 1, 1, PdfCell.BOX, i));
 					table.addCell(records2(s.getPackagename() + " (" + (s.isIsactive() ? "Active" : "Deactive") + ")",
 							1, 1, PdfCell.BOX, i));
-
+					table.addCell(records2("No Broadcaster", 1, 1, PdfCell.BOX, i));
 					float inrclm[] = { 2.2f, 0.6f };
 					PdfPTable inner = new PdfPTable(inrclm);
 
@@ -9179,10 +9287,10 @@ public class PdfFileGeneratorPackageMod {
 					i++;
 
 				}
-				System.out.println("base &&&&&&&&&&&&&&&&&&&&&&&&&");
+//				System.out.println("base &&&&&&&&&&&&&&&&&&&&&&&&&");
 			}
 
-			System.out.println("addon start************");
+//			System.out.println("addon start************");
 			PdfPTable table2 = new PdfPTable(column);
 			table2.setWidthPercentage(100);
 			table2.setHeaderRows(1);
@@ -9191,22 +9299,25 @@ public class PdfFileGeneratorPackageMod {
 			table2.addCell(header("SL.NO", 1, 1, PdfCell.BOX));
 			table2.addCell(header("PRODUCT ID", 1, 1, PdfCell.BOX));
 			table2.addCell(header("PRODUCT NAME (Status)", 1, 1, PdfCell.BOX));
+			table2.addCell(header("BROADCASTER NAME", 1, 1, PdfCell.BOX));
 			table2.addCell(header("PROGRAMS", 1, 1, PdfCell.BOX));
 
 			int j = 1;
 			if (!addon_content.isEmpty()) {
 				for (AddonPackDTO s : addon_content) {
-					System.out.println("addon:" + s.getAddonchannellist() + "channellsit:" + s.getChannellist());
+//					System.out.println("addon:" + s.getAddonchannellist());
 					table2.addCell(records2(String.valueOf(j), 1, 1, PdfCell.BOX, j));
 					table2.addCell(records2(String.valueOf(s.getCasproductid()), 1, 1, PdfCell.BOX, j));
 					table2.addCell(
 							records2(s.getAddonpackagename() + " (" + (s.isIsactive() ? "Active" : "Deactive") + ")", 1,
 									1, PdfCell.BOX, j));
-
+					table2.addCell(records2(s.getBroadcastername(), 1, 1, PdfCell.BOX, j));
 					float inrclm[] = { 2.2f, 0.6f };
 					PdfPTable inner = new PdfPTable(inrclm);
 
-					if (!s.getChannellist().isEmpty()) {
+					if (!s.getChannellist().isEmpty() && s.getChannellist() != null
+							&& !"null".equals(s.getChannellist())) {
+						System.out.println("addon:" + s.getAddonchannellist() + "channellsit:" + s.getChannellist());
 						for (ChannelDTO ch : s.getChannellist()) {
 							System.out.println("channellsit***********:" + s.getChannellist());
 							inner.addCell(records1(ch.getChannel_name() + " (" + ch.getService_id() + ")", 1, 1,
@@ -9229,6 +9340,7 @@ public class PdfFileGeneratorPackageMod {
 			table3.addCell(header("SL.NO", 1, 1, PdfCell.BOX));
 			table3.addCell(header("PRODUCT ID", 1, 1, PdfCell.BOX));
 			table3.addCell(header("PRODUCT NAME (Status)", 1, 1, PdfCell.BOX));
+			table3.addCell(header("BROADCASTER NAME", 1, 1, PdfCell.BOX));
 			table3.addCell(header("PROGRAMS", 1, 1, PdfCell.BOX));
 
 			int k = 1;
@@ -9239,7 +9351,7 @@ public class PdfFileGeneratorPackageMod {
 					table3.addCell(records2(String.valueOf(s.getCasproductid()), 1, 1, PdfCell.BOX, k));
 					table3.addCell(records2(s.getProductname() + " (" + (s.isIsactive() ? "Active" : "Deactive") + ")",
 							1, 1, PdfCell.BOX, k));
-
+					table3.addCell(records2(s.getBroadcastername(), 1, 1, PdfCell.BOX, k));
 					float inrclm[] = { 2.2f, 0.6f };
 					PdfPTable inner = new PdfPTable(inrclm);
 					inner.addCell(records1(s.getChannelname() + " (" + s.getServiceid() + ")", 1, 1, PdfCell.BOX));
@@ -9572,12 +9684,13 @@ public class PdfFileGeneratorPackageMod {
 			pa1.setAlignment(Element.ALIGN_CENTER);
 			pdf.add(pa1);
 			pdf.add(Chunk.NEWLINE);
-			PdfPTable table3 = new PdfPTable(new float[] { .5f, 1, 1, 1 });
+			PdfPTable table3 = new PdfPTable(new float[] { .5f, 1, 1, 1, 1 });
 			table3.setWidthPercentage(100);
 			table3.addCell(getCell1("S.NO", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("SMARTCARD", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("BOX ID", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("LCO NAME", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("CARTON BOX", PdfPCell.ALIGN_CENTER));
 			table3.setHeaderRows(1);
 
 			int i = 1;
@@ -9587,6 +9700,7 @@ public class PdfFileGeneratorPackageMod {
 				table3.addCell(getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT, i));
 				table3.addCell(getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT, i));
 				table3.addCell(getCell(ac.getOperatorname(), PdfPCell.ALIGN_LEFT, i));
+				table3.addCell(getCell(ac.getCottonbox(), PdfPCell.ALIGN_LEFT, i));
 				i++;
 			}
 
@@ -9720,12 +9834,13 @@ public class PdfFileGeneratorPackageMod {
 			pa1.setAlignment(Element.ALIGN_CENTER);
 			pdf.add(pa1);
 			pdf.add(Chunk.NEWLINE);
-			PdfPTable table3 = new PdfPTable(new float[] { .5f, 1, 1, 1 });
+			PdfPTable table3 = new PdfPTable(new float[] { .5f, 1, 1, 1, 1 });
 			table3.setWidthPercentage(100);
 			table3.addCell(getCell1("S.NO", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("SMARTCARD", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("BOX ID", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("LCO NAME", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("CARTON BOX", PdfPCell.ALIGN_CENTER));
 			table3.setHeaderRows(1);
 
 			int i = 1;
@@ -9735,6 +9850,7 @@ public class PdfFileGeneratorPackageMod {
 				table3.addCell(getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT, i));
 				table3.addCell(getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT, i));
 				table3.addCell(getCell(ac.getOperatorname(), PdfPCell.ALIGN_LEFT, i));
+				table3.addCell(getCell(ac.getCottonbox(), PdfPCell.ALIGN_LEFT, i));
 				i++;
 			}
 
@@ -9826,11 +9942,11 @@ public class PdfFileGeneratorPackageMod {
 			PdfPTable table1 = null;
 			if (type == 1) {
 				pa = new Paragraph(new Phrase("LCO ONLINE PAYMENT HISTORY", af));
-				table1 = new PdfPTable(new float[] { .5f, 1.2f, .8f, .8f, .7f, 1, .8f });
+				table1 = new PdfPTable(new float[] { .5f, 1.2f, .8f, .8f, .7f, 1, .8f, .8f });
 
 			} else if (type == 2) {
 				pa = new Paragraph(new Phrase("SUBLCO ONLINE PAYMENT HISTORY", af));
-				table1 = new PdfPTable(new float[] { .5f, 1.2f, .8f, .8f, .7f, 1, .8f });
+				table1 = new PdfPTable(new float[] { .5f, 1.2f, .8f, .8f, .7f, 1, .8f, .8f });
 
 			} else if (type == 3) {
 				pa = new Paragraph(new Phrase("SUSCRIBER ONLINE PAYMENT HISTORY", af));
@@ -9843,9 +9959,9 @@ public class PdfFileGeneratorPackageMod {
 			table1.setWidthPercentage(100);
 			table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("OPERATOR NAME", PdfPCell.ALIGN_CENTER));
-			if (type == 1) {
+			if (type == 2) {
 				table1.addCell(getCell1("SUBLCO NAME", PdfPCell.ALIGN_CENTER));
-			} else if (type == 2) {
+			} else if (type == 3) {
 				table1.addCell(getCell1("SUBSCRIBER NAME", PdfPCell.ALIGN_CENTER));
 			}
 			table1.addCell(getCell1("CONTACT NO", PdfPCell.ALIGN_CENTER));
@@ -9957,7 +10073,7 @@ public class PdfFileGeneratorPackageMod {
 			pdf.add(pa1);
 			pdf.add(Chunk.NEWLINE);
 			PdfPTable table3 = new PdfPTable(
-					new float[] { .4f, .8f, .7f, .7f, .7f, 1, .7f, .6f, .6f, .6f, 1, 1, .7f, 1, 1 });
+					new float[] { .4f, .8f, .7f, .7f, .7f, 1, .7f, .6f, .6f, .6f, 1, 1, .7f, 1, 1, 1.5f, 1.5f });
 			table3.setWidthPercentage(100);
 			table3.addCell(getCell1("S. N0", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("CUSTOMER NAME", PdfPCell.ALIGN_CENTER));
@@ -9974,26 +10090,31 @@ public class PdfFileGeneratorPackageMod {
 			table3.addCell(getCell1("USER AGENT", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("ADDRESS", PdfPCell.ALIGN_CENTER));
 			table3.addCell(getCell1("AREA NAME", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("BOX ID", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("CASFORM ID", PdfPCell.ALIGN_CENTER));
 			table3.setHeaderRows(1);
 			int j = 1;
-			for (RechargeLogHistoryDTO sa : list_content) {
-				table3.addCell(getCell(String.valueOf(j), PdfPCell.ALIGN_CENTER, j));
-				table3.addCell(getCell(String.valueOf(sa.getCustomername().toUpperCase()), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(String.valueOf(sa.getReferenceid()), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(sa.getProductname(), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(sa.getRemarks2(), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(String.valueOf(sa.getTransactiongroup()), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(String.valueOf(sa.getDays()), PdfPCell.ALIGN_RIGHT, j));
-				table3.addCell(getCell(String.valueOf(sa.getOldbalance()), PdfPCell.ALIGN_RIGHT, j));
-				table3.addCell(getCell(String.valueOf(sa.getLcoamount()), PdfPCell.ALIGN_RIGHT, j));
-				table3.addCell(getCell(String.valueOf(sa.getCurrentbalance()), PdfPCell.ALIGN_RIGHT, j));
-				table3.addCell(getCell(String.valueOf(sa.getTransactiondate()), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(sa.getExpirydate(), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(String.valueOf(sa.getUseragent()), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(String.valueOf(sa.getAreaname()), PdfPCell.ALIGN_LEFT, j));
-				table3.addCell(getCell(String.valueOf(sa.getAddress()), PdfPCell.ALIGN_LEFT, j));
-
-				j++;
+			if (!list_content.isEmpty()) {
+				for (RechargeLogHistoryDTO sa : list_content) {
+					table3.addCell(getCell(String.valueOf(j), PdfPCell.ALIGN_CENTER, j));
+					table3.addCell(getCell(String.valueOf(sa.getCustomername().toUpperCase()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getReferenceid()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(sa.getProductname(), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(sa.getRemarks2(), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getTransactiongroup()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getDays()), PdfPCell.ALIGN_RIGHT, j));
+					table3.addCell(getCell(String.valueOf(sa.getOldbalance()), PdfPCell.ALIGN_RIGHT, j));
+					table3.addCell(getCell(String.valueOf(sa.getLcoamount()), PdfPCell.ALIGN_RIGHT, j));
+					table3.addCell(getCell(String.valueOf(sa.getCurrentbalance()), PdfPCell.ALIGN_RIGHT, j));
+					table3.addCell(getCell(String.valueOf(sa.getTransactiondate()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(sa.getExpirydate(), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getUseragent()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getAddress()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getAreaname()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getBoxid()), PdfPCell.ALIGN_LEFT, j));
+					table3.addCell(getCell(String.valueOf(sa.getCasformid()), PdfPCell.ALIGN_LEFT, j));
+					j++;
+				}
 			}
 
 			pdf.add(table3);
@@ -10984,7 +11105,7 @@ public class PdfFileGeneratorPackageMod {
 			pdf.add(pa);
 			pdf.add(Chunk.NEWLINE);
 
-			PdfPTable table1 = new PdfPTable(8);
+			PdfPTable table1 = new PdfPTable(10);
 			table1.setWidthPercentage(100);
 			table1.addCell(getCell1("S.NO", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Lco Name", PdfPCell.ALIGN_CENTER));
@@ -10994,6 +11115,8 @@ public class PdfFileGeneratorPackageMod {
 			table1.addCell(getCell1("Pincode", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("Mobile", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell1("User ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Password", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Lco Group Name", PdfPCell.ALIGN_CENTER));
 
 			table1.setHeaderRows(1);
 //	            operator_content = new operatorDB().getall();
@@ -11008,6 +11131,8 @@ public class PdfFileGeneratorPackageMod {
 				table1.addCell(getCell(map.get("pincode").toString(), PdfPCell.ALIGN_CENTER));
 				table1.addCell(getCell(map.get("Contact_Number1").toString(), PdfPCell.ALIGN_CENTER));
 				table1.addCell(getCell(map.get("user_id").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("password").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("groupname").toString(), PdfPCell.ALIGN_CENTER));
 				i++;
 			}
 
@@ -11675,7 +11800,7 @@ public class PdfFileGeneratorPackageMod {
 			table1.addCell(getCell1bb(String.format("%.2f", total), PdfPCell.ALIGN_RIGHT)); // sum lco commission
 			table1.addCell(getCell1bb(String.format("%.2f", total_cgst), PdfPCell.ALIGN_RIGHT)); // sum of lco gst
 			table1.addCell(getCell1bb(String.format("%.2f", total_sgst), PdfPCell.ALIGN_RIGHT)); // sum of ;lco net
-																								// profit
+																									// profit
 			table1.addCell(getCell1bb(String.format("%.2f", total_mso_net), PdfPCell.ALIGN_RIGHT)); // sum of mso gst
 
 			pdf.add(table1);
@@ -11769,6 +11894,1927 @@ public class PdfFileGeneratorPackageMod {
 		cell.setBorder(Rectangle.NO_BORDER);
 		cell.setHorizontalAlignment(Element.ALIGN_LEFT);
 		return cell;
+
+	}
+
+	public void getServiceLogPDF(MsoMaster msoobj, List<Map<String, Object>> list, String fromdate, String todate,
+			HttpServletResponse response) {
+		try {
+
+			Document pdf = new Document(PageSize.A4.rotate());
+
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add("SERVICE HISTORY");
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys ");
+//	            ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+
+			Font ff = new Font();
+			ff.setSize(9);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+
+			if ((fromdate.length() > 0) && (todate.length() > 0)) {
+				fromdate = fromdate;
+				todate = todate;
+
+			} else {
+				fromdate = Dateformat.getcurrentdate_ymd();
+				todate = Dateformat.getcurrentdate_ymd();
+			}
+
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(getCell6d("From Date ", fromdate, "To Date", todate));
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			font14.setSize(17.6f);
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase("SERVICE HISTORY", af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1, 2, 1.8f, 2, 1.5f, 1, 1.5f, 1.5f, 1.5f, 1.5f, 1f,
+					1.5f, 1.5f, 1.5f, 1.5f, 1.5F });
+			table1.setWidthPercentage(100);
+			table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("MODEL", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("ENTRY NUMBER", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("OPERATOR NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("CONTACT NO", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("SMARTCARD", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("BOXID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("STATUS", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("ENTRY", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("ENTRY DATE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("DISPATCH", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("DISPATCH DATE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("FEES", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("REPLACE SMARTCARD", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("DISPATCH", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("DISPATCHER", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("DISPATCH DATE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("ATTENDER NAME", PdfPCell.ALIGN_CENTER));
+			table1.setHeaderRows(1);
+
+			DecimalFormat df2 = new DecimalFormat(".##");
+			int i = 1;
+			System.out.println("size:" + list.size());
+			if (list.size() > 0) {
+				for (Map<String, Object> ac : list) {
+					String xmlValue = ac.get("xml") != null ? ac.get("xml").toString() : "N/A";
+
+//					System.out.println("size1:" + list.size());
+					table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+					table1.addCell(getCell(ac.get("model").toString(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.get("referencenumber").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("operatorname").toString().toUpperCase(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("mobileno").toString(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.get("intendto").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("boxid").toString(), PdfPCell.ALIGN_RIGHT));
+					table1.addCell(getCell(ac.get("status").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("serviceid").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("logdate").toString(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.get("remarks").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("expirydate").toString(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(xmlValue, PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.get("action").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("dispatch").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("dispatcher").toString(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.get("dispatchdate").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("attendername").toString(), PdfPCell.ALIGN_LEFT));
+
+					i++;
+				}
+			}
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getServiceLogPDF:" + e.getMessage());
+		}
+
+	}
+
+	public void getExpiryPackagePdf(MsoMaster msoobj, List<SubscriberDetails> list, String fromdate, String todate,
+			HttpServletResponse response) {
+		try {
+
+			Document pdf = new Document(PageSize.A4.rotate());
+
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add("PACKAGE EXPIRY REPORT");
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys ");
+//	            ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+
+			Font ff = new Font();
+			ff.setSize(9);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+
+			if ((fromdate.length() > 0) && (todate.length() > 0)) {
+				fromdate = fromdate;
+				todate = todate;
+
+			} else {
+				fromdate = Dateformat.getcurrentdate_ymd();
+				todate = Dateformat.getcurrentdate_ymd();
+			}
+
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(getCell6d("From Date ", fromdate, "To Date", todate));
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			font14.setSize(17.6f);
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase("PACKAGE EXPIRY REPORT", af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1, 2, 1.8f, 2, 1.5f, 1 });
+			table1.setWidthPercentage(100);
+			table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("SUBSCRIBER NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("SMARTCARD", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("BOX ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("AREA NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("STREET NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("PACKAGE NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("EXPIRY DATE", PdfPCell.ALIGN_CENTER));
+
+			table1.setHeaderRows(1);
+
+			DecimalFormat df2 = new DecimalFormat(".##");
+			int i = 1;
+			System.out.println("size:" + list.size());
+			if (list.size() > 0) {
+				for (SubscriberDetails ac : list) {
+
+					table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+					table1.addCell(getCell(ac.getCustomername(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.getBoxid(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.getAreaname(), PdfPCell.ALIGN_LEFT));
+
+					table1.addCell(getCell(ac.getStreetname(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.getProductname(), PdfPCell.ALIGN_RIGHT));
+					table1.addCell(getCell(ac.getExpirydate(), PdfPCell.ALIGN_LEFT));
+
+					i++;
+				}
+			}
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getExpiryPackagePdf:" + e.getMessage());
+		}
+	}
+
+	public void getOpLoginPdfReport(int type, MsoMaster msoobj, String title, List<?> valuelist, String operatorname,
+			int operatorid, HttpServletResponse response, boolean issublco, int useragent) {
+		try {
+			String label = "";
+			if (issublco) {
+				label = "Sublco Name";
+			} else {
+				label = "Lco Name";
+			}
+			Document pdf = new Document(PageSize.A4);
+			PdfAlignment p_obj = new PdfAlignment();
+			PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+
+			ph.add(title);
+			ph.add(new Chunk(gg));
+//			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys");
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+
+			Font af = new Font();
+			System.out.println("test5");
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(p_obj.getCell6d(label, operatorname));
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(p_obj.getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(),
+					msoobj.getMsoArea(), msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+			pdf.add(table2);
+			System.out.println("test7");
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#0098B0"));
+			font14.setSize(8.5f);
+			Paragraph p4 = new Paragraph(
+					"__________________________________________________________________________________________________",
+					font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase(title.toUpperCase(), af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			switch (type) {
+			case 1:// suspendlist
+			case 2:// active status
+			case 3:// deactive status
+			case 6:// today expiry
+			case 7:// tomorrow expiry
+			case 8:// yesterday expiry
+			case 9:// area change
+			case 10:// new subscriber
+			case 11:// active subscription
+			case 12:// deactive subscription
+				String[] headers1;
+				if (type == 1 || type == 2 || type == 3 || type == 6 || type == 7 || type == 8 || type == 11
+						|| type == 12) {
+					headers1 = new String[] { "S.N0", "Subscriber ID", "Subscriber Name", "Address", "Area Name",
+							"Mobile No", "Smartcard", "Box ID", "Activation Date", "Expiry Date", "Status" };
+				} else if (type == 9) {
+
+					headers1 = new String[] { "S.N0", "Subscriber ID", "Subscriber Name", "Email", "Address",
+							"Area Name", "Mobile No", "Smartcard", "Box ID", "Activation Date", "Expiry Date",
+							"Status" };
+
+				} else {// type ==10
+					headers1 = new String[] { "S.N0", "Subscriber ID", "Subscriber Name", "Email", "Address",
+							"Area Name", "Streetname", "Mobile No", "Operatorname", "Username", "Password", "Status" };
+				}
+				PdfPTable table1 = generateOpLoginTable(valuelist, headers1, OperatorDashboardTotalDTO.class, type);
+				pdf.add(table1);
+
+				break;
+
+			case 4:
+			case 5:
+//				System.out.println("testing***********4");
+				// Operator Info Section
+				Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
+//System.out.println("valuelist:"+valuelist);
+				if (!valuelist.isEmpty()) {
+
+					for (Object dto1 : valuelist) {
+						if (dto1 instanceof Map) {
+							Map<String, Object> map = (Map<String, Object>) dto1;
+							System.out.println("testing***********5");
+							if (map != null) {
+//							Paragraph operatorInfo = new Paragraph("Operator Name: " + operatorname + "\n", headerFont);
+
+								if (useragent == 2) {
+									Paragraph operatorInfo = new Paragraph(
+											"Total Count: " + Integer.parseInt(map.get("count").toString()) + "\n",
+											headerFont);
+									operatorInfo.add(
+											new Paragraph("Total Customer Amount: " + map.get("cus_amt").toString()));
+									operatorInfo
+											.add(new Paragraph("Total MSO Amount: " + map.get("mso_amt").toString()));
+									operatorInfo
+											.add(new Paragraph("Total LCO Amount: " + map.get("lco_amt").toString()));
+									operatorInfo.setSpacingBefore(20);
+									pdf.add(operatorInfo);
+								} else {
+									// sublco
+									Paragraph operatorInfo = new Paragraph("Total Amount: "
+											+ Double.parseDouble(map.get("total_amount").toString()) + "\n",
+											headerFont);
+									operatorInfo.add(new Paragraph(
+											"Total Base Amount: " + map.get("lco_base_total").toString()));
+									operatorInfo.add(new Paragraph(
+											"Total Addon Amount: " + map.get("lco_addon_total").toString()));
+									operatorInfo.add(new Paragraph(
+											"Total Alacarte Amount: " + map.get("lco_alacarte_total").toString()));
+									operatorInfo.setSpacingBefore(20);
+									pdf.add(operatorInfo);
+
+								}
+
+								pdf.add(new Paragraph("\n"));
+
+								System.out.println("testing***********6");
+								List<Map<String, Object>> contentres = (List<Map<String, Object>>) map.get("content");
+								if (!contentres.isEmpty()) {
+									for (Map<String, Object> customer : contentres) {
+										// Customer Info Section
+//							Paragraph customerInfo = new Paragraph(
+//									"Customer Name: " + customer.get("customeranme").toString(), headerFont);
+//							customerInfo.add(new Paragraph("Smartcard: " + customer.get("smartcard").toString()));
+//							customerInfo.add(new Paragraph("Area: " + customer.get("address").toString()));
+//							customerInfo.setSpacingBefore(20);
+//							pdf.add(customerInfo);
+//							
+
+										PdfPTable table4 = new PdfPTable(1); // 1 columns for the table
+										table4.setWidthPercentage(100);
+										table4.addCell(
+												getCell1("Customer Name: " + customer.get("customername").toString(),
+														PdfPCell.ALIGN_CENTER));
+										pdf.add(table4);
+										PdfPTable table5 = new PdfPTable(1); // 1 columns for the table
+										table5.setWidthPercentage(100);
+										table5.addCell(getCell1("Smartcard:" + customer.get("smartcard").toString(),
+												PdfPCell.ALIGN_CENTER));
+										pdf.add(table5);
+										PdfPTable table6 = new PdfPTable(1); // 1
+										table6.setWidthPercentage(100);
+										table6.addCell(getCell1("Area:" + customer.get("address").toString(),
+												PdfPCell.ALIGN_CENTER));
+										pdf.add(table6);
+
+//									System.out.println("testing***********6");
+										// Table for Transactions
+										PdfPTable table3 = null;
+										if (useragent == 2) {
+											table3 = new PdfPTable(6); // 6 columns for the table
+										} else {
+											table3 = new PdfPTable(5); // 5 columns for the table
+										}
+
+										table3.setWidthPercentage(100);
+
+										// Add table headers
+
+										table3.addCell(getCell1("Sl.N0", PdfPCell.ALIGN_CENTER));
+										table3.addCell(getCell1("Transaction Date", PdfPCell.ALIGN_CENTER));
+										table3.addCell(getCell1("Package Name", PdfPCell.ALIGN_CENTER));
+										table3.addCell(getCell1("Package Type", PdfPCell.ALIGN_CENTER));
+										if (useragent == 2) {
+											table3.addCell(getCell1("LCO Commission", PdfPCell.ALIGN_CENTER));
+											table3.addCell(getCell1("MSO Amount", PdfPCell.ALIGN_CENTER));
+										} else {
+											table3.addCell(getCell1("Customer Amount", PdfPCell.ALIGN_CENTER));
+										}
+										table3.setHeaderRows(1);
+
+										// Add table rows dynamically for this customer
+//									System.out.println("testing***********7");
+										List<Map<String, Object>> transactionres = (List<Map<String, Object>>) customer
+												.get("product");
+//									System.out.println("testing***********");
+//									System.out.println("testing***********" + transactionres);
+										if (!transactionres.isEmpty()) {
+											int slNo = 1;
+											for (Map<String, Object> transaction : transactionres) {
+//											System.out.println("testing***********000");
+												table3.addCell(String.valueOf(slNo++));
+												table3.addCell(transaction.get("transaction_date").toString());
+												table3.addCell(transaction.get("packagename").toString());
+												table3.addCell(transaction.get("package_type").toString());
+												if (useragent == 2) {
+													table3.addCell(transaction.get("lco_commission").toString());
+													table3.addCell(transaction.get("lco_amount").toString());
+												} else {
+													table3.addCell(transaction.get("customer_amount").toString());
+												}
+											}
+										}
+
+//									System.out.println("testing***********8");
+										pdf.add(table3);
+										pdf.add(new Paragraph("\n"));
+
+									}
+
+								}
+
+							}
+
+						}
+					}
+
+				}
+
+				break;
+
+			}
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getOperatorDashboardPdfReport" + e.getMessage());
+		}
+	}
+
+	private PdfPTable generateOpLoginTable(List<?> valuelist, String[] headers, Class<?> dtoClass, int type) {
+		PdfPTable table = new PdfPTable(headers.length);
+		PdfAlignment p_obj = new PdfAlignment();
+		table.setWidthPercentage(100);
+
+		// Add headers
+		for (String header : headers) {
+			table.addCell(p_obj.getCell1(header, PdfPCell.ALIGN_CENTER));
+		}
+
+		table.setHeaderRows(1);
+
+		// Add data rows
+		int i = 0;
+		int lastEntry = valuelist.size() - 1;
+		if (valuelist.size() > 0) {
+			for (Object dto : valuelist) {
+
+				if (dto instanceof Map) {
+					Map<String, Object> ac = (Map<String, Object>) dto;
+					if (ac != null) {
+						if (type == 1 || type == 2 || type == 3 || type == 6 || type == 7 || type == 8 || type == 11
+								|| type == 12) {
+
+							table.addCell(p_obj.getCell(String.valueOf(i + 1), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(String.valueOf(Integer.parseInt(ac.get("id").toString())),
+									PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("customername").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("address").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("areaname").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("mobileno").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("smartcard").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("boxid").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("activationdate").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("expirydate").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("statusdisplay").toString(), PdfPCell.ALIGN_LEFT));
+
+						}
+
+						if (type == 9) {
+							table.addCell(p_obj.getCell(String.valueOf(i + 1), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(String.valueOf(Integer.parseInt(ac.get("id").toString())),
+									PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("customername").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("email").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("address").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("areaname").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("mobileno").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("smartcard").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("boxid").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("activationdate").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("expirydate").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("statusdisplay").toString(), PdfPCell.ALIGN_LEFT));
+						}
+
+						if (type == 10) {
+
+							table.addCell(p_obj.getCell(String.valueOf(i + 1), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(String.valueOf(Integer.parseInt(ac.get("id").toString())),
+									PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("customername").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("email").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("address").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("areaname").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("streetname").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("mobileno").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("operatorname").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("username").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("password").toString(), PdfPCell.ALIGN_LEFT));
+							table.addCell(p_obj.getCell(ac.get("statusdisplay").toString(), PdfPCell.ALIGN_LEFT));
+						}
+
+					}
+				}
+				i++;
+			}
+
+		} else {
+			table.addCell(new PdfPCell(new Phrase("No data available")));
+		}
+
+		return table;
+
+	}
+
+	public void getbillcollectionpdf(MsoMaster msoobj, List<?> valuelist, String operatorname, int operatorid,
+			String fromdate, String todate, int useragent, HttpServletResponse response, int type) {
+		try {
+
+			String label = "";
+			if (useragent == 4) {
+				label = "Sub Lco Name:";
+			} else {
+				label = "Lco Name:";
+			}
+
+			Document pdf = new Document(PageSize.A4);
+			PdfAlignment p_obj = new PdfAlignment();
+			PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+
+			ph.add("BILL COLLECTION REPORT");
+			ph.add(new Chunk(gg));
+//			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys");
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+
+			Font af = new Font();
+			System.out.println("test5");
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(p_obj.getCell6d(label, operatorname));
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(p_obj.getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(),
+					msoobj.getMsoArea(), msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+			pdf.add(table2);
+			System.out.println("test7");
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#0098B0"));
+			font14.setSize(8.5f);
+			Paragraph p4 = new Paragraph(
+					"__________________________________________________________________________________________________",
+					font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase("BILL COLLECTION REPORT".toUpperCase(), af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
+
+			if (!valuelist.isEmpty()) {
+
+				for (Object dto1 : valuelist) {
+					if (dto1 instanceof Map) {
+						Map<String, Object> map = (Map<String, Object>) dto1;
+
+						Paragraph operatorInfo = new Paragraph("Total Paid: " + map.get("total_paid").toString() + "\n",
+								headerFont);
+						operatorInfo.add(new Paragraph("Total Unpaid Amount: " + map.get("total_unpaid").toString()));
+						if (type == 0) {
+							operatorInfo.add(
+									new Paragraph("Total Recharge Amount: " + map.get("total_recharge").toString()));
+						}
+						operatorInfo.add(new Paragraph("Total Excess Amount: " + map.get("total_excess").toString()));
+						operatorInfo.setSpacingBefore(20);
+						pdf.add(operatorInfo);
+
+						pdf.add(new Paragraph("\n"));
+
+						PdfPTable table3 = new PdfPTable(9); // 6 columns for the table
+						table3.setWidthPercentage(100);
+
+						// Add table headers
+
+						table3.addCell(getCell1("Sl.N0", PdfPCell.ALIGN_CENTER));
+						if (type == 0) {
+							table3.addCell(getCell1("Customer Name", PdfPCell.ALIGN_CENTER));
+						}
+						if (type == 1) {
+							table3.addCell(getCell1("Due Period", PdfPCell.ALIGN_CENTER));
+						}
+						table3.addCell(getCell1("Smartcard", PdfPCell.ALIGN_CENTER));
+						table3.addCell(getCell1("Recharge Amount", PdfPCell.ALIGN_CENTER));
+						table3.addCell(getCell1("Paid Amount", PdfPCell.ALIGN_CENTER));
+						table3.addCell(getCell1("Overall Balance(Rs.)", PdfPCell.ALIGN_CENTER));
+						table3.addCell(getCell1("Overall Excess(Rs.)", PdfPCell.ALIGN_CENTER));
+						table3.addCell(getCell1("Last Collection Date", PdfPCell.ALIGN_CENTER));
+						if (type == 0) {
+							table3.addCell(getCell1("Expiry Date", PdfPCell.ALIGN_CENTER));
+						}
+						if (type == 1) {
+							table3.addCell(getCell1("Package Name", PdfPCell.ALIGN_CENTER));
+						}
+						table3.setHeaderRows(1);
+						List<Map<String, Object>> contentres = (List<Map<String, Object>>) map.get("list");
+						int slNo = 0;
+						if (!contentres.isEmpty()) {
+							for (Map<String, Object> customer : contentres) {
+
+//								PdfPTable table4 = new PdfPTable(1); // 1 columns for the table
+//								table4.setWidthPercentage(100);
+//								table4.addCell(getCell1("Customer Name: " + customer.get("customer_name").toString(),
+//										PdfPCell.ALIGN_CENTER));
+//								pdf.add(table4);
+//								PdfPTable table5 = new PdfPTable(1); // 1 columns for the table
+//								table5.setWidthPercentage(100);
+//								table5.addCell(getCell1("Smartcard:" + customer.get("smartcard").toString(),
+//										PdfPCell.ALIGN_CENTER));
+//								pdf.add(table5);
+
+//								PdfPTable table6 = new PdfPTable(1); // 1
+//								table6.setWidthPercentage(100);
+//								table6.addCell(
+//										getCell1("Area:" + customer.get("address").toString(), PdfPCell.ALIGN_CENTER));
+//								pdf.add(table6);
+
+								// Table for Transactions
+
+								// Add table rows dynamically for this customer
+
+//								int slNo = 1;
+
+								table3.addCell(String.valueOf(slNo + 1));
+								if (type == 0) {
+									table3.addCell(customer.get("customer_name").toString());
+								}
+								if (type == 1) {
+									table3.addCell(customer.get("due_date").toString());
+								}
+								table3.addCell(customer.get("smartcard").toString());
+								System.out.println("testing***********1");
+								table3.addCell(customer.get("recharge_totalamount_card").toString());
+								System.out.println("testing***********2");
+								table3.addCell(customer.get("paid_totalamount_card").toString());
+								System.out.println("testing***********3");
+								table3.addCell(customer.get("new_balance").toString());
+								System.out.println("testing***********4");
+								table3.addCell(customer.get("extra_amount").toString());
+								table3.addCell(customer.get("collection_date").toString());
+								if (type == 0) {
+									table3.addCell(customer.get("expiry_date").toString());
+								}
+								if (type == 1) {
+									table3.addCell(customer.get("packages").toString());
+								}
+
+								System.out.println("testing***********8");
+
+//								pdf.add(new Paragraph("\n"));
+								slNo++;
+							}
+							pdf.add(table3);
+						}
+
+					}
+				}
+
+			}
+
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getbillcollectionpdf" + e.getMessage());
+		}
+	}
+
+	public void OperatormonthwiseActiveReport(MsoMaster msoobj, List<Map<String, Object>> list, String operatorname,
+			int operatorid, String fromdate, String todate, HttpServletResponse response) {
+		try {
+
+			System.out.println("operatorise monthwise activation report*********************");
+
+			Document pdf = new Document(PageSize.A4);
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im1, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			String htitle = "Monthwise Activation Report";
+			ph.add(htitle);
+			ph.add(new Chunk(gg));
+//			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys");
+//        ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+			PdfContentByte rect = writer.getDirectContent();
+			Rectangle rectang = new Rectangle(22, 25, 573, 830);
+
+			rectang.enableBorderSide(1);
+			rectang.enableBorderSide(2);
+			rectang.enableBorderSide(4);
+			rectang.enableBorderSide(8);
+			rectang.setBorder(Rectangle.BOX);
+
+			rectang.setUseVariableBorders(true);
+			rectang.setBorderWidth(1);
+			// rect.rectangle(rectang);
+			rect.fillStroke();
+
+			rect.stroke();
+			Paragraph ps = new Paragraph();
+
+			Font ff = new Font();
+
+			ff.setSize(9);
+			Paragraph address = new Paragraph("", ff);
+
+			address.add(g);
+			Font af = new Font();
+
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+//        System.out.println("dddddddddddd1");
+			af.setSize(10f);
+			address.add(g);
+
+			// pdf.add(address);
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(getCell6d("From Date ", fromdate, "To Date", todate));
+			table2.addCell(cell);
+			table2.addCell(cell);
+//        System.out.println("dddddddddddd1");
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+			pdf.add(table2);
+//        pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+
+			table.setWidthPercentage(80);
+//        System.out.println("dddddddddddd1");
+			Font font14 = new Font();
+			font14.setSize(12);
+			font14.setColor(Color.decode("#a03b8a"));
+
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+
+			pdf.add(p4);
+
+			Font f = new Font();
+
+			f.setColor(Color.MAGENTA);
+
+			pdf.add(Chunk.NEWLINE);
+
+			String title = "Monthwise Activation Report";
+			Paragraph pa1 = new Paragraph(new Phrase(title, af));
+
+			pa1.setAlignment(Element.ALIGN_CENTER);
+
+			pdf.add(pa1);
+			pdf.add(Chunk.NEWLINE);
+			PdfPTable table3 = new PdfPTable(new float[] { .5f, 2, 1, 2, 1, 1 });
+
+			table3.setWidthPercentage(100);
+			table3.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Operatorname Name ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Operatorid ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Contact No ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Opening Count ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Closing Count ", PdfPCell.ALIGN_CENTER));
+
+			table3.setHeaderRows(1);
+			int i = 1;
+			if (list.size() > 0) {
+				for (Map<String, Object> sa : list) {
+					table3.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+					table3.addCell(getCell(sa.get("Operator_Name").toString(), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(String.valueOf(sa.get("Operator_ID").toString()), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(sa.get("contact_number1").toString(), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(sa.get("opcount").toString(), PdfPCell.ALIGN_LEFT));
+					table3.addCell(getCell(sa.get("ccount").toString(), PdfPCell.ALIGN_LEFT));
+
+					i++;
+				}
+			}
+			pdf.add(table3);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in OperatormonthwiseActiveReport :" + e.getMessage());
+		}
+
+	}
+
+	public void combopackageUpdateHistoryPdf(MsoMaster msoobj, List<Map<String, Object>> combolist, String fromdate,
+			String todate, String packagename, String title, HttpServletResponse response) {
+		try {
+			Document pdf = new Document(PageSize.A4);
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add("COMBOPACK UPDATE HISTORY REPORT");
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys ");
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+			Paragraph ps = new Paragraph();
+
+			Font ff = new Font();
+			ff.setSize(9);
+			Paragraph address = new Paragraph("", ff);
+			address.add(g);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+			address.add(g);
+			address.add(new Phrase("MSO ADDRESS", af));
+			address.add("\n");
+			address.add(g);
+			address.add(msoobj.getMsoName() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoStreet() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoArea() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoState() + String.valueOf(msoobj.getMsoPincode()) + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoContact() + "\n");
+			address.add(g);
+
+			address.add("Month");
+
+			address.add(msoobj.getMsoEmail() + "\n");
+			address.add(g);
+
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(getCell6d1(title, packagename));
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			font14.setSize(8);
+			Paragraph p4 = new Paragraph(
+					"___________________________________________________________________________________________________________________",
+					font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase("COMBOPACK UPDATE HISTORY REPORT ", af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+			PdfPTable table1 = new PdfPTable(new float[] { 0.5f, 1f, 1.5f, 1.5f, 1.5f, 1.5f, 2f, 1.8f });
+			table1.setWidthPercentage(100);
+			table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("PACKAGE ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("PACKAGE NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("TYPE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("PRODUCT TYPE", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("OLD REFERENCE ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("NEW REFENECE ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("LOG DATE", PdfPCell.ALIGN_CENTER));
+			table1.setHeaderRows(1);
+			System.out.println("size:" + combolist.size());
+			int i = 1;
+			if (!combolist.isEmpty()) {
+				for (Map<String, Object> ac : combolist) {
+					table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+//				System.out.println("test1:");
+					table1.addCell(getCell(ac.get("packageid").toString(), PdfPCell.ALIGN_CENTER));
+//				System.out.println("test2:");
+					table1.addCell(getCell(ac.get("packagename").toString(), PdfPCell.ALIGN_LEFT));
+//				System.out.println("test3:");
+					table1.addCell(getCell(ac.get("type").toString(), PdfPCell.ALIGN_LEFT));
+//				System.out.println("test4:");
+					table1.addCell(getCell(ac.get("packagetypedisplay").toString(), PdfPCell.ALIGN_LEFT));
+//				System.out.println("test5:");
+					table1.addCell(getCell(ac.get("oldreferencename").toString(), PdfPCell.ALIGN_LEFT));
+//				System.out.println("test6:");
+					table1.addCell(getCell(ac.get("newreferencename").toString(), PdfPCell.ALIGN_LEFT));
+//				System.out.println("test7:");
+					table1.addCell(getCell(ac.get("logdate").toString(), PdfPCell.ALIGN_CENTER));
+//				System.out.println("test8:");
+					i++;
+				}
+			}
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in combopackageUpdateHistoryPdf :" + e.getMessage());
+		}
+
+	}
+
+	public void packageReferecneHistoryPdf(MsoMaster msoobj, List<Map<String, Object>> packReferList, String fromdate,
+			String todate, String title, HttpServletResponse response) {
+		try {
+
+			Document pdf = new Document(PageSize.A4);
+
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add("PACKAGE REFERENCE MASTER UPDATE HISTORY");
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+
+			header.setBorder(Rectangle.NO_BORDER);
+//	            System.out.println("dddddddddddd1");
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+
+			ph1.add(g);
+
+			ph1.add("Powered by : Ridsys");
+
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+
+			footer.setBorder(Rectangle.NO_BORDER);
+
+			footer.setAlignment(Element.ALIGN_CENTER);
+
+			pdf.setFooter(footer);
+
+			pdf.open();
+
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+			PdfContentByte rect = writer.getDirectContent();
+			Rectangle rectang = new Rectangle(22, 25, 573, 830);
+
+			rectang.enableBorderSide(1);
+			rectang.enableBorderSide(2);
+			rectang.enableBorderSide(4);
+			rectang.enableBorderSide(8);
+			rectang.setBorder(Rectangle.BOX);
+
+			rectang.setUseVariableBorders(true);
+			rectang.setBorderWidth(1);
+
+			rect.fillStroke();
+
+			rect.stroke();
+			Paragraph ps = new Paragraph();
+
+			Font ff = new Font();
+
+			ff.setSize(9);
+			Paragraph address = new Paragraph("", ff);
+
+			address.add(g);
+			Font af = new Font();
+
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+
+			af.setSize(10f);
+			address.add(g);
+
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+
+			table2.addCell(getCell6d("Fromdate", fromdate, "Todate", todate, "Type ", title));
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+
+			font14.setColor(Color.decode("#a03b8a"));
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+
+			pdf.add(p4);
+
+			Font f = new Font();
+
+			f.setColor(Color.MAGENTA);
+
+			pdf.add(Chunk.NEWLINE);
+
+			Paragraph pa1 = new Paragraph(new Phrase("PACKAGE REFERENCE MASTER UPDATE HISTORY", af));
+
+			pa1.setAlignment(Element.ALIGN_CENTER);
+
+			pdf.add(pa1);
+			pdf.add(Chunk.NEWLINE);
+			PdfPTable table3 = new PdfPTable(new float[] { .5f, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 });
+
+			table3.setWidthPercentage(100);
+			table3.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Product Name Pre ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Product Name Cur ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Package Id ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Cas ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Cas Product Id Pre ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Cas Product Id Cur ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Reference Id Pre ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Reference Id Cur ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Lco Commission Pre ", PdfPCell.ALIGN_CENTER));
+			table3.addCell(getCell1("Lco Commission Cur ", PdfPCell.ALIGN_CENTER));
+			table3.setHeaderRows(1);
+			int i = 1;
+			for (Map<String, Object> sa : packReferList) {
+
+				table3.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+				System.out.println("testing");
+				table3.addCell(getCell(sa.get("productnamepre").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing1");
+				table3.addCell(getCell(sa.get("productnamecur").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing2");
+				table3.addCell(getCell(sa.get("packageid").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing3");
+				table3.addCell(getCell(sa.get("castypecur").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing4");
+				table3.addCell(getCell(sa.get("casproductpre").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing5");
+				table3.addCell(getCell(sa.get("casproductcur").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing6");
+				table3.addCell(getCell(sa.get("referenceidpre").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing7");
+				table3.addCell(getCell(sa.get("referenceidcur").toString(), PdfCell.ALIGN_LEFT));
+				System.out.println("testing8");
+				table3.addCell(getCell(sa.get("lcocommissionpre").toString(), PdfCell.ALIGN_LEFT));
+				System.out.println("testing9");
+				table3.addCell(getCell(sa.get("lcocommissioncur").toString(), PdfPCell.ALIGN_LEFT));
+				System.out.println("testing10");
+				i++;
+			}
+			pdf.add(table3);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in combopackageUpdateHistoryPdf :" + e.getMessage());
+		}
+	}
+
+	public void getCaswiseFirsttimeActivationReportPdf(MsoMaster msoobj, List<Map<String, Object>> responselist,
+			String date, int month, int year, String heading, String title, HttpServletResponse response, int type,
+			String monthname) {
+		try {
+			Document pdf = new Document(PageSize.A4);
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Image im = Image.getInstance(msoobj.getMsoLogo());
+			im.scaleAbsoluteHeight(20);
+			im.scaleAbsoluteWidth(55);
+			Chunk c = new Chunk(im, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add(heading.toUpperCase());
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys ");
+//	            ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+			Paragraph ps = new Paragraph();
+
+			Font ff = new Font();
+			ff.setSize(9);
+			Paragraph address = new Paragraph("", ff);
+			address.add(g);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+			address.add(g);
+			address.add(new Phrase("MSO ADDRESS", af));
+			address.add("\n");
+			address.add(g);
+			address.add(msoobj.getMsoName() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoStreet() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoArea() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoState() + String.valueOf(msoobj.getMsoPincode()) + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoContact() + "\n");
+			address.add(g);
+
+			address.add("Month");
+
+			address.add(msoobj.getMsoEmail() + "\n");
+			address.add(g);
+
+			// pdf.add(address);
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+
+			if (type == 1) {
+
+				table2.addCell(getCell6d("Date", Dateformat.dmy(date)));
+
+			} else if (type == 2) {
+
+				table2.addCell(getCell6d2("Month", monthname, "Year", String.valueOf(year)));
+
+			} else {
+				table2.addCell(getCell6d("Year", String.valueOf(year)));
+
+			}
+
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+
+			Paragraph pa = new Paragraph();
+
+			pa.add(new Phrase(title, af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1, 1.25f, 1.25f, 1, 1 });
+			table1.setWidthPercentage(100);
+
+			table1.addCell(getCell1("Sl No", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Operator Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Subscriber Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Smartcard", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Box ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Activation Date", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Status", PdfPCell.ALIGN_CENTER));
+
+			table1.setHeaderRows(1);
+
+			int i = 1;
+			if (!responselist.isEmpty()) {
+				for (Map<String, Object> ac : responselist) {
+					table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+					table1.addCell(
+							getCell(ac.get("operatorname").toString() + "(" + ac.get("operatorid").toString() + ")",
+									PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("customername").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("smartcard").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("boxid").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("activationdate").toString(), PdfPCell.ALIGN_LEFT));
+					table1.addCell(getCell(ac.get("statusdisplay").toString(), PdfPCell.ALIGN_LEFT));
+					i++;
+				}
+			}
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getCaswiseFirsttimeActivationReportPdf :" + e.getMessage());
+		}
+	}
+
+	public void getSmartcardRepairPdf(MsoMaster msoobj, List<Map<String, Object>> list, HttpServletResponse response) {
+		try {
+
+			Document pdf = new Document(PageSize.A4);
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add("TOTAL SMARTCARD REPAIR REPORT");
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys");
+//	            ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+
+			Paragraph ps = new Paragraph();
+
+			Font ff = new Font();
+			ff.setSize(9);
+			Paragraph address = new Paragraph("", ff);
+			address.add(g);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+			address.add(g);
+			address.add(new Phrase("MSO ADDRESS", af));
+			address.add("\n");
+			address.add(g);
+			address.add(msoobj.getMsoName() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoStreet() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoArea() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoState() + String.valueOf(msoobj.getMsoPincode()) + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoContact() + "\n");
+			address.add(g);
+
+			address.add(msoobj.getMsoEmail());
+
+			// pdf.add(address);
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoArea(), msoobj.getMsoStreet(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase("TOTAL SMARTCARD REPAIR REPORT", af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			PdfPTable table1 = new PdfPTable(10);
+			table1.setWidthPercentage(100);
+			table1.addCell(getCell1("S.NO", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Lco Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Customer Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Smartcard", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Box Id", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Replaced Smartcard", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Replaced Boxid", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Remarks", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Created Date", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Updated Date", PdfPCell.ALIGN_CENTER));
+
+			table1.setHeaderRows(1);
+//	            operator_content = new operatorDB().getall();
+			int i = 1;
+			System.out.println("test:" + list);
+			for (Map<String, Object> map : list) {
+				System.out.println("test:");
+				table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("operator_name").toString(), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(map.get("customer_name").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("smartcard").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("box_id").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("replaced_smartcard").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("replace_box_id").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("remarks").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("created_date").toString(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(map.get("updated_date").toString(), PdfPCell.ALIGN_CENTER));
+				i++;
+			}
+
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getSmartcardRepairPdf:" + e.getMessage());
+		}
+	}
+
+	public void getArewiseStreetPdf(MsoMaster msoobj, List<LcoChangeDTO> list, HttpServletResponse response) {
+		try {
+
+			Document pdf = new Document(PageSize.A4);
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add("AREAWISE STREET REPORT");
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys");
+//	            ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+
+			Paragraph ps = new Paragraph();
+
+			Font ff = new Font();
+			ff.setSize(9);
+			Paragraph address = new Paragraph("", ff);
+			address.add(g);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+			address.add(g);
+			address.add(new Phrase("MSO ADDRESS", af));
+			address.add("\n");
+			address.add(g);
+			address.add(msoobj.getMsoName() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoStreet() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoArea() + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoState() + String.valueOf(msoobj.getMsoPincode()) + "\n");
+			address.add(g);
+			address.add(msoobj.getMsoContact() + "\n");
+			address.add(g);
+
+			address.add(msoobj.getMsoEmail());
+
+			// pdf.add(address);
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(cell);
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoArea(), msoobj.getMsoStreet(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+			pdf.add(table2);
+
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+			Paragraph pa = new Paragraph(new Phrase("AREAWISE STREET REPORT", af));
+			pa.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa);
+			pdf.add(Chunk.NEWLINE);
+
+			PdfPTable table1 = new PdfPTable(9);
+			table1.setWidthPercentage(100);
+			table1.addCell(getCell1("S.NO", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Lco Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Customer Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Mobile No", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Area Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Street Name", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Smartcard", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Box Id", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("Expiry Date", PdfPCell.ALIGN_CENTER));
+
+			table1.setHeaderRows(1);
+//	            operator_content = new operatorDB().getall();
+			int i = 1;
+			System.out.println("test:" + list);
+			for (LcoChangeDTO lc : list) {
+				System.out.println("test:");
+				table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getOperatorname(), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(lc.getCustomername(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getMobileno(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getAreaname(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getStreetname(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getSmartcard(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getBoxid(), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(lc.getExpirydate(), PdfPCell.ALIGN_CENTER));
+
+				i++;
+			}
+
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in getArewiseStreetPdf:" + e.getMessage());
+		}
+	}
+
+	public void channelAgeingPdf(MsoMaster msoobj, List<ChannelAgeingDTO> list, HttpServletResponse response,
+			String title) {
+		try {
+
+			Document pdf = new Document(PageSize.A4);
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+			Image im1 = Image.getInstance(msoobj.getMsoLogo());
+
+			im1.scaleAbsoluteHeight(23);
+			im1.scaleAbsoluteWidth(55);
+			Chunk mc = new Chunk(im1, 0, -10);
+			Chunk g = new Chunk(new VerticalPositionMark());
+			Chunk gg = new Chunk(new VerticalPositionMark());
+			Font ff1 = new Font();
+			ff1.setSize(9f);
+			Paragraph ph = new Paragraph("", ff1);
+			ph.add(new Phrase(mc));
+			ph.add(new Chunk(g));
+			ph.add(title);
+			ph.add(new Chunk(gg));
+			ph.add(msoobj.getMsoName());
+			ph.add("\n");
+			ph.add("\n");
+			HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+			header.setBorder(Rectangle.NO_BORDER);
+			pdf.setHeader(header);
+			Date d = new Date();
+			String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+			Paragraph ph1 = new Paragraph("", ff1);
+			ph1.add("Generated on : " + cd);
+			ph1.add(g);
+			ph1.add(g);
+			ph1.add("Powered by : Ridsys");
+//            ph1.add(new Phrase(c));
+			ph1.add("\n");
+			HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+			footer.setBorder(Rectangle.NO_BORDER);
+			footer.setAlignment(Element.ALIGN_CENTER);
+			pdf.setFooter(footer);
+			pdf.open();
+			pdf.add(new Paragraph(Chunk.NEWLINE));
+			Font ff = new Font();
+			ff.setSize(9);
+			Font af = new Font();
+			af.setColor(Color.decode("#29388e"));
+			af.setStyle(Font.BOLD);
+			af.setSize(10f);
+			PdfPTable table2 = new PdfPTable(8);
+			PdfPCell cell = new PdfPCell();
+			cell.setColspan(2);
+			cell.setBorder(Rectangle.NO_BORDER);
+			table2.setWidthPercentage(100);
+//            String ProductName = new channelDB().getchname(selectalacarteid);
+//            System.out.println("ppppp : " + ProductName);
+			table2.addCell(getCell6d2("YEAR", String.valueOf(Dateformat.getcurrentyear())));
+			table2.addCell(cell);
+			table2.addCell(cell);
+
+			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
+					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
+					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+			pdf.add(table2);
+//            pdf.add(table2);
+			PdfPTable table = new PdfPTable(3);
+			table.setHorizontalAlignment(Element.ALIGN_CENTER);
+			table.setWidthPercentage(80);
+			Font font14 = new Font();
+			font14.setColor(Color.decode("#a03b8a"));
+			Paragraph p4 = new Paragraph(
+					"______________________________________________________________________________", font14);
+			pdf.add(p4);
+			pdf.add(Chunk.NEWLINE);
+			Font f = new Font();
+			f.setColor(Color.MAGENTA);
+			pdf.add(Chunk.NEWLINE);
+			Paragraph pa1 = new Paragraph(new Phrase(title, af));
+			pa1.setAlignment(Element.ALIGN_CENTER);
+			pdf.add(pa1);
+			pdf.add(Chunk.NEWLINE);
+			PdfPTable table1 = new PdfPTable(new float[] { 0.8f, 1, 1.5f, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 });
+			table1.setWidthPercentage(100);
+			table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("PRODUCT ID", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("PRODUCT NAME", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("CAS", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("0-30 ", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("31-60", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("61-90", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("91-120", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("121-150", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("151-180", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("181-210", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("211-240", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("241-270", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("271-300", PdfPCell.ALIGN_CENTER));
+			table1.addCell(getCell1("301-365", PdfPCell.ALIGN_CENTER));
+			table1.setHeaderRows(1);
+			int i = 1;
+			if(!list.isEmpty())
+			{
+			for (ChannelAgeingDTO sa : list) {
+				table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+				table1.addCell(getCell(String.valueOf(sa.getProductid()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(sa.getProductname(), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(sa.getCasname(), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount1()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount2()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount3()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount4()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount5()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount6()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount7()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount8()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount9()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount10()), PdfPCell.ALIGN_LEFT));
+				table1.addCell(getCell(String.valueOf(sa.getCount11()), PdfPCell.ALIGN_LEFT));
+				i++;
+			}
+		}
+			pdf.add(table1);
+			pdf.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception in channelAgeing" + e.getMessage());
+		}
 
 	}
 

@@ -25,8 +25,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "operatorid", type = Integer.class),
 				@ColumnResult(name = "operatorname", type = String.class),
 				@ColumnResult(name = "mobileno", type = String.class),
-				@ColumnResult(name = "mode", type = String.class),
-				@ColumnResult(name = "subid", type = Integer.class),
+				@ColumnResult(name = "mode", type = String.class), @ColumnResult(name = "subid", type = Integer.class),
 				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "packagename", type = String.class),
 				@ColumnResult(name = "days", type = Integer.class),
@@ -37,14 +36,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "logdate", type = String.class),
 				@ColumnResult(name = "action", type = String.class),
 				@ColumnResult(name = "expirydate", type = String.class),
-				@ColumnResult(name = "customername", type = String.class),
-		}) })
-
-
-
-
-
-
+				@ColumnResult(name = "customername", type = String.class), }) })
 
 @Entity
 @Data
@@ -138,5 +130,23 @@ public class SubscriberRechargeLog {
 
 	@Column(name = "mso_commission")
 	private double msoCommission = 0.00;
+
+	@Column(name = "transaction_id")
+	private String transactionid;
+
+	public SubscriberRechargeLog(Integer subId, double customerAmt, Integer transactionGroupType, String remarks,
+			String extra1, Integer lcoId, double oldBalance, double newBalance, String logDate) {
+		super();
+
+		this.subId = subId;
+		this.customerAmt = customerAmt;
+		this.remarks = remarks;
+		this.logDate = logDate;
+		this.oldBalance = oldBalance;
+		this.newBalance = newBalance;
+		this.extra1 = extra1;
+		this.transactionGroupType = transactionGroupType;
+		this.lcoId = lcoId;
+	}
 
 }

@@ -57,13 +57,29 @@ public class Login {
 	    @JsonFormat(pattern = "yyyy-MM-dd hh:mm:ss")
 	    private String createdDate;
 	    
+	    @Column(name="permission",columnDefinition = "text")
+	    private String permission;
+	    
 	    @Transient 
 	    private int remainingdays;
+	    
+	 
 
 		public Login(String expiryDate, int remainingdays) {
 			super();
 			this.expiryDate = expiryDate;
 			this.remainingdays = remainingdays;
+		}
+
+		public Login(String username, String password, String role, String expiryDate, Boolean valid,
+				String createdDate) {
+			super();
+			this.username = username;
+			this.password = password;
+			this.role = role;
+			this.expiryDate = expiryDate;
+			this.valid = valid;
+			this.createdDate = createdDate;
 		}
 	    
 	    

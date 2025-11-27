@@ -1,5 +1,6 @@
 package com.ridsys.rsms.models;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.comm.Dateformat;
 
 import javax.persistence.Column;
@@ -39,8 +40,10 @@ public class Alacarte {
 	@Column(name = "channel_id")
 	private int channelid = 0;
 	@Column(name = "created_at")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createdat;
 	@Column(name = "expiry_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String expirydate;
 	private int castype = 0;
 	@Column(name = "is_active")
@@ -56,7 +59,7 @@ public class Alacarte {
 	public Alacarte(int channelid, String smartcard, boolean isactive, String expirydate, int castype,
 			boolean isrecurring, String createdat) {
 		super();
-		System.out.println("alacarte insert start**********************");
+//		System.out.println("alacarte insert start**********************");
 		this.channelid = channelid;
 		this.createdat = createdat;
 		this.expirydate = expirydate;

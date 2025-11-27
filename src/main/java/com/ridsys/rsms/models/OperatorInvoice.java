@@ -102,7 +102,7 @@ public class OperatorInvoice {
 	public OperatorInvoice(Integer operatorId, String invoiceDate, Long invoiceNo, BigDecimal ftaBaseAmount,
 			BigDecimal baseAmount, BigDecimal addonBase, BigDecimal alacarteBase, String extra1, String createdDate) {
 		super();
-		System.out.println("");
+//		System.out.println("");
 		this.operatorId = operatorId;
 		this.invoiceDate = invoiceDate;
 		this.invoiceNo = invoiceNo;

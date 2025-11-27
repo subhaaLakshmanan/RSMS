@@ -6,6 +6,9 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,8 +33,10 @@ public class ComboPackages {
 	private int referenceid = 0;
 	private boolean isactive = true;
 	@Column(name = "created_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createdate;
 	@Column(name = "updated_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updateddate;
 	private String extra1;
 	private int extra2 = 0;

@@ -48,6 +48,8 @@ public class Operator_permissionDTO {
 	@NotNull(message = "role is not empty")
 	@NotNull(message = "is suspend is must")
 	private Boolean issuspend;
+	@NotNull(message = "is_collection is must")
+	private Boolean iscollection;
 	private String role;
 	@NotNull(message = "username is not empty")
 	private String username;

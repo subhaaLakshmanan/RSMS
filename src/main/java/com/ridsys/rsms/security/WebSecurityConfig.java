@@ -20,9 +20,13 @@ import com.ridsys.rsms.service.Impl.UserDetailsServiceImpl;
 
 @Configuration
 @EnableWebSecurity
-
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig {
+	
+	private static final String[] WHITE_LIST_URL = { "/api/v1/auth/**", "/v2/api-docs", "/v3/api-docs",
+			"/v3/api-docs/**", "/swagger-resources", "/swagger-resources/**", "/configuration/ui",
+			"/configuration/security", "/swagger-ui/**", "/webjars/**", "/api/auth/**","/swagger-ui.html",     
+			"/api/test/**", "/api/file/**","/api/auth/","/api/node/**","/api/report/**","/authenticate" };
 	
 	@Autowired
 	UserDetailsServiceImpl userDetailsService;
@@ -51,6 +55,7 @@ public class WebSecurityConfig {
 		http.cors().and().csrf().disable().exceptionHandling().authenticationEntryPoint(unauthorizedHandler).and()
 		.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and().authorizeRequests()
 		.antMatchers("/api/auth/**").permitAll()
+		.antMatchers(WHITE_LIST_URL).permitAll()
 //		.antMatchers("/api/area/**").permitAll()
 //		.antMatchers("/api/bulk/**").permitAll()
 //		.antMatchers("/api/cas/**").permitAll()

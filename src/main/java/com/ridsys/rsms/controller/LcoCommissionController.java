@@ -247,4 +247,12 @@ public class LcoCommissionController {
 		return lcocommissionService.updateDistributorMembership(updatelcoreq);
 	}
 	
+	@PostMapping("/removeDistributor")
+	public ResponseEntity<?> removeDistributor(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "distributor is required") Integer distributorid,
+			@RequestParam @NotNull(message = "isdistributor is required")Boolean isdistributor) {
+		return lcocommissionService.removeDistributor(distributorid,isdistributor);
+	}
+	
 }

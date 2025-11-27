@@ -42,7 +42,7 @@ public class SmartCardUpdateHistory {
 	public SmartCardUpdateHistory(String oldSmartCard, String newSmartCard, String boxId, String updatedDate,
 			Integer subId) {
 		super();
-		System.out.println("*****" + oldSmartCard + "newsmartcard" + newSmartCard);
+//		System.out.println("*****" + oldSmartCard + "newsmartcard" + newSmartCard);
 		this.oldSmartCard = oldSmartCard;
 		this.newSmartCard = newSmartCard;
 		this.boxId = boxId;

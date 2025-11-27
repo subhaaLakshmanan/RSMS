@@ -19,13 +19,17 @@ import lombok.Data;
 import lombok.Generated;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "PermissionMaster.getAllPermissionMasters", query = "select id,operation_name as operationName from permission_master where isactive=1", resultSetMapping = "Mapping.GetPermissionList")
-@NamedNativeQuery(name = "PermissionMaster.getNotAvailablePermissionMasterByPermissionList", query = "select id,operation_name as operationName from permission_master where isactive=1 and id not in (:permissionlist)", resultSetMapping = "Mapping.GetPermissionList")
-@NamedNativeQuery(name = "PermissionMaster.getAvailablePermissionMasterByPermissionList", query = "select id,operation_name as operationName from permission_master where isactive=1 and find_in_set(id,:permissionlist)", resultSetMapping = "Mapping.GetPermissionList")
+@NamedNativeQuery(name = "PermissionMaster.getAllPermissionMasters", query = "select id,operation_name as operationName,nick_name as nickName,isactive from permission_master where isactive=1", resultSetMapping = "Mapping.GetPermissionList")
+@NamedNativeQuery(name = "PermissionMaster.getNotAvailablePermissionMasterByPermissionList", query = "select pm.id,pm.operation_name as operationName,nick_name as nickName,isactive from permission_master pm left join (select id from permission_master where find_in_set(id,:permissionlist)) as excluded on excluded.id=pm.id where isactive=1 and excluded.id is null order by pm.operation_name", resultSetMapping = "Mapping.GetPermissionList")
+@NamedNativeQuery(name = "PermissionMaster.getAvailablePermissionMasterByPermissionList", query = "select id,operation_name as operationName,nick_name as nickName,isactive from permission_master where isactive=1 and id in :permissionlist", resultSetMapping = "Mapping.GetPermissionList")
+@NamedNativeQuery(name = "PermissionMaster.getAvailablePermissionNamesByPermissionList", query = "SELECT id,operation_name AS operationName,nick_name AS nickName, CASE  WHEN id IN :permissionlist THEN 1  ELSE 0 END AS isactive FROM permission_master WHERE isactive = 1", resultSetMapping = "Mapping.GetPermissionList")
+
 @SqlResultSetMapping(name = "Mapping.GetPermissionList", classes = {
 		@ConstructorResult(targetClass = PermissionMaster.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
 				@ColumnResult(name = "operationName", type = String.class),
+				@ColumnResult(name = "nickName", type = String.class),
+				@ColumnResult(name = "isactive", type = Boolean.class)
 
 		}) })
 
@@ -46,10 +50,12 @@ public class PermissionMaster {
 	@Column(name = "nick_name")
 	private String nickName;
 
-	public PermissionMaster(int id, String operationName) {
+	public PermissionMaster(int id, String operationName, String nickName, boolean isactive) {
 		super();
 		this.id = id;
 		this.operationName = operationName;
+		this.nickName = nickName;
+		this.isactive = isactive;
 	}
 
 }

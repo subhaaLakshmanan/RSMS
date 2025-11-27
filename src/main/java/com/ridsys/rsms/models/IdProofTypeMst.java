@@ -19,8 +19,8 @@ import javax.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "IdProofTypeMst.getAllIdProofList", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate from id_proof_type_mst order by id", resultSetMapping = "Mapping.GetAllIdProof")
-@NamedNativeQuery(name = "IdProofTypeMst.getIdProofTypeById", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate from id_proof_type_mst where id=:id", resultSetMapping = "Mapping.GetAllIdProof")
+@NamedNativeQuery(name = "IdProofTypeMst.getAllIdProofList", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate,is_delete as isdelete from id_proof_type_mst order by id", resultSetMapping = "Mapping.GetAllIdProof")
+@NamedNativeQuery(name = "IdProofTypeMst.getIdProofTypeById", query = "select id,proof_name as proofname,is_active as isactive,if(is_delete,'Deactive','Active')as statusdisplay,created_date as createddate,is_delete as isdelete from id_proof_type_mst where id=:id", resultSetMapping = "Mapping.GetAllIdProof")
 @SqlResultSetMapping(name = "Mapping.GetAllIdProof", classes = {
 		@ConstructorResult(targetClass = IdProofTypeMst.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -28,6 +28,7 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "isactive", type = Boolean.class),
 				@ColumnResult(name = "statusdisplay", type = String.class),
 				@ColumnResult(name = "createddate", type = String.class),
+				@ColumnResult(name = "isdelete", type = Boolean.class)
 
 		}) })
 
@@ -58,13 +59,15 @@ public class IdProofTypeMst {
 	@Transient
 	private String statusdisplay;
 
-	public IdProofTypeMst(int id, String proofname, boolean isactive, String statusdisplay, String createddate) {
+	public IdProofTypeMst(int id, String proofname, boolean isactive, String statusdisplay, String createddate,
+			boolean isdelete) {
 		super();
 		this.id = id;
 		this.proofname = proofname;
 		this.isactive = isactive;
 		this.createddate = createddate;
 		this.statusdisplay = statusdisplay;
+		this.isdelete = isdelete;
 	}
 
 	public IdProofTypeMst(String proofname, boolean isactive, boolean isdelete, String createddate) {

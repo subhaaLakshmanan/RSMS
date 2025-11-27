@@ -16,9 +16,10 @@ public class BulkOperationDTO {
 	private String packagename;
 	private Integer status;
 	private String casresponse;
+	private String casname;
 
 	public BulkOperationDTO(String operatorname, String customername, String smartcard, String boxid,
-			String createddate, String packagename, String expirydate, Integer status, String casresponse) {
+			String createddate, String packagename, String expirydate, Integer status, String casresponse,String casname) {
 		super();
 		this.operatorname = operatorname;
 		this.customername = customername;
@@ -29,6 +30,7 @@ public class BulkOperationDTO {
 		this.packagename = packagename;
 		this.status = status;
 		this.casresponse = casresponse;
+		this.casname=casname;
 	}
 
 }

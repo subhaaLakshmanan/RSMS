@@ -4,11 +4,15 @@ import java.math.BigDecimal;
 
 import javax.persistence.ColumnResult;
 
+import com.ridsys.rsms.responce.RechargeLogHistoryResponse;
+
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class RechargeLogHistoryDTO {
-			
+
 	private boolean isDistributor;
 	private String extra2;
 	private int type;
@@ -45,21 +49,26 @@ public class RechargeLogHistoryDTO {
 	private int transactiongrouptype;
 	private int customerno;
 	private int dummyarea;
+	private String boxid;
+	private String casformid;
+	private BigDecimal creditamount;
+	private BigDecimal debitamount;
+	private RechargeLogHistoryResponse RechargeLogHistoryResponse;
 	
 	
-	
-	public RechargeLogHistoryDTO(boolean isDistributor,boolean isrefund,int transactiongrouptype, String extra2, int type, int packageid, String extra1,
-			String comment, String areaname, String address, String extra3, String remarks2, int transactiontype,
-			String customername, String referenceid, String productname, int days, String expirydate,
-			String transactiondate, BigDecimal oldbalance, BigDecimal lcoamount, BigDecimal currentbalance,
-			String transactiongroup, String remarks1, String remarks, String useragent, int operatorid,
-			String operatorname) {
+
+	public RechargeLogHistoryDTO(boolean isDistributor, boolean isrefund, int transactiongrouptype, String extra2,
+			int type, int packageid, String extra1, String comment, String areaname, String address, String extra3,
+			String remarks2, int transactiontype, String customername, String referenceid, String productname, int days,
+			String expirydate, String transactiondate, BigDecimal oldbalance, BigDecimal lcoamount,
+			BigDecimal currentbalance, String transactiongroup, String remarks1, String remarks, String useragent,
+			int operatorid, String operatorname, String boxid, String casformid, BigDecimal creditamount,
+			BigDecimal debitamount) {
 		super();
-		
-		
+
 		this.isDistributor = isDistributor;
-		this.isrefund=isrefund;
-		this.transactiongrouptype=transactiongrouptype;
+		this.isrefund = isrefund;
+		this.transactiongrouptype = transactiongrouptype;
 		this.extra2 = extra2;
 		this.type = type;
 		this.packageid = packageid;
@@ -85,19 +94,22 @@ public class RechargeLogHistoryDTO {
 		this.useragent = useragent;
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
+		this.boxid = boxid;
+		this.casformid = casformid;
+		this.creditamount = creditamount;
+		this.debitamount = debitamount;
 	}
-	
-	
-	public RechargeLogHistoryDTO(int customerno,int dummyarea,String extra1,
-			String comment, String address, String areaname, String extra3, String remarks2, int transactiontype,
-			String customername, String referenceid, String productname, int days, String expirydate,
-			String transactiondate, BigDecimal oldbalance, BigDecimal lcoamount, BigDecimal currentbalance,
-			String transactiongroup, String remarks1, String remarks, String useragent, int operatorid,
-			String operatorname) {
+
+	public RechargeLogHistoryDTO(int customerno, int dummyarea, String extra1, String comment, String address,
+			String areaname, String extra3, String remarks2, int transactiontype, String customername,
+			String referenceid, String productname, int days, String expirydate, String transactiondate,
+			BigDecimal oldbalance, BigDecimal lcoamount, BigDecimal currentbalance, String transactiongroup,
+			String remarks1, String remarks, String useragent, int operatorid, String operatorname, String boxid,
+			String casformid, BigDecimal creditamount, BigDecimal debitamount) {
 		super();
-		System.out.println("get data"+referenceid);
-		this.customerno=customerno;
-		this.dummyarea=dummyarea;
+//		System.out.println("get data"+referenceid);
+		this.customerno = customerno;
+		this.dummyarea = dummyarea;
 		this.extra1 = extra1;
 		this.comment = comment;
 		this.address = address;
@@ -120,13 +132,17 @@ public class RechargeLogHistoryDTO {
 		this.useragent = useragent;
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
+		this.boxid = boxid;
+		this.casformid = casformid;
+		this.creditamount = creditamount;
+		this.debitamount = debitamount;
 	}
-	public RechargeLogHistoryDTO(
-			String address, String extra1, String areaname, int transactiontype,
+
+	public RechargeLogHistoryDTO(String address, String extra1, String areaname, int transactiontype,
 			String customername, String referenceid, String productname, int days, String expirydate,
 			String transactiondate, BigDecimal oldbalance, BigDecimal lcoamount, BigDecimal currentbalance,
-			String remarks, String useragent, int operatorid,
-			String operatorname) {
+			String remarks, String useragent, int operatorid, String operatorname, String boxid, String casformid,
+			BigDecimal creditamount, BigDecimal debitamount) {
 		super();
 
 		this.address = address;
@@ -146,9 +162,10 @@ public class RechargeLogHistoryDTO {
 		this.useragent = useragent;
 		this.operatorid = operatorid;
 		this.operatorname = operatorname;
+		this.boxid = boxid;
+		this.casformid = casformid;
+		this.creditamount = creditamount;
+		this.debitamount = debitamount;
 	}
-	
-	
-	
-	
+
 }

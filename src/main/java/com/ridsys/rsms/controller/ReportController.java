@@ -3,6 +3,7 @@ package com.ridsys.rsms.controller;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.ReportService;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
@@ -98,9 +100,11 @@ public class ReportController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotBlank(message = "date is must") String date,
 			@RequestParam @NotNull(message = "type is must") Boolean type,
-			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "castype is must")Integer castype,
+			HttpServletResponse response) {
 		return packagereportService.asOnDateBaseActiveOrDeactiveSubscriptionReport(operatorid, date, type, reporttype,
-				role, response);
+				role,castype, response);
 
 	}
 
@@ -111,8 +115,10 @@ public class ReportController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotBlank(message = "date is must") String date,
 			@RequestParam @NotNull(message = "type is must") Boolean type,
-			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
-		return packagereportService.asOnDateAddonActiveOrDeactiveSubscriptionReport(operatorid, date, type, reporttype,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, 
+			@RequestParam @NotNull(message = "castype is must")Integer castype,
+			HttpServletResponse response) {
+		return packagereportService.asOnDateAddonActiveOrDeactiveSubscriptionReport(operatorid, date, type, reporttype,role,castype,
 				response);
 	}
 
@@ -122,8 +128,10 @@ public class ReportController {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "date is must") String date,
 			@RequestParam @NotNull(message = "type is must") Boolean type,
-			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
-		return packagereportService.asOnDateAlacarteActiveOrDeactiveSubscriptionReport(date, type, reporttype,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, 
+			@RequestParam @NotNull(message = "reporttype is must") Integer castype,
+			HttpServletResponse response) {
+		return packagereportService.asOnDateAlacarteActiveOrDeactiveSubscriptionReport(date, type, reporttype,role,castype,
 				response);
 	}
 
@@ -136,7 +144,7 @@ public class ReportController {
 			@RequestParam @NotNull(message = "type is must") Boolean type,
 			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
 		return packagereportService.asOnDateAllProductActiveOrDeactiveSubscriptionReport(date, operatorid, type,
-				reporttype, response);
+				reporttype,role, response);
 	}
 
 	@GetMapping("/GetDashboardReportPdf")
@@ -156,7 +164,7 @@ public class ReportController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid, @RequestParam String yearmonth,
 			@RequestParam String fromdate, @RequestParam String todate, HttpServletResponse response) {
 		return packagereportService.getOperatorDashboardPdfReport(type, reporttype, role, operatorid, yearmonth,
-				fromdate, todate, response);
+				fromdate, todate, username, response);
 	}
 
 	@GetMapping("/GetAllServiceHistoryReport")
@@ -342,7 +350,7 @@ public class ReportController {
 	public ResponseEntity<?> getChannelReport(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "type is must") String type, HttpServletResponse response) {
-		return packagereportService.getChannelReport(type, response);
+		return packagereportService.getChannelReport(type, role, username, response);
 
 	}
 	// package report
@@ -378,7 +386,7 @@ public class ReportController {
 	@GetMapping("/getAllAddonReport")
 	public ResponseEntity<?> getAllAddonReport(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username, HttpServletResponse response) {
-		return packagereportService.getAllAddonReport(response);
+		return packagereportService.getAllAddonReport(role, username, response);
 
 	}
 
@@ -518,6 +526,18 @@ public class ReportController {
 
 	}
 
+	@GetMapping("/getMonthwisePaymentCollection")
+	public ResponseEntity<?> getMonthwisePaymentCollection(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "month is must") Integer month,
+			@RequestParam @NotNull(message = "year is must") Integer year,
+			@RequestParam @NotNull(message = "reportgeneratetype is must") Integer reportgentype,
+			HttpServletResponse response) {
+		return packagereportService.getMonthwisePaymentCollection(month, year, response, reportgentype);
+
+	}
+
 	@GetMapping("/getIncludingReport")
 	public ResponseEntity<?> getIncludingReport(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
@@ -533,19 +553,7 @@ public class ReportController {
 
 			HttpServletResponse response) {
 		return packagereportService.getIncludingReport(fromdate, todate, month, year, datetype, type, reporttype,
-				operatorid, response, reportgentype);
-
-	}
-
-	@GetMapping("/getMonthwisePaymentCollection")
-	public ResponseEntity<?> getMonthwisePaymentCollection(
-			@RequestParam @NotBlank(message = "role is must") String role,
-			@RequestParam @NotBlank(message = "username is must") String username,
-			@RequestParam @NotNull(message = "month is must") Integer month,
-			@RequestParam @NotNull(message = "year is must") Integer year,
-			@RequestParam @NotNull(message = "reportgeneratetype is must") Integer reportgentype,
-			HttpServletResponse response) {
-		return packagereportService.getMonthwisePaymentCollection(month, year, response, reportgentype);
+				operatorid, response, reportgentype, role);
 
 	}
 
@@ -559,9 +567,12 @@ public class ReportController {
 			@RequestParam @NotNull(message = "useragent is must") Integer useragent,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "type is must") Integer type,
-			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "subid is must") Integer subid,
+			@RequestParam(required = false) Integer groupid,
+			HttpServletResponse response) {
 		return packagereportService.GetRechargeHistoryReport(reporttype, fromdate, todate, operatorid, sublcoid,
-				useragent, smartcard, type, role, response);
+				useragent, smartcard, type, role, subid, response,groupid);
 	}
 
 	@GetMapping("GetOnlinePaymentHistory")
@@ -573,9 +584,11 @@ public class ReportController {
 			@RequestParam @NotNull(message = "sublcoid is must") Integer sublcoid,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "type is must") Integer type,
-			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "isspecial is must") Boolean isspecial,
+			@RequestParam @NotNull(message = "subid is must") Integer subid, HttpServletResponse response) {
 		return packagereportService.GetOnlinePaymentHistory(reporttype, fromdate, todate, operatorid, sublcoid,
-				smartcard, type, role, response);
+				smartcard, type, role, isspecial, username, subid, response);
 	}
 
 	@GetMapping("GetRefreshData")
@@ -584,8 +597,9 @@ public class ReportController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "subid is must") Integer subid,
 			@RequestParam @NotBlank(message = "transactionid is must") String transactionid,
-			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletResponse response) {
-		return packagereportService.GetRefreshData(transactionid, subid, operatorid, type, role, response);
+			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletResponse response,
+			HttpServletRequest request) {
+		return packagereportService.GetRefreshData(transactionid, subid, operatorid, type, role, response, request,username);
 	}
 
 	@GetMapping("WalletShareReport")
@@ -645,8 +659,10 @@ public class ReportController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "castype is must") Integer castype,
 			@RequestParam @NotNull(message = "batch is must") Boolean batch,
-			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
-		return packagereportService.lcoactivesubcount(model, operatorid, castype, reporttype, batch, response);
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotBlank(message = "areaname is must") String districtname,
+			HttpServletResponse response) {
+		return packagereportService.lcoactivesubcount(model, operatorid, castype, reporttype, batch,districtname, response);
 	}
 
 	@GetMapping("lcowiseactiveexpirycount")
@@ -674,7 +690,7 @@ public class ReportController {
 			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
 			@RequestParam @NotBlank(message = "todate is must") String todate,
 			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
-		return packagereportService.getLcoTransferReport(smartcard, operatorid, fromdate, todate, reporttype, response);
+		return packagereportService.getLcoTransferReport(smartcard, operatorid, fromdate, todate, reporttype, response,role,username);
 	}
 
 	@GetMapping("offlinepaymentsublco")
@@ -707,8 +723,244 @@ public class ReportController {
 			@RequestParam @NotBlank(message = "remarks is must") String remark,
 			@RequestParam @NotNull(message = "type is must") Integer type,
 			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
-		return packagereportService.getBulkFirstActivationReport(reporttype,date,remark,type,response);
+		return packagereportService.getBulkFirstActivationReport(reporttype, date, remark, type, response);
 	}
+
+	@GetMapping("getServiceLogReport")
+	public ResponseEntity<?> getServiceLogReport(@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
+		return packagereportService.getServiceLogReport(fromdate, todate, smartcard, operatorid, reporttype, response);
+	}
+
+	@GetMapping("/getExpiryPackagePdf")
+	public ResponseEntity<?> getExpiryPackagePdf(@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid, HttpServletResponse response) {
+		return packagereportService.getExpiryPackagePdf(fromdate, todate, operatorid, role, response);
+	}
+
+	// operatorlogin
+
+	@GetMapping("/getOpLoginReportByOpid")
+	public ResponseEntity<?> getOpLoginReportByOpid(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotNull(message = "operatorid is must") Integer operatorid, @NotNull(message = "type must") Integer type,
+			@NotNull(message = "report type must") Integer reporttype, HttpServletResponse response
+
+	) {
+		return packagereportService.getOpLoginReportByOpid(operatorid, type, reporttype, role, username, response);
+	}
+
+	@GetMapping("/getBillCollectionReport")
+	public ResponseEntity<?> getBillCollectionReport(@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@NotNull(message = "operatorid is must") Integer operatorid,
+			@NotNull(message = "bill type must") Integer bill_type,
+			@NotNull(message = "useragent type is must") Integer useragent,
+			@NotBlank(message = "fromdate is must") String fromdate,
+			@NotBlank(message = "todate is must") String todate,
+			@NotBlank(message = "searchname is must") String searchname,
+			@NotNull(message = "report  must") Integer reporttype, HttpServletResponse response) {
+		return packagereportService.getBillCollectionReport(operatorid, bill_type, useragent, fromdate, todate,
+				searchname, reporttype, username, role, response);
+	}
+
+	@GetMapping("/getlcoMonthwiseActivationReport")
+	public ResponseEntity<?> getlcoMonthwiseActivationReport(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotNull(message = "operatorid is must") Integer operatorid,
+			@NotBlank(message = "fromdate must") String fromdate, @NotBlank(message = "todate must") String todate,
+			@NotNull(message = "report type is must") Integer reporttype, HttpServletResponse response
+
+	) {
+		return packagereportService.getlcoMonthwiseActivationReport(operatorid, fromdate, todate, reporttype, response);
+	}
+
+	@GetMapping("/getBillCollectionSmartcardReport")
+	public ResponseEntity<?> getBillCollectionSmartcardReport(
+			@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@NotNull(message = "operatorid is must") Integer operatorid,
+			@NotBlank(message = "fromdate is must") String fromdate,
+			@NotBlank(message = "todate is must") String todate,
+			@NotBlank(message = "smartcard is must") String smartcard,
+			@NotNull(message = "report  must") Integer reporttype, HttpServletResponse response) {
+		return packagereportService.getBillCollectionSmartcardReport(operatorid, smartcard, fromdate, todate,
+				reporttype, response);
+	}
+
+	@GetMapping("/getcomboPackageUpdateHistoryReport")
+	public ResponseEntity<?> getcomboPackageUpdateHistoryReport(
+			@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "packagetype is must") Integer packagetype, HttpServletResponse response) {
+		return packagereportService.getcomboPackageUpdateHistoryReport(fromdate, todate, packageid, role, reporttype,
+				packagetype, response);
+	}
+
+	@GetMapping("/getPackageReferenceReport")
+	public ResponseEntity<?> getPackageReferenceReport(@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "packagetype is must") Integer packagetype, HttpServletResponse response) {
+		return packagereportService.getPackageReferenceReport(fromdate, todate, role, reporttype, packagetype,
+				response);
+	}
+
+	@GetMapping("/getCaswiseFirsttimeActivationReport")
+	public ResponseEntity<?> getCaswiseFirsttimeActivationReport(
+			@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "date is must") String date,
+			@RequestParam @NotNull(message = "todate is must") Integer month,
+			@RequestParam @NotNull(message = "year is must") Integer year,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "castype is must") Integer castype, HttpServletResponse response) {
+		return packagereportService.getCaswiseFirsttimeActivationReport(date, month, year, type, operatorid, role,
+				reporttype, castype, response);
+	}
+
+	@GetMapping("/getpackageListforReport")
+	public ResponseEntity<?> getpackageListforReport(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
+		if (role != null && username != null) {
+			return packagereportService.getpackageListforReport(role, username);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/getaddonpackageListforReport")
+	public ResponseEntity<?> getaddonpackageListforReport(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
+		if (role != null && username != null) {
+			return packagereportService.getaddonpackageListforReport(role, username);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@GetMapping("/asOnDateCasewiseAllProductActiveOrDeactiveSubscriptionReport")
+	public ResponseEntity<?> asOnDateCasewiseAllProductActiveOrDeactiveSubscriptionReport(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "date is must") String date,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "type is must") Boolean type,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "castype is must") Integer castype,
+			@RequestParam @NotNull(message = "optype is must")Integer optype,
+			HttpServletResponse response) {
+		return packagereportService.asOnDateCasewiseAllProductActiveOrDeactiveSubscriptionReport(date, operatorid, type,
+				reporttype, castype, optype,role,response);
+	}
+
+	@GetMapping("/getYearlyPaymentCollection")
+	public ResponseEntity<?> getYearlyPaymentCollection(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "year is must") Integer year,
+			@RequestParam @NotNull(message = "reportgeneratetype is must") Integer reportgentype,
+			HttpServletResponse response) {
+		return packagereportService.getYearlyPaymentCollection(year, reportgentype, response);
+
+	}
+
+	// this one for ajk
+	@GetMapping("/getPaymentCollectionReport")
+	public ResponseEntity<?> getPaymentCollectionReport(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "month is must") Integer month,
+			@RequestParam @NotNull(message = "year is must") Integer year,
+			@RequestParam @NotNull(message = "reportgeneratetype is must") Integer reportgentype,
+			HttpServletResponse response) {
+		return packagereportService.getPaymentCollectionReport(month, year, response, reportgentype);
+
+	}
+
+	@GetMapping("/getDistrictList")
+	public ResponseEntity<?> getDistrictList(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username) {
+		if (role != null && username != null) {
+			return packagereportService.getDistrictList(role, username);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+	
+	@GetMapping("/getReparidSmartcardList")
+	public ResponseEntity<?> getReparidSmartcardList(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "reporttype is must")Integer reporttype,
+			HttpServletResponse response) {
+		if (role != null && username != null) {
+			return packagereportService.getReparidSmartcardList(role, username,reporttype,response);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+	
+	@GetMapping("/getAreaAndStreetWiseReport")
+	public ResponseEntity<?> getAreaAndStreetWiseReport(@RequestParam @NotEmpty(message = "role is must") String role,
+			@RequestParam @NotEmpty(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must")Integer operatorid,
+			@RequestParam @NotNull(message = "areaid is must")Integer areaid,
+			@RequestParam @NotNull(message = "streetid is must")Integer streetid,
+			@RequestParam @NotNull(message = "reporttype is must")Integer reporttype,
+			HttpServletResponse response) {
+		if (role != null && username != null) {
+			return packagereportService.getAreaAndStreetWiseReport(role, username,operatorid,areaid,streetid,reporttype,response);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+		}
+	}
+	@GetMapping("/getChannelOrPackageAgeingReport")
+	public ResponseEntity<?> getChannelOrPackageAgeingReport(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "type is must")Integer type,
+			HttpServletResponse response) {
+		return packagereportService.getChannelOrPackageAgeingReport(reporttype,type, response);
+
+	}
+	@PostMapping("/uploadFileReconcialiationReport")
+	public ResponseEntity<?> uploadFileReconcialiationReport(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype,
+			@RequestParam @NotNull(message = "isupload is must")Boolean isupload,
+			 HttpServletResponse response) {
+
+		return packagereportService.uploadFileReconcialiationReport(file, fromdate, todate, reporttype,isupload,
+				response);
+
+	}
+	@GetMapping("/GetTransactionGroupList")
+	public ResponseEntity<?> GetTransactionGroupList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+					return packagereportService.GetTransactionGroupList();
+	}
+
 
 //	@GetMapping("/getSearchData")
 //	public ResponseEntity<?> getSearchData(@RequestParam @NotBlank(message = "role is must") String role, @NotBlank(message = "username is must") String username,

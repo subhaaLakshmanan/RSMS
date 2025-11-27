@@ -29,7 +29,7 @@ import lombok.NoArgsConstructor;
 //		}) })
 
 
-@NamedNativeQuery(name = "DistributorRechargeLog.getDistributorDetails", query = "select amount as disamount,oldbalance as disoldbalance,currentbalance as disnewbalance from distributorrechargelog where smartcard= :smartcard and days=:days and date(logdate)=:date and packageid=:packageid and transactiongrouptype=:transactiongrouptype and date(expirydate)=:expirydate", resultSetMapping = "Mapping.GetDissubDetails")
+@NamedNativeQuery(name = "DistributorRechargeLog.getDistributorDetails", query = "select amount as disamount,oldbalance as disoldbalance,currentbalance as disnewbalance from distributorrechargelog where smartcard= :smartcard and days=:days and  logdate BETWEEN DATE_SUB(:date, INTERVAL 10 SECOND) AND DATE_ADD(:date, INTERVAL 30 SECOND) and packageid=:packageid and transactiongrouptype=:transactiongrouptype and date(expirydate)=:expirydate", resultSetMapping = "Mapping.GetDissubDetails")
 @SqlResultSetMapping(name = "Mapping.GetDissubDetails", classes = {
 		@ConstructorResult(targetClass = DistributorDetails.class, columns = {
 				@ColumnResult(name = "disamount", type = BigDecimal.class),

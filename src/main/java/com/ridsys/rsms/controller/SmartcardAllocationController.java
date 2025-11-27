@@ -17,8 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.ridsys.rsms.models.SmartcardAllocation;
+import com.ridsys.rsms.request.AllocateSmartToSubscriberRequest;
+import com.ridsys.rsms.request.SetDefectiveSmartcardRequest;
 import com.ridsys.rsms.request.SmartcardAllocateToOperatorRequest;
 import com.ridsys.rsms.request.SmartcardAllocationInventoryRequest;
+import com.ridsys.rsms.request.SmartcardDeallocationRequest;
 import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.SmartcardAllocationService;
@@ -173,19 +176,25 @@ public class SmartcardAllocationController {
 		}
 
 	}
-
 	@PostMapping("/smartcardDeallocation")
-	public ResponseEntity<?> smartcarddeallocation(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotEmpty(message = "is is must") List<Integer> id) {
-		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && id != null && !id.isEmpty()) {
+	public ResponseEntity<?> smartcarddeallocation(@Validated @RequestBody SmartcardDeallocationRequest sm) {
 
-			return smartcardallocationService.smartcarddeallocation(id);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
-		}
+		return smartcardallocationService.smartcarddeallocation(sm.getId());
 
 	}
+
+//	@PostMapping("/smartcardDeallocation")
+//	public ResponseEntity<?> smartcarddeallocation(@RequestParam @NotEmpty(message = "role is must") String role,
+//			@RequestParam @NotEmpty(message = "username is must") String username,
+//			@RequestParam @NotEmpty(message = "is is must") List<Integer> id) {
+//		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && id != null && !id.isEmpty()) {
+//
+//			return smartcardallocationService.smartcarddeallocation(id);
+//		} else {
+//			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+//		}
+//
+//	}
 
 	@GetMapping("/getsmartcardReallocationlist")
 	public ResponseEntity<?> getsmartcardreallocationlist(@RequestParam @NotEmpty(message = "role is must") String role,
@@ -198,25 +207,30 @@ public class SmartcardAllocationController {
 		}
 
 	}
-
 	@PostMapping("/reallocateSmartcard")
-	public ResponseEntity<?> reallocatesmartcard(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotEmpty(message = "smartcardlist is must") List<String> smartcardlist,
-			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
-			@RequestParam @NotNull(message = "isemi is must") Boolean isemi,
-			@RequestParam @NotNull(message = "totalamount is must") Double totalamount
 
-	) {
-		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && smartcardlist != null
-				&& !smartcardlist.isEmpty() && operatorid != 0) {
-
-			return smartcardallocationService.smartcardReallocation(smartcardlist, operatorid, isemi, totalamount);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
-		}
-
+	public ResponseEntity<?> reallocatesmartcard(@Validated @RequestBody SmartcardAllocateToOperatorRequest smart) {
+		return smartcardallocationService.smartcardReallocation(smart.getSmartcardlist(), smart.getOperatorid(),
+				smart.getIsemi(), smart.getTotalamount());
 	}
+//	@PostMapping("/reallocateSmartcard")
+//	public ResponseEntity<?> reallocatesmartcard(@RequestParam @NotEmpty(message = "role is must") String role,
+//			@RequestParam @NotEmpty(message = "username is must") String username,
+//			@RequestParam @NotEmpty(message = "smartcardlist is must") List<String> smartcardlist,
+//			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+//			@RequestParam @NotNull(message = "isemi is must") Boolean isemi,
+//			@RequestParam @NotNull(message = "totalamount is must") Double totalamount
+//
+//	) {
+//		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && smartcardlist != null
+//				&& !smartcardlist.isEmpty() && operatorid != 0) {
+//
+//			return smartcardallocationService.smartcardReallocation(smartcardlist, operatorid, isemi, totalamount);
+//		} else {
+//			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+//		}
+//
+//	}
 
 	@GetMapping("/getsmartcardallocationSubscriberList")
 	public ResponseEntity<?> getSmartallocSubscriberlist(@RequestParam @NotEmpty(message = "role is must") String role,
@@ -255,22 +269,28 @@ public class SmartcardAllocationController {
 		}
 
 	}
-
 	@PostMapping("/allocateSmartcardToSubscriber")
-	public ResponseEntity<?> getSmartallocSubscriberlist(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotNull(message = "subid is must") Integer subid,
-			@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
-			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
-		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && subid != 0 && id != null
-				&& !id.isEmpty() && operatorid != 0 && operatorid != null) {
+	public ResponseEntity<?> getSmartallocSubscriberlist(@Validated @RequestBody AllocateSmartToSubscriberRequest sm) {
 
-			return smartcardallocationService.allocateSmartcardtoSubcriber(subid, id, operatorid);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
-		}
+		return smartcardallocationService.allocateSmartcardtoSubcriber(sm.getSubid(), sm.getId(), sm.getOperatorid());
 
 	}
+
+//	@PostMapping("/allocateSmartcardToSubscriber")
+//	public ResponseEntity<?> getSmartallocSubscriberlist(@RequestParam @NotEmpty(message = "role is must") String role,
+//			@RequestParam @NotEmpty(message = "username is must") String username,
+//			@RequestParam @NotNull(message = "subid is must") Integer subid,
+//			@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
+//			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+//		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && subid != 0 && id != null
+//				&& !id.isEmpty() && operatorid != 0 && operatorid != null) {
+//
+//			return smartcardallocationService.allocateSmartcardtoSubcriber(subid, id, operatorid);
+//		} else {
+//			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+//		}
+//
+//	}
 
 	@GetMapping("/getAllSmartcardForSetDefectiveSmartcardlist")
 	public ResponseEntity<?> getdefectivesmartcardlist(@RequestParam @NotEmpty(message = "role is must") String role,
@@ -283,20 +303,26 @@ public class SmartcardAllocationController {
 		}
 
 	}
-
 	@PostMapping("/setDefectiveSmartcard")
-	public ResponseEntity<?> setdefectivesmartcard(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
-			@RequestParam @NotEmpty(message = "remarks is must") String remarks) {
-		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && id != null && !id.isEmpty()) {
-
-			return smartcardallocationService.setdefectivesmartcard(id, remarks);
-		} else {
-			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
-		}
-
+	public ResponseEntity<?> setdefectivesmartcard(@Validated @RequestBody SetDefectiveSmartcardRequest sm) {
+		
+			return smartcardallocationService.setdefectivesmartcard(sm.getId(), sm.getRemarks());
+		
 	}
+
+//	@PostMapping("/setDefectiveSmartcard")
+//	public ResponseEntity<?> setdefectivesmartcard(@RequestParam @NotEmpty(message = "role is must") String role,
+//			@RequestParam @NotEmpty(message = "username is must") String username,
+//			@RequestParam @NotEmpty(message = "id is must") List<Integer> id,
+//			@RequestParam @NotEmpty(message = "remarks is must") String remarks) {
+//		if (role != null && !role.isEmpty() && username != null && !username.isEmpty() && id != null && !id.isEmpty()) {
+//
+//			return smartcardallocationService.setdefectivesmartcard(id, remarks);
+//		} else {
+//			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
+//		}
+//
+//	}
 
 	@PostMapping("/setReplaceSmartcardBoxid")
 	public ResponseEntity<?> setreplacesmartcardboxid(@RequestParam @NotEmpty(message = "role is must") String role,
@@ -399,38 +425,41 @@ public class SmartcardAllocationController {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "operatorid is must") String model) {
 
-		return smartcardallocationService.getCottonBoxList(model);
+		return smartcardallocationService.getCottonBoxList(model, role, username);
 
 	}
-	
+
 	@GetMapping("/getCartonBoxDetails")
 	public ResponseEntity<?> getCartonBoxDetails(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "operatorid is must") String model,
 			@RequestParam @NotNull(message = "cottonbox list is must") List<String> cartonbox) {
 
-		return smartcardallocationService.getCartonBoxDetails(model,cartonbox);
+		return smartcardallocationService.getCartonBoxDetails(model, cartonbox, role, username);
 
 	}
-	
-	
+
 	@PostMapping("/uploadCartonBox")
 	public ResponseEntity<?> UploadCartonBox(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "operatorid is must") int operatorid,
 			@RequestParam @NotNull(message = "isemi is must") Boolean isemi,
 			@RequestParam @NotNull(message = "duamount is must") Double dueamount,
-			@RequestParam @NotNull(message = "type is must") Integer type ,
+			@RequestParam @NotNull(message = "type is must") Integer type,
 			@RequestParam @NotNull(message = "areaid is must") Integer areaid,
 			@RequestParam @NotNull(message = "streetid is must") Integer streetid,
 			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
 			@RequestParam @NotNull(message = "days is must") Integer days,
 			@RequestParam @NotBlank(message = "subscribername is must") String subscribername,
-			@RequestParam @NotNull(message = "selectedlist is must") List<String> smartcardlist,HttpServletRequest httprequest) {
-		
-		return smartcardallocationService.UploadCartonBox(isemi,dueamount,operatorid,type,subscribername,areaid,streetid,packageid,days,smartcardlist,role,username,httprequest);
+			@RequestParam @NotNull(message = "selectedlist is must") List<String> smartcardlist,
+			@RequestParam @NotNull(message = "plantype is must") Integer plantype,
+			@RequestParam @NotBlank(message = "days is must") String plan, HttpServletRequest httprequest) {
+
+		return smartcardallocationService.UploadCartonBox(isemi, dueamount, operatorid, type, subscribername, areaid,
+				streetid, packageid, days, smartcardlist, role, username, plantype, plan, httprequest);
 
 	}
+
 	@GetMapping("/getAllCartonBoxList")
 	public ResponseEntity<?> getAllCartonBoxList(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username) {
@@ -438,7 +467,7 @@ public class SmartcardAllocationController {
 		return smartcardallocationService.getAllCartonBoxList();
 
 	}
-	
+
 	@GetMapping("/getEmiDetails")
 	public ResponseEntity<?> getEmiDetails(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username) {
@@ -446,4 +475,266 @@ public class SmartcardAllocationController {
 		return smartcardallocationService.getEmiDetails();
 
 	}
+
+	@GetMapping("/getStbProblemList")
+	public ResponseEntity<?> getStbProblemList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return smartcardallocationService.getStbProblemList();
+
+	}
+
+	@GetMapping("/getHardwardEmployeeList")
+	public ResponseEntity<?> getHardwardEmployeeList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return smartcardallocationService.getHardwardEmployeeList(role);
+
+	}
+
+	@GetMapping("/getSmartcardSearch")
+	public ResponseEntity<?> getSmartcardSearch(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "searchname is must") String searchname) {
+
+		return smartcardallocationService.getSmartcardSearch(searchname);
+
+	}
+
+	@GetMapping("/getSmartcardDetails")
+	public ResponseEntity<?> getSmartcardDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "searchname is must") String searchname) {
+
+		return smartcardallocationService.getSmartcardDetails(searchname);
+
+	}
+
+	@GetMapping("/getNoSmartcardDetails")
+	public ResponseEntity<?> getNoSmartcardDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "nosmartcard is must") Boolean nosmartcard) {
+
+		return smartcardallocationService.getNoSmartcardDetails(nosmartcard);
+
+	}
+
+	@GetMapping("/getServiceHistoryDetails")
+	public ResponseEntity<?> getServiceHistoryDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate) {
+
+		return smartcardallocationService.getServiceHistoryDetails(operatorid, smartcard, fromdate, todate);
+
+	}
+
+	@GetMapping("/getReplaceSmartcardList")
+	public ResponseEntity<?> getReplaceSmartcardList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard) {
+
+		return smartcardallocationService.getReplaceSmartcardList(smartcard);
+
+	}
+
+	@PostMapping("/updateServiceEntry")
+	public ResponseEntity<?> updateServiceEntry(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "problemid is must") Integer problemid,
+			@RequestParam @NotBlank(message = "remarks") String remarks,
+			@RequestParam @NotBlank(message = "tokenno") String tokenno,
+			@RequestParam @NotNull(message = "replace") Boolean replace,
+			@RequestParam @NotNull(message = "attenderid is must") Integer attenderid,
+			@RequestParam @NotNull(message = "boxitype is must") Integer boxtype,
+			@RequestParam @NotBlank(message = "replacesmartcard is must") String replacesmartcard,
+			@RequestParam @NotNull(message = "amount is must") Double amount,
+			@RequestParam @NotNull(message = "id is must") Long id) {
+
+		return smartcardallocationService.updateServiceEntry(smartcard, problemid, remarks, tokenno, replace,
+				attenderid, boxtype, replacesmartcard, amount, id, role, username);
+
+	}
+
+	@PostMapping("/serviceBulkDispath")
+	public ResponseEntity<?> serviceBulkDispath(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id is must") List<Integer> id,
+			@RequestParam @NotBlank(message = "dispatchremarks") String dispatchremarks
+						) {
+
+		return smartcardallocationService.serviceBulkDispath(id, dispatchremarks,username);
+
+	}
+
+	@PostMapping("/updateServiceLog")
+	public ResponseEntity<?> updateServiceLog(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id is must") Long id,
+			@RequestParam @NotNull(message = "problemid is must") Integer problemid,
+			@RequestParam @NotBlank(message = "dispatchremarks") String dispatchremarks,
+			@RequestParam @NotBlank(message = "de") String deliveryremarks,
+			@RequestParam @NotNull(message = "amount") Double amount) {
+
+		return smartcardallocationService.updateServiceLog(id, problemid, dispatchremarks, deliveryremarks, amount);
+
+	}
+
+	@GetMapping("/getSmartcardList")
+	public ResponseEntity<?> getSmartcardList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+
+		return smartcardallocationService.getSmartcardList();
+
+	}
+
+	@GetMapping("/getServiceLogDetails")
+	public ResponseEntity<?> getServiceLogDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "id is must") Long id,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+
+		return smartcardallocationService.getServiceLogDetails(id, type);
+
+	}
+
+	@GetMapping("/modelSearch")
+	public ResponseEntity<?> modelSearch(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "searchname is required") String searchname) {
+
+		return smartcardallocationService.modelSearch(searchname);
+
+	}
+
+	@GetMapping("/getModelSearchDetails")
+	public ResponseEntity<?> getModelSearchDetails(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "searchname is required") String searchname) {
+
+		return smartcardallocationService.getModelSearchDetails(searchname);
+
+	}
+
+	@PostMapping("/chipidUpdate")
+	public ResponseEntity<?> chipidUpdate(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "smartcard is required") String smartcard,
+			@RequestParam @NotBlank(message = "chipid is must") String chipid,
+			@RequestParam @NotNull(message = "model is must") Integer model) {
+
+		return smartcardallocationService.chipidUpdate(smartcard, chipid, model);
+
+	}
+
+	@GetMapping("/getStbModlelList")
+	public ResponseEntity<?> getStbModlelList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username) {
+
+		return smartcardallocationService.getStbModlelList();
+
+	}
+
+	@PostMapping("/createModel")
+	public ResponseEntity<?> createModel(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "modelname is required") String modelname,
+			@RequestParam @NotNull(message = "model is must") Integer model,
+			@RequestParam @NotNull(message = "mrp is must") Double mrp) {
+
+		return smartcardallocationService.createModel(modelname, model, mrp);
+
+	}
+
+	@PostMapping("/updateModel")
+	public ResponseEntity<?> updateModel(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "modelname is required") String modelname,
+			@RequestParam @NotNull(message = "model is must") Integer model,
+			@RequestParam @NotNull(message = "status is must") Boolean status,
+			@RequestParam @NotNull(message = "id is must") Integer id) {
+
+		return smartcardallocationService.updateModel(modelname, model, status, id);
+
+	}
+
+	@GetMapping("/getOperatorWiseModelList")
+	public ResponseEntity<?> getOperatorWiseModelList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+		return smartcardallocationService.getOperatorWiseModelList(operatorid);
+
+	}
+
+	@PostMapping("/updateModelForOperator")
+	public ResponseEntity<?> updateModelForOperator(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "selected model list") String selectedlist) {
+		return smartcardallocationService.updateModelForOperator(operatorid, selectedlist);
+
+	}
+
+	@GetMapping("/getOperatorWiseChipidForceList")
+	public ResponseEntity<?> getOperatorWiseChipidForceList(
+			@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+		return smartcardallocationService.getOperatorWiseChipidForceList(operatorid);
+
+	}
+
+	@PostMapping("/updateChipidForce")
+	public ResponseEntity<?> updateChipidForce(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "force status is must") Boolean force) {
+		return smartcardallocationService.updateChipidForce(operatorid, force);
+
+	}
+
+	@PostMapping("/updateChipidForceDate")
+	public ResponseEntity<?> updateChipidForceDate(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "date is must") String date) {
+		return smartcardallocationService.updateChipidForceDate(operatorid, date);
+
+	}
+
+//	@GetMapping("/getCartonListByOpidModel")
+//	public ResponseEntity<?> getCartonListByOpidModel(@RequestParam @NotBlank(message = "role is must") String role,
+//			@RequestParam @NotBlank(message = "username is must") String username,
+//			@RequestParam @NotBlank(message = "operatorid is must") String model,
+//			@RequestParam @NotNull(message = "operatorid is must") Integer opid) {
+//
+//		return smartcardallocationService.getCartonListByOpidModel(model, opid);
+//
+//	}
+
+	@GetMapping("/getOperatorModelCottonWiseSubscriber")
+	public ResponseEntity<?> getOperatorModelCottonWiseSubscriber(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "model") String model,
+			@RequestParam @NotNull(message = "cartonid is must") List<Integer> cartonid) {
+		return smartcardallocationService.getOperatorModelCottonWiseSubscriber(operatorid, model, cartonid, role,
+				username);
+
+	}
+
+//	@GetMapping("/getOperatorCartonBoxDetails")
+//	public ResponseEntity<?> getOperatorCartonBoxDetails(@RequestParam @NotBlank(message = "role is must") String role,
+//			@RequestParam @NotBlank(message = "username is must") String username,
+//			@RequestParam @NotBlank(message = "operatorid is must") String model,
+//			@RequestParam @NotNull(message = "cottonbox list is must") List<String> cartonbox,
+//			@RequestParam @NotNull(message = "operatorid is must")Integer operatorid) {
+//
+//		return smartcardallocationService.getOperatorCartonBoxDetails(model, cartonbox,operatorid);
+//
+//	}
 }

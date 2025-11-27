@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.hamcrest.core.IsSame;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.data.redis.RedisProperties.Lettuce.Cluster.Refresh;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,15 +22,21 @@ import com.ridsys.rsms.TELECAS.GenerateStreamTCAS;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.differentcastype;
 import com.ridsys.rsms.models.MsoMaster;
+import com.ridsys.rsms.models.RechargeLog;
+import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.SmartcardPackage;
+import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
 import com.ridsys.rsms.repository.AreaMstRepository;
 import com.ridsys.rsms.repository.CasMasterRepository;
 import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
+import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.SmartcardAllocationRepository;
 import com.ridsys.rsms.repository.SmartcardPackageRepository;
+import com.ridsys.rsms.repository.SmartcardRechargeRepository;
+import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
@@ -88,7 +95,22 @@ public class RSMSAPI {
 	private SubscriptionType subtype;
 
 	@Autowired
+	private SmartcardRechargeRepository smartRechargeRepository;
+
+	@Autowired
 	private IsactiveService is;
+
+	@Autowired
+	private SafeViewAPI svcas;
+
+	@Autowired
+	private SubscriberAccountsRepository subaccountsRepository;
+
+	@Autowired
+	private SmartcardPackageRepository smartpackRepository;
+
+	@Autowired
+	private RechargeLogRepository rechargelogRepository;
 //	private RSMSAPI a;
 
 	@Autowired
@@ -2021,10 +2043,15 @@ public class RSMSAPI {
 
 	public String forcetuning(String intend_id, String intend_to, String mso_id, String pswd) {
 		String result = "";
-		int castype = pt.rcastype;// rcas
+		int castype = c.getSubscriberAccountscastype(intend_id);
 		try {
-
-			result = gs.sendForceTuning(castype, intend_id, intend_to, mso_id, pswd);
+			if (castype == 1) {
+				result = gs.sendForceTuning(castype, intend_id, intend_to, mso_id, pswd);
+			} else if (castype == 9) {
+				result = svcas.forcetunning(intend_id, castype);
+			} else {
+				result = "Not Available for this CAS";
+			}
 
 			if (result.contains("Success")) {
 				c.forcetuning_log(intend_id, intend_to, castype);
@@ -2350,13 +2377,18 @@ public class RSMSAPI {
 			String mso_id, String pswd, String lco_name, boolean isallocated, boolean deallocated) {
 		String result = "";
 		try {
-
+			smartcardlist = new ArrayList<>(smartcardlist);// for mainting the smartcardlist value
+			System.out.println("smartcardlistsize rsmapi:: " + smartcardlist.size());
+//System.out.println("rsmsapi:******"+smartcardlist+"lcoid:"+lcoid+"mso_id:"+mso_id+"mso_psw:"+pswd);
 			for (String s : smartcardlist) {
 				String smartcard = s;
+				List<String> svalue = new ArrayList<>();
+				svalue.add(smartcard);
 				int castype = c.getSmartcardAllocationcastype(smartcard);
+				System.out.println("castype:" + castype);
 				// =======================================RCAS=======================================
 				if (castype == dc.rcas) {
-					result = gs.operatorSmartcardAllocation(castype, smartcardlist, lcoid, mso_id, pswd);
+					result = gs.operatorSmartcardAllocation(castype, svalue, lcoid, mso_id, pswd);
 				}
 				// =======================================ICAS=======================================
 				else if (castype == dc.icas) {
@@ -2386,7 +2418,7 @@ public class RSMSAPI {
 			result = "Failed:" + e.getMessage();
 			System.out.print("Exception in RSMS API SMARTCARD ALLOCATION:" + e.getMessage());
 		}
-
+		c.memoryclear();
 		return result;
 	}
 
@@ -2394,14 +2426,17 @@ public class RSMSAPI {
 			boolean isallocated, boolean deallocated, boolean isemi, double totalamount) {
 		String result = "";
 		try {
-			System.out.println("RESULT: " + result);
+
+			smartcardlist = new ArrayList<>(smartcardlist);
+			System.out.println("smartcardlistsize rsmsapi***** " + smartcardlist.size());
 			for (String smartcard : smartcardlist) {
 				System.out.println("RESULT: " + result);
 				int castype = c.getSmartcardAllocationcastype(smartcard);
 				// perform RCAS smartcard allocation
-
+				List<String> svalue = new ArrayList<>();
+				svalue.add(smartcard);
 				if (castype == dc.rcas) {
-					result = gs.operatorSmartcardAllocation(castype, smartcardlist, lcoid, mso_id, pswd);
+					result = gs.operatorSmartcardAllocation(castype, svalue, lcoid, mso_id, pswd);
 					System.out.println("RESULT: " + result);
 //	                    result = "Success";
 				}
@@ -2444,7 +2479,7 @@ public class RSMSAPI {
 			result = "Failed:" + e.getMessage();
 			System.out.print("Exception in RSMS API SMARTCARD ALLOCATION TO OPERATOR FOR EXCEL FILE:" + e.getMessage());
 		}
-
+		c.memoryclear();
 		return result;
 	}
 
@@ -2492,7 +2527,7 @@ public class RSMSAPI {
 			result = "Failed:" + e.getMessage();
 			System.out.print("Exception IN RSMS API NEW SMARTCARD ALLOCATION" + e.getMessage());
 		}
-
+		c.memoryclear();
 		return result;
 	}
 
@@ -2574,7 +2609,7 @@ public class RSMSAPI {
 							subscriber.getMobileno(), subscriber.getMobileno(), subscriber.getAddress(),
 							subscriber.getInstalladdress(), subscriber.getEmail(), cardtype,
 							subscriber.getAddressproof());
-//					result = "Smartcard Added Successfully";
+					result = "Smartcard Added Successfully";
 				}
 				// ****************************************GOCAS OR TELECAST OR KVAS
 				// *******************************************
@@ -2599,24 +2634,56 @@ public class RSMSAPI {
 					if (group_id != 0) {
 						result = ic.enableRegion(subscriber.getAreaname(), String.valueOf(subscriber.getAreaid()));
 						if (result.equalsIgnoreCase("Success")) {
+
 							customer_id = ic.enableUser(String.valueOf(subid), subscriber.getCustomername(),
 									subscriber.getCustomernamelast(), smartcard, subscriber.getMobileno(),
 									String.valueOf(subscriber.getAreaid()), String.valueOf(subscriber.getGroupid()));
-							if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
-								result = ic.accountInformation(subscriber.getCustomername(),
+
+							if (customer_id.equalsIgnoreCase("All User enabled failed")) {// migration purpose added
+								ic.enableStb(smartcard);
+								customer_id = ic.enableUser(String.valueOf(subid), subscriber.getCustomername(),
 										subscriber.getCustomernamelast(), smartcard, subscriber.getMobileno(),
-										String.valueOf(subscriber.getAreaid()),
-										String.valueOf(subscriber.getOperatorid()),
+										String.valueOf(subscriber.getPincode()),
 										String.valueOf(subscriber.getGroupid()));
-								if (result.equalsIgnoreCase("Success")) {
-									result = "Success";
-								} else {
-									result = "User enabled success!.. AccountInformation not uploaded in cas";
+
+								if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
+									result = ic.accountInformation(subscriber.getCustomername(),
+											subscriber.getCustomernamelast(), smartcard, subscriber.getMobileno(),
+											String.valueOf(subscriber.getPincode()),
+											String.valueOf(subscriber.getOperatorid()),
+											String.valueOf(subscriber.getGroupid()));
+									if (result.equalsIgnoreCase("Success")) {
+										result = "Success";
+									} else {
+										result = "User enabled success!.. AccountInformation not uploaded in cas";
+									}
 								}
+
+								else {
+									result = "Failed";
+								}
+
 							} else {
-								result = "Failed";
+
+								if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
+									result = ic.accountInformation(subscriber.getCustomername(),
+											subscriber.getCustomernamelast(), smartcard, subscriber.getMobileno(),
+											String.valueOf(subscriber.getAreaid()),
+											String.valueOf(subscriber.getOperatorid()),
+											String.valueOf(subscriber.getGroupid()));
+									if (result.equalsIgnoreCase("Success")) {
+										result = "Success";
+									} else {
+										result = "User enabled success!.. AccountInformation not uploaded in cas";
+									}
+								} else {
+									result = "Failed";
+								}
+
 							}
+
 						}
+
 					} else {
 						result = "something went wrong please try again";
 					}
@@ -2657,6 +2724,7 @@ public class RSMSAPI {
 				// ***************************************************FCAS*************************************************
 				else if (castype == dc.fcas) {
 					System.out.println("fcas is ===");
+					castype = dc.rcas;
 					result = "Success";
 				}
 			} else {
@@ -2708,7 +2776,11 @@ public class RSMSAPI {
 			else if (castype == dc.fcas) {
 				System.out.println("fcas cas call----------");
 				result = "Success";
+			} else if (castype == dc.icas) {
+
+				result = "Success";
 			}
+
 			// ********************************************OTHER REMAINING
 			// CAS*************************************************************
 			else if (castype != dc.rcas) {
@@ -2762,37 +2834,57 @@ public class RSMSAPI {
 
 							String exp_date = c.getExpiryDatePackage(old_smartcard, package_id);
 
+							castype = smartcardallocationRepository.getCastype(new_smartcard);
 //	                            Thread.sleep(1000);
 							if (result.contains("Success")) {
 								System.out.println("packageAdd before---------");
-								result = gs.packageAdd(castype, new_smartcard, intend_to, cas_product_id, exp_date,
-										mso_id, pswd);
+
+								if (castype != 8) {
+									result = gs.packageAdd(castype, new_smartcard, intend_to, cas_product_id, exp_date,
+											mso_id, pswd);
+								} else {
+									result = "Success";
+								}
 								System.out.println("packageAdd after  ^^^^^^^^^^^^^^^^");
 							}
 							if (result.contains("Success")) {
 								System.out.println("package_active=--------------");
 								c.update_subscriber_accounts_activation(new_smartcard);
-								c.insert_smartcard_package(new_smartcard, sp.getPackageid(), exp_date, castype,
-										sp.isIsrecurring(), isactive);
+//								c.insert_smartcard_package(new_smartcard, sp.getPackageid(), exp_date, castype,
+//										sp.isIsrecurring(), isactive);
+
+								c.insertsmartcardpackage(new_smartcard, sp.getPackageid(), exp_date, castype,
+										sp.isIsrecurring());
 								System.out.println("222222222222222222");
-								c.activation_log(new_smartcard, intend_to, sp.getPackageid(), castype, sub_id,
-										sp.getProductname());
-								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
-								c.subscriber_package_history_log(new_smartcard, sp.getPackageid(), exp_date, castype,
-										sub_id);
-								c.insert_package_log(package_id, exp_date, new_smartcard, castype, sub_id,
-										sp.getProductname());
+								if (castype != 8) {
+									c.activation_log(new_smartcard, intend_to, sp.getPackageid(), castype, sub_id,
+											sp.getProductname());
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+									c.subscriber_package_history_log(new_smartcard, sp.getPackageid(), exp_date,
+											castype, sub_id);
+									c.insert_package_log(package_id, exp_date, new_smartcard, castype, sub_id,
+											sp.getProductname());
+								}
 							}
 						} else if (sp.getType() == 2) {
 							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
-							result = gs.addonpackageAdd(castype, new_smartcard, intend_to, cas_product_id,
-									sp.getExpirydate(), mso_id, pswd);
+							castype = smartcardallocationRepository.getCastype(new_smartcard);
+
+							if (castype != 8) {
+								result = gs.addonpackageAdd(castype, new_smartcard, intend_to, cas_product_id,
+										sp.getExpirydate(), mso_id, pswd);
+							} else {
+								result = "Success";
+							}
 							if (result.contains("Success")) {
-								c.subscriber_addonpackage_history_log(new_smartcard, sp.getPackageid(),
-										sp.getExpirydate(), castype, sub_id);
-								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
-								c.insert_addonpackage_log(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
-										sub_id, sp.getProductname());
+
+								if (castype != 8) {
+									c.subscriber_addonpackage_history_log(new_smartcard, sp.getPackageid(),
+											sp.getExpirydate(), castype, sub_id);
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+									c.insert_addonpackage_log(new_smartcard, sp.getPackageid(), sp.getExpirydate(),
+											castype, sub_id, sp.getProductname());
+								}
 								c.insert_addonpackage_mst(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
 										sub_id, sp.getReferenceid(), sp.isIsrecurring());
 							}
@@ -2801,18 +2893,27 @@ public class RSMSAPI {
 							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
 							List<Integer> productid_list = new ArrayList<>();
 							productid_list.add(cas_product_id);
-							result = gs.Alacarte(castype, new_smartcard, intend_to, productid_list, sp.getExpirydate(),
-									mso_id, pswd);
+
+							castype = smartcardallocationRepository.getCastype(new_smartcard);
+							if (castype != 8) {
+								result = gs.Alacarte(castype, new_smartcard, intend_to, productid_list,
+										sp.getExpirydate(), mso_id, pswd);
+							} else {
+								result = "Success";
+							}
 							c.alacarteInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
 									sp.isIsrecurring());
-							c.alacartelogInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
-							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
-							c.alcarteHistory(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+							if (castype != 8) {
+								c.alacartelogInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+//							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+								c.alcarteHistory(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+							}
 						}
 					}
-
+//new
+					castype = c.getSmartcardAllocationcastype(old_smartcard);
 					String expiry_date = Dateformat.getcurrentdates();
-					int pre_packid = c.getpreActivepacakgeId(old_smartcard);
+					int pre_packid = c.getpreActivepackageId(old_smartcard);
 					int cas_product_id = c.getcasproductid(pre_packid, castype);
 					if (result.contains("Success")) {
 						result = gs.packageRemove(castype, old_smartcard, intend_to, cas_product_id, expiry_date,
@@ -2820,10 +2921,15 @@ public class RSMSAPI {
 					}
 					if (result.contains("Success")) {
 						// package remove log
+						// smartcard recharge and recharge log
+						String remarks = "Defective smartcard:" + old_smartcard + " :Replaced to new smartcard:"
+								+ new_smartcard;
+						smartRechargeRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
+						rechargelogRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
 
 						if (pre_packid > 0) {
 							c.subscriber_package_history_log(old_smartcard, pre_packid, expiry_date, castype, sub_id);
-							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 							c.update_smartcard_package(old_smartcard, pre_packid, expiry_date, false);
 							c.update_package_log(pre_packid, expiry_date, old_smartcard);
 						}
@@ -2835,7 +2941,7 @@ public class RSMSAPI {
 								package_id = list_count.get(i);
 								c.subscriber_addonpackage_history_log(old_smartcard, package_id, expiry_date, castype,
 										sub_id);
-								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 								c.update_addonpackage_mst(old_smartcard, package_id, expiry_date, false);
 								c.update_addon_package_log(package_id, expiry_date, old_smartcard);
 							}
@@ -2852,7 +2958,7 @@ public class RSMSAPI {
 
 								c.alacartelogUpdate(old_smartcard, channelid, expiry_date);
 
-								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 								c.alcarteHistory(old_smartcard, channelid, expiry_date, castype);
 
 							}
@@ -2864,9 +2970,14 @@ public class RSMSAPI {
 
 					}
 					System.out.println("smsserver casll api :" + result);
-					result = gs.replaceDefectiveCard(castype, new_smartcard, newboxid, old_smartcard, old_box_id, opid,
-							mso_id, pswd);
+					castype = c.getSmartcardAllocationcastype(new_smartcard);
+					if (castype != 8) {
+						result = gs.replaceDefectiveCard(castype, new_smartcard, newboxid, old_smartcard, old_box_id,
+								opid, mso_id, pswd);
 
+					} else {
+						result = "Success";
+					}
 					if (result.contains("Success")) {
 						if (c.update_replacedefective_smartcard_allocation(old_smartcard, old_box_id)) {
 							result = "Success";
@@ -2908,10 +3019,13 @@ public class RSMSAPI {
 								System.out.println("package_active=--------------");
 								c.update_subscriber_accounts_activation(new_smartcard);
 								System.out.println("1111111111");
-								c.insert_smartcard_package(new_smartcard, sp.getPackageid(), exp_date, castype,
-										sp.isIsrecurring(), isactive);
+//								c.insert_smartcard_package(new_smartcard, sp.getPackageid(), exp_date, castype,
+//										sp.isIsrecurring(), isactive);
+								c.insertsmartcardpackage(new_smartcard, sp.getPackageid(), exp_date, castype,
+										sp.isIsrecurring());
+
 								System.out.println("222222222222222222");
-								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
 								c.subscriber_package_history_log(new_smartcard, sp.getPackageid(), exp_date, castype,
 										sub_id);
 								c.insert_package_log(package_id, exp_date, new_smartcard, castype, sub_id,
@@ -2939,7 +3053,7 @@ public class RSMSAPI {
 							if (result.contains("Success")) {
 								c.subscriber_addonpackage_history_log(new_smartcard, sp.getPackageid(),
 										sp.getExpirydate(), castype, sub_id);
-								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
 								c.insert_addonpackage_log(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
 										sub_id, sp.getProductname());
 								c.insert_addonpackage_mst(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
@@ -3004,14 +3118,14 @@ public class RSMSAPI {
 							c.alacarteInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
 									sp.isIsrecurring());
 							c.alacartelogInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
-							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+//							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
 							c.alcarteHistory(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
 
 						}
 					}
 
 					String expiry_date = Dateformat.getcurrentdates();
-					int pre_packid = c.getpreActivepacakgeId(old_smartcard);
+					int pre_packid = c.getpreActivepackageId(old_smartcard);
 					int cas_product_id = c.getcasproductid(pre_packid, castype);
 
 					if (result.contains("Success")) {
@@ -3030,10 +3144,14 @@ public class RSMSAPI {
 					}
 					if (result.contains("Success")) {
 						//// package remove log
-
+						// smartcard recharge and recharge log
+						String remarks = "Defective smartcard:" + old_smartcard + " :Replaced to new smartcard:"
+								+ new_smartcard;
+						smartRechargeRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
+						rechargelogRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
 						if (pre_packid > 0) {
 							c.subscriber_package_history_log(old_smartcard, pre_packid, expiry_date, castype, sub_id);
-							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 
 							c.update_smartcard_package(old_smartcard, pre_packid, expiry_date, false);
 							c.update_package_log(pre_packid, expiry_date, old_smartcard);
@@ -3046,7 +3164,7 @@ public class RSMSAPI {
 								package_id = list_count.get(i);
 								c.subscriber_addonpackage_history_log(old_smartcard, package_id, expiry_date, castype,
 										sub_id);
-								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 								c.update_addonpackage_mst(old_smartcard, package_id, expiry_date, false);
 								c.update_addon_package_log(package_id, expiry_date, old_smartcard);
 							}
@@ -3063,7 +3181,7 @@ public class RSMSAPI {
 
 								c.alacartelogUpdate(old_smartcard, channelid, expiry_date);
 
-								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 								c.alcarteHistory(old_smartcard, channelid, expiry_date, castype);
 
 							}
@@ -3083,10 +3201,11 @@ public class RSMSAPI {
 				}
 				// **************************************************FCAS********************************************************
 			} else if (castype == dc.fcas) {
+//				castype=1;
 				int sub_id = c.getSubId_By_Smartcard(old_smartcard);
 				result = insert_smartcard(new_smartcard, newboxid, opid, sub_id, isallocated, deallocated, mso_id, pswd,
 						subscriber, pin, isblock);
-				List<PackageMasterDTO> list = c.getACTIVEpackageinfo(old_smartcard, castype);
+				List<PackageMasterDTO> list = c.getACTIVEpackageinfo(old_smartcard, 1);
 				System.out.println("dummy------");
 				if (result.contains("Success")) {
 					System.out.println("smartcar insrt inside Success");
@@ -3097,7 +3216,7 @@ public class RSMSAPI {
 						if (sp.getType() == 1) {
 							int lco_id = c.getoperatorid(old_smartcard);
 							int is_log = 1;
-							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
+							int cas_product_id = c.getcasproductid(sp.getPackageid(), 1);
 							String exp_date = c.getExpiryDatePackage(old_smartcard, package_id);
 
 							Thread.sleep(1000);
@@ -3109,61 +3228,288 @@ public class RSMSAPI {
 							}
 							if (result.contains("Success")) {
 								System.out.println("package_active=--------------");
+
+								castype = smartcardallocationRepository.getCastype(new_smartcard);
 								c.update_subscriber_accounts_activation(new_smartcard);
 								System.out.println("1111111111");
-								c.insert_smartcard_package(new_smartcard, sp.getPackageid(), exp_date, castype,
-										isrecurring, isactive);
+//								c.insert_smartcard_package(new_smartcard, sp.getPackageid(), exp_date, castype,
+//										isrecurring, isactive);
+								c.insertsmartcardpackage(new_smartcard, sp.getPackageid(), exp_date, castype,
+										sp.isIsrecurring());
+
 								System.out.println("222222222222222222");
-								c.activation_log(new_smartcard, intend_to, 1, sp.getPackageid(), castype,
-										"Replace defective");
-								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
-								c.subscriber_package_history_log(new_smartcard, sp.getPackageid(), exp_date, castype,
-										sub_id);
-								c.insert_package_log(package_id, exp_date, new_smartcard, castype, sub_id,
-										sp.getProductname());
+								if (castype != 8) {
+									c.activation_log(new_smartcard, intend_to, 1, sp.getPackageid(), castype,
+											"Replace defective");
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+									c.subscriber_package_history_log(new_smartcard, sp.getPackageid(), exp_date,
+											castype, sub_id);
+									c.insert_package_log(package_id, exp_date, new_smartcard, castype, sub_id,
+											sp.getProductname());
+								}
 							}
 						} else if (sp.getType() == 2) {
 
-							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
+							int cas_product_id = c.getcasproductid(sp.getPackageid(), 1);
 							result = "Success";
 
 							if (result.contains("Success")) {
 
-								c.subscriber_addonpackage_history_log(new_smartcard, sp.getPackageid(),
-										sp.getExpirydate(), castype, sub_id);
-								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
-								c.insert_addonpackage_log(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
-										sub_id, sp.getProductname());
+								castype = smartcardallocationRepository.getCastype(new_smartcard);
+								if (castype != 8) {
+									c.subscriber_addonpackage_history_log(new_smartcard, sp.getPackageid(),
+											sp.getExpirydate(), castype, sub_id);
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+									c.insert_addonpackage_log(new_smartcard, sp.getPackageid(), sp.getExpirydate(),
+											castype, sub_id, sp.getProductname());
+								}
 								c.insert_addonpackage_mst(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
 										sub_id, sp.getReferenceid(), sp.isIsrecurring());
 							}
 
 						} else if (sp.getType() == 3) {
 
-							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
+							int cas_product_id = c.getcasproductid(sp.getPackageid(), 1);
 							List<Integer> productid_list = new ArrayList<>();
 							productid_list.add(cas_product_id);
 							result = "Success";
+							castype = smartcardallocationRepository.getCastype(new_smartcard);
 							c.alacarteInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
 									sp.isIsrecurring());
-							c.alacartelogInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
-							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
-							c.alcarteHistory(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+							if (castype != 8) {
+								c.alacartelogInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+//							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+								c.alcarteHistory(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+							}
 						}
 					}
-
+					castype = c.getSmartcardAllocationcastype(old_smartcard);
 					String expiry_date = Dateformat.getcurrentdates();
-					int pre_packid = c.getpreActivepacakgeId(old_smartcard);
-					int cas_product_id = c.getcasproductid(pre_packid, castype);
+					int pre_packid = c.getpreActivepackageId(old_smartcard);
+					int cas_product_id = c.getcasproductid(pre_packid, 1);
 					if (result.contains("Success")) {
 						result = "Success";
 
 					}
 					if (result.contains("Success")) {
 
+						// smartcard recharge and recharge log
+						String remarks = "Defective smartcard:" + old_smartcard + " :Replaced to new smartcard:"
+								+ new_smartcard;
+						smartRechargeRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
+						rechargelogRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
+
+						if (pre_packid > 0) {
+//							c.subscriber_package_history_log(old_smartcard, pre_packid, expiry_date, castype, sub_id);
+//							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+							c.update_smartcard_package(old_smartcard, pre_packid, expiry_date, false);
+//							c.update_package_log(pre_packid, expiry_date, old_smartcard);
+						}
+						// addonremove log
+						List<Integer> list_count = c.getexistingActiveaddonpackage_idlist(old_smartcard);
+						if (list_count.size() > 0) {
+							for (int i = 0; i < list_count.size(); i++) {
+
+								package_id = list_count.get(i);
+//								c.subscriber_addonpackage_history_log(old_smartcard, package_id, expiry_date, castype,
+//										sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+								c.update_addonpackage_mst(old_smartcard, package_id, expiry_date, false);
+//								c.update_addon_package_log(package_id, expiry_date, old_smartcard);
+							}
+						}
+						// alacarte remove log
+						List<Integer> alacartelist_productid = c.getalacarte_channellist(old_smartcard); // it return
+																											// channel
+																											// id for
+																											// log
+						if (alacartelist_productid.size() > 0) {
+							for (int i = 0; i < alacartelist_productid.size(); i++) {
+								int channelid = alacartelist_productid.get(i);
+								c.alacarteUpdate(old_smartcard, channelid, expiry_date, false);
+
+//								c.alacartelogUpdate(old_smartcard, channelid, expiry_date);
+
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.alcarteHistory(old_smartcard, channelid, expiry_date, castype);
+
+							}
+						}
+						/// deactivation log
+						int pacid = c.getexistingpackage_id(old_smartcard);
+						c.dectivation_log(intend_to, old_smartcard, pacid, castype, sub_id);
+						c.DeleteSmartcardInSubscriberAccounts(old_smartcard); // delete record from subscriberaccoutns
+
+						castype = c.getSmartcardAllocationcastype(new_smartcard);
+						if (castype != 8) {
+
+							result = gs.replaceDefectiveCard(castype, new_smartcard, newboxid, old_smartcard,
+									old_box_id, opid, mso_id, pswd);
+
+						} else {
+							result = "Success";
+						}
+
+					}
+					System.out.println("smsserver faascasll api :" + result);
+
+					if (result.equalsIgnoreCase("Success")) {
+						if (c.update_replacedefective_smartcard_allocation(old_smartcard, old_box_id)) {
+							result = "Success";
+						}
+					}
+				}
+			}
+			// **************************************************ICAS********************************************************
+
+			else if (castype == dc.icas) {
+
+				int sub_id = c.getSubId_By_Smartcard(old_smartcard);
+				result = insert_smartcard(new_smartcard, newboxid, opid, sub_id, isallocated, deallocated, mso_id, pswd,
+						subscriber, pin, isblock);
+
+				List<PackageMasterDTO> list = c.getACTIVEpackageinfo(old_smartcard, castype);
+				if (result.contains("Success")) {
+
+					for (PackageMasterDTO sp : list) {
+						System.out.println("sp.type:" + sp.getPtype() + " sp.packageid:" + sp.getPackageid()
+								+ "sp.expiry_date:" + sp.getExpirydate());
+						if (sp.getType() == 1) {
+							int lco_id = c.getoperatorid(old_smartcard);
+							String transaction_id = "";
+							int is_log = 1;
+							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
+							String exp_date = c.getExpiryDatePackage(old_smartcard, package_id);
+							System.out.println("casproductid:" + cas_product_id);
+							String enableSTBActivation = ic.enableSTBActivation(new_smartcard, newboxid);
+
+							if (enableSTBActivation.equalsIgnoreCase("Success")) {
+
+								String cus_id = subaccountsRepository.findBySmartcard(new_smartcard).getCustomerid();
+								transaction_id = ic.enablePackageSubscription(cus_id, String.valueOf(cas_product_id),
+										sp.getExpirydate());
+								if (!transaction_id.equalsIgnoreCase("Failed")) {
+									result = "Success";
+								} else {
+									transaction_id = "0";
+									result = "Failed";
+								}
+							}
+
+							System.out.println("icas package add result:" + result);
+
+							if (result.contains("Success")) {
+								System.out.println("package_active=--------------");
+								c.update_subscriber_accounts_activation(new_smartcard);
+								System.out.println("1111111111");
+
+								c.insertsmartcardpackage(new_smartcard, sp.getPackageid(), exp_date, castype,
+										sp.isIsrecurring());
+								System.out.println("222222222222222222");
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+								c.subscriber_package_history_log(new_smartcard, sp.getPackageid(), exp_date, castype,
+										sub_id);
+								c.insert_package_log(sp.getPackageid(), exp_date, new_smartcard, castype, sub_id,
+										sp.getProductname());
+							}
+
+						} else if (sp.getType() == 2) {
+							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
+
+							String cus_id = subaccountsRepository.findBySmartcard(new_smartcard).getCustomerid();
+							String transaction_id = "0";
+
+							transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
+									String.valueOf(cas_product_id), sp.getExpirydate());
+							if (!transaction_id.equalsIgnoreCase("Failed")) {
+								result = "Success";
+							} else {
+								transaction_id = "0";
+								result = "Failed";
+							}
+
+							if (result.contains("Success")) {
+								result = ic.enableProductSubscription(String.valueOf(cus_id),
+										String.valueOf(cas_product_id), sp.getExpirydate());
+							}
+
+							System.out.println("icas Addonpackage add result:" + result);
+							if (result.contains("Success")) {
+								c.subscriber_addonpackage_history_log(new_smartcard, sp.getPackageid(),
+										sp.getExpirydate(), castype, sub_id);
+//								c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+								c.insert_addonpackage_log(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
+										sub_id, sp.getProductname());
+								c.insert_addonpackage_mst(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
+										sub_id, sp.getReferenceid(), sp.isIsrecurring());
+							}
+						} else if (sp.getType() == 3) {
+
+							int cas_product_id = c.getcasproductid(sp.getPackageid(), castype);
+
+							String cus_id = subaccountsRepository.findBySmartcard(new_smartcard).getCustomerid();
+							String transaction_id = "0";
+							transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
+									String.valueOf(cas_product_id), sp.getExpirydate());
+							if (!transaction_id.equalsIgnoreCase("Failed")) {
+								result = "Success";
+							} else {
+								transaction_id = "0";
+								result = "Failed";
+							}
+
+							if (result.contains("Success")) {
+								result = ic.enableProductSubscription(cus_id, String.valueOf(cas_product_id),
+										sp.getExpirydate());
+							}
+
+							System.out.println("icas alacarte add result:" + result);
+
+							c.alacarteInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype,
+									sp.isIsrecurring());
+							c.alacartelogInsert(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+//							c.channel_service_log(new_smartcard, intend_to, castype, sub_id);
+							c.alcarteHistory(new_smartcard, sp.getPackageid(), sp.getExpirydate(), castype);
+
+						}
+					}
+
+					String expiry_date = Dateformat.getcurrentdates();
+					int pre_packid = c.getpreActivepackageId(old_smartcard);
+//								int cas_product_id = c.getcasproductid(pre_packid, castype);
+
+					if (result.contains("Success")) {
+						List<SmartcardPackage> pack_remove = new ArrayList<SmartcardPackage>();
+						pack_remove = c.getallactiveBasepackdetailsforabv(old_smartcard, castype);
+						System.out.println("Entitle cancel of ABV cas:" + old_smartcard + "pack_remove:" + pack_remove);
+						if (!pack_remove.isEmpty()) {
+							for (SmartcardPackage pack : pack_remove) {
+								System.out.println("pacakge cancel:" + old_smartcard + "updated_date:"
+										+ pack.getUpdateddate() + "   expirydate:" + pack.getExpirydate()
+										+ " cas_prodcid:" + pack.getCasproductid());
+//										String customer_id = subaccountsRepository.getcustomeridBySmartcard(old_smartcard);
+
+								int commandId = (pack.getType() == pt.basetype || pack.getType() == pt.addontype)
+										? pt.commandid6
+										: pt.commandid10;
+
+								result = ic.Disable(is.targetlevel, pack.getCasproductid(), old_smartcard, commandId);
+
+							}
+						}
+						System.out.println("package remove abv:" + result);
+					}
+					if (result.contains("Success")) {
+						//// package remove log
+						// smartcard recharge and recharge log
+						String remarks = "Defective smartcard:" + old_smartcard + " :Replaced to new smartcard:"
+								+ new_smartcard;
+						smartRechargeRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
+						rechargelogRepository.updateDefectiveStatus(new_smartcard, old_smartcard, remarks);
 						if (pre_packid > 0) {
 							c.subscriber_package_history_log(old_smartcard, pre_packid, expiry_date, castype, sub_id);
-							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//							c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+
 							c.update_smartcard_package(old_smartcard, pre_packid, expiry_date, false);
 							c.update_package_log(pre_packid, expiry_date, old_smartcard);
 						}
@@ -3175,7 +3521,7 @@ public class RSMSAPI {
 								package_id = list_count.get(i);
 								c.subscriber_addonpackage_history_log(old_smartcard, package_id, expiry_date, castype,
 										sub_id);
-								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 								c.update_addonpackage_mst(old_smartcard, package_id, expiry_date, false);
 								c.update_addon_package_log(package_id, expiry_date, old_smartcard);
 							}
@@ -3192,7 +3538,7 @@ public class RSMSAPI {
 
 								c.alacartelogUpdate(old_smartcard, channelid, expiry_date);
 
-								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
+//								c.channel_service_log(old_smartcard, intend_to, castype, sub_id);
 								c.alcarteHistory(old_smartcard, channelid, expiry_date, castype);
 
 							}
@@ -3203,12 +3549,15 @@ public class RSMSAPI {
 						c.DeleteSmartcardInSubscriberAccounts(old_smartcard); // delete record from subscriberaccoutns
 
 					}
-					System.out.println("smsserver faascasll api :" + result);
 
+					System.out.println("last method call-----------");
 					if (c.update_replacedefective_smartcard_allocation(old_smartcard, old_box_id)) {
 						result = "Success";
+
 					}
+
 				}
+
 			}
 
 		} catch (Exception e) {
@@ -3257,107 +3606,119 @@ public class RSMSAPI {
 
 	public String changeLco(String smartcard, int area_id, int street_id, String intend_to, int new_opid, int old_op_id,
 			int new_sub_id, int old_sub_id, int useragent, String mso_id, String pswd, SubscriberInfo subinfo,
-			boolean type) throws Exception {
+			boolean type, String createdby) throws Exception {
 		String result = "";
 		try {
-			System.out.println("CHANGE LCO : cas: oldusbid" + old_sub_id + "newsubid:" + new_sub_id);
+			System.out.println("CHANGE LCO : cas: oldusbid" + old_sub_id + "newsubid:" + new_sub_id+"type:"+type);
 
-			int checksmartcard = smartcardpackageRepository.checkSmartcardCount(smartcard);
+			if (smartcard == null || smartcard.equals("null")) {
+				result = "Success";// while transfer card one of the card is unpair so put defualt to result
+									// success
+			}
 
-			int castype = smartcardallocationRepository.getBySmartcard(smartcard).getCastype();
+			else {
 
-			int count = smartcardallocationRepository.checkCountBySmartcard(smartcard);
+				int checksmartcard = smartcardpackageRepository.checkSmartcardCount(smartcard);
 
-			System.out.println("CHANGE LCO : castye:" + castype + "checksmartcard:" + checksmartcard);
-			if (count == 0) {
-				if (castype == dc.rcas) {
-					result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
+				int castype = smartcardallocationRepository.getBySmartcard(smartcard).getCastype();
 
-					System.out.println("CHANGE LCO : cas response:" + result);
+				int count = smartcardallocationRepository.checkCountBySmartcard(smartcard);
 
-				} else if (castype == dc.fcas) {
-					result = "Success";
-				} else if (castype == dc.gocas) {
-					result = "Success";
-				} else if (castype == dc.abvcas) {
-					result = "Success";
-				} else if (castype == dc.telecas) {
-					result = "Success";
-				} else if (castype == dc.kvcas) {
-					result = "Success";
-				} else if (castype == dc.icas) {
+				System.out.println("CHANGE LCO : castye:" + castype + "checksmartcard:" + checksmartcard);
+				if (count == 0) {
+					if (castype == dc.rcas) {
+						result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
 
-					SubscriberMst object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(new_sub_id);
+						System.out.println("CHANGE LCO : cas response:" + result);
 
-					int group_id = Integer.parseInt(object.getGroupid());
-					if (group_id == 0) {
-						result = ic.enableGroup(object.getOperatorname());
-						if (Integer.parseInt(result) != 0) {
-							if (operatorRepository.updategroupid(object.getGroupid(), object.getOperatorid()) > 0) {
-								object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(new_sub_id);
+					} else if (castype == dc.fcas) {
+						result = "Success";
+					} else if (castype == dc.gocas) {
+						result = "Success";
+					} else if (castype == dc.abvcas) {
+						result = "Success";
+					} else if (castype == dc.telecas) {
+						result = "Success";
+					} else if (castype == dc.kvcas) {
+						result = "Success";
+					} else if (castype == dc.icas) {
+
+						SubscriberMst object = subscribermstRepository
+								.getSubscriberDetailsforInsertSmartcard(new_sub_id);
+
+						int group_id = Integer.parseInt(object.getGroupid());
+						if (group_id == 0) {
+							result = ic.enableGroup(object.getOperatorname());
+							if (Integer.parseInt(result) != 0) {
+								if (operatorRepository.updategroupid(result, object.getOperatorid()) > 0) {
+									object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(new_sub_id);
+								}
+
 							}
-
 						}
-					}
-					group_id = Integer.parseInt(object.getGroupid());
-					if (group_id != 0) {
+						group_id = Integer.parseInt(object.getGroupid());
+						if (group_id != 0) {
 
 //                        int pin =areamstRepository.getAreaById(area_id).getPincode();
-						result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getAreaid()));
+							result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getAreaid()));
 
+						} else {
+							result = "something went wrong please try again";
+						}
 					} else {
-						result = "something went wrong please try again";
+						result = "Success";
 					}
 				} else {
 					result = "Success";
 				}
-			} else {
-				result = "Success";
-			}
-			System.out.println("result:" + result);
-			if (result.contains("Success")) {
-				System.out.println("areaid********:" + area_id + "streetid:" + street_id + "newopid:" + new_opid
-						+ "oldopid:" + old_op_id + "newsubid:" + new_sub_id + "oldusbi:" + old_sub_id);
-				c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id, area_id, street_id,
-						old_sub_id);
-				c.insertSmarctardOperatorUpdateHistory(smartcard, new_sub_id, old_op_id, new_opid, old_sub_id,
-						pt.transferremarks);
-				c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_opid, old_op_id);
-				if (!type)// not update value for subsriber mst table for single smartcard transfer
-				{
-					c.updateSubMstChangeLco(new_opid, area_id, street_id, old_sub_id);
-				}
-				c.updateSubscriberAccounts(new_sub_id, smartcard);
+				System.out.println("result:" + result);
+				if (result.contains("Success")) {
+					System.out.println("areaid********:" + area_id + "streetid:" + street_id + "newopid:" + new_opid
+							+ "oldopid:" + old_op_id + "newsubid:" + new_sub_id + "oldusbi:" + old_sub_id);
+					SubscriberMst sub = subscribermstRepository.getSubscriberById(old_sub_id);
+					c.insertOperatorUpdateHistory(smartcard, old_op_id, new_opid, new_sub_id, area_id, street_id,
+							old_sub_id, createdby, sub.getAreaid(), sub.getStreetid());
+					c.insertSmarctardOperatorUpdateHistory(smartcard, new_sub_id, old_op_id, new_opid, old_sub_id,
+							pt.transferremarks);
+					c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_opid, old_op_id);
+					if (!type)// not update value for subsriber mst table for single smartcard transfer
+					{
+						System.out.println("updat subscriber type:"+type);
+						c.updateSubMstChangeLco(new_opid, area_id, street_id, old_sub_id);
+					}
+					c.updateSubscriberAccounts(new_sub_id, smartcard);
 
-				if (checksmartcard > 0) {
-					if (castype == dc.rcas || castype == dc.fcas) {
-						int is_log = pt.msgidzero;// default is_log value is 0
-						int package_id = c.getexistingpackage_id(smartcard);
-						String expiry_date = c.getexistingPackageExpiryDate(smartcard);
-						Thread.sleep(1000);
-						int cas_product_id = c.getcasproductid(package_id, castype);
-						gs.activation1(castype, smartcard, intend_to, cas_product_id, expiry_date, is_log, new_opid,
-								mso_id, pswd);
-						Thread.sleep(1000);
-						if (castype == pt.rcastype) {
-							result = gs.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-									subinfo.getRemovePackageInfo(), subtype.REFRESH);
-						} else {
-							List<Integer> p_list = new ArrayList<>();
-							if (!subinfo.getPackageInfo().isEmpty()) {
-								subinfo.getPackageInfo().forEach((pi) -> {
-									p_list.add(pi.getCasproductid());
-								});
+					if (checksmartcard > 0) {
+						if (castype == dc.rcas || castype == dc.fcas) {
+							int is_log = pt.msgidzero;// default is_log value is 0
+							int package_id = c.getexistingpackage_id(smartcard);
+							String expiry_date = c.getexistingPackageExpiryDate(smartcard);
+							Thread.sleep(1000);
+							int cas_product_id = c.getcasproductid(package_id, castype);
+							gs.activation1(castype, smartcard, intend_to, cas_product_id, expiry_date, is_log, new_opid,
+									mso_id, pswd);
+							Thread.sleep(1000);
+							if (castype == pt.rcastype) {
+								result = gs.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+										subinfo.getRemovePackageInfo(), subtype.REFRESH);
+							} else {
+								List<Integer> p_list = new ArrayList<>();
+								if (!subinfo.getPackageInfo().isEmpty()) {
+									subinfo.getPackageInfo().forEach((pi) -> {
+										p_list.add(pi.getCasproductid());
+									});
 
-								result = gs.F_CAS_PACKAGE_ADD(pt.fcastype, smartcard, is.intendto, p_list,
-										subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
+									result = gs.F_CAS_PACKAGE_ADD(pt.fcastype, smartcard, is.intendto, p_list,
+											subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
+								}
 							}
+
 						}
 
 					}
-
 				}
 			}
+
 		} catch (Exception e) {
 			result = "Failed :" + e.getMessage();
 			System.out.print("Exception in rsms api change lco:" + e.getMessage());
@@ -3399,7 +3760,7 @@ public class RSMSAPI {
 					result = "Success";
 				} else if (castype == dc.icas) {
 					SubscriberMst object = c.getSubscriberMstDetailsbySubId(subid);
-					int group_id = Integer.parseInt(object.getCasformid());
+					int group_id = Integer.parseInt(object.getGroupid());
 					if (group_id == 0) {
 						result = ic.enableGroup(object.getOperatorname());
 						if (Integer.parseInt(result) != 0) {
@@ -3416,11 +3777,11 @@ public class RSMSAPI {
 						if (result.equalsIgnoreCase("Success")) {
 							customer_id = ic.enableUser(String.valueOf(subid), object.getCustomername(),
 									object.getCustomernamelast(), smartcard, object.getMobileno(),
-									String.valueOf(object.getAreaid()), String.valueOf(object.getCasformid()));
+									String.valueOf(object.getAreaid()), String.valueOf(object.getGroupid()));
 							if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
 								result = ic.accountInformation(object.getCustomername(), object.getCustomernamelast(),
 										smartcard, object.getMobileno(), String.valueOf(object.getAreaid()),
-										String.valueOf(object.getOperatorid()), String.valueOf(object.getCasformid()));
+										String.valueOf(object.getPincode()), String.valueOf(object.getGroupid()));
 								if (result.equalsIgnoreCase("Success")) {
 									result = "Success";
 								} else {
@@ -3483,6 +3844,165 @@ public class RSMSAPI {
 
 		return result;
 
+	}
+
+	public String chipidmodel_replace(int castype, String new_box, String old_box, String smartcard, String chipid,
+			int model, String mso_id, String pswd) {
+		String result = "";
+		System.out.println("chipid----------------" + chipid);
+		try {
+			if (castype == dc.rcas) {
+				result = gs.pairChipid(castype, smartcard, chipid, "C" + model, mso_id, pswd);// modified june 25 2024
+
+			} else if (castype != 0) {
+				result = "Success";
+			}
+
+			if (result.contains("Success")) {
+				SmartcardAllocation sl = smartcardallocationRepository.getBySmartcard(smartcard);
+
+				sl.setChipid(chipid);
+				sl.setModel(model);
+				sl.setUpdateddate(Dateformat.getcurrentdatetime());
+				smartcardallocationRepository.save(sl);
+
+			}
+
+		} catch (Exception e) {
+			result = "Failed:" + e.getMessage();
+			System.out.print("Exception in rsmsapi chipidmodel_replace: " + e.getMessage());
+		}
+		return result;
+	}
+
+	public String change_lco_subscriber(String smartcard, int new_op_id, int new_sub_id, String mso_id, String pswd,
+			String role, int retailerid, String ip, String remarks) {
+		String result = "Failed";
+		try {
+			int castype = c.getSmartcardAllocationcastype(smartcard);
+			int old_sub_id = c.getSubId_By_Smartcard(smartcard);
+
+			int old_opid = c.getoperatorid(smartcard);
+			System.out.println("old sub id ===========" + old_sub_id);
+			System.out.println("old op id ===========" + old_opid);
+			if (castype == dc.rcas) {
+				System.out.println("rcas start ======");
+//	                int force_status = 0;
+//	                String expiry_date = dateformat.dateformatclass.getcurrentdates();
+//	                deactivation(intend_to, smartcard, expiry_date, force_status);
+				result = gs.changeLCO(castype, smartcard, new_op_id, mso_id, pswd);
+
+			} else if (castype == dc.gocas) {
+				int cardid = Integer.valueOf(smartcard);
+				String Operator_name = c.getoperatorname(new_op_id);
+				result = gc.COMMAND_10(cardid, Operator_name, new_op_id);
+//	                result = "Success";
+			} else if (castype == dc.abvcas) {
+				String ppid = "180501";
+				result = ac.smart_card_areaChange(smartcard, new_op_id, ppid);
+//	                result = "Success";
+			} else if (castype == dc.telecas) {
+				String box = c.getBoxidBySmartcard(smartcard);
+
+				int card = Integer.valueOf(box);
+				byte opid = (byte) new_op_id;
+				int res = tc.Activation(card, opid);
+				if (res == 0) {
+					result = "Success";
+				}
+
+			} else if (castype == dc.kvcas) {
+				result = "Success";
+			} else if (castype == dc.icas) {
+				int subid = new_sub_id;
+				SubscriberMst object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(subid);
+
+				int group_id = Integer.parseInt(object.getGroupid());
+				if (group_id == 0) {
+					result = ic.enableGroup(object.getOperatorname());
+					if (Integer.parseInt(result) != 0) {
+						if (c.updateoperatorGroupId(result, object.getOperatorid()) > 0) {
+							object = subscribermstRepository.getSubscriberDetailsforInsertSmartcard(subid);
+						}
+					}
+				} else {
+
+					SubscriberAccounts obj = c.getSubAccountsDetailsBySmartcard(smartcard);
+
+					result = ic.updateUser(obj.getCustomerid(), String.valueOf(obj.getSubid()),
+							object.getCustomername(), object.getCustomernamelast(), smartcard, object.getMobileno(),
+							String.valueOf(object.getAreaid()), String.valueOf(object.getGroupid()), "1");
+					if (result.equalsIgnoreCase("Success")) {
+						result = "Success";
+					} else {
+						result = "User not updated";
+					}
+				}
+			} else if (castype == dc.ensurity) {
+				result = "Success";
+			} else {
+				result = "Success";
+			}
+			if (result.contains("Success")) {
+
+				c.insertSmarctardOperatorUpdateHistory(smartcard, new_sub_id, old_opid, new_op_id, old_sub_id,
+						is.transferSubRemarks);
+
+				c.updateSubscriberAccounts(new_sub_id, smartcard);
+				c.updateSmartcardAllocationOpSub(smartcard, new_sub_id, new_op_id, old_opid);
+
+				Thread.sleep(1000);
+				if (castype == dc.rcas) {
+					System.out.println("rcas 111111111111");
+
+					SubscriberInfo subinfo = pam.getSubscriberInfo(smartcard, role, retailerid, 3, ip, remarks);// type
+																												// 3 is
+																												// smartcard
+																												// refresh
+
+					int newPackageId = Integer.parseInt(smartRechargeRepository.getBase(smartcard));
+					int is_log = 1;
+					if (newPackageId > 0) {
+						int cas_product_id = c.getcasproductid(newPackageId, castype);
+						gs.activation1(castype, smartcard, subinfo.getIntendTo(), cas_product_id,
+								subinfo.getExpiryDate(), is_log, subinfo.getOpId(), mso_id, pswd);
+						Thread.sleep(1000);
+					}
+					result = gs.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+							subinfo.getRemovePackageInfo(), subtype.REFRESH);
+
+				} else if (castype == dc.fcas) {
+					System.out.println("fcas 111111111111");
+
+					SubscriberInfo subinfo = pam.getSubscriberInfo(smartcard, role, retailerid, 3, ip, remarks);// type
+																												// 3 is
+																												// smartcard
+																												// refresh
+
+					int is_log = 0;
+					int package_id = c.getexistingpackage_id(smartcard);
+					String expiry_date = c.getexistingPackageExpiryDate(smartcard);
+					int cas_product_id = c.getcasproductid(package_id, castype);
+					gs.activation1(castype, smartcard, "cardonly", cas_product_id, expiry_date, is_log, new_op_id,
+							mso_id, pswd);
+					Thread.sleep(1000);
+					List<Integer> p_list = new ArrayList<>();
+					if (!subinfo.getPackageInfo().isEmpty()) {
+						subinfo.getPackageInfo().forEach((pi) -> {
+							p_list.add(pi.getCasproductid());
+						});
+
+						result = gs.F_CAS_PACKAGE_ADD(8, smartcard, "cardonly", p_list, subinfo.getLastRechargedDate(),
+								subinfo.getExpiryDate(), mso_id, pswd);
+					}
+				}
+
+			}
+		} catch (Exception e) {
+			result = "Failed :" + e.getMessage();
+			System.out.print("Exception in rsmsapi change_lco_subscriber:" + e.getMessage());
+		}
+		return result;
 	}
 
 //	    public String operatorSmartcardAllocation(List<String> smartcardlist, int lcoid ,String mso_id,String pswd ,boolean isallocated,boolean deallocated) { 

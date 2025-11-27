@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberDetails;
+import com.ridsys.rsms.request.BulkFirsttimeActivationRequest;
 import com.ridsys.rsms.request.BulkIsRecurringRequest;
 import com.ridsys.rsms.request.BulkPackageUpdationRequest;
 import com.ridsys.rsms.request.UpdateAreaChangeRequest;
@@ -23,6 +24,7 @@ import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.service.BulkService;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
@@ -49,7 +51,7 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "date is must") String date,
 			@RequestParam @NotNull(message = "operation type is must") Integer optype) {
 
-		return bulkService.getBulkOperationFilterlist(remarks, date, optype);
+		return bulkService.getBulkOperationFilterlist(remarks, date, optype, role, username);
 
 	}
 
@@ -90,7 +92,8 @@ public class BulkController {
 		// type is 1 is activation 2 is deactivation // plan type is plan,date to
 		// date,date // plan is based on plan type value
 
-		return bulkService.uploadFirsttimeActivation(file, packageid, type, plantype, role, plan,retailerid, httprequest);
+		return bulkService.uploadFirsttimeActivation(file, packageid, type, plantype, role, plan, retailerid,
+				httprequest, username);
 
 	}
 
@@ -126,11 +129,11 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotNull(message = "file is must") MultipartFile file,
 			@RequestParam @NotBlank(message = "reason is required") String reason,
-			@RequestParam @NotNull(message = "type is required") Integer type, 
+			@RequestParam @NotNull(message = "type is required") Integer type,
 			@RequestParam @NotNull(message = "retailerid is required") Integer retailerid,
 			HttpServletRequest httprequest) {
 
-		return bulkService.uploadFileforDeactivation(file, type, reason, role,retailerid, httprequest);
+		return bulkService.uploadFileforDeactivation(file, type, reason, role, retailerid, httprequest, username);
 
 	}
 
@@ -142,17 +145,24 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "from date is must") String fromdate,
 			@RequestParam @NotBlank(message = "todate is must") String todate,
 			@RequestParam @NotNull(message = "package id is must") Integer packageid,
-			@RequestParam @NotNull(message = "operator id is must") Integer operatorid) {
-
-		return bulkService.getExpirySubscriberDetailsByDatePackAndOperatorId(fromdate, todate, packageid, operatorid);
+			@RequestParam @NotNull(message = "operator id is must") Integer operatorid,
+			@RequestParam(required = false)  Integer areaid,
+			@RequestParam(required = false) Integer streetid
+			) {
+		if (areaid == null) areaid = 0;
+	    if (streetid == null) streetid = 0;
+		return bulkService.getExpirySubscriberDetailsByDatePackAndOperatorId(fromdate, todate, packageid, operatorid,
+				role, username,areaid,streetid);
 
 	}
 
 	@PostMapping("/bulkPackageUpdaionConfirmation")
-	public ResponseEntity<?> bulkpackageupdationconfirmation(@Valid @RequestBody BulkPackageUpdationRequest bulkreq) {
+	public ResponseEntity<?> bulkpackageupdationconfirmation(@Valid @RequestBody BulkPackageUpdationRequest bulkreq,
+			HttpServletRequest request) {
 
 		return bulkService.bulkPackageUpdationConfirmation(bulkreq.getExpiredsubscriberlist(), bulkreq.getPlantype(),
-				bulkreq.getPackageid(), bulkreq.getOperatorid());
+				bulkreq.getPackageid(), bulkreq.getOperatorid(), bulkreq.getRole(), bulkreq.getRetailerid(), request,
+				bulkreq.getPlan());
 
 	}
 
@@ -160,7 +170,8 @@ public class BulkController {
 	public ResponseEntity<?> bulkPackageUpdation(@Valid @RequestBody BulkPackageUpdationRequest bulkreq) {
 
 		return bulkService.bulkPackageUpdation(bulkreq.getExpiredsubscriberlist(), bulkreq.getPackageid(),
-				bulkreq.getRole(),bulkreq.getOperatorid(), bulkreq.getPlantype());
+				bulkreq.getRole(), bulkreq.getOperatorid(), bulkreq.getPlantype(), bulkreq.getPlan(),
+				bulkreq.getRetailerid());
 
 	}
 
@@ -172,9 +183,9 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "operator id is must") Integer operatorid,
 			@RequestParam @NotNull(message = "status is must") Integer status,
-			@RequestParam @NotNull(message = "type is must")Integer type) {
+			@RequestParam @NotNull(message = "type is must") Integer type) {
 
-		return bulkService.getAllBulkPackageListByOperatoridAndStatus(operatorid, status,type);
+		return bulkService.getAllBulkPackageListByOperatoridAndStatus(operatorid, status, type, role, username);
 
 	}
 
@@ -186,9 +197,10 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "fromdate  is must") String fromdate,
 			@RequestParam @NotBlank(message = "todate  is must") String todate,
 			@RequestParam @NotNull(message = "status is must") Integer status,
-			@RequestParam @NotNull(message = "type is must")Integer type) {
+			@RequestParam @NotNull(message = "type is must") Integer type) {
 
-		return bulkService.getAllBulkPackageListByFromdateTodateAndStatus(fromdate, todate, status,type);
+		return bulkService.getAllBulkPackageListByFromdateTodateAndStatus(fromdate, todate, status, type, role,
+				username);
 
 	}
 
@@ -199,11 +211,12 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotBlank(message = "searchname  is must") String searchname,
 			@RequestParam @NotNull(message = "status is must") Integer status,
-			@RequestParam @NotNull(message = "type is must")Integer type) {
+			@RequestParam @NotNull(message = "type is must") Integer type) {
 
-		return bulkService.getAllBulkPackageListBySearchnameAndStatus(searchname, status,type);
+		return bulkService.getAllBulkPackageListBySearchnameAndStatus(searchname, status, type, role, username);
 
 	}
+
 //bulk reactivation
 	@PostMapping("/BulkReactivationByOperatorId")
 	public ResponseEntity<?> bulkreactivationbyoperatorid(@RequestParam @NotBlank(message = "role is must") String role,
@@ -235,7 +248,7 @@ public class BulkController {
 
 	) {
 
-		return bulkService.BulkIsRecurring(bulkrequest.getRecurringlist(),bulkrequest.getIsrecurring());
+		return bulkService.BulkIsRecurring(bulkrequest.getRecurringlist(), bulkrequest.getIsrecurring());
 
 	}
 
@@ -269,10 +282,19 @@ public class BulkController {
 			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
 			@RequestParam @NotNull(message = "optype is must") Integer optype,
 			@RequestParam @NotEmpty(message = "selected list is must") List<String> selectedlist,
+			@RequestParam @NotNull(message = "dueamount is must") Double dueamount,
+			@RequestParam @NotNull(message = "paidamount is must") Double paidamount,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type,
+			@RequestParam @NotBlank(message = "comments is must") String comments,
+			@RequestParam @NotNull(message = "billtype is must") Integer billtype,
+
 			HttpServletRequest httprequest) {
 
-		return bulkService.uploadFileForAddonAndAlacarteActivation(file,  selectedlist, role, type, iscollected,
-				retailerid, optype, httprequest);
+		return bulkService.uploadFileForAddonAndAlacarteActivation(file, selectedlist, role, type, iscollected,
+				retailerid, optype, dueamount, paidamount, android_id, device_id, ui_type, comments, billtype,
+				httprequest);
 
 	}
 
@@ -285,10 +307,17 @@ public class BulkController {
 			@RequestParam @NotNull(message = "type is must") Integer type,
 			@RequestParam @NotNull(message = "optype is must") Integer optype,
 			@RequestParam @NotNull(message = "iscollected is must") Boolean iscollected,
-			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest httprequest) {
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotBlank(message = "comments is must") String comments,
+			@RequestParam @NotNull(message = "dueamount is must") Double dueamount,
+			@RequestParam @NotNull(message = "paidamount is must") Double paidamount,
+			@RequestParam @NotNull(message = "billtype is must") Integer bill_type,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type, HttpServletRequest httprequest) {
 
 		return bulkService.uploadFileForSubscriptionExtend(file, role, days, type, optype, iscollected, retailerid,
-				httprequest);
+				comments, dueamount, paidamount, bill_type, android_id, device_id, ui_type, username, httprequest);
 
 	}
 
@@ -302,10 +331,17 @@ public class BulkController {
 			@RequestParam @NotNull(message = "billtype is must") Integer billtype,
 			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
 			@RequestParam @NotNull(message = "paid amount is must") Double paidamount,
-			@RequestParam @NotNull(message = "dueamount is must") Double dueamount, HttpServletRequest httprequest) {
+			@RequestParam @NotNull(message = "dueamount is must") Double dueamount,
+			@RequestParam @NotBlank(message = "comments is must") String comments,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type,
+			@RequestParam @NotNull(message = "iscollected is must") Boolean iscollected,
+
+			HttpServletRequest httprequest) {
 
 		return bulkService.uploadFileForBaseChange(file, role, packageid, type, optype, billtype, retailerid,
-				paidamount, dueamount, httprequest);
+				paidamount, dueamount, comments, android_id, device_id, ui_type, iscollected, httprequest);
 
 	}
 
@@ -333,8 +369,10 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotNull(message = "type is must") Integer operatorid,
 			@RequestParam @NotNull(message = "areaid is must") Integer areaid,
-			@RequestParam @NotNull(message = "street id must") Integer streetid) {
-		return bulkService.getLcochangeSubscriberList(operatorid, areaid, streetid);
+			@RequestParam @NotNull(message = "street id must") Integer streetid,
+			@RequestParam(required = false)String model,
+			@RequestParam(required = false)List<String>cartonbox) {
+		return bulkService.getLcochangeSubscriberList(operatorid, areaid, streetid, role, username,model,cartonbox);
 
 	}
 
@@ -349,7 +387,7 @@ public class BulkController {
 			@RequestParam @NotBlank(message = "role is required") String role,
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotNull(message = "type is must") Integer operatorid) {
-		return bulkService.getAreaChangeSubscriberList(operatorid);
+		return bulkService.getAreaChangeSubscriberList(operatorid, role, username);
 
 	}
 
@@ -365,9 +403,16 @@ public class BulkController {
 			@RequestParam @NotNull(message = "file is must") MultipartFile file,
 			@RequestParam @NotNull(message = "type is must") Integer type,
 			@RequestParam @NotNull(message = "optype is must") Integer optype,
-			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest httprequest) {
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotBlank(message = "comments is must") String comments,
+			@RequestParam @NotBlank(message = "androidid is must") String android_id,
+			@RequestParam @NotBlank(message = "deviceis is must") String device_id,
+			@RequestParam @NotNull(message = "uitype is must") Integer ui_type,
 
-		return bulkService.uploadFileForSubscriptionCancel(file, role, type, retailerid, optype, httprequest);
+			HttpServletRequest httprequest) {
+
+		return bulkService.uploadFileForSubscriptionCancel(file, role, type, retailerid, optype, comments, android_id,
+				device_id, ui_type, httprequest);
 
 	}
 
@@ -383,17 +428,85 @@ public class BulkController {
 			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest httprequest) {
 
 		return bulkService.uploadFileForBulkLcoTransfer(file, operatorid, areaid, streetid, role, type, retailerid,
-				optype, httprequest);
+				optype, username, httprequest);
 
 	}
+
 	@GetMapping("/getPackageListBulkPackageUpdation")
 	public ResponseEntity<?> getPackageListBulkPackageUpdation(
 			@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
-			@RequestParam @NotNull(message = "castype is must") Integer castype
-			) {
+			@RequestParam @NotNull(message = "castype is must") Integer castype) {
 
 		return bulkService.getPackageListBulkPackageUpdation(castype);
 
+	}
+
+	@PostMapping("/uploadFileforPackageUpdation")
+	public ResponseEntity<?> uploadFileforPackageUpdation(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam @NotNull(message = "type is required") Integer type,
+			@RequestParam @NotNull(message = "planid is must") Integer planid,
+			@RequestParam @NotBlank(message = "plan") String plan,
+			@RequestParam @NotNull(message = "retailerid is required") Integer retailerid,
+			HttpServletRequest httprequest) {
+
+		return bulkService.uploadFileforPackageUpdation(file, type, role, username, planid, plan, retailerid,
+				httprequest);
+
+	}
+
+	@PostMapping("/uploadFileforSmartcardRefresh")
+	public ResponseEntity<?> uploadFileforSmartcardRefresh(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "upload type is must") Integer uploadtype,
+			HttpServletRequest httprequest) {
+
+		return bulkService.uploadFileforSmartcardRefresh(file, retailerid, role, uploadtype, httprequest);
+	}
+
+	@PostMapping("/uploadFileBulkOperatorCreation")
+	public ResponseEntity<?> uploadFileBulkOperatorCreation(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "file is must") MultipartFile file, HttpServletRequest httprequest) {
+
+		return bulkService.uploadFileBulkOperatorCreation(file, role, username, httprequest);
+	}
+
+	@PostMapping("/bulkFirsttimeActivation")
+	public ResponseEntity<?> bulkFirsttimeActivation(@Validated @RequestBody BulkFirsttimeActivationRequest bulk,
+			HttpServletRequest httprequest) {
+		// type is 1 is activation 2 is deactivation
+		return bulkService.bulkFirsttimeActivation(bulk.getSmartcardlist(), bulk.getPackageid(), bulk.getType(),
+				bulk.getPlantype(), bulk.getRole(), bulk.getPlan(), bulk.getRetailerid(), httprequest,
+				bulk.getUsername());
+
+	}
+
+	@GetMapping("/getBulkQRDownload")
+	public void getBulkQRDownload(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "castype is must") Integer castype,
+			@RequestParam @NotNull(message = "status is must") Integer status,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+
+			HttpServletResponse response) {
+
+		bulkService.getBulkQRDownload(operatorid, castype, status, retailerid, response);
+
+	}
+
+	@GetMapping("/getCurrentProductList")
+	public ResponseEntity<?> getCurrentProductlist(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@NotBlank(message = "smartcard is must") String smartcard,
+			@NotNull(message = "operatorid is must") Integer operatorid) {
+		return bulkService.getCurrentProductList(role, username, smartcard, operatorid);
 	}
 }

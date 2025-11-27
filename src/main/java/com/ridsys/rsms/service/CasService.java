@@ -8,7 +8,7 @@ import com.ridsys.rsms.request.CasMasterCreateRequest;
 import com.ridsys.rsms.request.CasMasterUpdateRequest;
 
 public interface CasService {
-	ResponseEntity<?> getallcaslist();
+	ResponseEntity<?> getallcaslist(String role);
 	
 	ResponseEntity<?>getAllCasList();
 

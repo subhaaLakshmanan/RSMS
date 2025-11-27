@@ -40,12 +40,18 @@ public class MsoServiceImpl implements MsoService {
 	public ResponseEntity<?> getMsoDetails() {
 		try {
 			MsoMaster m = c.getMsoMaster();
-			Master ms=c.getmaster();
-			String path=m.getMsoLogo();
-			String newpath=path.substring(13,path.length());
-			System.out.println("newpath:"+newpath);
-			System.out.println("logopath:"+"http://"+ms.getSmsIp()+newpath);
-			m.setMsoLogo("http://"+ms.getSmsIp()+newpath);
+			Master ms = c.getmaster();
+			String path = m.getMsoLogo();
+			String ip = "";
+			if (m.getMsoName().contains("AJK")) {
+				ip = "cas.ridsys.in";
+			} else {
+				ip = ms.getSmsIp();
+			}
+			String newpath = path.substring(13, path.length());
+//			System.out.println("newpath:" + newpath);
+//			System.out.println("logopath:" + "http://" + ip + newpath);
+			m.setMsoLogo("http://" + ip + newpath);
 			if (m != null) {
 				return ResponseEntity.ok(m);
 			} else {
@@ -55,6 +61,8 @@ public class MsoServiceImpl implements MsoService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
+
+	
 
 	@Override
 	public ResponseEntity<?> uploadMsoLogo(MultipartFile file) {
@@ -86,13 +94,12 @@ public class MsoServiceImpl implements MsoService {
 					System.out.println("else file:" + file.getOriginalFilename());
 					result = "Please select a valid file";
 				}
-				
 
 			} else {
 				result = "Please select a valid file";
 
 			}
-System.out.println("result:"+result);
+			System.out.println("result:" + result);
 		} catch (Exception e) {
 			result = e.getMessage();
 			System.out.println("Exception:" + e.getMessage());
@@ -111,6 +118,9 @@ System.out.println("result:"+result);
 			String fileName = file.getOriginalFilename();
 
 			String filepath = uploadDir + "/" + fileName;
+			MsoMaster m=msomasterRepository.getMsoMasterDetails();
+			m.setMsoLogo(filepath);
+			msomasterRepository.save(m);
 			result = saveFile(uploadDir, fileName, file);
 //			if (result.contains("Success")) {
 //				result = filepath;
@@ -157,12 +167,9 @@ System.out.println("result:"+result);
 			throw new IOException("Could not save image file: " + fileName, ioe);
 
 		}
-		if(result.contains("Success"))
-		{
+		if (result.contains("Success")) {
 			result = "File uploaded Successfully";
-		}
-		else
-		{
+		} else {
 			result = "File upload Failed";
 		}
 		return result;
@@ -194,14 +201,13 @@ System.out.println("result:"+result);
 				mm.setCalendarrecharge(mq.getCalendarrecharge());
 
 				msomasterRepository.save(mm);
-				
-				if(mm!=null)
-				{
-					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Mso Details Updated Successfully"));
-				}
-				else
-				{
-					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Mso Details Updation Failed"));
+
+				if (mm != null) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("Mso Details Updated Successfully"));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Mso Details Updation Failed"));
 				}
 
 			} else {

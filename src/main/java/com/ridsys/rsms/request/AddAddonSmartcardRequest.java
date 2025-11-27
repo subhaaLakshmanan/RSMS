@@ -23,6 +23,22 @@ public class AddAddonSmartcardRequest {
 	private Integer retailerid;
 	@NotEmpty(message="manage pack list is must")
 	private List<PackageMaster> addonlist;
+	@NotNull(message=" iscollected is must")
 	private Boolean iscollected;
+	@NotNull(message = "dueamount is must")
+	private Double dueamount;
+	@NotNull(message = "paidamount is must")
+	private Double paidamount;
+	@NotBlank(message = "androidid is must")
+	private String android_id;
+	@NotBlank(message = "deviceid is must")
+	private String device_id;
+	@NotNull(message = "uitype is must")
+	private Integer ui_type;
+	@NotBlank(message = "comments")
+	private String comments;
+	@NotNull(message = "billtype is must")
+	private Integer billtype;
+	
 	
 }

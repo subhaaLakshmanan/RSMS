@@ -12,9 +12,11 @@ import javax.persistence.Table;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Data
+@NoArgsConstructor
 @Table(name = "subscriber_online_payment_log")
 public class SubscriberOnlinePaymentLog {
 	@Id
@@ -79,4 +81,23 @@ public class SubscriberOnlinePaymentLog {
 	private BigDecimal msocommission = BigDecimal.ZERO;
 	@Column(name = "lco_commission", precision = 10, scale = 2)
 	private BigDecimal lcocommission = BigDecimal.ZERO;
+
+	public SubscriberOnlinePaymentLog(BigDecimal amount, int subid, Integer operatorid, String status, String contact,
+			Integer userType, String smartcard, String remarks, String userAgent, String transactionId, Long gatewayId,
+			String tStartTime) {
+		super();
+		this.transactionId = transactionId;
+		this.status = status;
+		this.userType = userType;
+		this.smartcard = smartcard;
+		this.amount = amount;
+		this.tStartTime = tStartTime;
+		this.userAgent = userAgent;
+		this.operatorid = operatorid;
+		this.gatewayId = gatewayId;
+		this.subid = subid;
+		this.contact = contact;
+		this.remarks = remarks;
+	}
+
 }

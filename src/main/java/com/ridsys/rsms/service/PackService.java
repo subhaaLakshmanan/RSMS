@@ -16,11 +16,11 @@ import com.ridsys.rsms.request.PackageRequest;
 import com.ridsys.rsms.request.RateRequest;
 
 public interface PackService {
-	ResponseEntity<?> getpackagelist();
+	ResponseEntity<?> getpackagelist(String role,String username);
 
-	ResponseEntity<?> getpackageListforbulk();
+	ResponseEntity<?> getpackageListforbulk(String role,String username);
 
-	ResponseEntity<?> getaddonpackagelist();
+	ResponseEntity<?> getaddonpackagelist(String role,String username);
 	
 	ResponseEntity<?>getAddonListforbulk();
 	
@@ -102,9 +102,9 @@ public interface PackService {
 
 	ResponseEntity<?> saveuploadchannelist(String path);
 
-	ResponseEntity<?> getAllsubscriptionDetails();
+	ResponseEntity<?> getAllsubscriptionDetails(String role);
 
-	ResponseEntity<?> getallchannelist(String type);
+	ResponseEntity<?> getallchannelist(String type,String role,String username);
 
 	ResponseEntity<?> getCasListforPackage();
 
@@ -129,6 +129,8 @@ public interface PackService {
 	ResponseEntity<?> getAddonPackDetailsByAddonId(int packageid);
 
 	ResponseEntity<?> getServiceList();
+	
+	
 
 //	ResponseEntity<?>getPackageMasterDetailsByCastype(int castype);
 

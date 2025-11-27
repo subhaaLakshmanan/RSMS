@@ -209,8 +209,8 @@ public class PdfFileGenerator {
 			im1.scaleAbsoluteWidth(55);
 			Chunk mc = new Chunk(im1, 0, -10);
 
-			String logo = "http://" + ip + "/resources/image/logo.png";
-			Image im = Image.getInstance(logo);
+//			String logo = "http://" + ip + "/resources/image/logo.png";
+			Image im = Image.getInstance(msoobj.getMsoLogo());
 			im.scaleAbsoluteHeight(20);
 			im.scaleAbsoluteWidth(55);
 			Chunk c = new Chunk(im, 0, -10);
@@ -1190,6 +1190,7 @@ public class PdfFileGenerator {
 			table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(),
 					msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()),
 					String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+			System.out.println("testing000**********");
 			pdf.add(table2);
 			PdfPTable table = new PdfPTable(3);
 			table.setHorizontalAlignment(Element.ALIGN_CENTER);
@@ -1211,6 +1212,7 @@ public class PdfFileGenerator {
 			table10.addCell(getCell121("BILL INFORMATION", PdfPCell.ALIGN_CENTER));
 			table10.setHeaderRows(1);
 			PdfPTable tabledup = new PdfPTable(new float[] { 0.5f, 0.5f });
+			System.out.println("testing00**********");
 			tabledup.addCell(headDateTable("SUBSCRIBER ID:", 1, 1, PdfPCell.NO_BORDER));
 			tabledup.addCell(headDateTable2(String.valueOf(subscriberObject.getId()), 1, 1, PdfPCell.NO_BORDER));
 			tabledup.addCell(headDateTable("NAME:", 1, 1, PdfPCell.NO_BORDER));
@@ -1220,6 +1222,7 @@ public class PdfFileGenerator {
 			tabledup.addCell(headDateTable2(subscriberObject.getAddress().toUpperCase(), 1, 1, PdfPCell.NO_BORDER));
 			tabledup.addCell(headDateTable("CONTACT:", 1, 1, PdfPCell.NO_BORDER));
 			tabledup.addCell(headDateTable2(String.valueOf(subscriberObject.getMobileno()), 1, 1, PdfPCell.NO_BORDER));
+			System.out.println("testing0**********");
 			PdfPTable tabledup2 = new PdfPTable(new float[] { 0.5f, 0.5f });
 			tabledup2.addCell(headDateTable("BILL NO:", 1, 1, PdfPCell.NO_BORDER));
 			tabledup2.addCell(headDateTable2(bill_no, 1, 1, PdfPCell.NO_BORDER));
@@ -1237,13 +1240,14 @@ public class PdfFileGenerator {
 			double totmrp = 0.0;
 			double tottax = 0.0;
 			double tot = 0.0;
-
+			System.out.println("testing1**********");
 			PdfPTable table1 = new PdfPTable(new float[] { .5f, 1, 1.5f, 1.5f, .7f, 1, .8f, .8f, .8f });
 			table1.setWidthPercentage(100);
 //	            table1.setHeaderRows(3);
 			table1.addCell(
 					designCell4("RECHARGE DETAILS (" + subdetails.getSmartcard() + " | " + subdetails.getBoxid() + ")",
 							9, 1, PdfPCell.BOX));
+			System.out.println("testing2**********");
 			table1.addCell(getCell121("S.NO", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell121("DATE", PdfPCell.ALIGN_CENTER));
 			table1.addCell(getCell121("PACKAGE", PdfPCell.ALIGN_CENTER));
@@ -1255,6 +1259,9 @@ public class PdfFileGenerator {
 			table1.addCell(getCell121("TOTAL COST", PdfPCell.ALIGN_CENTER));
 			int i = 1;
 
+			System.out.println("testing3**********");
+			if(!rechareglogdetails.isEmpty())
+			{
 			for (RechargeLogDTO ac : rechareglogdetails) {
 				table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER, i));
 				table1.addCell(getCell(ac.getTransactiondate(), PdfPCell.ALIGN_LEFT, i));
@@ -1274,6 +1281,7 @@ public class PdfFileGenerator {
 				tottax += ac.getTax().doubleValue();
 				tot += ac.getCustomeramount().doubleValue();
 				i++;
+			}
 			}
 			DecimalFormat formatter = new DecimalFormat("##.##");
 			table1.addCell(getCell5("TOTAL AMOUNT", PdfPCell.ALIGN_RIGHT));
@@ -1295,6 +1303,9 @@ public class PdfFileGenerator {
 			String basename = "";
 			String Addonname = "";
 			try {
+				if(!CurrentPackages.isEmpty())
+				{
+				
 				for (PackageInformation object : CurrentPackages) {
 					if (object.getProducttype() == 1) {
 						basename = object.getProductname();
@@ -1335,6 +1346,8 @@ public class PdfFileGenerator {
 						alacarte++;
 					}
 				}
+			}
+				
 			} catch (Exception e) {
 				System.out.println("Exception in pdf bill generate report:" + e.getMessage());
 			}

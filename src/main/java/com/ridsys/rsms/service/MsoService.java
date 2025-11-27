@@ -13,4 +13,6 @@ public interface MsoService {
 	ResponseEntity<?> uploadMsoLogo(MultipartFile file);
 
 	ResponseEntity<?> updateMso(MsoUpdateRequest mq);
+	
+	
 }

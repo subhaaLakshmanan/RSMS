@@ -70,4 +70,19 @@ public interface AreaMstRepository extends JpaRepository<AreaMst, Integer> {
 	Integer getTotalActiveOrDeactiveCountByOpidArea(int operatorid,int areaid,int status);
 	
 
+	@Query(value="select*from area_mst where find_in_set(id,:areaid) order by name",nativeQuery = true)
+	List<AreaMst> getAreaListByIdList(String areaid);
+	
+	@Query(value="select*from area_mst where id in :areaid order by name",nativeQuery = true)
+	List<AreaMst> getAreaListById(List<Integer> areaid);
+	
+	@Query(value="select name from area_mst where id=:id",nativeQuery = true)
+	String getAreanameByid(int id);
+	
+	@Query(value="SELECT GROUP_CONCAT(id) FROM area_mst WHERE id IN :arealist AND id NOT IN :removelist",nativeQuery = true)
+	String getAvailableAreaIdByRemoveArea(List<Integer> arealist,List<Integer>removelist);
+	
+	@Query(value="select coalesce(group_concat(name),'-') as name from area_mst where id in :areaid order by name",nativeQuery = true)
+	String getAreanameByid(List<Integer> areaid);
+	
 }

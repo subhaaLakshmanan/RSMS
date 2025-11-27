@@ -1,5 +1,6 @@
 package com.ridsys.rsms.models;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.comm.Dateformat;
 
 import javax.persistence.Column;
@@ -26,8 +27,10 @@ public class AlacarteLog {
 	@Column(name = "product_id")
 	private String productid;
 	@Column(name = "log_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String logdate;
 	@Column(name = "expiry_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String expirydate;
 	private boolean isactive=true;
 	private String smartcard;

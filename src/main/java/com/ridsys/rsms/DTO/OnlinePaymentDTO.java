@@ -26,6 +26,9 @@ public class OnlinePaymentDTO {
 	private String retailername;
 	private String customername;
 	private String smartcard;
+	private String mobile;
+	private BigDecimal oldbalance;
+	private BigDecimal newbalance;
 	public OnlinePaymentDTO(int userid, String logdate, Long mobileno, String remarks, long id, String orderid,
 			String operatorname, BigDecimal amount, String status, String response, String starttime, String endtime) {
 		super();
@@ -43,14 +46,15 @@ public class OnlinePaymentDTO {
 		this.endtime = endtime;
 	}
 	
-	public OnlinePaymentDTO(int operatorid,String useragent,int userid, String logdate, Long mobileno, String remarks,Long id, String orderid,
+	public OnlinePaymentDTO(String operatorname,int operatorid,String useragent,int userid, String logdate, String mobile, String remarks,Long id, String orderid,
 			String retailername, BigDecimal amount, String status, String response, String starttime, String endtime) {
 		super();
+		this.operatorname=operatorname;
 		this.operatorid = operatorid;
 		this.useragent=useragent;
 		this.userid = userid;
 		this.logdate = logdate;
-		this.mobileno = mobileno;
+		this.mobile = mobile;
 		this.remarks = remarks;
 		this.id = id;
 		this.orderid = orderid;
@@ -61,14 +65,14 @@ public class OnlinePaymentDTO {
 		this.starttime = starttime;
 		this.endtime = endtime;
 	}
-	public OnlinePaymentDTO(String customername,Long mobileno,String smartcard,int userid, String starttime,String remarks,long id,String orderid, String operatorname,
-			BigDecimal amount, String status, String response, String endtime) {
+	public OnlinePaymentDTO(String customername,Long mobileno,String smartcard,int userid, String logdate,String remarks,long id,String orderid, String operatorname,
+			BigDecimal amount, String status, String response, String endtime,BigDecimal oldbalance,BigDecimal newbalance) {
 		super();
 		this.customername = customername;
 		this.mobileno=mobileno;
 		this.smartcard = smartcard;
 		this.userid = userid;
-		this.starttime = starttime;
+		this.logdate = logdate;
 		this.remarks = remarks;
 		this.id = id;
 		this.orderid = orderid;
@@ -77,6 +81,8 @@ public class OnlinePaymentDTO {
 		this.status = status;
 		this.response = response;
 		this.endtime = endtime;
+		this.oldbalance=oldbalance;
+		this.newbalance=newbalance;
 	}
 	
 	

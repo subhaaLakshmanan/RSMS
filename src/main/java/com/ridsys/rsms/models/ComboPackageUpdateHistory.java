@@ -11,6 +11,7 @@ import javax.persistence.NamedNativeQuery;
 import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.AddonPackageDTO;
 import com.ridsys.rsms.DTO.ChannelComboDTO;
 import com.ridsys.rsms.DTO.ComboPackageModificationDTO;
@@ -49,6 +50,7 @@ import lombok.NoArgsConstructor;
 
 //
 @NamedNativeQuery(name = "ComboPackageUpdateHistory.GetAllPackageIdbyReferenceId", query = "SELECT id,package_id as packageid,package_name as packagename,date(log_date) as logdate,product_type as producttype FROM combopackage_update_history WHERE id IN (SELECT MAX(id) FROM combopackage_update_history WHERE package_type=:packagetype and DATE(log_date) <=:pdate GROUP BY package_id, product_type) AND REPLACE(CONCAT(CONCAT(',', new_reference_id), ','), ' ', '') LIKE :id AND package_type =:packagetype AND DATE(log_date) <=:pdate", resultSetMapping = "Mapping.getAddonpackcombolist")
+@NamedNativeQuery(name = "ComboPackageUpdateHistory.GetAllCombolist", query = "SELECT id,package_id as packageid,package_name as packagename,DATE(log_date) AS logdate,product_type as producttype FROM combopackage_update_history WHERE REPLACE(CONCAT(',', new_reference_id, ','), ' ', '') LIKE :id AND new_reference_id IS NOT NULL AND package_type = :packagetype AND (old_reference_id IS NULL OR REPLACE(CONCAT(',', old_reference_id, ','), ' ', '') NOT LIKE :id) AND YEAR(log_date) = YEAR(now())", resultSetMapping = "Mapping.getAddonpackcombolist")
 @SqlResultSetMapping(name = "Mapping.getAddonpackcombolist", classes = {
 		@ConstructorResult(targetClass = ComboPackageModificationDTO.class, columns = {
 				@ColumnResult(name = "id", type = Integer.class),
@@ -79,6 +81,7 @@ public class ComboPackageUpdateHistory {
 	@Column(name = "isactive_old")
 	private boolean isactiveold = true;
 	@Column(name = "log_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String logdate;
 	@Column(name = "combopackage_id")
 	private int combopackageid = 0;

@@ -32,8 +32,9 @@ public class ChannelTypeMaster {
 	@NotBlank(message = "channel type name is must")
 	@Column(name="channel_type_name")
 	private String name;
-	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	
 	@Column(name="created_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createddate;
 	@Column(name="isactive")
 	private boolean isactive=true;

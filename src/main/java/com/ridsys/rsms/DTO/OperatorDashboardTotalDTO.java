@@ -29,10 +29,13 @@ public class OperatorDashboardTotalDTO {
 	private String mobileno;
 	private String areaname;
 	private String statusdisplay;
+	private String cottonbox;
+	private String hybridid;
+	private Long hybid;
 	public OperatorDashboardTotalDTO(String expirydate, String activationdate, String customernamelast, int areaid,
 			String photo, boolean islock, String username, String password, int operatorid, String operatorname,
 			int subid, String casname, String smartcard, boolean isblockbox, int status, String boxid,
-			String customername, String address, String mobileno, String areaname, String statusdisplay) {
+			String customername, String address, String mobileno, String areaname, String statusdisplay,String cottonbox,Long hybid) {
 		super();
 		this.expirydate = expirydate;
 		this.activationdate = activationdate;
@@ -55,6 +58,8 @@ public class OperatorDashboardTotalDTO {
 		this.mobileno = mobileno;
 		this.areaname = areaname;
 		this.statusdisplay = statusdisplay;
+		this.cottonbox=cottonbox;
+		this.hybridid=String.valueOf(hybid);//for mobile app convert
 	}
 	
 	

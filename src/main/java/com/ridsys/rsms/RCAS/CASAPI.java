@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.hamcrest.core.IsSame;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import com.ridsys.rsms.DTO.PackageInformation;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
+import com.ridsys.rsms.DTO.SubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.ENSCURITY.GenerateStream1;
 import com.ridsys.rsms.ENSCURITY.ResponceObject;
@@ -33,6 +35,7 @@ import com.ridsys.rsms.TELECAS.GenerateStreamTCAS;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.RcasVerify;
 import com.ridsys.rsms.comm.differentcastype;
+import com.ridsys.rsms.models.AlacarteHistory;
 import com.ridsys.rsms.models.AmountCalculationByPlan;
 import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.models.MsoMaster;
@@ -45,20 +48,29 @@ import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.SmartcardPackage;
 import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
+import com.ridsys.rsms.models.User;
 import com.ridsys.rsms.models.operatorMembershipFUP;
 import com.ridsys.rsms.models.smartcardRecharge;
+import com.ridsys.rsms.repository.AddonpackageLogRepository;
+import com.ridsys.rsms.repository.AddonpackageMstRepository;
+import com.ridsys.rsms.repository.AlacarteHistoryRepository;
+import com.ridsys.rsms.repository.AlacarteLogRepository;
+import com.ridsys.rsms.repository.AlacarteRepository;
 import com.ridsys.rsms.repository.LcoCommissionMasterRepository;
 import com.ridsys.rsms.repository.LcoGroupMasterRepository;
 import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
+import com.ridsys.rsms.repository.PackageLogRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
+import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.repository.RechargeLogRepository;
 import com.ridsys.rsms.repository.RetailerMasterRepository;
 import com.ridsys.rsms.repository.SmartcardAllocationRepository;
 import com.ridsys.rsms.repository.SmartcardPackageRepository;
 import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
+import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.repository.operatorMembershipFUPRepository;
 import com.ridsys.rsms.request.SubscriptionActivation;
 import com.ridsys.rsms.responce.MessageResponse;
@@ -127,7 +139,30 @@ public class CASAPI {
 	private SubscriberMstRepository subscribermstRepository;
 
 	@Autowired
+	private PackageLogRepository packagelogRepository;
+	@Autowired
+	private AddonpackageMstRepository addonpackagemstRepository;
+
+	@Autowired
+	private AddonpackageLogRepository addonpackagelogRepository;
+
+	@Autowired
+	private AlacarteRepository alacarteRepository;
+
+	@Autowired
+	private AlacarteLogRepository alacartelogRepository;
+
+	@Autowired
 	private differentcastype dc;
+	@Autowired
+	private PackagesRepository packRepository;
+
+	@Autowired
+	private SafeViewAPI svcas;
+
+	@Autowired
+	private UserRepository userRepository;
+
 	DecimalFormat df3 = new DecimalFormat(".###");
 	String mso_id = "";
 	String pswd = "";
@@ -143,84 +178,120 @@ public class CASAPI {
 		pswd = m.getMsoMasterPassword();
 	}
 
-	public String FirsttimeActivation(List<SubscriptionActivation> reqobj, String ip) {
-		String result = "";
+	public Map<String, String> FirsttimeActivation(List<SubscriptionActivation> reqobj, String ip) {
+//		String result = "";
+		Map<String, String> resultMap = new HashMap<>();
 		System.out.println("reqobj:" + reqobj);
 		try {
 			double Olddue_amount = 0.0;
 			double emi_amt = 0.0;
 			System.out.println("size:" + reqobj.size());
 			for (SubscriptionActivation obj : reqobj) {
+				String result = "";
 				String smartcard = obj.getSmartcard();
 				int newPackageId = obj.getPackageid();
-				System.out.println("smartcard:" + smartcard);
-				// Calculate amount based on plan
-				AmountCalculationByPlan amounc = c.getAmountCalculationByPlan(obj.getPlantype(),
-						String.valueOf(obj.getPackageid()), obj.getPlan(), obj.getType(), "", obj.getSmartcard());
-				double amount = amounc.getAmount();
-				int viewabledays = amounc.getViewabledays();
-				double dayperview = amounc.getDayperview();
+				try {
+					System.out.println("smartcard:" + smartcard);
+					// Calculate amount based on plan
+					AmountCalculationByPlan amounc = c.getAmountCalculationByPlan(obj.getPlantype(),
+							String.valueOf(obj.getPackageid()), obj.getPlan(), obj.getType(), "", obj.getSmartcard());
+					double amount = amounc.getAmount();
+					int viewabledays = amounc.getViewabledays();
+					double dayperview = amounc.getDayperview();
 
-				// Get user agent and remarks
-				int userAgent = c.getUseragentByRole(obj.getRole());
-				int retailer_id = obj.getRetailerid();
+					// Get user agent and remarks
+					int userAgent = c.getUseragentByRole(obj.getRole());
+					int retailer_id = obj.getRetailerid();
+					String comment = obj.getComments();
 //				String userAgentRemarks = c.getUseAgentRemarksByRole(userAgent, obj.getType());
-				String userAgentRemarks=obj.getUseragentremarks();
-				System.out.println("usergentremarks:"+userAgentRemarks);
-				String remarks = userAgentRemarks + ":::" + ip;
-				List<Integer> addonlist = new ArrayList<>();
-				// Get SubscriberInfo object
-				com.ridsys.rsms.DTO.SubscriberInfo subinfo = packobj.firsttimeactivation(smartcard, newPackageId,
-						amount, userAgent, retailer_id, obj.getType(), viewabledays, dayperview, ip, remarks, addonlist,
-						obj.getPlantype());
+					String userAgentRemarks = obj.getUseragentremarks();
+					System.out.println("usergentremarks:" + userAgentRemarks);
+					User us = userRepository.getLoginByUsername(obj.getUsername());
+					Long userid = us.getId();
+					String remarks = userAgentRemarks;
 
-				System.out.println("msoinfomcecasapi:***********"+subinfo.getMsoIncomes());
-				System.out.println("lcoinfomcecasapi:***********"+subinfo.getMsoIncomes());
-				// Log subscriber information
-				log.info("First time activation: opId={}, intendTo={}, expiryDate={}", subinfo.getOpId(),
-						subinfo.getIntendTo(), subinfo.getExpiryDate());
+					String username = obj.getUsername();
+					List<Integer> addonlist = new ArrayList<>();
+					// Get SubscriberInfo object
+					com.ridsys.rsms.DTO.SubscriberInfo subinfo = packobj.firsttimeactivation(smartcard, newPackageId,
+							amount, userAgent, retailer_id, obj.getType(), viewabledays, dayperview, ip, remarks,
+							addonlist, obj.getPlantype(), obj.getPlan());
 
-				// Check if EMI is enabled
-				boolean isEmi = false;
-				Boolean isemi = smartcardallocationRepository.getBySmartcard(smartcard).isIsemi();
-				if (isemi != null) {
-					isEmi = isemi;
-				}
-				log.info("Is EMI enabled: {}", isEmi);
+					System.out.println("msoinfomcecasapi:***********" + subinfo.getMsoIncomes());
+					System.out.println("lcoinfomcecasapi:***********" + subinfo.getMsoIncomes());
+					// Log subscriber information
+					log.info("First time activation: opId={}, intendTo={}, expiryDate={}", subinfo.getOpId(),
+							subinfo.getIntendTo(), subinfo.getExpiryDate());
 
-				if (isEmi) {
-					Olddue_amount=smartcardallocationRepository.getBySmartcard(smartcard).getDueamount();
-					emi_amt = Double.parseDouble(df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays()));
-System.out.println("emiamount:*****"+emi_amt+"days:"+subinfo.getDays());
-if (emi_amt <= Olddue_amount) {
-						result = processActivation(smartcard, newPackageId, subinfo, userAgent, userAgentRemarks,
-								retailer_id, isEmi);
-					} else {
-						double perDayAmt = pt.bulkperdayemiAmount; // Example value
-						int days = (int) (Olddue_amount / perDayAmt);
-						result = "Activate for " + days + " Days Only";
-						// return ResponseEntity.ok(new MessageResponse("Activate For " + days + " Days
-						// Only"));
+					// Check if EMI is enabled
+					boolean isEmi = false;
+					Boolean isemi = smartcardallocationRepository.getBySmartcard(smartcard).isIsemi();
+					if (isemi != null) {
+						isEmi = isemi;
 					}
-				} else {
-					// Non-EMI logic
-					result = processActivation(smartcard, newPackageId, subinfo, userAgent, userAgentRemarks,
-							retailer_id, isEmi);
+					log.info("Is EMI enabled: {}", isEmi);
+
+					if (userAgent == 4) {
+
+						if (obj.getPlantype() == 1) {
+							List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+									String.valueOf(newPackageId), 0, obj.getPlantype(), obj.getPlan(), retailer_id,
+									userAgent, 0);
+							subinfo.setCustomerPayAmount(discount_amounts.get(1));
+							subinfo.setSublcoAmount(discount_amounts.get(4));
+						}
+
+						List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+								String.valueOf(newPackageId), 0, obj.getPlantype(), obj.getPlan(), retailer_id,
+								userAgent, 0);
+						subinfo.setDiscountCusAmount(discount_amounts.get(2));
+
+					}
+
+					if (isEmi) {
+						Olddue_amount = smartcardallocationRepository.getBySmartcard(smartcard).getDueamount();
+						emi_amt = Double.parseDouble(df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays()));
+						System.out.println("emiamount:*****" + emi_amt + "days:" + subinfo.getDays());
+						if (emi_amt <= Olddue_amount) {
+							result = processActivation(smartcard, newPackageId, subinfo, userAgent, userAgentRemarks,
+									retailer_id, isEmi, obj.getBilltype(), obj.getDueamt(), obj.getPaidamt(), comment,
+									obj.getPlantype(), obj.getPlan(), obj.getIscollected(), ip, userid, username);
+						} else {
+							double perDayAmt = pt.bulkperdayemiAmount; // Example value
+							int days = (int) (Olddue_amount / perDayAmt);
+							result = "Activate for " + days + " Days Only";
+							// return ResponseEntity.ok(new MessageResponse("Activate For " + days + " Days
+							// Only"));
+						}
+					} else {
+						// Non-EMI logic
+						result = processActivation(smartcard, newPackageId, subinfo, userAgent, userAgentRemarks,
+								retailer_id, isEmi, obj.getBilltype(), obj.getDueamt(), obj.getPaidamt(), comment,
+								obj.getPlantype(), obj.getPlan(), obj.getIscollected(), ip, userid, username);
+					}
+				} catch (Exception e) {
+					log.error("Activation failed for smartcard {}: {}", smartcard, e.getMessage());
+					result = "Activation Failed: " + e.getMessage();
 				}
+				resultMap.put(smartcard, result);
+				Thread.sleep(1000);
 			}
 
 			// return ResponseEntity.ok(new MessageResponse("Plan Activation Successful!"));
 
 		} catch (Exception e) {
-			log.error("CAS_API.FirsttimeActivation() Exception: ", e);
-			result = "Plan Activation Failed: " + e.getMessage();
-			// return ResponseEntity.badRequest().body(new MessageResponse("Plan Activation
-			// Failed! " + e.getMessage()));
+//			log.error("CAS_API.FirsttimeActivation() Exception: ", e);
+//			result = "Plan Activation Failed: " + e.getMessage();
+			log.error("Bulk FirsttimeActivation failed: ", e);
+			for (SubscriptionActivation obj : reqobj) {
+				resultMap.put(obj.getSmartcard(), "General failure: " + e.getMessage());
+			}
 		}
 
-		log.info("Result: {}", result);
+//		log.info("Result: {}", result);
 
-		return result;
+		// return result;
+		return resultMap;
 	}
 
 	public String ReActivation(List<SubscriptionActivation> reqobj, HttpServletRequest httprequest) {
@@ -244,14 +315,16 @@ if (emi_amt <= Olddue_amount) {
 				// Get user agent and remarks
 				int userAgent = c.getUseragentByRole(obj.getRole());
 				int retailer_id = obj.getRetailerid();
+				User us = userRepository.getLoginByUsername(obj.getUsername());
+				Long userid = us.getId();
 //				String userAgentRemarks = c.getUseAgentRemarksByRole(userAgent, obj.getType());
 				String remarks = obj.getUseragentremarks();
-
+				String comment = obj.getComments();
 				List<Integer> addonlist = new ArrayList<>();
 				// Get SubscriberInfo object
 				com.ridsys.rsms.DTO.SubscriberInfo subinfo = packobj.firsttimeactivation(smartcard, newPackageId,
 						amount, userAgent, retailer_id, obj.getType(), viewabledays, dayperview,
-						httprequest.getRemoteAddr(), remarks, addonlist, obj.getPlantype());
+						httprequest.getRemoteAddr(), remarks, addonlist, obj.getPlantype(), obj.getPlan());
 
 				// Log subscriber information
 				log.info("First time activation: opId={}, intendTo={}, expiryDate={}", subinfo.getOpId(),
@@ -265,8 +338,11 @@ if (emi_amt <= Olddue_amount) {
 					emi_amt = Double.parseDouble(df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays()));
 
 					if (emi_amt <= Olddue_amount) {
+
 						result = processReActivation(smartcard, newPackageId, subinfo, userAgent, remarks, retailer_id,
-								isEmi);
+								isEmi, obj.getBilltype(), obj.getDueamt(), obj.getPaidamt(), comment, obj.getPlantype(),
+								obj.getPlan(), obj.getIscollected(), httprequest.getRemoteAddr(), userid,
+								obj.getUsername());
 					} else {
 						double perDayAmt = pt.bulkperdayemiAmount; // Example value
 						int days = (int) (Olddue_amount / perDayAmt);
@@ -276,9 +352,14 @@ if (emi_amt <= Olddue_amount) {
 					}
 				} else {
 					// Non-EMI logic
+
 					result = processReActivation(smartcard, newPackageId, subinfo, userAgent, remarks, retailer_id,
-							isEmi);
+							isEmi, obj.getBilltype(), obj.getDueamt(), obj.getPaidamt(), comment, obj.getPlantype(),
+							obj.getPlan(), obj.getIscollected(), httprequest.getRemoteAddr(), userid,
+							obj.getUsername());
 				}
+
+				Thread.sleep(1000);
 			}
 
 			// return ResponseEntity.ok(new MessageResponse("Plan Activation Successful!"));
@@ -296,7 +377,8 @@ if (emi_amt <= Olddue_amount) {
 	}
 
 	private String processActivation(String smartcard, int newPackageId, SubscriberInfo subinfo, int userAgent,
-			String userAgentRemarks, int retailer_id, boolean isEmi) {
+			String userAgentRemarks, int retailer_id, boolean isEmi, int billtype, double dueamount, double paidamount,
+			String comment, int plantype, String plan, boolean iscollected, String ip, Long userid, String username) {
 		String result = "";
 		try {
 			System.out.println("testingprocessactivation" + smartcard);
@@ -306,6 +388,12 @@ if (emi_amt <= Olddue_amount) {
 			String transaction_id = "0";
 			String currentdatetime = Dateformat.getCurrentDatetime();
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
+			boolean isretailer_wallet = false;
+			if (userAgent == 4) {
+				System.out.println("retailer id --" + retailer_id);
+				isretailer_wallet = c.checkWalletBalance(retailer_id);
+
+			}
 			switch (castype) {
 			case 1: // rcas
 				if (object.getCastype() == pt.rcastype) {
@@ -401,25 +489,67 @@ if (emi_amt <= Olddue_amount) {
 						subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
 				result = responceObject.getResponce();
 				break;
+			case 9:// safeview cas
+				result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 0);// activation
+				break;
+
 			default:
 				result = "Not Availble for this CAS";
 				break;
 			}
 			if (result.contains("Success")) {
-				
-				System.out.println("msoincome*********:"+subinfo.getMsoIncomes());
-				System.out.println("lcoincome************:"+subinfo.getLcoIncomes());
+
+				System.out.println("msoincome*********:" + subinfo.getMsoIncomes());
+				System.out.println("lcoincome************:" + subinfo.getLcoIncomes());
 				c.smartcardRechargeInsert(subinfo, userAgent, userAgentRemarks, is.rechargeremarks);
+				if (userAgent == 4) {
 
-				if (!subinfo.getLcoIncomes().isEmpty()) {
-					packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), subinfo.getExpiryDate(),
-							userAgent, userAgentRemarks, retailer_id, is.remarks, isEmi);
-				}
-				if (!subinfo.getMsoIncomes().isEmpty()) {
+					if (!isretailer_wallet) {
 
-					packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-							subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailer_id, is.remarks, isEmi,
-							is.comment);
+						if (!subinfo.getLcoIncomes().isEmpty()) {
+							packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+									subinfo.getExpiryDate(), userAgent, userAgentRemarks + "  (Emp)", retailer_id,
+									is.remarks, iscollected, plantype, plan);
+						}
+						if (!subinfo.getMsoIncomes().isEmpty()) {
+
+							packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+									subinfo.getExpiryDate(), userAgent, userAgentRemarks + "  (Emp)", retailer_id,
+									is.remarks, iscollected, comment, plantype, plan);
+						}
+
+					} else {
+						// userAgent == 4 && isretailer_wallet
+						packobj.recharge_logDetectFromretailer(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+								userAgentRemarks, result, is.billlogRemarks, retailer_id, subinfo.getSublcoAmount());
+
+						int check_sublcorate = c.CheckSublcoDiscount(retailer_id);
+						if (check_sublcorate == 1) {
+							packobj.recharge_logDetectFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
+									userAgent, userAgentRemarks, retailer_id, is.billlogRemarks, iscollected,
+									newPackageId, comment);
+						} else {
+							packobj.recharge_logDetectFromOperatortoProductAddCus(smartcard, castype, subinfo,
+									subinfo.getExpiryDate(), userAgent, userAgentRemarks, String.valueOf(retailer_id),
+									is.billlogRemarks, iscollected, is.initial_integer_value, comment);
+
+						}
+
+					}
+
+				} else {// userAgent != 4
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailer_id, is.remarks,
+								iscollected, plantype, plan);
+					}
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailer_id, is.remarks,
+								iscollected, comment, plantype, plan);
+					}
 				}
 				boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
 
@@ -430,19 +560,23 @@ if (emi_amt <= Olddue_amount) {
 							subinfo.getExpiryDate(), userAgent, userAgentRemarks, distributorid, subinfo.getOpId(),
 							is.remarks);
 				}
+				c.insert_bill_log(smartcard, (int) subinfo.getSubscriberId(), subinfo.getOpId(),
+						BigDecimal.valueOf(dueamount), BigDecimal.valueOf(paidamount), subinfo.getNewProductList(),
+						subinfo.getExpiryDate(), billtype, userAgent, userAgentRemarks, retailer_id, is.billlogRemarks);
+
 				System.out.println("subinfo**********:" + subinfo.getPackageInfo() + "expirydate:"
 						+ subinfo.getExpiryDate() + "castype:" + castype + "transaction_id:" + transaction_id);
 				for (PackageInformation sp : subinfo.getPackageInfo()) {
 					switch (sp.getProducttype()) {
 					case 1:
-						baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), castype, is.baseremarks,
+						baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(), is.baseremarks,
 								transaction_id);
 						break;
 					case 2:
-						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), castype);
+						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
 						break;
 					case 3:
-						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), castype);
+						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), object.getCastype());
 						break;
 					default:
 						break;
@@ -450,13 +584,25 @@ if (emi_amt <= Olddue_amount) {
 				}
 
 				if (castype != pt.fcastype) {
-					c.ActivationLog(smartcard, subinfo.getIntendTo(), is.activation_servicetype, newPackageId, castype,
+					c.ActivationLog(smartcard, subinfo.getIntendTo(), is.activation_servicetype, newPackageId, object.getCastype(),
 							userAgentRemarks);
 				}
+
 				c.update_subscriber_accounts_activation(smartcard);
 				c.update_subscriber_accounts_change_base(subinfo);
+//				if (userAgent == 4 && isretailer_wallet && check_sublcorate == 1 && newPackageId == 0) {
+//					packobj.recharge_logDetectFromOperatortoProductAdd(smartcard, castype, subinfo,
+//							subinfo.getExpiryDate(), userAgent, userAgentRemarks, String.valueOf(retailer_id),
+//							is.billlogRemarks, is.false_isactive, is.initial_integer_value, comment);
+//				}
+				MsoMaster m = c.getMsoMaster();
+				Operator op = operatorRepository.getOperatorByOperatorId(object.getOperatorid());
+				if (m.isIsmsoSmsService() && op.isIssmsService()) {
+					SubscriberDTO sub = subscribermstRepository.getSubDetailsBySubId(object.getSubid());
+					boolean msres = c.sendSms(subinfo.getCustomerPayAmount(), String.valueOf(op.getContactnumber1()),
+							ip, userid, is.smspackagerechargetype, sub.getMobileno(), username, smartcard);
 
-				// remaining code there
+				}
 
 			}
 		} catch (Exception e) {
@@ -467,16 +613,26 @@ if (emi_amt <= Olddue_amount) {
 	}
 
 	private String processReActivation(String smartcard, int newPackageId, SubscriberInfo subinfo, int userAgent,
-			String userAgentRemarks, int retailer_id, boolean isEmi) {
+			String userAgentRemarks, int retailer_id, boolean isEmi, int billtype, double dueamount, double paidamount,
+			String comment, int plantype, String plan, boolean iscollected, String ip, Long userid, String username) {
 		String result = "";
 		try {
 			System.out.println("testindreprocessactivation" + smartcard);
 
-			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
+//			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
+			int castype=c.getSubscriberAccountscastype(smartcard);
 			int casProductId = packagemasterRepository.getBycas(newPackageId, castype).getCasproductid();
 			String transaction_id = "0";
 			String currentdatetime = Dateformat.getCurrentDatetime();
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
+
+			boolean isretailer_wallet = false;
+			if (userAgent == 4) {
+				System.out.println("retailer id --" + retailer_id);
+				isretailer_wallet = c.checkWalletBalance(retailer_id);
+
+			}
+
 			switch (castype) {
 			case 1: // rcas
 				if (object.getCastype() == pt.rcastype) {
@@ -575,6 +731,10 @@ if (emi_amt <= Olddue_amount) {
 						subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
 				result = responceObject.getResponce();
 				break;
+			case 9:
+				result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 0);// activation
+				break;
+
 			default:
 				result = "Not Availble for this CAS";
 				break;
@@ -582,29 +742,66 @@ if (emi_amt <= Olddue_amount) {
 			if (result.contains("Success")) {
 				c.smartcardRechargeInsert(subinfo, userAgent, userAgentRemarks, is.reactivationRechargeRemarks);
 
-				if (!subinfo.getLcoIncomes().isEmpty()) {
-					packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), subinfo.getExpiryDate(),
-							userAgent, userAgentRemarks, retailer_id, is.reactivaionRemarks, isEmi);
-				}
-				if (!subinfo.getMsoIncomes().isEmpty()) {
+				if (userAgent == 4 && !(isretailer_wallet)) {
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), userAgent, userAgentRemarks + "  (Emp)", retailer_id,
+								is.reactivaionRemarks, iscollected, plantype, plan);
+					}
+					if (!subinfo.getMsoIncomes().isEmpty()) {
 
-					packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-							subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailer_id, is.reactivaionRemarks,
-							isEmi, is.comment);
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), userAgent, userAgentRemarks + "  (Emp)", retailer_id,
+								is.reactivaionRemarks, iscollected, comment, plantype, plan);
+					}
+				} else if (userAgent != 4) {
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailer_id,
+								is.reactivaionRemarks, iscollected, plantype, plan);
+					}
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailer_id,
+								is.reactivaionRemarks, iscollected, comment, plantype, plan);
+					}
 				}
+				boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
+
+				if (checkdisunderlco) {
+					int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
+
+					packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
+							subinfo.getExpiryDate(), userAgent, userAgentRemarks, distributorid, subinfo.getOpId(),
+							is.reactivaionRemarks);
+				}
+
+				c.insert_bill_log(smartcard, (int) subinfo.getSubscriberId(), subinfo.getOpId(),
+						BigDecimal.valueOf(dueamount), BigDecimal.valueOf(paidamount), subinfo.getNewProductList(),
+						subinfo.getExpiryDate(), billtype, userAgent, userAgentRemarks, retailer_id,
+						is.billreactRemarks);
+
 				System.out.println("subinfo:" + subinfo.getPackageInfo());
 				for (PackageInformation sp : subinfo.getPackageInfo()) {
 					switch (sp.getProducttype()) {
 					case 1:
 						System.out.println("subinfo:" + subinfo.getPackageInfo() + "sp.getpackid:" + sp.getPackageid());
-						baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), castype,
-								is.reactivationbaseRemarks, transaction_id);
+						if (userAgent == 4 && isretailer_wallet) {
+							baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
+									is.sublcoReactivationRemarks, transaction_id);
+
+						} else {
+							baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
+									is.lcoReactivationRemarks, transaction_id);
+						}
 						break;
 					case 2:
-						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), castype);
+						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
 						break;
 					case 3:
-						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), castype);
+						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), object.getCastype());
 						break;
 					default:
 						break;
@@ -612,13 +809,44 @@ if (emi_amt <= Olddue_amount) {
 				}
 
 				if (castype != pt.fcastype) {
-					c.ActivationLog(smartcard, subinfo.getIntendTo(), is.activation_servicetype, newPackageId, castype,
+					c.ActivationLog(smartcard, subinfo.getIntendTo(), is.activation_servicetype, newPackageId, object.getCastype(),
 							is.reactivaionRemarks);
 				}
 				c.update_subscriber_accounts_reactivation(smartcard);
 				c.update_subscriber_accounts_change_base(subinfo);
+				// new
 
-				// remaining code there
+				if (userAgent == 4 && isretailer_wallet) {
+
+					packobj.recharge_logDetectFromretailer(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+							userAgentRemarks, result, is.reactivaionRemarks, retailer_id, subinfo.getSublcoAmount());
+				}
+				int check_sublcorate = c.CheckSublcoDiscount(retailer_id);
+				if (userAgent == 4 && isretailer_wallet && check_sublcorate == 1) {
+					packobj.recharge_logDetectFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
+							userAgent, userAgentRemarks, retailer_id, is.reactivaionRemarks, iscollected, newPackageId,
+							comment);
+				} else if (userAgent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAddCus(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), userAgent, userAgentRemarks, String.valueOf(retailer_id),
+							is.reactivaionRemarks, iscollected, is.initial_integer_value, comment);
+
+				}
+
+//				if (userAgent == 4 && isretailer_wallet && check_sublcorate == 1 && newPackageId == 0) {
+//					packobj.recharge_logDetectFromOperatortoProductAdd(smartcard, castype, subinfo,
+//							subinfo.getExpiryDate(), userAgent, userAgentRemarks, String.valueOf(retailer_id),
+//							is.reactivaionRemarks, is.false_isactive, is.initial_integer_value, comment);
+//				}
+
+				MsoMaster m = c.getMsoMaster();
+				Operator op = operatorRepository.getOperatorByOperatorId(object.getOperatorid());
+				if (m.isIsmsoSmsService() && op.isIssmsService()) {
+					SubscriberDTO sub = subscribermstRepository.getSubDetailsBySubId(object.getSubid());
+					boolean msres = c.sendSms(subinfo.getCustomerPayAmount(), String.valueOf(op.getContactnumber1()),
+							ip, userid, is.smspackagerechargetype, sub.getMobileno(), username, smartcard);
+
+				}
 
 			}
 		} catch (Exception e) {
@@ -649,7 +877,7 @@ if (emi_amt <= Olddue_amount) {
 						int days = rechargelogRepository.findRecentLogBySmartcard(smartcard).getDays();
 						int shareCount = days / is.noOfDays;
 						if (shareCount > 0) {
-							Operator op = operatorRepository.findByOperatorids(smart.getOperatorid());
+							Operator op = operatorRepository.getOperatorByOperatorId(smart.getOperatorid());
 							operatorMembershipFUP opmemfup = operatormembershipfupRepository
 									.findByOperatorid(op.getOperatorid());
 							int NotInMemberShip = lcogroupmasterRepository.getOneGroupId();
@@ -709,8 +937,11 @@ if (emi_amt <= Olddue_amount) {
 				if (c.getCountSmartcardPackid(smartcard, packageId)) {
 					c.updateSmartcardPackage(smartcard, packageId, expiryDate, transactionId);
 				} else {
-					String preExpiryDate = smartcardpackageRepository.findBySmartcard(smartcard).getExpirydate();
-					if (preExpiryDate == null) {
+					SmartcardPackage sm = smartcardpackageRepository.findBySmartcard(smartcard);
+
+					String preExpiryDate = sm == null || sm.equals("") ? "" : sm.getExpirydate();
+
+					if (preExpiryDate == null || preExpiryDate.equals("")) {
 						c.insertsmartcardpackage(smartcard, packageId, expiryDate, castype, is.false_isactive);
 					} else if (!preExpiryDate.equals(null)) {
 						c.updateSmartcardPackage(smartcard, packageId, expiryDate, transactionId);
@@ -773,7 +1004,7 @@ if (emi_amt <= Olddue_amount) {
 				}
 			} else if (castype == pt.fcastype) {
 				if (c.alacarteUsed(smartcard, channel_id)) {
-					System.out.println("alacarteupdate:"+expiry_date);
+					System.out.println("alacarteupdate:" + expiry_date);
 					c.alacarteUpdate(smartcard, channel_id, expiry_date, is.false_isactive);
 				} else {
 					c.alacarteInsert(smartcard, channel_id, expiry_date, castype, is.false_isactive);
@@ -1040,7 +1271,7 @@ if (emi_amt <= Olddue_amount) {
 //	}
 
 	public String deactivation(String smartcard, int userAgent, String userAgentRemarks, int forceStatus, int type,
-			String ip, String remarks) {
+			String ip, String remarks, String comments) {
 		String result = "Failed: Unknown error";
 		try {
 			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
@@ -1057,22 +1288,54 @@ if (emi_amt <= Olddue_amount) {
 			int retailerId = c.getRetailerIdBySmartcardType(smartcard, pt.basetype);
 
 			SubscriberInfo subinfo = packobj.firsttimeactivation(smartcard, packid, amount, userAgent, retailerId, type,
-					viewableDays, dayPerView, ip, remarks, new ArrayList<>(), is.initial_integer_value);// for
-																										// deactivation
-																										// send 0 for
-																										// plantype
+					viewableDays, dayPerView, ip, remarks, new ArrayList<>(), is.initial_integer_value,
+					is.initial_value);// for
+			// deactivation
+			// send 0 for
+			// plantype // plan is 0 for deactivation
 
 			int remainingDays = c.getRemainingCardDays(smartcard);
 			String oldChannelList = remainingDays >= 0 ? c.GetCardCurrentChannellist(smartcard, userAgent) : "0";
 			double sublcoRate = calculateSublcoRate(subinfo, retailerId, oldChannelList, remainingDays, userAgent);
 			int casProductId = c.getcasproductid(packid, castype);//////// casproduct id get frompackage_master table
 			SmartcardAllocation object = smartcardallocationRepository.getBySmartcard(smartcard);
+
+			// new
+			double sublco_withoutbase = 0;
+//	            int count = Integer.parseInt(rechargelogRepository.getRetailerIdByRechargeDoneByRetailer(smartcard,pt.basetype));
+			int pack_id = 0;
+			int count = Integer
+					.parseInt(rechargelogRepository.getRetailerIdByRechargeDoneByRetailer(smartcard, pt.basetype));
+			if (userAgent == 4 || (count != 0)) {
+				int checksublcorate = c.CheckSublcoDiscount(retailerId);
+				int lco_group_id = operatorRepository.getlcogroupid(subinfo.getOpId());
+
+				pack_id = packagemasterRepository.getBasedIdBychannelist(oldChannelList, pt.basetype);
+				PackageMaster pm = packagemasterRepository.getByPackageId(pack_id);
+				int order_id = pm != null ? pm.getReferenceid() : 0;
+				Packages pk = packRepository.getByOrderid(order_id);
+				int new_packag_id = pk != null ? pk.getPackageid() : 0;
+
+				sublco_withoutbase = c.getPerdayMsoAmountWithoutBase(oldChannelList, remainingDays, checksublcorate);
+				subinfo.setWithoutBaseAmount(sublco_withoutbase);
+				sublcoRate = Double.valueOf(df2.format(c.getSublcoRate(subinfo.getOpId(), count, new_packag_id,
+						remainingDays, lco_group_id, pack_id)));
+
+			}
+
+			// end new
+			System.out.println("deactivation start************");
 			result = handleDeactivationByCastype(castype, smartcard, subinfo, object, retailerId, userAgent,
 					userAgentRemarks, forceStatus, casProductId);
 
 			if (result.contains("Success")) {
 				processSuccessfulDeactivation(smartcard, userAgent, userAgentRemarks, subinfo, retailerId, sublcoRate,
-						object, sa, castype);
+						object, sa, castype, pack_id, comments, result, String.valueOf(count));
+
+//				handleSuccessfulCancellation( smartcard,  subinfo,  userAgent,
+//						 userAgentRemarks,  retailerId,  String.valueOf(count),  castype,  object,
+//						 result,  comments,  0,  "0", packid);
+
 				result = "Success";
 			}
 
@@ -1097,7 +1360,7 @@ if (emi_amt <= Olddue_amount) {
 			subinfo.setWithoutBaseAmount(sublcoWithoutBase);
 
 			sublcoRate = Double.valueOf(df2.format(
-					c.getsublco_rate(subinfo.getOpId(), retailerId, newPackageId, remainingDays, lcoGroupId, packId)));
+					c.getSublcoRate(subinfo.getOpId(), retailerId, newPackageId, remainingDays, lcoGroupId, packId)));
 		}
 		return sublcoRate;
 	}
@@ -1107,6 +1370,7 @@ if (emi_amt <= Olddue_amount) {
 			int casproductid) {
 
 		if (castype == dc.rcas) {
+			System.out.println("rcasdeactivation***************");
 			return handleRcasDeactivation(smartcard, subinfo, object, forceStatus, castype);
 		} else if (castype == dc.gocas) {
 
@@ -1126,7 +1390,11 @@ if (emi_amt <= Olddue_amount) {
 		} else if (castype == dc.ensurity) {
 
 			return handleEnsurityDeactivation(smartcard, subinfo);
-		} else {
+		} else if (castype == dc.safeview) {
+			return handleSafeviewCasDeactivation(smartcard, subinfo, castype);
+		}
+
+		else {
 			return "Not Available in CAS";
 		}
 
@@ -1134,17 +1402,23 @@ if (emi_amt <= Olddue_amount) {
 
 	private String handleRcasDeactivation(String smartcard, SubscriberInfo subinfo, SmartcardAllocation object,
 			int forceStatus, int castype) {
+		String result = "";
 		try {
+			System.out.println("handlercasdeactivation*************");
+			int islog = 0;
 			if (object.getCastype() == pt.rcastype) {
-				return rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+				islog = pt.islog1;
+				result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
 						subinfo.getRemovePackageInfo(), subtype.DEACTIVATION);
 			} else if (object.getCastype() == pt.fcastype) {
 				List<Integer> pList = subinfo.getPackageInfo().stream().filter(pi -> pi.getProducttype() == pt.basetype)
 						.map(PackageInformation::getCasproductid).collect(Collectors.toList());
-				return rc.F_CAS_PACKAGE_ADD(castype, smartcard, is.intendto, pList, subinfo.getLastRechargedDate(),
+				islog = pt.islog0;
+				result = rc.F_CAS_PACKAGE_ADD(castype, smartcard, is.intendto, pList, subinfo.getLastRechargedDate(),
 						subinfo.getExpiryDate(), mso_id, pswd);
 			}
-			return rc.deactivation(castype, smartcard, subinfo.getIntendTo(), pt.islog1, forceStatus, mso_id, pswd);
+			System.out.println("islog:" + islog + "forcestatus:" + forceStatus);
+			return rc.deactivation(castype, smartcard, subinfo.getIntendTo(), islog, forceStatus, mso_id, pswd);
 		} catch (Exception e) {
 			System.out.println("Exception in casapi handleRcasDeactivaion:" + e.getMessage());
 			return e.getMessage();
@@ -1269,41 +1543,107 @@ if (emi_amt <= Olddue_amount) {
 		return result;
 	}
 
+	private String handleSafeviewCasDeactivation(String smartcard, SubscriberInfo subinfo, int castype) {
+		String result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 2);// deactivation
+		return result;
+	}
+
 	private void processSuccessfulDeactivation(String smartcard, int userAgent, String userAgentRemarks,
 			SubscriberInfo subinfo, int retailerId, double sublcoRate, SmartcardAllocation object,
-			SubscriberAccounts sa, int castype) {
-		c.smartcardRechargeInsert(subinfo, userAgent, userAgentRemarks, pt.deactive);
+			SubscriberAccounts sa, int castype, int packId, String comment, String result, String count) {
+		c.smartcardRechargeInsert(subinfo, userAgent, userAgentRemarks, is.deactivationRemarks);
 
-		boolean isRetailerWallet = (userAgent == pt.userAgent4) ? c.checkWalletBalance(retailerId) : false;
+		boolean isRetailerWallet = (userAgent == pt.userAgent4) ? c.checkWalletBalance(retailerId) : is.false_isactive;
 
-		if (!subinfo.getLcoIncomes().isEmpty()) {
-			packobj.deactivateproductremove_by_lco_toSublco(smartcard, castype, subinfo.getLcoIncomes(),
-					subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailerId, pt.deactive, is.false_isactive,
-					subinfo, sublcoRate);
+		if (userAgent == 4 && !(isRetailerWallet)) {
+			if (!subinfo.getLcoIncomes().isEmpty()) {
+				packobj.deactivateproductremove_by_lco_toSublco(smartcard, castype, subinfo.getLcoIncomes(),
+						subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailerId, is.decRemarks,
+						is.false_isactive, subinfo, sublcoRate, comment);
+			}
+		} else if (userAgent != 4) {
+			if (!subinfo.getLcoIncomes().isEmpty()) {
+				packobj.deactivateproductremove_by_lco_toSublco(smartcard, castype, subinfo.getLcoIncomes(),
+						subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailerId, is.decRemarks,
+						is.false_isactive, subinfo, sublcoRate, comment);
+			}
+
+		}
+		boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
+		System.out.println("checkunderlco*********" + checkdisunderlco);
+		if (checkdisunderlco) {
+			int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
+			System.out.println("distributorid*********" + distributorid);
+			packobj.deactivateproductremove_by_Distributor(smartcard, castype, subinfo.getLcoIncomes(),
+					subinfo.getExpiryDate(), userAgent, userAgentRemarks, distributorid, subinfo.getOpId(),
+					is.cancelremarks);
+
 		}
 
 // Log removals and deactivation
 		logRemovals(subinfo, object, smartcard);
-		c.dectivation_log(subinfo.getIntendTo(), smartcard, c.getexistingpackage_id(smartcard), castype, sa.getSubid());
+		if (object.getCastype() != pt.fcastype) {
+			c.dectivation_log(subinfo.getIntendTo(), smartcard, c.getexistingpackage_id(smartcard), castype,
+					sa.getSubid());
+		}
+
+		if (!subinfo.getMsoIncomes().isEmpty()) {
+			System.out.println("msorechargelogdedectformlco*********");
+			packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(), subinfo.getExpiryDate(),
+					userAgent, userAgentRemarks, retailerId, is.cancelremarks, is.true_isactive, comment, 0, "0");
+		}
+		if (userAgent == pt.userAgent4) {
+
+			packobj.recharge_logCreditToretailerTOsublco(castype, smartcard, subinfo.getExpiryDate(),
+					subinfo.getLcoIncomes(), subinfo, userAgentRemarks, result, "", retailerId,
+					subinfo.getSublcoAmount(), userAgent, comment);
+
+		}
+
+		// new
+		int check_sublcorate = c.CheckSublcoDiscount(retailerId);
+		if (Integer.parseInt(count) != 0) {
+			isRetailerWallet = c.checkWalletBalance(Integer.parseInt(count));
+		}
+
+		if ((userAgent == 4 && isRetailerWallet && check_sublcorate == 1 && retailerId != 0)) {
+//			packobj.recharge_logRefundFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(), userAgent,
+//					userAgentRemarks, retailerId, is.decRemarks, is.false_isactive);
+
+			packobj.recharge_logCancelRefundFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
+					userAgent, userAgentRemarks, retailerId, is.decRemarks, is.false_isactive, packId);
+
+		} else if ((retailerId != 0) && isRetailerWallet) {
+			packobj.recharge_logrefund_tolcoTOsublco(smartcard, castype, subinfo.getLcoIncomes(),
+					subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailerId, is.decRemarks, is.true_isactive);
+		}
 		c.update_subscriber_accounts_change_base(subinfo);
 		c.update_subscriber_accounts_deactivation(smartcard);
+
+		// end new
 	}
 
 	private void logRemovals(SubscriberInfo subinfo, SmartcardAllocation object, String smartcard) {
 		String currDate = Dateformat.getcurrentdates();
-		for (PackageInformation sp : subinfo.getRemovePackageInfo()) {
-			if (sp.getProducttype() == pt.addontype) {
-				addonlog(smartcard, currDate, sp.getPackageid(), object.getCastype());
-			} else if (sp.getProducttype() == pt.channeltype) {
-				alacartelog(smartcard, currDate, sp.getReferenceid(), object.getCastype());
+//new
+		if (!subinfo.getRemovePackageInfo().isEmpty()) {
+			for (PackageInformation sp : subinfo.getRemovePackageInfo()) {
+				if (sp.getProducttype() == pt.addontype) {
+					addonlog(smartcard, currDate, sp.getPackageid(), object.getCastype());
+				} else if (sp.getProducttype() == pt.channeltype) {
+					alacartelog(smartcard, currDate, sp.getReferenceid(), object.getCastype());
+				}
 			}
 		}
-		for (PackageInformation sp : subinfo.getPackageInfo()) {
-			if (sp.getProducttype() == pt.basetype) {
-				baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(), pt.deactive,
-						is.initial_value);
+		if (!subinfo.getPackageInfo().isEmpty()) {
+			for (PackageInformation sp : subinfo.getPackageInfo()) {
+				if (sp.getProducttype() == pt.basetype) {
+					baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(), pt.deactive,
+							is.initial_value);
+				}
 			}
 		}
+
 	}
 
 //	public String blocksmartcard(String smartcard, String intend_to, String expiry_date, int force_status,
@@ -1368,7 +1708,9 @@ if (emi_amt <= Olddue_amount) {
 
 			if (castype == dc.rcas) {
 				result = deactivateAndBlock(smartcard, userAgent, remarks, forceStatus, type, ip, castype, intendTo);
-			} else if (castype == dc.telecas) {
+			}
+
+			else if (castype == dc.telecas) {
 
 				result = blockTelecas(boxid);
 			} else if (castype == dc.gocas) {
@@ -1388,8 +1730,11 @@ if (emi_amt <= Olddue_amount) {
 
 			}
 			if (result.contains("Success")) {
+
 				c.insert_block_history(smartcard, remarks);
+
 				c.update_sub_acc_block(smartcard);
+
 			}
 		} catch (Exception e) {
 			result = "Failed: " + e.getMessage();
@@ -1403,7 +1748,8 @@ if (emi_amt <= Olddue_amount) {
 			String ip, int castype, String intendTo) {
 		String result = "";
 		try {
-			result = deactivation(smartcard, userAgent, remarks, forceStatus, type, ip, remarks);
+			String comments = "No Comments";
+			result = deactivation(smartcard, userAgent, remarks, forceStatus, type, ip, remarks, comments);
 			if (result.contains("Success")) {
 				result = rc.blocksmartcard(castype, smartcard, intendTo, mso_id, pswd);
 			}
@@ -1546,9 +1892,12 @@ if (emi_amt <= Olddue_amount) {
 //	}
 
 	public String cancelSubscription(String smartcard, int newPackageId, SubscriberInfo subinfo, int userAgent,
-			String userAgentRemarks, int retailerId, boolean isEmi) {
+			String userAgentRemarks, int retailerId, boolean isEmi, String comment, int plantype, String plan) {
 		String result = "";
 		try {
+
+			System.out.println("retaielrid:" + retailerId + "plantype:" + plantype + "plan:" + plan);
+
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
 
@@ -1561,15 +1910,46 @@ if (emi_amt <= Olddue_amount) {
 					return "Not Available";
 				}
 			}
+			// new
+			double sublco_withoutbase = 0;
+			double sublcoRate = 0;
+			int remainingDays = c.getRemainingCardDays(smartcard);
+			String oldChannelList = remainingDays >= 0 ? c.GetCardCurrentChannellist(smartcard, userAgent) : "0";
+			int count = Integer
+					.parseInt(rechargelogRepository.getRetailerIdByRechargeDoneByRetailer(smartcard, pt.basetype));
+			int pack_id = 0;
+			if (userAgent == 4 || (count != 0)) {
+
+				int checksublcorate = c.CheckSublcoDiscount(count);
+				int lco_group_id = operatorRepository.getlcogroupid(subinfo.getOpId());
+
+				pack_id = packagemasterRepository.getBasedIdBychannelist(oldChannelList, pt.basetype);
+				PackageMaster pm = packagemasterRepository.getByPackageId(pack_id);
+				int order_id = pm != null ? pm.getReferenceid() : 0;
+				Packages pk = packRepository.getByOrderid(order_id);
+				int new_packag_id = pk != null ? pk.getPackageid() : 0;
+
+//				sublco_withoutbase = c.getPerdayCustomerAmountWithoutBase(oldChannelList, remainingDays);
+
+				sublco_withoutbase = c.getPerdayMsoAmountWithoutBase(oldChannelList, remainingDays, checksublcorate);
+				subinfo.setWithoutBaseAmount(sublco_withoutbase);
+				sublcoRate = Double.valueOf(df2.format(c.getSublcoRate(subinfo.getOpId(), count, new_packag_id,
+						remainingDays, lco_group_id, pack_id)));
+				System.out.println("sublcoRate:" + sublcoRate);
+
+			}
+
+			// end new
+
 			System.out.println("cancelsmartcard:************" + smartcard);
-			result = processCancel(smartcard, newPackageId, subinfo, castype, object);
+			result = processCancel(smartcard, newPackageId, subinfo, castype, object, userAgent);
 			System.out.println("cancel result**************:" + result);
-			String count = rechargelogRepository.getRetailerIdByRechargeDoneByRetailer(smartcard, pt.basetype);
+//			String count = rechargelogRepository.getRetailerIdByRechargeDoneByRetailer(smartcard, pt.basetype);
 
 			if (result.contains("Success")) {
 				System.out.println("cancelsubscription:");
-				handleSuccessfulCancellation(smartcard, subinfo, userAgent, userAgentRemarks, retailerId, count,
-						castype, object, result);
+				handleSuccessfulCancellation(smartcard, subinfo, userAgent, userAgentRemarks, retailerId,
+						String.valueOf(count), castype, object, result, comment, plantype, plan, newPackageId);
 			}
 
 			System.out.println("Result in last: " + result);
@@ -1581,9 +1961,9 @@ if (emi_amt <= Olddue_amount) {
 
 	private void handleSuccessfulCancellation(String smartcard, SubscriberInfo subinfo, int userAgent,
 			String userAgentRemarks, int retailerId, String count, int castype, SmartcardAllocation object,
-			String result) {
+			String result, String comment, int plantype, String plan, int packid) {
 		c.smartcardRechargeInsert(subinfo, userAgent, userAgentRemarks, is.cancelremarks);
-		System.out.println("usergent******:" + userAgent);
+		System.out.println("usergent******:" + userAgent + "subinfo:" + subinfo);
 		boolean isRetailerWallet = (userAgent == pt.userAgent4) && c.checkWalletBalance(retailerId);
 		System.out.println("log canel successful isRetilawallet:" + isRetailerWallet);
 		System.out.println("sublcoinformes:" + subinfo.getLcoIncomes());
@@ -1593,14 +1973,14 @@ if (emi_amt <= Olddue_amount) {
 				System.out.println("cancellog deactivateproductremovebylcotosublco*********");
 				packobj.deactivateproductremove_by_lco_toSublco(smartcard, castype, subinfo.getLcoIncomes(),
 						subinfo.getExpiryDate(), userAgent, userAgentRemarks, Integer.parseInt(count), is.cancelremarks,
-						false, subinfo, subinfo.getSublcoAmount());
+						false, subinfo, subinfo.getSublcoAmount(), comment);
 			}
 		} else if (userAgent != 4) {
 			if (!subinfo.getLcoIncomes().isEmpty()) {
 				System.out.println("cancellog deactivateproductremovebylcotosublco*********");
 				packobj.deactivateproductremove_by_lco_toSublco(smartcard, castype, subinfo.getLcoIncomes(),
 						subinfo.getExpiryDate(), userAgent, userAgentRemarks, Integer.parseInt(count), is.cancelremarks,
-						false, subinfo, subinfo.getSublcoAmount());
+						false, subinfo, subinfo.getSublcoAmount(), comment);
 			}
 		}
 		System.out.println("suninfoopid:" + subinfo.getOpId());
@@ -1615,47 +1995,57 @@ if (emi_amt <= Olddue_amount) {
 
 		}
 
+//		  if (!subinfo.getMsoIncomes().isEmpty()) {
+//			  packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(), subinfo.getExpiryDate(), userAgent, userAgentRemarks, retailerId, "CANCEL SUBSCRIPTION", true, comment,0,"0");
+//          }
+//		
+
 		if (userAgent == pt.userAgent4) {
 
 			packobj.recharge_logCreditToretailerTOsublco(castype, smartcard, subinfo.getExpiryDate(),
-					subinfo.getLcoIncomes(), subinfo, userAgentRemarks, result, "", retailerId,
-					subinfo.getSublcoAmount(), userAgent);
-
-			handleRetailerTransactions(smartcard, subinfo, userAgentRemarks, retailerId, castype, count,
-					isRetailerWallet);
+					subinfo.getLcoIncomes(), subinfo, userAgentRemarks+ "_CANCEL SUBSCRIPTION", result, "", retailerId,
+					subinfo.getSublcoAmount(), userAgent, comment);
 
 		}
+		// ICAS deactivation command send
+		if (castype == pt.icastype) {
+			subscriberaccountsRepository.update_subscriber_accounts_deactivation(smartcard);
+		}
+		System.out.println("subscriberaccounts before update:" + subinfo);
+
+		handleRetailerTransactions(userAgent, smartcard, subinfo, userAgentRemarks, retailerId, castype, count,
+				isRetailerWallet, packid);
 
 		if (!subinfo.getMsoIncomes().isEmpty()) {
 			System.out.println("msorechargelogdedectformlco*********");
 			packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(), subinfo.getExpiryDate(),
-					userAgent, userAgentRemarks, retailerId, is.cancelremarks, is.true_isactive, is.comment);
+					userAgent, userAgentRemarks, retailerId, is.cancelremarks, is.true_isactive, comment, plantype,
+					plan);
 		}
-
+		c.update_subscriber_accounts_change_base(subinfo);
 		processPackageInformation(smartcard, subinfo, object);
 
-// ICAS deactivation command send
-		if (castype == pt.icastype) {
-			subscriberaccountsRepository.update_subscriber_accounts_deactivation(smartcard);
-		}
-
-		c.update_subscriber_accounts_change_base(subinfo);
 	}
 
-	private void handleRetailerTransactions(String smartcard, SubscriberInfo subinfo, String userAgentRemarks,
-			int retailerId, int castype, String count, boolean isRetailerWallet) {
+	private void handleRetailerTransactions(int useragent, String smartcard, SubscriberInfo subinfo,
+			String userAgentRemarks, int retailerId, int castype, String count, boolean isRetailerWallet, int packid) {
 		System.out.println("handleretailertransactions*********");
 		System.out.println("isretailerwallet*********" + isRetailerWallet + "count:" + count);
 		int check_sublcorate = retailermasterRepository.checkIsSublcoDiscount(retailerId);
-
-		if (isRetailerWallet && !count.equals("0") && check_sublcorate == 1) {
+		System.out.println("sublcorate:" + check_sublcorate);
+		if (Integer.parseInt(count) != 0) {
+			isRetailerWallet = c.checkWalletBalance(Integer.parseInt(count));
+		}
+		if (useragent == 4 && isRetailerWallet && !count.equals("0") && check_sublcorate == 1) {
 			System.out.println("rechargelogrefundfromoperator*********");
-			packobj.recharge_logRefundFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(), pt.userAgent4,
-					userAgentRemarks, retailerId, is.cancelremarks, is.false_isactive);
+
+			packobj.recharge_logCancelRefundFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
+					useragent, userAgentRemarks, retailerId, is.cancelremarks, is.false_isactive, packid);
+
 		} else if (!count.equals("0") && isRetailerWallet) {
 			System.out.println("rechrgelogrefundtolcotosublco*********");
 			packobj.rechargeLogRefundToLcoToSubLco(smartcard, castype, subinfo.getLcoIncomes(), subinfo.getExpiryDate(),
-					pt.userAgent4, userAgentRemarks, Integer.parseInt(count), is.cancelremarks, is.true_isactive);
+					useragent, userAgentRemarks, Integer.parseInt(count), is.cancelremarks, is.true_isactive);
 		}
 	}
 
@@ -1810,7 +2200,7 @@ if (emi_amt <= Olddue_amount) {
 //		return result;
 //	}
 	private String processCancel(String smartcard, int newPackageId, SubscriberInfo subinfo, int castype,
-			SmartcardAllocation object) {
+			SmartcardAllocation object, int useragent) {
 		String result = "";
 		try {
 			String currentDatetime = Dateformat.getCurrentDatetime();
@@ -1841,6 +2231,10 @@ if (emi_amt <= Olddue_amount) {
 				break;
 			case 7: // Ensurity CAS
 				result = handleEnsurityCas(smartcard, sm, subinfo);
+				break;
+
+			case 9:// safeview cas
+				result = handleSafeviewCas(smartcard, sm, subinfo, useragent, castype);
 				break;
 			default:
 				result = "Not Available for this CAS";
@@ -1922,12 +2316,13 @@ if (emi_amt <= Olddue_amount) {
 
 	private String handleIcas(String smartcard, List<PackageInformation> packInfo, List<PackageInformation> removeInfo,
 			SubscriberAccounts sa) {
-		String customer_id = sa.getCustomerid();
+//		String customer_id = subscriberaccountsRepository.getcustomeridBySmartcard(smartcard);
 		String result = "";
 
 		result = disablePackages(smartcard, packInfo, result);
 		result = disablePackages(smartcard, removeInfo, result);
-		return ic.Disable(is.targetlevel, Integer.parseInt(customer_id), smartcard, pt.commandid0);
+		return result;
+//		return ic.Disable(is.targetlevel, Integer.parseInt(customer_id), smartcard, pt.commandid0);
 	}
 
 	private String disablePackages(String smartcard, List<PackageInformation> packages, String result) {
@@ -1944,6 +2339,44 @@ if (emi_amt <= Olddue_amount) {
 		ResponceObject response = ec.sendAuthorizationCancel(Integer.parseInt(smartcard), operator_name,
 				subinfo.getPackageInfo(), subinfo.getExpiryDate());
 		return response.getResponce();
+	}
+
+	private String handleSafeviewCas(String smartcard, SubscriberMst sm, SubscriberInfo subinfo, int useragent,
+			int castype) {
+		String result = "";
+		try {
+
+			System.out.println("safe view cancel---");
+
+			String productList = "";
+			smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, useragent);
+
+			int base = smart_info.getNewBase();
+			if (base == 0) {
+				productList = c.GetCardoldChannellist(smartcard);
+
+			} else {
+				productList = c.GetCardCurrentChannellist(smartcard, useragent);
+
+			}
+
+			System.out.println("product list " + productList);
+			String[] pac = productList.split(",");
+			List<Integer> plist = new ArrayList<>();
+			for (String s : pac) {
+				int value = Integer.parseInt(s);
+
+				// Only add to plist if the value is not 0
+				if (value != 0) {
+					plist.add(value);
+				}
+			}
+
+			result = svcas.Deactivation(smartcard, plist, castype, 2);
+		} catch (Exception e) {
+			System.out.println("Exception in casapi handlesafeview cas:" + e.getMessage());
+		}
+		return result;
 	}
 
 //	public String Smartcard_Refresh(String smartcard, int retailerid, int type, String role, String ip,
@@ -2197,6 +2630,7 @@ if (emi_amt <= Olddue_amount) {
 			String remarks) {
 		String result = "";
 		try {
+			int useragent = c.getUseragentByRole(role);
 			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
 			if (sa == null) {
 				return "Subscriber account not found.";
@@ -2292,6 +2726,45 @@ if (emi_amt <= Olddue_amount) {
 				ResponceObject response = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
 						subinfo.getPackageInfo(), expiry_date, flag);
 				result = response.getResponce();
+				break;
+
+			case 9:// safeview cas
+
+				String productList = "";
+				smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, useragent);
+
+				int base = smart_info.getNewBase();
+				if (base == 0) {
+					productList = c.GetCardoldChannellist(smartcard);
+
+				} else {
+					productList = c.GetCardCurrentChannellist(smartcard, useragent);
+
+				}
+
+				System.out.println("product list " + productList);
+				String[] pac = productList.split(",");
+				List<Integer> plist = new ArrayList<>();
+				for (String s : pac) {
+					int value = Integer.parseInt(s);
+					// Only add to plist if the value is not 0
+					if (value != 0) {
+						plist.add(value);
+					}
+				}
+				result = svcas.Deactivation(smartcard, plist, castype, 2);// deactivation
+				if (c.checkSmartcardExpiryStatus(smartcard)) {
+					Thread.sleep(5000);
+
+					if (result.equalsIgnoreCase("Success")) {
+						System.out.println("if success -----------------------------");
+						result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 0);// deactivation
+
+					}
+				} else {
+					result = result;
+				}
+//                result = sv.refreshSA(smartcard, castype);//activation
 				break;
 
 			default:
@@ -2976,7 +3449,7 @@ if (emi_amt <= Olddue_amount) {
 			if (result.contains("Success")) {
 				c.smartcardRechargeInsert(subinfo, useragent, userAgentRemarks, is.suspendremarks);
 
-				if (subinfo.getRemovePackageInfo().isEmpty()) {
+				if (!subinfo.getRemovePackageInfo().isEmpty()) {
 
 					for (PackageInformation sp : subinfo.getRemovePackageInfo()) {
 						String currentdatetime = Dateformat.getCurrentDatetime();
@@ -3015,7 +3488,9 @@ if (emi_amt <= Olddue_amount) {
 					}
 				}
 				c.update_subscriber_accounts_suspend(subinfo);
+
 				c.InsertsmartcardSuspend(subinfo, object.getCastype());
+
 			}
 		}
 
@@ -3078,7 +3553,7 @@ if (emi_amt <= Olddue_amount) {
 				}
 			} else if (castype == dc.abvcas) { // no need
 
-				String startdate = Dateformat.getcurrentdatetime();// add by vj jan 10
+				String startdate = Dateformat.getcurrentdatetime();
 				String ppid = c.getmaster(castype).getGroupId();
 
 				result = abv.remove_all_product(smartcard);
@@ -3147,7 +3622,7 @@ if (emi_amt <= Olddue_amount) {
 
 			} else if (dc.icas == castype) {///
 
-				int customer_id = Integer.parseInt(sub.getCustomerid());
+				int customer_id = c.getcustomerid(smartcard);
 
 				result = ic.Disable(1, customer_id, smartcard, 0);// only indian digital network
 
@@ -3235,8 +3710,8 @@ if (emi_amt <= Olddue_amount) {
 
 				String ppid = c.getmaster(castype).getGroupId();
 
-				result = abv.smart_card_unbinding(smartcard, ppid);
-//				result="Success";
+//				result = abv.smart_card_unbinding(smartcard, ppid);
+				result = "Success";
 				System.out.println("UNBINDING RESPONSE: " + result);
 
 			} else if (castype == dc.ensurity) {
@@ -3276,6 +3751,7 @@ if (emi_amt <= Olddue_amount) {
 				result = "Smartcard Unpair not available in RCAS";
 
 			}
+
 			if (result.contains("Success")) {
 				System.out.println("insert start smartcard_update_history");
 
@@ -3316,8 +3792,8 @@ if (emi_amt <= Olddue_amount) {
 
 				String ppid = c.getmaster(castype).getGroupId();
 
-				result = abv.smart_card_unbinding(smartcard, ppid);
-//				result="Success";
+//				result = abv.smart_card_unbinding(smartcard, ppid);
+				result = "Success";
 				System.out.println("UNBINDING RESPONSE: " + result);
 
 			} else if (castype == dc.ensurity) {
@@ -3453,7 +3929,14 @@ if (emi_amt <= Olddue_amount) {
 			} else if (castype == dc.rcas) {
 				System.out.println("Pair smartcard not available in RCAS");
 
+			} else if (castype == dc.safeview) {
+				result = svcas.SmartcardUnpair(smartcard, 0, castype);
+				if (result.contains("Success")) {
+					result = svcas.SmartcardPair(smartcard, box_id, castype);
+
+				}
 			}
+
 			if (result.contains("Success")) {
 
 				c.UpdateSmartcardPair(smartcard, pt.unpairsmartcard);
@@ -3499,21 +3982,21 @@ if (emi_amt <= Olddue_amount) {
 			int castype = object.getCastype();
 
 			if (castype == dc.abvcas) {
-				String startdate = Dateformat.getcurrentdatetime();
-
-				String ppid = c.getmaster(castype).getGroupId();
-
-				System.out.println("startdate: " + startdate + " ppid: " + ppid);
-
-				result = abv.smart_card_binding(smartcard, box_id, ppid);
-				System.out.println("BINDING RESPONSE: " + result);
-				if (result.contains("paused")) {
-					result = abv.smart_card_resuming(smartcard);
-					System.out.println("RESUMING RESPONSE: " + result);
-					result = abv.smart_card_binding(smartcard, box_id, ppid);
-					System.out.println("BINDING RESPONSE: " + result);
-				}
-//	                result="Success";
+//				String startdate = Dateformat.getcurrentdatetime();
+//
+//				String ppid = c.getmaster(castype).getGroupId();
+//
+//				System.out.println("startdate: " + startdate + " ppid: " + ppid);
+//
+//				result = abv.smart_card_binding(smartcard, box_id, ppid);
+//				System.out.println("BINDING RESPONSE: " + result);
+//				if (result.contains("paused")) {
+//					result = abv.smart_card_resuming(smartcard);
+//					System.out.println("RESUMING RESPONSE: " + result);
+//					result = abv.smart_card_binding(smartcard, box_id, ppid);
+//					System.out.println("BINDING RESPONSE: " + result);
+//				}
+				result = "Success";
 
 			} else if (castype == dc.ensurity) {
 
@@ -3579,8 +4062,9 @@ if (emi_amt <= Olddue_amount) {
 		return result;
 	}
 
-	public  String product_add_activestatus(String smartcard, List<Integer> addonlist, double amount, int useragent,
-			String user_agent_remarks, int retailerid, boolean iscollected, String ip, int type) {
+	public String product_add_activestatus(String smartcard, List<Integer> addonlist, double amount, int useragent,
+			String user_agent_remarks, int retailerid, boolean iscollected, String ip, int type, double dueamount,
+			double paidamount, String comment, int billtype, int plantype, String plan) {
 		String result = "Failed";
 		try {
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
@@ -3592,6 +4076,13 @@ if (emi_amt <= Olddue_amount) {
 					.println("before calling prodcuadd casapi subinfo***************" + subinfo.getNewProductListLog());
 			System.out.println("before calling prodcuadd productlist subinfo***************" + subinfo.getMsoIncomes());
 			System.out.println("before calling prodcuadd productlist subinfo***************" + subinfo.getLcoIncomes());
+			boolean isretailer_wallet = false;
+			if (useragent == 4) {
+				System.out.println("retailer id --" + retailerid);
+				isretailer_wallet = c.checkWalletBalance(retailerid);
+
+			}
+
 			boolean checkbalance = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
 			if (checkbalance) {
 				result = ProductAddCasAPI(smartcard, subinfo, castype, object, addonlist, useragent);
@@ -3599,23 +4090,68 @@ if (emi_amt <= Olddue_amount) {
 			} else {
 				result = "Please Recharge";
 			}
-			
+
 			if (result.contains("Success")) {
 				System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
-				if (!subinfo.getLcoIncomes().isEmpty()) {
-					System.out.println("rechargelogrefundtolco is start***********************");
-					packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), subinfo.getExpiryDate(),
-							useragent, user_agent_remarks, retailerid, is.remarkproductadd, iscollected);
-				}
-				System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
-				if (!subinfo.getMsoIncomes().isEmpty()) {
-					System.out.println("rechargeloginsert start***********************");
-					packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-							subinfo.getExpiryDate(), useragent, user_agent_remarks, retailerid, is.remarkproductadd,
-							iscollected, "NO COMMENT");
-				}
-				c.smartcardRechargeInsert(subinfo, useragent, user_agent_remarks, is.productremarks);
+				if (useragent == 4 && !(isretailer_wallet)) {
 
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						System.out.println("rechargelogrefundtolco is start***********************");
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, user_agent_remarks + " Emp()", retailerid,
+								is.remarkproductadd, iscollected, is.initial_integer_value, is.initial_value);// plantype
+																												// 0 and
+																												// plan
+																												// is 0
+																												// for
+																												// product
+																												// add
+					}
+					System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+						System.out.println("rechargeloginsert start***********************");
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, user_agent_remarks + " Emp()", retailerid,
+								is.remarkproductadd, iscollected, comment, plantype, plan);
+					}
+
+				}
+//new
+				else if (useragent != 4) {
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						System.out.println("rechargelogrefundtolco is start***********************");
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, user_agent_remarks, retailerid, is.remarkproductadd,
+								iscollected, is.initial_integer_value, is.initial_value);// plantype 0 and plan 0
+					}
+					System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+						System.out.println("rechargeloginsert start***********************");
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, user_agent_remarks, retailerid, is.remarkproductadd,
+								iscollected, comment, plantype, plan);
+					}
+
+				}
+				// new
+				boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
+				System.out.println("checkunderlco*********" + checkdisunderlco);
+				if (checkdisunderlco) {
+					int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
+					System.out.println("distributorid*********" + distributorid);
+					packobj.deactivateproductremove_by_Distributor(smartcard, castype, subinfo.getMsoIncomes(),
+							subinfo.getExpiryDate(), useragent, user_agent_remarks, distributorid, subinfo.getOpId(),
+							is.remarkproductadd);
+
+				}
+//end new
+
+				c.smartcardRechargeInsert(subinfo, useragent, user_agent_remarks, is.productremarks);
+				c.insert_bill_log(smartcard, (int) subinfo.getSubscriberId(), subinfo.getOpId(),
+						BigDecimal.valueOf(dueamount), BigDecimal.valueOf(paidamount), subinfo.getNewProductList(),
+						subinfo.getExpiryDate(), billtype, useragent, user_agent_remarks, retailerid,
+						is.productremarks);
 				for (PackageInformation sp : subinfo.getMsoIncomes()) {
 					if (sp.getProducttype() == pt.addontype) {
 						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
@@ -3632,8 +4168,30 @@ if (emi_amt <= Olddue_amount) {
 					}
 				}
 
-				c.update_subscriber_accounts_change_base(subinfo);
+				if (useragent == 5) {
+					packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getMsoIncomes(), user_agent_remarks, result, "", subinfo.getCustomerPayAmount());
+				}
 
+				if (useragent == 4 && isretailer_wallet) {
+
+					packobj.recharge_logDetectFromretailerWithAll(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+							user_agent_remarks, result, "", retailerid, 0);
+				}
+				// new
+				int check_sublcorate = c.CheckSublcoDiscount(retailerid);
+
+				if (useragent == 4 && isretailer_wallet && check_sublcorate == 1) {
+					packobj.recharge_logDetectFromOperatortoProductAdd(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), useragent, user_agent_remarks, String.valueOf(retailerid),
+							is.productremarks, iscollected, 0, comment);
+				} else if (useragent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAddCus(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), useragent, user_agent_remarks, String.valueOf(retailerid),
+							is.productremarks, iscollected, 0, comment);
+
+				}
+				c.update_subscriber_accounts_change_base(subinfo);
 			}
 		} catch (Exception e) {
 			System.out.println("Exception product add active " + e.getMessage());
@@ -3642,17 +4200,19 @@ if (emi_amt <= Olddue_amount) {
 	}
 
 	public String productremove(String smartcard, List<Integer> removelist, int useragent, String user_agent_remarks,
-			int retailer_id, boolean iscollected, String ip, int type) {
+			int retailer_id, boolean iscollected, String ip, int type, String comment, int plantype, String plan,
+			int billtype) {
 		String result = "Failed";
 		try {
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
-			SubscriberInfo subinfo = packobj.Product_Remove(smartcard, removelist, useragent, type, ip);
-			
-			System.out.println("lastupdateddate:"+subinfo.getLastUpdatedDate());
+			SubscriberInfo subinfo = packobj.Product_Remove(smartcard, removelist, useragent, type, ip, retailer_id,
+					user_agent_remarks);
+
+			System.out.println("lastupdateddate:" + subinfo.getLastUpdatedDate());
 			result = productremoveCASAPI(smartcard, subinfo, castype, object, removelist, useragent);
 			if (result.contains("Success")) {
-				c.smartcardRechargeInsert(subinfo, useragent, user_agent_remarks, "REMOVE");
+				c.smartcardRechargeInsert(subinfo, useragent, user_agent_remarks, is.removeRemarks);
 				boolean isretailer_wallet = is.false_isactive;// false
 				if (useragent == 4) {
 					isretailer_wallet = c.checkWalletBalance(retailer_id);
@@ -3663,22 +4223,24 @@ if (emi_amt <= Olddue_amount) {
 				if (useragent == 4 && !(isretailer_wallet)) {
 					if (!subinfo.getLcoIncomes().isEmpty()) {
 						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), currdate, useragent,
-								user_agent_remarks, retailer_id, "REMOVE", iscollected);
+								user_agent_remarks + " Emp()", retailer_id, is.removeRemarks, iscollected,
+								is.initial_integer_value, is.initial_value);// plantype 0 and plan 0
 					}
 					if (!subinfo.getMsoIncomes().isEmpty()) {
 						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-								subinfo.getExpiryDate(), useragent, user_agent_remarks, retailer_id, "REMOVE",
-								iscollected, "NO COMMENT");
+								subinfo.getExpiryDate(), useragent, user_agent_remarks + " Emp()", retailer_id,
+								is.removeRemarks, iscollected, comment, plantype, plan);
 					}
 				} else if (useragent != 4) {
 					if (!subinfo.getLcoIncomes().isEmpty()) {
 						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), currdate, useragent,
-								user_agent_remarks, retailer_id, "REMOVE", iscollected);
+								user_agent_remarks, retailer_id, is.removeRemarks, iscollected,
+								is.initial_integer_value, is.initial_value);// plantype 0 and plan 0
 					}
 					if (!subinfo.getMsoIncomes().isEmpty()) {
 						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-								subinfo.getExpiryDate(), useragent, user_agent_remarks, retailer_id, "REMOVE",
-								iscollected, "NO COMMENT");
+								subinfo.getExpiryDate(), useragent, user_agent_remarks, retailer_id, is.removeRemarks,
+								iscollected, comment, plantype, plan);
 					}
 				}
 
@@ -3700,12 +4262,13 @@ if (emi_amt <= Olddue_amount) {
 
 				c.insert_bill_log(smartcard, (int) subinfo.getSubscriberId(), subinfo.getOpId(),
 						BigDecimal.valueOf(0.00), BigDecimal.valueOf(subinfo.getCustomerPayRate()),
-						subinfo.getRemoveProductList(), subinfo.getExpiryDate(), 5, useragent, user_agent_remarks,
-						retailer_id, "PRODUCT REMOVE");
-				c.update_subscriber_accounts_change_base(subinfo);
-//		                if (useragent == 5) {
-//		                    packobj.insert_subscriber_recharge_log_package_refund(castype, smartcard, subinfo.getExpiry_date(), subinfo.getMsoIncomes(), user_agent_remarks + "_PRODUCT REMOVED", result);
-//		                }
+						subinfo.getRemoveProductList(), subinfo.getExpiryDate(), billtype, useragent,
+						user_agent_remarks, retailer_id, is.productRemoveRemarks);
+
+				if (useragent == 5) {
+					packobj.insert_subscriber_recharge_log_package_refund(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getMsoIncomes(), user_agent_remarks + "_PRODUCT REMOVED", result);
+				}
 				if (useragent == 4) {
 					packobj.recharge_logCreditToretailer(castype, smartcard, subinfo.getExpiryDate(),
 							subinfo.getLcoIncomes(), subinfo, user_agent_remarks + "DEACTIVATION", result, "",
@@ -3714,9 +4277,10 @@ if (emi_amt <= Olddue_amount) {
 				int check_sublcorate = c.CheckSublcoDiscount(retailer_id);
 				if (useragent == 4 && isretailer_wallet && check_sublcorate == 1) {
 					packobj.recharge_logRefundFromOperatortoProductAdd(smartcard, castype, subinfo,
-							subinfo.getExpiryDate(), useragent, user_agent_remarks, retailer_id, "PRODUCT REMOVED",
-							false, 0);
+							subinfo.getExpiryDate(), useragent, user_agent_remarks, retailer_id,
+							is.productRemoveRemarks, iscollected, 0);
 				}
+				c.update_subscriber_accounts_change_base(subinfo);
 			}
 		} catch (Exception e) {
 			System.out.println("Exception remove product " + e.getMessage());
@@ -3726,14 +4290,16 @@ if (emi_amt <= Olddue_amount) {
 	}
 
 	public String changeBaseNotExpiry(String smartcard, int newPackageId, int userAgent, String user_agentremarks,
-			int retailer_id, double paidamount, double dueamount, int billtype, String ip, int type) {
+			int retailer_id, double paidamount, double dueamount, int billtype, String ip, int type, String comment,
+			int plantype, String plan, boolean iscollected) {
 		String result = "";
 		try {
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
 			SmartcardAllocation object = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard);
 			SubscriberInfo subinfo = packobj.changeBasePackagenew(smartcard, newPackageId, userAgent, retailer_id, type,
 					ip);
-			System.out.println("expirydate in changebase not expiry:"+subinfo.getExpiryDate()+"remarks:"+subinfo.getRemarks());
+			System.out.println("expirydate in changebase not expiry:" + subinfo.getExpiryDate() + "remarks:"
+					+ subinfo.getRemarks());
 			boolean checkBal = false;
 			String wallet_responce = "";
 			boolean isretailer_wallet = false;
@@ -3742,6 +4308,20 @@ if (emi_amt <= Olddue_amount) {
 				isretailer_wallet = c.checkWalletBalance(retailer_id);
 			}
 			int check_sublcorate = 0;
+//			// new
+//			List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+//					String.valueOf(newPackageId), 0, 0, "0", retailer_id,userAgent);
+//			subinfo.setBasePackCusAmount(discount_amounts.get(0));
+//			subinfo.setCustomerPayAmount(discount_amounts.get(1));
+//			subinfo.setSublcoAmount(discount_amounts.get(4));
+//
+//			if (userAgent == 4) {
+//				discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard, String.valueOf(newPackageId), 0,
+//						0, "0", retailer_id,userAgent);
+//				subinfo.setDiscountCusAmount(discount_amounts.get(2));
+//
+//			}
+////end new
 			if (userAgent == 5) {
 				checkBal = c.checkSubscriberBalanceforUpdation(subid, subinfo.getBasePackCusAmount());
 
@@ -3752,10 +4332,11 @@ if (emi_amt <= Olddue_amount) {
 				double sublco_rate = subinfo.getSublcoAmount();
 				check_sublcorate = c.CheckSublcoDiscount(retailer_id);
 				if (check_sublcorate == 0) {
-					checkBal = retailermasterRepository.checkRetailerBalance(retailer_id,
-							subinfo.getCustomerPayAmount());
+					checkBal = c.checkBalanceRetailer(retailer_id, subinfo.getCustomerPayAmount());
+
 				} else {
-					checkBal = retailermasterRepository.checkRetailerBalance(retailer_id, sublco_rate);
+					checkBal = c.checkBalanceRetailer(retailer_id, sublco_rate);
+
 				}
 
 				if (checkBal) {
@@ -3777,7 +4358,7 @@ if (emi_amt <= Olddue_amount) {
 
 					if (object.getCastype() == 1) {
 						String new_expiry_date = subinfo.getExpiryDate();
-						System.out.println("newexpirydate:"+new_expiry_date+"smartcard:"+smartcard);
+						System.out.println("newexpirydate:" + new_expiry_date + "smartcard:" + smartcard);
 						subinfo.setExpiryDate(Dateformat.getcurrentdatetime());
 						rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getLogPackInfo(),
 								subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
@@ -3880,6 +4461,49 @@ if (emi_amt <= Olddue_amount) {
 							subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
 					result = responce.getResponce();
 					break;
+
+				case 9:
+
+					if (c.checkSmartcardExpiryStatus(smartcard)) {
+
+						String productList = "";
+						smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, userAgent);
+
+						int base = smart_info.getNewBase();
+						if (base == 0) {
+							productList = c.GetCardoldChannellist(smartcard);
+
+						} else {
+							productList = c.GetCardCurrentChannellist(smartcard, userAgent);
+
+						}
+
+						System.out.println("product list " + productList);
+						String[] pac = productList.split(",");
+						List<Integer> plist = new ArrayList<>();
+						for (String s : pac) {
+							int value = Integer.parseInt(s);
+
+							// Only add to plist if the value is not 0
+							if (value != 0) {
+								plist.add(value);
+							}
+						}
+
+						result = svcas.Deactivation(smartcard, plist, castype, 2);// deactivation
+						Thread.sleep(5000);
+					} else {
+						result = "Success";
+					}
+
+					if (result.equalsIgnoreCase("Success")) {
+						System.out.println("if success -----------------------------");
+						result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 0);// deactivation
+
+					}
+
+					break;
+
 				default:
 					result = "Not Available for This CAS";
 					break;
@@ -3893,30 +4517,30 @@ if (emi_amt <= Olddue_amount) {
 			}
 
 			if (result.contains("Success")) {
-				c.smartcardRechargeInsert(subinfo, userAgent, user_agentremarks, is.rechargeremarks);
-				String cur_date = Dateformat.getcurrentdate_ymd();
+				c.smartcardRechargeInsert(subinfo, userAgent, user_agentremarks, is.changeremarks);
+				String cur_date = Dateformat.getCurrentDatetime();
 
 				if (userAgent == 4 && !(isretailer_wallet)) {
 					if (!subinfo.getMsoIncomes().isEmpty()) {
 						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
 								subinfo.getExpiryDate(), userAgent, user_agentremarks + "  (Emp)", retailer_id,
-								is.remarks, false, is.comment);
+								is.change, iscollected, comment, plantype, plan);
 					}
 
 					if (!subinfo.getLcoIncomes().isEmpty()) {
 						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), cur_date, userAgent,
-								user_agentremarks + "  (Emp)", retailer_id, is.remarks, false);
+								user_agentremarks + "  (Emp)", retailer_id, is.change, iscollected, plantype, plan);
 					}
 
 				} else if (userAgent != 4) {
 					if (!subinfo.getMsoIncomes().isEmpty()) {
 						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-								subinfo.getExpiryDate(), userAgent, user_agentremarks, retailer_id, is.remarks, false,
-								is.comment);
+								subinfo.getExpiryDate(), userAgent, user_agentremarks, retailer_id, is.change,
+								iscollected, comment, plantype, plan);
 					}
 					if (!subinfo.getLcoIncomes().isEmpty()) {
 						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), cur_date, userAgent,
-								user_agentremarks, retailer_id, is.remarks, false);
+								user_agentremarks, retailer_id, is.change, iscollected, plantype, plan);
 					}
 				}
 
@@ -3926,28 +4550,28 @@ if (emi_amt <= Olddue_amount) {
 
 					packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
 							subinfo.getExpiryDate(), userAgent, user_agentremarks, distributorid, subinfo.getOpId(),
-							is.changeremarks);
+							is.change);
 
 					packobj.deactivateproductremove_by_Distributor(smartcard, castype, subinfo.getLcoIncomes(),
-							cur_date, userAgent, user_agentremarks, distributorid, subinfo.getOpId(), is.changeremarks);
+							cur_date, userAgent, user_agentremarks, distributorid, subinfo.getOpId(), is.change);
 
 				}
 
 				for (PackageInformation sp1 : subinfo.getLogPackInfo()) {
 					if (sp1.getProducttype() == 1) {
 						baselog(smartcard, sp1.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
-								is.changeremarks, transaction_id);
+								is.lcoReactivationRemarks, transaction_id);
 					}
 				}
 				c.insert_bill_log(smartcard, (int) subinfo.getSubscriberId(), subinfo.getOpId(),
 						BigDecimal.valueOf(dueamount), BigDecimal.valueOf(paidamount), subinfo.getNewProductList(),
 						subinfo.getExpiryDate(), billtype, userAgent, user_agentremarks, retailer_id,
-						is.changeremarks + "ACTIVE");
+						is.changeChangeRemarks);
 				for (PackageInformation sp : subinfo.getPackageInfo()) {
 					switch (sp.getProducttype()) {
 					case 1:
 						baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
-								is.changeremarks, transaction_id);
+								is.lcoReactivationRemarks, transaction_id);
 
 						break;
 					case 2:
@@ -3960,7 +4584,7 @@ if (emi_amt <= Olddue_amount) {
 						break;
 					}
 				}
-				c.update_subscriber_accounts_change_base(subinfo);
+
 				Thread.sleep(1000);
 
 				if (!(retailer_id == 0)) {
@@ -3970,7 +4594,9 @@ if (emi_amt <= Olddue_amount) {
 
 				}
 				if (userAgent == 5) {
-//			                    	packobj.insert_subscriber_recharge_log_package(castype, smartcard, subinfo.getExpiryDate(), subinfo.getLcoIncomes(), user_agentremarks, result, "Base Change", subinfo.getCustomerPayAmount());
+					packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getLcoIncomes(), user_agentremarks, result, is.changeremarks,
+							subinfo.getCustomerPayAmount());
 				} else if (userAgent == 4 && isretailer_wallet) {
 					packobj.recharge_logDetectFromretailer(castype, smartcard, subinfo.getExpiryDate(), subinfo,
 							user_agentremarks, result, is.changeremarks, retailer_id, subinfo.getSublcoAmount());
@@ -3978,9 +4604,10 @@ if (emi_amt <= Olddue_amount) {
 
 				if (userAgent == 4 && check_sublcorate == 1 && isretailer_wallet) {
 					packobj.recharge_logDetectFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
-							userAgent, user_agentremarks, retailer_id, is.changeremarks, false, newPackageId);
+							userAgent, user_agentremarks, retailer_id, is.changeremarks, iscollected, newPackageId,
+							comment);
 				}
-
+				c.update_subscriber_accounts_change_base(subinfo);
 				System.out.println("result: " + result);
 
 			}
@@ -3994,7 +4621,7 @@ if (emi_amt <= Olddue_amount) {
 
 	public String changeBaseExpiry(String smartcard, int packageid, int userAgent, String useragentremarks,
 			int retailer_id, int type, HttpServletRequest httprequest, double amount, double paid_amount,
-			double due_amount, int billtype, int plantype, String plan) {
+			double due_amount, int billtype, int plantype, String plan, String comment, boolean iscollected) {
 		String result = "";
 		try {
 			int castype = subscriberaccountsRepository.findBySmartcard(smartcard).getCastype();
@@ -4011,9 +4638,27 @@ if (emi_amt <= Olddue_amount) {
 				isretailer_wallet = c.checkWalletBalance(retailer_id);
 			}
 			int check_sublcorate = 0;
+			// new
+			if (plantype == 1) {
+				List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+						String.valueOf(packageid), 0, plantype, plan, retailer_id, userAgent, 0);
+				subinfo.setBasePackCusAmount(discount_amounts.get(0));
+				subinfo.setCustomerPayAmount(discount_amounts.get(1));
+				subinfo.setSublcoAmount(discount_amounts.get(4));
+
+			}
+			if (userAgent == 4) {
+				List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+						String.valueOf(packageid), 0, plantype, plan, retailer_id, userAgent, 0);
+				subinfo.setDiscountCusAmount(discount_amounts.get(2));
+
+			}
+
+			// end new
+
 			if (userAgent == 5) {
 				checkBal = c.checkSubscriberBalanceforUpdation(subid, subinfo.getBasePackCusAmount());
-
+				System.out.println("checkbalinusragen5:" + checkBal);
 				if (!checkBal) {
 					wallet_responce = "Please Recharge";
 				}
@@ -4021,10 +4666,11 @@ if (emi_amt <= Olddue_amount) {
 				double sublco_rate = subinfo.getSublcoAmount();
 				check_sublcorate = c.CheckSublcoDiscount(retailer_id);
 				if (check_sublcorate == 0) {
-					checkBal = retailermasterRepository.checkRetailerBalance(retailer_id,
-							subinfo.getCustomerPayAmount());
+					checkBal = c.checkBalanceRetailer(retailer_id, subinfo.getCustomerPayAmount());
+
 				} else {
-					checkBal = retailermasterRepository.checkRetailerBalance(retailer_id, sublco_rate);
+					checkBal = c.checkBalanceRetailer(retailer_id, sublco_rate);
+
 				}
 
 				if (checkBal) {
@@ -4133,6 +4779,48 @@ if (emi_amt <= Olddue_amount) {
 							subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
 					result = responce.getResponce();
 					break;
+
+				case 9:
+					if (c.checkSmartcardExpiryStatus(smartcard)) {
+
+						String productList = "";
+						smartcardRecharge smart_info = c.getSmartcardInfo(smartcard, userAgent);
+
+						int base = smart_info.getNewBase();
+						if (base == 0) {
+							productList = c.GetCardoldChannellist(smartcard);
+
+						} else {
+							productList = c.GetCardCurrentChannellist(smartcard, userAgent);
+
+						}
+
+						System.out.println("product list " + productList);
+						String[] pac = productList.split(",");
+						List<Integer> plist = new ArrayList<>();
+						for (String s : pac) {
+							int value = Integer.parseInt(s);
+
+							// Only add to plist if the value is not 0
+							if (value != 0) {
+								plist.add(value);
+							}
+						}
+
+						result = svcas.Deactivation(smartcard, plist, castype, 2);// deactivation
+						Thread.sleep(5000);
+					} else {
+						result = "Success";
+					}
+
+					if (result.equalsIgnoreCase("Success")) {
+						System.out.println("if success -----------------------------");
+						result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 0);// deactivation
+
+					}
+
+					break;
+
 				default:
 					result = "Not Available for This CAS";
 					break;
@@ -4153,22 +4841,23 @@ if (emi_amt <= Olddue_amount) {
 					if (!subinfo.getMsoIncomes().isEmpty()) {
 						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
 								subinfo.getExpiryDate(), userAgent, useragentremarks + "  (Emp)", retailer_id,
-								is.basechangeremarks, false, is.comment);
+								is.afterchange, iscollected, comment, plantype, plan);
 					}
 					if (!subinfo.getLcoIncomes().isEmpty()) {
 						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), cur_date, userAgent,
-								useragentremarks + "  (Emp)", retailer_id, is.basechangeremarks, false);
+								useragentremarks + "  (Emp)", retailer_id, is.afterchange, iscollected, plantype,
+								plan);
 					}
 
 				} else if (userAgent != 4) {
 					if (!subinfo.getMsoIncomes().isEmpty()) {
 						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-								subinfo.getExpiryDate(), userAgent, useragentremarks, retailer_id, is.basechangeremarks,
-								false, is.comment);
+								subinfo.getExpiryDate(), userAgent, useragentremarks, retailer_id, is.afterchange,
+								iscollected, comment, plantype, plan);
 					}
 					if (!subinfo.getLcoIncomes().isEmpty()) {
 						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(), cur_date, userAgent,
-								useragentremarks, retailer_id, is.remarks, false);
+								useragentremarks, retailer_id, is.afterchange, iscollected, plantype, plan);
 					}
 				}
 
@@ -4178,7 +4867,7 @@ if (emi_amt <= Olddue_amount) {
 
 					packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
 							subinfo.getExpiryDate(), userAgent, useragentremarks, distributorid, subinfo.getOpId(),
-							is.basechangeremarks);
+							is.afterchange);
 				}
 
 				for (PackageInformation sp : subinfo.getPackageInfo()) {
@@ -4198,7 +4887,7 @@ if (emi_amt <= Olddue_amount) {
 						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
 						break;
 					case 3:
-						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
+						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), object.getCastype());
 						break;
 					default:
 						break;
@@ -4212,12 +4901,16 @@ if (emi_amt <= Olddue_amount) {
 					}
 					c.update_subscriber_accounts_activation(smartcard);
 				}
-				c.update_subscriber_accounts_change_base(subinfo);
+
+				c.insert_bill_log(smartcard, (int) subinfo.getSubscriberId(), subinfo.getOpId(),
+						BigDecimal.valueOf(due_amount), BigDecimal.valueOf(paid_amount), subinfo.getNewProductList(),
+						subinfo.getExpiryDate(), billtype, userAgent, useragentremarks, retailer_id,
+						is.baseChangeExpRemarks);
 
 				if (userAgent == 5) {
 
 					packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
-							subinfo.getLcoIncomes(), useragentremarks, result, "Package Update",
+							subinfo.getLcoIncomes(), useragentremarks, result, is.PackUpRemarks,
 							subinfo.getCustomerPayAmount());
 
 				} else if (userAgent == 4 && isretailer_wallet) {
@@ -4228,8 +4921,15 @@ if (emi_amt <= Olddue_amount) {
 
 				if (userAgent == 4 && check_sublcorate == 1 && isretailer_wallet) {
 					packobj.recharge_logDetectFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
-							userAgent, useragentremarks, retailer_id, is.changeremarks, false, packageid);
+							userAgent, useragentremarks, retailer_id, is.changeremarks, iscollected, packageid,
+							comment);
+				} else if (userAgent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAddCus(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), userAgent, useragentremarks, String.valueOf(retailer_id),
+							is.changeremarks, iscollected, packageid, comment);
+
 				}
+				c.update_subscriber_accounts_change_base(subinfo);
 
 			}
 
@@ -4325,6 +5025,11 @@ if (emi_amt <= Olddue_amount) {
 						subinfo.getPackageInfo(), expirydate);
 				result = responce.getResponce();
 				break;
+
+			case 9:// safeview cas
+				result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getRemovePackageInfo(), castype, 2);// deactivation
+				break;
+
 			default:
 				result = "Not Availble for this CAS";
 				break;
@@ -4345,7 +5050,7 @@ if (emi_amt <= Olddue_amount) {
 			List<Integer> addonlist, int useragent) {
 		String result = "Failed";
 		try {
-			System.out.println("subinfoproductadd:******"+subinfo);		
+			System.out.println("subinfoproductadd:******" + subinfo);
 			String p_list = "";
 			switch (castype) {
 			case 1: // rcas
@@ -4431,6 +5136,11 @@ if (emi_amt <= Olddue_amount) {
 						expiry_date, flag);
 				result = responce.getResponce();
 				break;
+
+			case 9:// safeview cas
+				result = svcas.PurchaseOrDeactivation(smartcard, subinfo.getPackageInfo(), castype, 0);// activation
+				break;
+
 			default:
 				result = "Not Availble for this CAS";
 				break;
@@ -4487,22 +5197,27 @@ if (emi_amt <= Olddue_amount) {
 	// manage package not expiry package updation
 	public String NotExpiryManagagePackageUpdation(String smartcard, List<Integer> channellist, double amount,
 			int useragent, String remarks, int retailer_id, int type, boolean iscollected, String ip, double dayperview,
-			int viewabledays) {
+			int viewabledays, int user_id, int plantype, String plan, String comment, double dueamount,
+			double paidamount, int billtype, Long userid, String username) {
 		String result = "";
-		String transaction_id = "0";
+
 		try {
+			System.out.println("smartcard:" + smartcard + "channellist:" + channellist + "amount:" + amount
+					+ "useragent:" + useragent + "remarks:" + remarks + "retaielrid:" + retailer_id + "iscollected:"
+					+ iscollected + "ip:" + ip + "dayperview:" + dayperview + "viewabledays:" + viewabledays + "user_id"
+					+ user_id);
 			SubscriberAccountsDTO sub = c.getSubscriberAccount(smartcard);
 
 			int castype = sub.getCastype();
 			SubscriberInfo subinfo = new SubscriberInfo();// pobj.addAddonPackagenew(smartcard, addonlist, amount,
 															// useragent);
 			subinfo = packobj.firsttimeactivation(smartcard, is.initial_integer_value, amount, useragent, retailer_id,
-					type, viewabledays, dayperview, ip, remarks, channellist, is.initial_integer_value);// this
-																										// calculation
-																										// is based on
-																										// plist so
-			// packaged id passed to 0
-
+					type, viewabledays, dayperview, ip, remarks, channellist, plantype, plan);// this
+			// calculation
+			// is based on
+			// channellist so packaged id passed
+			// to 0
+			System.out.println("subinfomanagepackagenotexpiry:" + subinfo);
 			boolean isEmi = c.checkEmiStatus(smartcard);
 			SmartcardAllocation object = c.getSmartcardAllocationBySmartcard(smartcard);
 			int sub_id = c.getSubId_By_Smartcard(smartcard);
@@ -4512,9 +5227,33 @@ if (emi_amt <= Olddue_amount) {
 					: 0;
 
 			String operator_name = c.getSubscriberMstDetailsbySubId(sub_id).getOperatorname();
+			String newpackagelist = "";
+			for (Integer i : channellist) {
+				newpackagelist += i + ",";
+			}
+			newpackagelist = newpackagelist.endsWith(",") ? newpackagelist.substring(0, newpackagelist.length() - 1)
+					: newpackagelist;
+
+			boolean checkBal = false;
+
+			checkBal = c.checkUseragentBalance(useragent, smartcard, newpackagelist, retailer_id, subinfo);
+
+			if (plantype == 1) {
+				List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+						String.valueOf(subinfo.getNewProductList()), 0, plantype, plan, retailer_id, useragent, 0);
+				subinfo.setBasePackCusAmount(discount_amounts.get(0));
+				subinfo.setCustomerPayAmount(discount_amounts.get(1));
+			}
+			if (useragent == 4) {
+				List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+						String.valueOf(subinfo.getNewProductList()), 0, plantype, plan, retailer_id, useragent, 0);
+				subinfo.setDiscountCusAmount(discount_amounts.get(2));
+
+			}
+
 			if (isEmi) {
 				double Olddue_amount = 0;
-//		                double New_due_amount = 0;
+
 				double emi_amt = 0;
 				String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * subinfo.getDays());
 				emi_amt = Double.valueOf(EMIAmt);
@@ -4523,272 +5262,12 @@ if (emi_amt <= Olddue_amount) {
 
 				if (emi_amt <= Olddue_amount) {
 
-					boolean checkBal = false;
-					if (useragent == 5) {
-
-						checkBal = c.checkSubscriberBalanceforUpdation(sub_id, subinfo.getCustomerPayAmount());
-
-					} else {
-
-						checkBal = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
-
-					}
-
 					if (checkBal) {
 
-						switch (castype) {
-						case 1: // rcas
+						result = NotExpiryManagePackageProcess(castype, smartcard, subinfo, object, sut, amount,
+								retailer_id, cus_id, operator_name, useragent, remarks, iscollected, sub_id, user_id,
+								comment, plantype, plan, dueamount, paidamount, billtype, ip, userid, username);
 
-							if (object.getCastype() == 1) {
-								System.out.println("11 cas");
-								result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-										subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
-							} else if (object.getCastype() == 8) {
-								List<Integer> p_list = new ArrayList<>();
-								if (!subinfo.getPackageInfo().isEmpty()) {
-									subinfo.getPackageInfo().forEach((pi) -> {
-										p_list.add(pi.getCasproductid());
-									});
-									result = rc.F_CAS_PACKAGE_ADD(8, smartcard, "cardonly", p_list,
-											subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
-								}
-							}
-
-							break;
-						case 2: // gocas
-
-							List<SmartcardPackage> pack_remove = new ArrayList<>();
-							pack_remove = c.getallProduct_details(smartcard, castype);
-
-							result = gc.entitlementUpdate(smartcard, pack_remove, subinfo);
-							break;
-						case 3: // abv cas
-							String ppid = c.getmaster(castype).getGroupId();
-							// for default value program provider id for saitv
-							pack_remove = c.getallactiveBasepackdetailsforabv(smartcard, castype);
-
-							for (SmartcardPackage pack : pack_remove) {
-
-								abv.EntitleCancel(ppid, smartcard, pack.getUpdateddate(), pack.getExpirydate(),
-										pack.getCasproductid());
-							}
-
-							String startdate = Dateformat.getcurrentdatetime();
-
-							result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(),
-									subinfo.getExpiryDate(), subinfo.getPackageInfo());
-//		                        System.out.println("ABVcas package add result:" + result);
-							break;
-						case 4:// telecas
-							int cardno = Integer.parseInt(object.getBoxid());
-							int res = tc.addEntitlement6_0(cardno, subinfo.getPackageInfo(), subinfo.getExpiryDate());
-//		                        System.out.println("telecas package_add reslut:" + res);
-							if (res == 0) {
-								result = "Success";
-//		                            System.out.println("Successfully activated Telecast Box");
-							} else {
-								result = "Failed in Telecas ";
-							}
-							break;
-						case 5: // KVCAS
-							for (PackageInformation p : subinfo.getPackageInfo()) {
-								result = kv.delete_entitlement(Integer.parseInt(smartcard), p.getCasproductid());
-							}
-
-							result = kv.add_entitle(Integer.parseInt(smartcard), subinfo.getPackageInfo(),
-									subinfo.getExpiryDate());
-							break;
-
-						case 6:// ICAS
-
-							for (PackageInformation pi : subinfo.getPackageInfo()) {
-								switch (pi.getProducttype()) {
-
-								case 1:
-
-//									result = ic.Disable(1, pi.getCasproductid(), smartcard, 6);
-									result = "Success";
-									if (result.equals("Success")) {
-
-										transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
-												String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-										if (!transaction_id.equalsIgnoreCase("Failed")) {
-											result = "Success";
-										} else {
-											transaction_id = "0";
-											result = "Failed";
-										}
-									}
-									break;
-
-								case 2:
-
-//									result = ic.Disable(1, pi.getCasproductid(), smartcard, 6);
-									result = "Success";
-									if (result.equals("Success")) {
-
-										result = ic.enablePackageSubscription(String.valueOf(cus_id),
-												String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-										if (!result.equalsIgnoreCase("Failed")) {
-											result = "Success";
-										} else {
-											result = "Failed";
-										}
-									}
-									break;
-
-								case 3:
-//									result = ic.Disable(1, pi.getCasproductid(), smartcard, 10);
-									result = "Success";
-									if (result.equals("Success")) {
-										result = ic.enableProductSubscription(String.valueOf(cus_id),
-												String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-									}
-									break;
-								}
-							}
-
-							if (result.contains("Failed")) {
-
-								String b_id = c.getSmartcardAllocationBySmartcard(smartcard).getBoxid();
-
-								String enableSTBActivation = ic.enableSTBActivation(smartcard, b_id);
-								System.out.println("IcasenableSTBActivation: " + enableSTBActivation);
-
-								if (enableSTBActivation.equalsIgnoreCase("Success")) {
-
-									for (PackageInformation pi : subinfo.getPackageInfo()) {
-										switch (pi.getProducttype()) {
-
-										case 1:
-
-//                                     result = ic.Disable(1, pi.getCas_product_id(), smartcard, 6);
-											result = "Success";
-											if (result.equals("Success")) {
-
-												transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
-														String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-												if (!transaction_id.equalsIgnoreCase("Failed")) {
-													result = "Success";
-												} else {
-													transaction_id = "0";
-													result = "Failed";
-												}
-											}
-											break;
-
-										case 2:
-											result = "Success";
-//                                     result = ic.Disable(1, pi.getCas_product_id(), smartcard, 6);
-											if (result.equals("Success")) {
-
-												result = ic.enablePackageSubscription(String.valueOf(cus_id),
-														String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-												if (!result.equalsIgnoreCase("Failed")) {
-													result = "Success";
-												} else {
-													result = "Failed";
-												}
-											}
-											break;
-
-										case 3:
-											result = "Success";
-//                                     result = ic.Disable(1, pi.getCas_product_id(), smartcard, 10);
-											if (result.equals("Success")) {
-												result = ic.enableProductSubscription(String.valueOf(cus_id),
-														String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-											}
-											break;
-										}
-									}
-
-								}
-
-							}
-
-							break;
-						case 7: // ensurity cas
-							int flag = 1;
-
-							System.out.println(Integer.parseInt(smartcard) + "," + operator_name + ","
-									+ subinfo.getExpiryDate() + "," + flag);
-							ResponceObject responce = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
-									subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
-							result = responce.getResponce();
-//		                        System.out.println("RECHARGE sendAuthorization: " + result);
-							break;
-						default:
-							result = "Not Avilable for this CAS";
-							break;
-
-						}
-						if (result.contains("Success")) {
-							result = "Success";
-						}
-
-						if (result.contains("Success")) {
-//		                    System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
-							if (!subinfo.getLcoIncomes().isEmpty()) {
-								packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
-										subinfo.getExpiryDate(), useragent, remarks, retailer_id, is.remarkproductadd,
-										iscollected);
-							}
-//		                    System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
-							if (!subinfo.getMsoIncomes().isEmpty()) {
-
-								packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-										subinfo.getExpiryDate(), useragent, remarks, retailer_id, is.remarkproductadd,
-										iscollected, is.comment);
-							}
-							System.out.println("opid:" + subinfo.getOpId());
-							boolean checkdisunderlco = operatorRepository
-									.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
-							if (checkdisunderlco) {
-								int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
-
-								packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
-										subinfo.getExpiryDate(), useragent, remarks, distributorid, subinfo.getOpId(),
-										is.remarkproductadd);
-							}
-
-							c.smartcardRechargeInsert(subinfo, useragent, remarks, is.productremarks);
-
-							packobj.insert_bill_log(smartcard, sub_id, subinfo.getOpId(), is.initial_double_value,
-									amount, subinfo.getNewProductList(), subinfo.getExpiryDate(), sub.getStatus(),
-									useragent, remarks, String.valueOf(retailer_id), is.rechargeRemarks);
-							for (PackageInformation sp : subinfo.getPackageInfo()) {
-
-								switch (sp.getProducttype()) {
-								case 1:
-
-//		                                System.out.println("PRODUCT ID: " + sp.getPackage_id());
-									baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
-											is.productremarks, transaction_id);
-									break;
-								case 2:
-									addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(),
-											object.getCastype());
-									break;
-								case 3:
-									alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(),
-											object.getCastype());
-									break;
-								default:
-									break;
-								}
-
-							}
-//		                    System.out.println("All product log finished");
-							c.update_subscriber_accounts_change_base(subinfo);
-
-							// subscriber balance update with discount
-							if (useragent == 5) {
-								packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
-										subinfo.getLcoIncomes(), remarks, result, "", subinfo.getCustomerPayAmount());
-							}
-
-						}
 					} else {
 						result = "Please Recharge";
 					}
@@ -4800,82 +5279,166 @@ if (emi_amt <= Olddue_amount) {
 				}
 			} else {
 
-				boolean checkBal = false;
-				if (useragent == 5) {
-
-					checkBal = c.checkSubscriberBalanceforUpdation(sub_id, subinfo.getCustomerPayAmount());
-
-				} else {
-
-					checkBal = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
-				}
-
 				if (checkBal) {
 
-					switch (castype) {
-					case 1: // rcas
+					result = NotExpiryManagePackageProcess(castype, smartcard, subinfo, object, sut, amount,
+							retailer_id, cus_id, operator_name, useragent, remarks, iscollected, sub_id, user_id,
+							comment, plantype, plan, dueamount, paidamount, billtype, ip, userid, username);
 
-						if (object.getCastype() == 1) {
-							System.out.println("11 cas");
-							result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-									subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
-						} else if (object.getCastype() == 8) {
-							List<Integer> p_list = new ArrayList<>();
-							if (!subinfo.getPackageInfo().isEmpty()) {
-								subinfo.getPackageInfo().forEach((pi) -> {
-									p_list.add(pi.getCasproductid());
-								});
-								result = rc.F_CAS_PACKAGE_ADD(8, smartcard, "cardonly", p_list,
-										subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
+				} else {
+					result = "Please Recharge";
+				}
+			}
+		} catch (Exception e) {
+			result = e.getMessage();
+			System.out.println("Exception in CAS_API.manage package not expiry recharge:" + e.getMessage());
+		}
+		return result;
+	}
+
+	private String NotExpiryManagePackageProcess(int castype, String smartcard, SubscriberInfo subinfo,
+			SmartcardAllocation object, SubscriberAccountsDTO sub, double amount, int retailer_id, int cus_id,
+			String operator_name, int useragent, String remarks, boolean iscollected, int sub_id, int user_id,
+			String comment, int plantype, String plan, double dueamount, double paidamount, int billtype, String ip,
+			Long userid, String username) {
+		String result = "";
+		String transaction_id = "0";
+		try {
+
+			boolean isretailer_wallet = false;
+			if (useragent == 4) {
+				System.out.println("retailer id --" + retailer_id);
+				isretailer_wallet = c.checkWalletBalance(retailer_id);
+
+			}
+
+			switch (castype) {
+			case 1: // rcas
+
+				if (object.getCastype() == 1) {
+					System.out.println("11 cas");
+					result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+							subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
+				} else if (object.getCastype() == 8) {
+					List<Integer> p_list = new ArrayList<>();
+					if (!subinfo.getPackageInfo().isEmpty()) {
+						subinfo.getPackageInfo().forEach((pi) -> {
+							p_list.add(pi.getCasproductid());
+						});
+						result = rc.F_CAS_PACKAGE_ADD(8, smartcard, "cardonly", p_list, subinfo.getLastRechargedDate(),
+								subinfo.getExpiryDate(), mso_id, pswd);
+					}
+				}
+
+				break;
+			case 2: // gocas
+
+				List<SmartcardPackage> pack_remove = new ArrayList<>();
+				pack_remove = c.getallProduct_details(smartcard, castype);
+
+				result = gc.entitlementUpdate(smartcard, pack_remove, subinfo);
+				break;
+			case 3: // abv cas
+				String ppid = c.getmaster(castype).getGroupId();
+				// for default value program provider id for saitv
+				pack_remove = c.getallactiveBasepackdetailsforabv(smartcard, castype);
+
+				for (SmartcardPackage pack : pack_remove) {
+
+					abv.EntitleCancel(ppid, smartcard, pack.getUpdateddate(), pack.getExpirydate(),
+							pack.getCasproductid());
+				}
+
+				String startdate = Dateformat.getcurrentdatetime();
+
+				result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(),
+						subinfo.getExpiryDate(), subinfo.getPackageInfo());
+//                    System.out.println("ABVcas package add result:" + result);
+				break;
+			case 4:// telecas
+				int cardno = Integer.parseInt(object.getBoxid());
+				int res = tc.addEntitlement6_0(cardno, subinfo.getPackageInfo(), subinfo.getExpiryDate());
+//                    System.out.println("telecas package_add reslut:" + res);
+				if (res == 0) {
+					result = "Success";
+//                        System.out.println("Successfully activated Telecast Box");
+				} else {
+					result = "Failed in Telecas ";
+				}
+				break;
+			case 5: // KVCAS
+				for (PackageInformation p : subinfo.getPackageInfo()) {
+					result = kv.delete_entitlement(Integer.parseInt(smartcard), p.getCasproductid());
+				}
+
+				result = kv.add_entitle(Integer.parseInt(smartcard), subinfo.getPackageInfo(), subinfo.getExpiryDate());
+				break;
+
+			case 6:// ICAS
+
+				for (PackageInformation pi : subinfo.getPackageInfo()) {
+					switch (pi.getProducttype()) {
+
+					case 1:
+
+//						result = ic.Disable(1, pi.getCasproductid(), smartcard, 6);
+						result = "Success";
+						if (result.equals("Success")) {
+
+							transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
+									String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
+							if (!transaction_id.equalsIgnoreCase("Failed")) {
+								result = "Success";
+							} else {
+								transaction_id = "0";
+								result = "Failed";
 							}
 						}
-
 						break;
-					case 2: // gocas
 
-						List<SmartcardPackage> pack_remove = new ArrayList<>();
-						pack_remove = c.getallProduct_details(smartcard, castype);
+					case 2:
 
-						result = gc.entitlementUpdate(smartcard, pack_remove, subinfo);
-						break;
-					case 3: // abv cas
-						String ppid = c.getmaster(castype).getGroupId();
-						// for default value program provider id for saitv
+//						result = ic.Disable(1, pi.getCasproductid(), smartcard, 6);
+						result = "Success";
+						if (result.equals("Success")) {
 
-						String startdate = Dateformat.getcurrentdatetime();
-
-						result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(),
-								subinfo.getExpiryDate(), subinfo.getPackageInfo());
-//		                        System.out.println("ABVcas package add result:" + result);
-						break;
-					case 4:// telecas
-						int cardno = Integer.parseInt(object.getBoxid());
-						int res = tc.addEntitlement6_0(cardno, subinfo.getPackageInfo(), subinfo.getExpiryDate());
-//		                        System.out.println("telecas package_add reslut:" + res);
-						if (res == 0) {
-							result = "Success";
-//		                            System.out.println("Successfully activated Telecast Box");
-						} else {
-							result = "Failed in Telecas ";
+							result = ic.enablePackageSubscription(String.valueOf(cus_id),
+									String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
+							if (!result.equalsIgnoreCase("Failed")) {
+								result = "Success";
+							} else {
+								result = "Failed";
+							}
 						}
 						break;
-					case 5: // KVCAS
-						for (PackageInformation p : subinfo.getPackageInfo()) {
-							result = kv.delete_entitlement(Integer.parseInt(smartcard), p.getCasproductid());
+
+					case 3:
+//						result = ic.Disable(1, pi.getCasproductid(), smartcard, 10);
+						result = "Success";
+						if (result.equals("Success")) {
+							result = ic.enableProductSubscription(String.valueOf(cus_id),
+									String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
 						}
-
-						result = kv.add_entitle(Integer.parseInt(smartcard), subinfo.getPackageInfo(),
-								subinfo.getExpiryDate());
 						break;
+					}
+				}
 
-					case 6:// ICAS
+				if (result.contains("Failed")) {
+
+					String b_id = c.getSmartcardAllocationBySmartcard(smartcard).getBoxid();
+
+					String enableSTBActivation = ic.enableSTBActivation(smartcard, b_id);
+					System.out.println("IcasenableSTBActivation: " + enableSTBActivation);
+
+					if (enableSTBActivation.equalsIgnoreCase("Success")) {
 
 						for (PackageInformation pi : subinfo.getPackageInfo()) {
 							switch (pi.getProducttype()) {
 
 							case 1:
 
-								result = ic.Disable(1, pi.getCasproductid(), smartcard, 6);
+//                         result = ic.Disable(1, pi.getCas_product_id(), smartcard, 6);
+								result = "Success";
 								if (result.equals("Success")) {
 
 									transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
@@ -4890,8 +5453,8 @@ if (emi_amt <= Olddue_amount) {
 								break;
 
 							case 2:
-
-								result = ic.Disable(1, pi.getCasproductid(), smartcard, 6);
+								result = "Success";
+//                         result = ic.Disable(1, pi.getCas_product_id(), smartcard, 6);
 								if (result.equals("Success")) {
 
 									result = ic.enablePackageSubscription(String.valueOf(cus_id),
@@ -4905,7 +5468,8 @@ if (emi_amt <= Olddue_amount) {
 								break;
 
 							case 3:
-								result = ic.Disable(1, pi.getCasproductid(), smartcard, 10);
+								result = "Success";
+//                         result = ic.Disable(1, pi.getCas_product_id(), smartcard, 10);
 								if (result.equals("Success")) {
 									result = ic.enableProductSubscription(String.valueOf(cus_id),
 											String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
@@ -4913,92 +5477,184 @@ if (emi_amt <= Olddue_amount) {
 								break;
 							}
 						}
-						break;
-					case 7: // ensurity cas
-						int flag = 1;
 
-						System.out.println(Integer.parseInt(smartcard) + "," + operator_name + ","
-								+ subinfo.getExpiryDate() + "," + flag);
-						ResponceObject responce = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
-								subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
-						result = responce.getResponce();
-//		                        System.out.println("RECHARGE sendAuthorization: " + result);
+					}
+
+				}
+
+				break;
+			case 7: // ensurity cas
+				int flag = 1;
+
+				System.out.println(
+						Integer.parseInt(smartcard) + "," + operator_name + "," + subinfo.getExpiryDate() + "," + flag);
+				ResponceObject responce = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
+						subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
+				result = responce.getResponce();
+//                    System.out.println("RECHARGE sendAuthorization: " + result);
+				break;
+			default:
+				result = "Not Avilable for this CAS";
+				break;
+
+			}
+			if (result.contains("Success")) {
+				result = "Success";
+			}
+
+			if (result.contains("Success")) {
+//                System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
+
+				if (useragent == 10) {
+
+					packobj.recharge_logUser(smartcard, castype, subinfo.getLcoIncomes(), subinfo.getExpiryDate(),
+							useragent, remarks, user_id, is.remarkproductadd, iscollected);
+
+					packobj.insertSubscriberRechargeLogQR(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getLcoIncomes(), remarks, result, user_id, subinfo.getCustomerPayAmount());
+				}
+
+				else if (useragent == 4 && !(isretailer_wallet)) {
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks + " Emp()", retailer_id,
+								is.remarkproductadd, iscollected, plantype, plan);
+					}
+//                System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks + " Emp()", retailer_id,
+								is.remarkproductadd, iscollected, comment, plantype, plan);
+					}
+				} else if (useragent != 4) {
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, retailer_id, is.remarkproductadd,
+								iscollected, plantype, plan);
+					}
+//		                System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, retailer_id, is.remarkproductadd,
+								iscollected, comment, plantype, plan);
+					}
+
+				}
+
+				System.out.println("opid:" + subinfo.getOpId());
+				boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
+				if (checkdisunderlco) {
+					int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
+
+					if (useragent == 10) {
+						packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, distributorid, subinfo.getOpId(),
+								is.remarkproductadd);
+					} else {
+						packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, distributorid, subinfo.getOpId(),
+								is.remarkproductadd);
+					}
+				}
+
+				c.insert_bill_log(smartcard, sub_id, subinfo.getOpId(), BigDecimal.valueOf(dueamount),
+						BigDecimal.valueOf(paidamount), subinfo.getNewProductList(), subinfo.getExpiryDate(), billtype,
+						useragent, remarks, retailer_id, is.rechargeRemarks);
+				c.smartcardRechargeInsert(subinfo, useragent, remarks, is.productremarks);
+
+				for (PackageInformation sp : subinfo.getPackageInfo()) {
+
+					switch (sp.getProducttype()) {
+					case 1:
+
+//                            System.out.println("PRODUCT ID: " + sp.getPackage_id());
+						baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
+								is.productremarks, transaction_id);
+						break;
+					case 2:
+						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
+						break;
+					case 3:
+						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), object.getCastype());
 						break;
 					default:
-						result = "Not Avilable for this CAS";
 						break;
-
-					}
-					if (result.contains("Success")) {
-						result = "Success";
 					}
 
-					if (result.contains("Success")) {
-//		                    System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
-						if (!subinfo.getLcoIncomes().isEmpty()) {
-							packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
-									subinfo.getExpiryDate(), useragent, remarks, retailer_id, is.remarkproductadd,
-									iscollected);
-						}
-//		                    System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
-						if (!subinfo.getMsoIncomes().isEmpty()) {
+				}
+//                System.out.println("All product log finished");
 
-							packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-									subinfo.getExpiryDate(), useragent, remarks, retailer_id, is.remarkproductadd,
-									iscollected, is.comment);
-						}
-						c.smartcardRechargeInsert(subinfo, useragent, remarks, is.productremarks);
-						for (PackageInformation sp : subinfo.getPackageInfo()) {
-//		                        System.out.println("SPhjdjsjfks GET PRODUCT TYPE:" + sp.getProduct_type());
-							switch (sp.getProducttype()) {
-							case 1:
+				// subscriber balance update with discount
+				int check_sublcorate = c.CheckSublcoDiscount(retailer_id);
+				SmartcardPackage spa = smartcardpackageRepository.getBySmartcard(smartcard);
+				int newPackageId = spa != null ? spa.getPackageid() : 0;// for getting base id
+				if (useragent == 5) {
+					packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getLcoIncomes(), remarks, result, "", subinfo.getCustomerPayAmount());
+				} else if (useragent == 4 && isretailer_wallet && check_sublcorate == 1) {
+					packobj.recharge_logDetectFromretailerWithAll(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+							remarks, result, "", retailer_id, subinfo.getSublcoAmount());
 
-//		                                System.out.println("PRODUCT ID: " + sp.getPackage_id());
-								baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
-										is.productremarks, transaction_id);
-								break;
-							case 2:
-								addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
-								break;
-							case 3:
-								alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(),
-										object.getCastype());
-								break;
-							default:
-								break;
-							}
+				} else if (useragent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromretailer(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+							remarks, result, "", retailer_id, subinfo.getSublcoAmount());
 
-						}
-//		                    System.out.println("All product log finished");
-						c.update_subscriber_accounts_change_base(subinfo);
+				}
+				if (useragent == 4 && isretailer_wallet && check_sublcorate == 1) {
+					packobj.recharge_logDetectFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
+							useragent, remarks, retailer_id, is.productremarks, is.false_isactive, newPackageId,
+							comment);
 
-						// subscriber balance update with discount
-						if (useragent == 5) {
-							packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
-									subinfo.getLcoIncomes(), remarks, result, "", subinfo.getCustomerPayAmount());
-						}
+				} else if (useragent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAddCus(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), useragent, remarks, String.valueOf(retailer_id), is.productremarks,
+							is.false_isactive, newPackageId, comment);
 
-					}
-				} else {
-					result = "Please Recharge";
+				}
+
+				if (useragent == 4 && isretailer_wallet && check_sublcorate == 1 && newPackageId == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAdd(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), useragent, remarks, String.valueOf(retailer_id), is.productremarks,
+							is.false_isactive, is.initial_integer_value, comment);
+				}
+				c.update_subscriber_accounts_change_base(subinfo);
+
+				MsoMaster m = c.getMsoMaster();
+				Operator op = operatorRepository.getOperatorByOperatorId(object.getOperatorid());
+				if (m.isIsmsoSmsService() && op.isIssmsService()) {
+					SubscriberDTO subs = subscribermstRepository.getSubDetailsBySubId(object.getSubid());
+					boolean msres = c.sendSms(subinfo.getCustomerPayAmount(), String.valueOf(op.getContactnumber1()),
+							ip, userid, is.smspackagerechargetype, subs.getMobileno(), username, smartcard);
+
 				}
 			}
+
 		} catch (Exception e) {
-			result = e.getMessage();
-			System.out.println("Exception in CAS_API.manage package not expiry recharge:" + e.getMessage());
+			System.out.println("Exception in casapi NotExpiryManagePackageProcess Exception:" + e.getMessage());
 		}
 		return result;
+
 	}
 
 	public String ExpiryManagePackageUpdation(String smartcard, List<Integer> channellist, double amount, int useragent,
 			String remarks, int retailerid, boolean iscollected, int type, String ip, int viewabledays,
-			double dayperview) {
+			double dayperview, int user_id, int plantype, String plan, String comment, double dueamount,
+			double paidamount, int billtype, Long userid, String username) {
 		String result = "";
-		String transaction_id = "0";
+
 		try {
+
+			System.out.println("amount:" + amount + "dayperview:" + dayperview + "viewabledays:" + viewabledays);
 			int castype = c.getSubscriberAccount(smartcard).getCastype();
 			SubscriberInfo subinfo = packobj.firsttimeactivation(smartcard, is.initial_integer_value, amount, useragent,
-					retailerid, type, viewabledays, dayperview, ip, remarks, channellist, is.initial_integer_value);
+					retailerid, type, viewabledays, dayperview, ip, remarks, channellist, plantype, plan);
+
+			System.out.println("subinfo in expiry manage process:" + subinfo);
+
 			SmartcardAllocation object = c.getSmartcardAllocationBySmartcard(smartcard);
 			SubscriberMst sub = c.getSubscriberMstDetailsbySubId(object.getSubid());
 			SubscriberAccountsDTO sudetails = c.getSubscriberAccount(smartcard);
@@ -5012,6 +5668,36 @@ if (emi_amt <= Olddue_amount) {
 			int sub_id = sub.getId();
 			boolean isEmi = c.checkEmiStatus(smartcard);
 
+			String newpackagelist = "";
+			for (Integer i : channellist) {
+				newpackagelist += i + ",";
+			}
+			newpackagelist = newpackagelist.endsWith(",") ? newpackagelist.substring(0, newpackagelist.length() - 1)
+					: newpackagelist;
+			boolean checkBal = false;
+
+			checkBal = c.checkUseragentBalance(useragent, smartcard, newpackagelist, retailerid, subinfo);
+
+			if (plantype == 1) {
+				List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+						String.valueOf(subinfo.getNewProductList()), 0, plantype, plan, retailerid, useragent, 0);
+				subinfo.setBasePackCusAmount(discount_amounts.get(0));
+				subinfo.setCustomerPayAmount(discount_amounts.get(1));
+				subinfo.setWithoutBaseAmount(discount_amounts.get(3));
+				subinfo.setSublcoAmount(discount_amounts.get(4));
+				System.out.println("sublcoamount:" + subinfo.getSublcoAmount());
+
+			}
+			if (useragent == 4) {
+				if (plantype == 1) {
+					List<Double> discount_amounts = c.GET_DISCOUNT_DETAILS(subinfo.getOpId(), smartcard,
+							String.valueOf(subinfo.getNewProductList()), 0, plantype, plan, retailerid, useragent, 0);
+					subinfo.setDiscountCusAmount(discount_amounts.get(2));
+
+				}
+
+			}
+
 			if (isEmi) {
 				double Olddue_amount = 0;
 				double New_due_amount = 0;
@@ -5021,182 +5707,13 @@ if (emi_amt <= Olddue_amount) {
 				System.out.println(" emi amount iss" + emi_amt);
 				Olddue_amount = c.getDueAmount(smartcard);
 
-				// 55 <=605
 				if (emi_amt <= Olddue_amount) {
-
-					boolean checkBal = false;
-					if (useragent == 5) {
-
-						checkBal = c.checkSubscriberBalanceforUpdation(sub_id, subinfo.getCustomerPayAmount());
-
-					} else {
-
-						checkBal = c.checkOperatorBalanceForUpdation(sub.getOperatorid(), subinfo.getMsoAmount());
-
-					}
 
 					if (checkBal) {
 
-//		                System.out.println("lco balance manage package new:" + lco_balance);
-						switch (castype) {
-						case 1: // rcas
-
-//		                        if (new subscriber_accountsDB().checkTriggeredDelay(smartcard, 30)) {
-							if (object.getCastype() == pt.rcastype) {
-								result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-										subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
-							} else if (object.getCastype() == pt.fcastype) {
-								List<Integer> p_list = new ArrayList<>();
-								if (!subinfo.getPackageInfo().isEmpty()) {
-									subinfo.getPackageInfo().forEach((pi) -> {
-										p_list.add(pi.getCasproductid());
-									});
-									result = rc.F_CAS_PACKAGE_ADD(pt.fcastype, smartcard, is.intendto, p_list,
-											subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
-								}
-							}
-
-							break;
-						case 2: // gocas
-
-							List<SmartcardPackage> pack_remove = new ArrayList<>();
-							pack_remove = c.getallProduct_details(smartcard, castype);
-
-							result = gc.entitlementUpdate(smartcard, pack_remove, subinfo);
-							break;
-						case 3: // abv cas
-							String ppid = c.getmaster(castype).getGroupId();
-
-							String startdate = c.getcurrentdatetime();
-							result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(),
-									subinfo.getExpiryDate(), subinfo.getPackageInfo());
-//		                        System.out.println("ABVcas package add result:" + result);
-							break;
-						case 4:// telecas
-							int cardno = Integer.parseInt(object.getBoxid());
-							int res = tc.addEntitlement6_0(cardno, subinfo.getPackageInfo(), subinfo.getExpiryDate());
-//		                        System.out.println("telecas package_add reslut:" + res);
-							if (res == 0) {
-								result = "Success";
-//		                            System.out.println("Successfully activated Telecast Box");
-							} else {
-								result = "Failed in Telecas ";
-							}
-							break;
-						case 5: // KVCAS
-							String caneled = kv.delete_all_entitle(Integer.parseInt(smartcard));
-							if (caneled.equalsIgnoreCase("Success")) {
-								result = kv.add_entitle(Integer.parseInt(smartcard), subinfo.getPackageInfo(),
-										subinfo.getExpiryDate());
-							}
-
-							break;
-
-						case 6:// ICAS
-
-							for (PackageInformation pi : subinfo.getPackageInfo()) {
-								switch (pi.getProducttype()) {
-								case 1:
-									transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
-											String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-									if (!transaction_id.equalsIgnoreCase("Failed")) {
-										result = "Success";
-									} else {
-										transaction_id = "0";
-										result = "Failed";
-									}
-									break;
-								case 2:
-									result = ic.enablePackageSubscription(String.valueOf(cus_id),
-											String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-									if (!result.equalsIgnoreCase("Failed")) {
-										result = "Success";
-									} else {
-										result = "Failed";
-									}
-									break;
-								case 3:
-									result = ic.enableProductSubscription(String.valueOf(cus_id),
-											String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-									break;
-								}
-							}
-							break;
-						case 7: // ensurity cas
-							int flag = 1;
-
-							System.out.println(Integer.parseInt(smartcard) + "," + operator_name + ","
-									+ subinfo.getExpiryDate() + "," + flag);
-							ResponceObject responce = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
-									subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
-							result = responce.getResponce();
-//		                        System.out.println("RECHARGE sendAuthorization: " + result);
-							break;
-						default:
-							result = "Not Avilable for this CAS";
-							break;
-
-						}
-
-						if (result.contains("Success")) {
-							result = "Success";
-						}
-
-						if (result.contains("Success")) {
-//		                   
-//		                    System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
-							if (!subinfo.getLcoIncomes().isEmpty()) {
-								packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
-										subinfo.getExpiryDate(), useragent, remarks, retailerid, is.remarkproductadd,
-										iscollected);
-							}
-//		                    System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
-							if (!subinfo.getMsoIncomes().isEmpty()) {
-
-								packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-										subinfo.getExpiryDate(), useragent, remarks, retailerid, is.remarkproductadd,
-										iscollected, is.comment);
-							}
-							boolean checkdisunderlco = operatorRepository
-									.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
-							if (checkdisunderlco) {
-								int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
-
-								packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
-										subinfo.getExpiryDate(), useragent, remarks, distributorid, subinfo.getOpId(),
-										is.remarkproductadd);
-							}
-
-							packobj.insert_bill_log(smartcard, sub_id, subinfo.getOpId(), is.initial_double_value,
-									amount, subinfo.getNewProductList(), subinfo.getExpiryDate(), sudetails.getStatus(),
-									useragent, remarks, String.valueOf(retailerid), is.rechargeExpiryremarks);
-							c.smartcardRechargeInsert(subinfo, useragent, remarks, is.productremarks);
-							for (PackageInformation sp : subinfo.getPackageInfo()) {
-								if (sp.getProducttype() == pt.basetype) {
-//		                           
-									// baselog(smartcard, sp.getPackage_id(), subinfo.getExpiry_date(), castype,
-									// "BASE ADDON ADD", "0");
-									baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
-											is.BaseAddonAddRemarks, transaction_id);
-								}
-								if (sp.getProducttype() == pt.addontype) {
-									addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(),
-											object.getCastype());
-								} else if (sp.getProducttype() == pt.channeltype) {
-									alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(),
-											object.getCastype());
-								}
-								Thread.sleep(100);
-							}
-							c.update_subscriber_accounts_change_base(subinfo);
-
-							// subscriber balance update with discount
-							if (useragent == 5) {
-								packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
-										subinfo.getLcoIncomes(), remarks, result, "", subinfo.getCustomerPayAmount());
-							}
-
-						}
+						result = ExpiryManagePackageProcess(castype, smartcard, subinfo, sudetails, object, cus_id,
+								sub_id, remarks, operator_name, retailerid, useragent, iscollected, amount, user_id,
+								comment, plantype, plan, dueamount, paidamount, billtype, ip, userid, username);
 
 					} else {
 						result = "Please Recharge";
@@ -5209,169 +5726,12 @@ if (emi_amt <= Olddue_amount) {
 				}
 			} else {
 
-				boolean checkBal = false;
-				if (useragent == 5) {
-
-					checkBal = c.checkSubscriberBalanceforUpdation(sub_id, subinfo.getCustomerPayAmount());
-
-				} else {
-
-					checkBal = c.checkOperatorBalanceForUpdation(subinfo.getOpId(), subinfo.getMsoAmount());
-
-				}
-
 				if (checkBal) {
 
 					System.out.println("castype check bal******:" + castype);
-					switch (castype) {
-					case 1: // rcas
-
-//		                        if (new subscriber_accountsDB().checkTriggeredDelay(smartcard, 30)) {
-						if (object.getCastype() == pt.rcastype) {
-							result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
-									subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
-							System.out.println("result if:" + result);
-						} else if (object.getCastype() == pt.fcastype) {
-							List<Integer> p_list = new ArrayList<>();
-							if (!subinfo.getPackageInfo().isEmpty()) {
-								subinfo.getPackageInfo().forEach((pi) -> {
-									p_list.add(pi.getCasproductid());
-								});
-								result = rc.F_CAS_PACKAGE_ADD(castype, smartcard, "cardonly", p_list,
-										subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
-							}
-						}
-						System.out.println("result:" + result);
-
-						break;
-					case 2: // gocas
-
-						List<SmartcardPackage> pack_remove = new ArrayList<>();
-						pack_remove = c.getallProduct_details(smartcard, castype);
-
-						result = gc.entitlementUpdate(smartcard, pack_remove, subinfo);
-						break;
-					case 3: // abv cas
-						String ppid = c.getmaster(castype).getGroupId();
-						// for default value program provider id for saitv
-
-						String startdate = c.getcurrentdatetime();
-						result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(),
-								subinfo.getExpiryDate(), subinfo.getPackageInfo());
-						System.out.println("ABVcas package add result:" + result);
-						break;
-					case 4:// telecas
-						int cardno = Integer.parseInt(object.getBoxid());
-						int res = tc.addEntitlement6_0(cardno, subinfo.getPackageInfo(), subinfo.getExpiryDate());
-//		                        System.out.println("telecas package_add reslut:" + res);
-						if (res == 0) {
-							result = "Success";
-//		                            System.out.println("Successfully activated Telecast Box");
-						} else {
-							result = "Failed in Telecas ";
-						}
-						break;
-					case 5: // KVCAS
-						String caneled = kv.delete_all_entitle(Integer.parseInt(smartcard));
-						if (caneled.equalsIgnoreCase("Success")) {
-							result = kv.add_entitle(Integer.parseInt(smartcard), subinfo.getPackageInfo(),
-									subinfo.getExpiryDate());
-						}
-
-						break;
-
-					case 6:// ICAS
-
-						for (PackageInformation pi : subinfo.getPackageInfo()) {
-							switch (pi.getProducttype()) {
-							case 1:
-								result = "Success";
-								if (result.equals("Success")) {
-									transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
-											String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-									if (!transaction_id.equalsIgnoreCase("Failed")) {
-										result = "Success";
-									} else {
-										transaction_id = "0";
-										result = "Failed";
-									}
-								}
-								break;
-							case 2:
-								result = ic.enablePackageSubscription(String.valueOf(cus_id),
-										String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-								if (!result.equalsIgnoreCase("Failed")) {
-									result = "Success";
-								} else {
-									result = "Failed";
-								}
-								break;
-							case 3:
-								result = ic.enableProductSubscription(String.valueOf(cus_id),
-										String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
-								break;
-							}
-						}
-						break;
-					case 7: // ensurity cas
-						int flag = 1;
-
-						System.out.println(Integer.parseInt(smartcard) + "," + operator_name + ","
-								+ subinfo.getExpiryDate() + "," + flag);
-						ResponceObject responce = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
-								subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
-						result = responce.getResponce();
-//		                        System.out.println("RECHARGE sendAuthorization: " + result);
-						break;
-					default:
-						result = "Not Avilable for this CAS";
-						break;
-
-					}
-					if (result.contains("Success")) {
-						result = "Success";
-					}
-
-					if (result.contains("Success")) {
-//		                   
-//		                    System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
-						if (!subinfo.getLcoIncomes().isEmpty()) {
-							packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
-									subinfo.getExpiryDate(), useragent, remarks, retailerid, is.remarkproductadd,
-									iscollected);
-						}
-//		                    System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
-						if (!subinfo.getMsoIncomes().isEmpty()) {
-
-							packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
-									subinfo.getExpiryDate(), useragent, remarks, retailerid, is.remarkproductadd,
-									iscollected, is.comment);
-						}
-						c.smartcardRechargeInsert(subinfo, useragent, remarks, is.productremarks);
-						for (PackageInformation sp : subinfo.getPackageInfo()) {
-							if (sp.getProducttype() == pt.basetype) {
-//		                           
-
-								baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
-										is.BaseAddonAddRemarks, transaction_id);
-							}
-							if (sp.getProducttype() == pt.addontype) {
-								addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
-							} else if (sp.getProducttype() == pt.channeltype) {
-								alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(),
-										object.getCastype());
-							}
-							Thread.sleep(100);
-						}
-						c.update_subscriber_accounts_change_base(subinfo);
-
-						// subscriber balance update with discount
-						if (useragent == 5) {
-							packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
-									subinfo.getLcoIncomes(), remarks, result, "", subinfo.getCustomerPayAmount());
-						}
-
-					}
+					result = ExpiryManagePackageProcess(castype, smartcard, subinfo, sudetails, object, cus_id, sub_id,
+							remarks, operator_name, retailerid, useragent, iscollected, amount, user_id, comment,
+							plantype, plan, dueamount, paidamount, billtype, ip, userid, username);
 
 				} else {
 					result = "Please Recharge";
@@ -5380,6 +5740,440 @@ if (emi_amt <= Olddue_amount) {
 		} catch (Exception e) {
 			result = e.getMessage();
 			System.out.println("Exception in casapi expiry manage package updation :" + e.getMessage());
+		}
+		return result;
+	}
+
+	public String ExpiryManagePackageProcess(int castype, String smartcard, SubscriberInfo subinfo,
+			SubscriberAccountsDTO sudetails, SmartcardAllocation object, int cus_id, int sub_id, String remarks,
+			String operator_name, int retailerid, int useragent, boolean iscollected, double amount, int user_id,
+			String comment, int plantype, String plan, double dueamount, double paidamount, int billtype, String ip,
+			Long userid, String username) {
+		String result = "";
+		String transaction_id = "0";
+		try {
+
+			System.out.println("subinfo expiry manage package process:" + subinfo);
+			boolean isretailer_wallet = false;
+			if (useragent == 4) {
+				System.out.println("retailer id --" + retailerid);
+				isretailer_wallet = c.checkWalletBalance(retailerid);
+
+			}
+			System.out.println("isretaielrwallet:" + isretailer_wallet);
+			switch (castype) {
+			case 1: // rcas
+
+//                    if (new subscriber_accountsDB().checkTriggeredDelay(smartcard, 30)) {
+				if (object.getCastype() == pt.rcastype) {
+					result = rc.VCSubscription(mso_id, pswd, subinfo, subinfo.getPackageInfo(),
+							subinfo.getRemovePackageInfo(), subtype.SUBSCRIPTION_CHANGE);
+				} else if (object.getCastype() == pt.fcastype) {
+					List<Integer> p_list = new ArrayList<>();
+					if (!subinfo.getPackageInfo().isEmpty()) {
+						subinfo.getPackageInfo().forEach((pi) -> {
+							p_list.add(pi.getCasproductid());
+						});
+						result = rc.F_CAS_PACKAGE_ADD(pt.fcastype, smartcard, is.intendto, p_list,
+								subinfo.getLastRechargedDate(), subinfo.getExpiryDate(), mso_id, pswd);
+					}
+				}
+
+				break;
+			case 2: // gocas
+
+				List<SmartcardPackage> pack_remove = new ArrayList<>();
+				pack_remove = c.getallProduct_details(smartcard, castype);
+
+				result = gc.entitlementUpdate(smartcard, pack_remove, subinfo);
+				break;
+			case 3: // abv cas
+				String ppid = c.getmaster(castype).getGroupId();
+
+				String startdate = c.getcurrentdatetime();
+				result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(),
+						subinfo.getExpiryDate(), subinfo.getPackageInfo());
+//                    System.out.println("ABVcas package add result:" + result);
+				break;
+			case 4:// telecas
+				int cardno = Integer.parseInt(object.getBoxid());
+				int res = tc.addEntitlement6_0(cardno, subinfo.getPackageInfo(), subinfo.getExpiryDate());
+//                    System.out.println("telecas package_add reslut:" + res);
+				if (res == 0) {
+					result = "Success";
+//                        System.out.println("Successfully activated Telecast Box");
+				} else {
+					result = "Failed in Telecas ";
+				}
+				break;
+			case 5: // KVCAS
+				String caneled = kv.delete_all_entitle(Integer.parseInt(smartcard));
+				if (caneled.equalsIgnoreCase("Success")) {
+					result = kv.add_entitle(Integer.parseInt(smartcard), subinfo.getPackageInfo(),
+							subinfo.getExpiryDate());
+				}
+
+				break;
+
+			case 6:// ICAS
+
+				// new icas expiry box need to send activation and package subscription
+
+				String enableSTBActivation = ic.enableSTBActivation(smartcard, object.getBoxid());
+
+				if (enableSTBActivation.equalsIgnoreCase("Success")) {
+
+					for (PackageInformation pi : subinfo.getPackageInfo()) {
+						switch (pi.getProducttype()) {
+						case 1:
+							transaction_id = ic.enablePackageSubscription(String.valueOf(cus_id),
+									String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
+							if (!transaction_id.equalsIgnoreCase("Failed")) {
+								result = "Success";
+							} else {
+								transaction_id = "0";
+								result = "Failed";
+							}
+							break;
+						case 2:
+							result = ic.enablePackageSubscription(String.valueOf(cus_id),
+									String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
+							if (!result.equalsIgnoreCase("Failed")) {
+								result = "Success";
+							} else {
+								result = "Failed";
+							}
+							break;
+						case 3:
+							result = ic.enableProductSubscription(String.valueOf(cus_id),
+									String.valueOf(pi.getCasproductid()), subinfo.getExpiryDate());
+							break;
+						}
+					}
+				}
+				break;
+			case 7: // ensurity cas
+				int flag = 1;
+
+				System.out.println(
+						Integer.parseInt(smartcard) + "," + operator_name + "," + subinfo.getExpiryDate() + "," + flag);
+				ResponceObject responce = ec.sendAuthorization(Integer.parseInt(smartcard), operator_name,
+						subinfo.getPackageInfo(), subinfo.getExpiryDate(), flag);
+				result = responce.getResponce();
+//                    System.out.println("RECHARGE sendAuthorization: " + result);
+				break;
+			default:
+				result = "Not Avilable for this CAS";
+				break;
+
+			}
+
+			if (result.contains("Success")) {
+				result = "Success";
+			}
+
+			if (result.contains("Success")) {
+//               
+//                System.out.println("subinfo.getLcoIncomes():" + subinfo.getLcoIncomes().size());
+
+				if (useragent == 10) {
+
+					packobj.recharge_logUser(smartcard, castype, subinfo.getLcoIncomes(), subinfo.getExpiryDate(),
+							useragent, remarks, user_id, is.remarkproductadd, iscollected);
+					packobj.insertSubscriberRechargeLogQR(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getLcoIncomes(), remarks, result, user_id, subinfo.getCustomerPayAmount());
+
+				} else if (useragent == 4 && !(isretailer_wallet)) {
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks + " Emp()", retailerid, is.remarkproductadd,
+								iscollected, plantype, plan);
+					}
+					System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks + " Emp()", retailerid, is.remarkproductadd,
+								iscollected, comment, plantype, plan);
+					}
+				} else if (useragent != 4) {
+
+					if (!subinfo.getLcoIncomes().isEmpty()) {
+						packobj.rechargeLogRefundToLco(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, retailerid, is.remarkproductadd,
+								iscollected, plantype, plan);
+					}
+//                System.out.println("subinfo.getMsoIncomes():" + subinfo.getMsoIncomes().size());
+					if (!subinfo.getMsoIncomes().isEmpty()) {
+
+						packobj.recharge_logDetectFromlco(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, retailerid, is.remarkproductadd,
+								iscollected, comment, plantype, plan);
+					}
+
+				}
+
+				boolean checkdisunderlco = operatorRepository.checkIsDistributorUnderLco(subinfo.getOpId()) > 0;
+				if (checkdisunderlco) {
+					int distributorid = operatorRepository.getDistributorId(subinfo.getOpId());
+
+					if (useragent == 10) {
+						packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getLcoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, distributorid, subinfo.getOpId(),
+								is.remarkproductadd);
+					} else {
+
+						packobj.recharge_logDetectFromDistributor(smartcard, castype, subinfo.getMsoIncomes(),
+								subinfo.getExpiryDate(), useragent, remarks, distributorid, subinfo.getOpId(),
+								is.remarkproductadd);
+					}
+				}
+
+//				packobj.insert_bill_log(smartcard, sub_id, subinfo.getOpId(), is.initial_double_value, amount,
+//						subinfo.getNewProductList(), subinfo.getExpiryDate(), sudetails.getStatus(), useragent, remarks,
+//						String.valueOf(retailerid), is.rechargeExpiryremarks);
+
+				c.insert_bill_log(smartcard, sub_id, subinfo.getOpId(), BigDecimal.valueOf(dueamount),
+						BigDecimal.valueOf(paidamount), subinfo.getNewProductList(), subinfo.getExpiryDate(), billtype,
+						useragent, remarks, retailerid, is.rechargeExpiryremarks);
+
+				c.smartcardRechargeInsert(subinfo, useragent, remarks, is.productremarks);
+
+				for (PackageInformation sp : subinfo.getPackageInfo()) {
+					if (sp.getProducttype() == pt.basetype) {
+
+						baselog(smartcard, sp.getPackageid(), subinfo.getExpiryDate(), object.getCastype(),
+								is.BaseAddonAddRemarks, transaction_id);
+					}
+					if (sp.getProducttype() == pt.addontype) {
+						addonlog(smartcard, subinfo.getExpiryDate(), sp.getPackageid(), object.getCastype());
+					} else if (sp.getProducttype() == pt.channeltype) {
+						alacartelog(smartcard, subinfo.getExpiryDate(), sp.getReferenceid(), object.getCastype());
+					}
+					Thread.sleep(100);
+				}
+				c.update_subscriber_accounts_change_base(subinfo);// subscriber balance update with discount
+				int check_sublcorate = c.CheckSublcoDiscount(retailerid);
+				System.out.println("checksublcorate:" + check_sublcorate);
+				SmartcardPackage spa = smartcardpackageRepository.getBySmartcard(smartcard);
+				int newPackageId = spa != null ? spa.getPackageid() : 0;// for getting base id
+				if (useragent == 5) {
+					packobj.insertSubscriberRechargeLogPackage(castype, smartcard, subinfo.getExpiryDate(),
+							subinfo.getLcoIncomes(), remarks, result, "", subinfo.getCustomerPayAmount());
+				}
+
+				else if (useragent == 4 && isretailer_wallet && check_sublcorate == 1) {
+					packobj.recharge_logDetectFromretailerWithAll(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+							remarks, result, "", retailerid, subinfo.getSublcoAmount());
+
+				} else if (useragent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromretailer(castype, smartcard, subinfo.getExpiryDate(), subinfo,
+							remarks, result, "", retailerid, subinfo.getSublcoAmount());
+
+				}
+				if (useragent == 4 && isretailer_wallet && check_sublcorate == 1) {
+					packobj.recharge_logDetectFromOperator(smartcard, castype, subinfo, subinfo.getExpiryDate(),
+							useragent, remarks, retailerid, is.productremarks, is.false_isactive, newPackageId,
+							comment);
+
+				} else if (useragent == 4 && isretailer_wallet && check_sublcorate == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAddCus(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), useragent, remarks, String.valueOf(retailerid), is.productremarks,
+							is.false_isactive, newPackageId, comment);
+
+				}
+
+				if (useragent == 4 && isretailer_wallet && check_sublcorate == 1 && newPackageId == 0) {
+					packobj.recharge_logDetectFromOperatortoProductAdd(smartcard, castype, subinfo,
+							subinfo.getExpiryDate(), useragent, remarks, String.valueOf(retailerid), is.productremarks,
+							is.false_isactive, is.initial_integer_value, comment);
+				}
+
+				MsoMaster m = c.getMsoMaster();
+				Operator op = operatorRepository.getOperatorByOperatorId(object.getOperatorid());
+				if (m.isIsmsoSmsService() && op.isIssmsService()) {
+					SubscriberDTO sub = subscribermstRepository.getSubDetailsBySubId(object.getSubid());
+					boolean msres = c.sendSms(subinfo.getCustomerPayAmount(), String.valueOf(op.getContactnumber1()),
+							ip, userid, is.smspackagerechargetype, sub.getMobileno(), username, smartcard);
+
+				}
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in casapi ExpiryManagePackageProcess :" + e.getMessage());
+		}
+		return result;
+	}
+
+	public String smartcardChange(String oldsmartcard, String newsmartcard, String boxid, String ip, int castype,
+			SubscriberInfo subinfo) throws ClassNotFoundException {
+		String result = "failed";
+
+		try {
+			if (castype == dc.rcas) {
+				result = rc.smartcardChange(castype, oldsmartcard, boxid, newsmartcard, 1, mso_id, pswd); // 4 th
+																											// parameter
+																											// changesttus=1
+																											// means
+																											// smartcard
+																											// change
+//	                result = "Success";
+
+			} else if (castype == dc.abvcas) {
+				String startdate = c.getcurrentdatetime();
+				;
+				String ppid = masterRepository.findByCastype(castype).getGroupId();
+				SubscriberMst obj1 = subscribermstRepository.getBysmartcard(oldsmartcard);
+				int cardstype = 3;
+				result = abv.smart_card_adding(oldsmartcard, boxid, obj1.getCustomername(), obj1.getMobileno(),
+						obj1.getMobileno(), obj1.getAddress(), obj1.getInstalladdress(), obj1.getEmail(), cardstype,
+						obj1.getAddressproof());
+				System.out.println("SMART ADDING RESPONSE: " + result);
+				// end
+				result = abv.remove_all_product(oldsmartcard);
+				System.out.println("REMOVE ALL RESPONSE: " + result);
+				if (result.contains("paused")) {
+					result = abv.smart_card_resuming(oldsmartcard);
+					System.out.println("RESUMING RESPONSE: " + result);
+					result = abv.remove_all_product(oldsmartcard);
+					System.out.println("REMOVE ALL RESPONSE: " + result);
+				}
+
+				System.out.println("startdate: " + startdate + " ppid: " + ppid);
+
+				if (result.contains("Success")) {
+					result = abv.smart_card_unbinding(oldsmartcard, ppid);
+					System.out.println("UNBINDING RESPONSE: " + result);
+					if (result.contains("Success")) {
+						result = abv.smart_card_binding(newsmartcard, boxid, ppid);
+						System.out.println("BINDING RESPONSE: " + result);
+						if (result.contains("paused")) {
+							result = abv.smart_card_resuming(oldsmartcard);
+							System.out.println("RESUMING RESPONSE: " + result);
+							result = abv.smart_card_binding(newsmartcard, boxid, ppid);
+							System.out.println("BINDING RESPONSE: " + result);
+						}
+
+						if (result.contains("deleted") || result.contains("This card is not exit")) {
+							SubscriberMst obj = subscribermstRepository.getBysmartcard(oldsmartcard);
+							int cardtype = 3;
+							result = abv.smart_card_adding(newsmartcard, boxid, obj.getCustomername(),
+									obj.getMobileno(), obj.getMobileno(), obj.getAddress(), obj.getInstalladdress(),
+									obj.getEmail(), cardtype, obj.getAddressproof());
+							System.out.println("SMART ADDING RESPONSE: " + result);
+							result = abv.smart_card_areaChange(newsmartcard, 605001, ppid);
+							System.out.println("SMART AREA CHANGE RESPONSE: " + result);
+							if (c.checkSmartcardExpiryStatus(newsmartcard)) {
+								result = abv.EntitleUpdation(ppid, newsmartcard, startdate, subinfo.getExpiryDate(),
+										subinfo.getExpiryDate(), subinfo.getPackageInfo());
+								System.out.println("ENTITLEMENT UPDATE RESPONSE: " + result);
+							}
+						} else {
+							result = abv.smart_card_areaChange(newsmartcard, 605001, ppid);
+							System.out.println("SMART AREA CHANGE RESPONSE: " + result);
+							if (c.checkSmartcardExpiryStatus(newsmartcard)) {
+								result = abv.EntitleUpdation(ppid, newsmartcard, startdate, subinfo.getExpiryDate(),
+										subinfo.getExpiryDate(), subinfo.getPackageInfo());
+								System.out.println("ENTITLEMENT UPDATE RESPONSE: " + result);
+							}
+						}
+					}
+				}
+
+			} else {
+				result = " Success";
+			}
+			if (result.contains("Success")) {
+
+				Integer status = subscriberaccountsRepository.getStatusBySmartcard(oldsmartcard);
+				status = status != null ? status : 0;
+				c.InsertSmartcardUpdateHisotry(oldsmartcard, newsmartcard, boxid, castype);
+				if (status > 0) {
+					smartcardpackageRepository.replace_smartcard(oldsmartcard, newsmartcard);
+					packagelogRepository.replace_smartcard(oldsmartcard, newsmartcard);
+					int addon_count = addonpackagemstRepository.getactiveaddonCountSmartard(oldsmartcard);
+
+					if (addon_count > 0) {
+
+						List<Integer> addon_id_list = addonpackagemstRepository.getactiveaddonIdSmartard(oldsmartcard);
+
+						for (Integer addonid : addon_id_list) {
+							addonpackagelogRepository.replace_smartcard(newsmartcard, oldsmartcard, addonid);
+						}
+						addonpackagemstRepository.replace_smartcard(newsmartcard, oldsmartcard);
+					}
+
+					int alacarte_count = alacarteRepository.getActivealacarteCountbysmartcard(oldsmartcard);
+
+					if (alacarte_count > 0) {
+						alacarteRepository.replace_smartcard(newsmartcard, oldsmartcard);
+						List<Integer> channel_idlist = alacarteRepository.getalacarte_channellist(oldsmartcard);
+						for (Integer chan_id : channel_idlist) {
+							alacartelogRepository.replace_smartcard(newsmartcard, oldsmartcard, chan_id);
+						}
+					}
+					smartcardallocationRepository.replace_smartcard(newsmartcard, oldsmartcard);
+					subscriberaccountsRepository.replace_smartcard(newsmartcard, oldsmartcard);
+				} else {
+					smartcardallocationRepository.replace_smartcard(newsmartcard, oldsmartcard);
+
+				}
+
+			}
+
+		} catch (Exception e) {
+			result = "Failed :" + e.getMessage();
+			System.out.print("Exception in cas api unpair box is" + e.getMessage());
+		}
+		return result;
+	}
+
+	public String BoxChange(String oldboxid, String newboxid, String smartcard, String ip, int castype)
+			throws ClassNotFoundException {
+		String result = "failed";
+
+		try {
+			if (castype == dc.rcas) {
+				result = rc.smartcardChange(castype, oldboxid, smartcard, newboxid, 2, mso_id, pswd); // 4 th parameter
+																										// changesttus=1
+																										// means
+																										// smartcard
+																										// change
+//	                result = "Success";
+
+			} else if (castype != 0) {
+				result = " Success";
+			}
+			if (result.contains("Success")) {
+
+				Integer status = subscriberaccountsRepository.getStatusBySmartcard(smartcard);
+				status = status != null ? status : 0;
+
+				c.insert_box_update_history(oldboxid, newboxid, smartcard);
+				if (status > 0) {
+					smartcardallocationRepository.replace_boxid(newboxid, oldboxid);
+					subscriberaccountsRepository.replace_boxid(newboxid, oldboxid);
+				} else {
+					smartcardallocationRepository.replace_boxid(newboxid, oldboxid);
+				}
+			}
+
+		} catch (Exception e) {
+			result = "Failed :" + e.getMessage();
+			System.out.print("Exception in cas api unpair box is" + e.getMessage());
+		}
+		return result;
+	}
+
+	public String updateAccountInfoIcas(String firstname, String lastanme, String stbno, String mobileno,
+			String regionpin, String groupid, String operatorid) {
+		String result = "";
+		try {
+			result = ic.accountInformation(firstname, lastanme, stbno, mobileno, regionpin, groupid, operatorid);
+		} catch (Exception e) {
+			result = e.getMessage();
+			System.out.print("Exception in casapi updateAccountInfoIcas" + e.getMessage());
 		}
 		return result;
 	}

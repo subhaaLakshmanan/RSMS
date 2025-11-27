@@ -112,5 +112,9 @@ public interface MasterService {
 	ResponseEntity<?>getLoginList();
 	
 	ResponseEntity<?>updateLiscense(String date);
+	
+	ResponseEntity<?>getallNavigationList(int loginid);
+	
+	ResponseEntity<?>loginUpdatePermission(int loginid,String navigationlist);
 
 }

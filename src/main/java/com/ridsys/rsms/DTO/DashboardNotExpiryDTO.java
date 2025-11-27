@@ -17,8 +17,9 @@ public class DashboardNotExpiryDTO {
 	private String casname;
 	private int casproductid;
 	private String boxid;
+	private String activationdate;
 	public DashboardNotExpiryDTO(String operatorname, String productname, String customeranme, int subid,
-			String smartcard, String expirydate, String updateddate, String casname, int casproductid, String boxid) {
+			String smartcard, String expirydate, String updateddate, String casname, int casproductid, String boxid,String activationdate) {
 		super();
 		this.operatorname = operatorname;
 		this.productname = productname;
@@ -30,6 +31,7 @@ public class DashboardNotExpiryDTO {
 		this.casname = casname;
 		this.casproductid = casproductid;
 		this.boxid = boxid;
+		this.activationdate=activationdate;
 	}
 	
 }

@@ -31,11 +31,17 @@ public class BulkAlacarteRemoveThread extends Thread {
 	private boolean iscollected;
 	private String ip;
 	private int type;
+	private double dueamount;
+	private double paidamount;
+	private String remarks;
+	private String comments;
+	private int billtype;
+	
 
 	public BulkAlacarteRemoveThread(String thread, List<String> smartcard_List, List<String> package_id, int useragent,
 			int retailerid, boolean iscollected, int type, String ip, PackageMasterRepository packagemasterRepository,
 			BulkServiceHistoryRepository bulkservicehistoryRepository, ProductTypeService pt, CommonClass c,
-			CASAPI casapi) {
+			CASAPI casapi,double dueamount,double paidamount,String remarks,String comments,int billtype) {
 		this.name = thread;
 //		t = new Thread(this, name);
 		this.smartcard_List = new ArrayList<>(smartcard_List);
@@ -50,6 +56,11 @@ public class BulkAlacarteRemoveThread extends Thread {
 		this.pt = pt;
 		this.c = c;
 		this.casapi = casapi;
+		this.dueamount=dueamount;
+		this.paidamount=paidamount;
+		this.remarks=remarks;
+		this.comments=comments;
+		this.billtype=billtype;
 //		t.start();
 
 	}
@@ -109,8 +120,8 @@ public class BulkAlacarteRemoveThread extends Thread {
 
 							// alacarte
 
-							result = casapi.productremove(smartcard, Idlist, useragent, pt.bulkAlacarteRemoveRemarks,
-									retailerid, iscollected, ip, type);
+							result = casapi.productremove(smartcard, Idlist, useragent, remarks+ pt.bulkAlacarteRemoveRemarks,
+									retailerid, iscollected, ip, type, comments,0,"0",billtype);//plantype 0 and plan 0
 
 							if (result.equals("Success")) {
 

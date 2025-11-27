@@ -97,9 +97,9 @@ public class Master {
 	}
 
 	public Master(String pword, String updatedAt, String serverIp, String serverPort, String groupId, int duration,
-			int noOfGroup, int repeatPeriod, String xmlPath, Boolean isXmlWrite, int castype) {
+			int noOfGroup, int repeatPeriod, String xmlPath, Boolean isXmlWrite, int castype,int smartcardLength,int boxLength ) {
 		super();
-		System.out.println("password:" + pword);
+//		System.out.println("password:" + pword);
 		this.pword = pword;
 		this.updatedAt = updatedAt;
 		this.serverIp = serverIp;
@@ -111,6 +111,8 @@ public class Master {
 		this.xmlPath = xmlPath;
 		this.isXmlWrite = isXmlWrite;
 		this.castype = castype;
+		this.smartcardLength=smartcardLength;
+		this.boxLength=boxLength;
 	}
 
 }

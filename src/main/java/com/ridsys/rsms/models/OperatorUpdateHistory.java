@@ -45,9 +45,12 @@ public class OperatorUpdateHistory {
 	private int oldStreetId = 0;
 	@Column(name = "new_street_id")
 	private int newStreetId = 0;
+	
+	@Column(name="created_by")
+	private String createdBy;
 
 	public OperatorUpdateHistory(Integer oldOperatorId, Integer newOperatorId, Integer subId, String smartcard,
-			String updatedDate, int oldAreaId, int newAreaId, int oldStreetId, int newStreetId) {
+			String updatedDate, int oldAreaId, int newAreaId, int oldStreetId, int newStreetId,String createdBy) {
 		super();
 		this.oldOperatorId = oldOperatorId;
 		this.newOperatorId = newOperatorId;
@@ -58,6 +61,7 @@ public class OperatorUpdateHistory {
 		this.newAreaId = newAreaId;
 		this.oldStreetId = oldStreetId;
 		this.newStreetId = newStreetId;
+		this.createdBy=createdBy;
 	}
 
 }

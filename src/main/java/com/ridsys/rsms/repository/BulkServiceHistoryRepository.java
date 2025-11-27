@@ -1,6 +1,7 @@
 package com.ridsys.rsms.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -16,12 +17,22 @@ import javax.transaction.Transactional;
 public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceHistory, Integer> {
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO> getFirstimeActivationFilterlist(String remarks, String date);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO> getFirstimeActivationFilterlistUsername(String remarks, String date,String username);
+	
+	
 
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO> getFirstTimeActivationRefresh(String remarks);
 
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO> getDeactivationFilterlist(String remarks, String date);
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO> getDeactivationFilterlistUsername(String remarks, String date,String username);
+	
+	
 
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO> getDeactivationRefresh(String remarks);
@@ -52,6 +63,11 @@ public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceH
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO>getBulkSubscriberExtendFilterList(String remarks,String date);
 	
+	
+	
+	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getBulkSubscriberExtendFilterListUsername(String remarks,String date,String username);
+	
 	@Query(nativeQuery = true)
 	List<BulkServiceDTO>getBulkSubscriberExtendRefreshList(String remarks);
 	
@@ -60,11 +76,32 @@ public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceH
 	List<BulkServiceDTO>getReactivateFilterlist(String remarks,String date);
 	
 	@Query(nativeQuery = true)
+	List<BulkServiceDTO>getReactivateFilterlistUsername(String remarks,String date,String username);
+	
+	
+	
+	@Query(nativeQuery = true)
 	List<BulkServiceDTO>getReactivateRefresh(String remarks);
 	
 	@Modifying
 	@Transactional
 	@Query(value="Update  bulk_service_history set status =:status,updated_date = now(),extend_date =:extendate where id=:id",nativeQuery = true)
 	Integer UpdateBulksubscriptionStatus(String status,String extendate,int id);
+	
+	@Modifying
+	@Transactional
+	@Query(value="Update  bulk_service_history set status =:status,updated_date = now(),extend_date =:extendate,adding_package_id=:packageid where id=:id",nativeQuery = true)
+	Integer UpdateBulkActivationStatus(String status,String extendate,int id,String packageid);
+	
+	
+	
+	@Query(value="select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = :remarks and status='Initiated' order by id desc",nativeQuery=true)
+	List<Map<String,Object>>getFirstTimeActivationList(String remarks);
+	
+	@Modifying
+	@Transactional
+	@Query(value="Update  bulk_service_history set status =:status,updated_date = now(),days=:days,adding_package_id=:packageid where id=:id",nativeQuery = true)
+	Integer UpdateBulkDeactivationStatus(String status,int id,int days,String packageid);
+	
 	
 }

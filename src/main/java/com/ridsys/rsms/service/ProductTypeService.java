@@ -92,13 +92,18 @@ public String bulkSubscriptionCancelRemarks="AS PER THE CLIENT REQUEST";
 public String localchannelname="local";
 public int userAgent4=4;
 public int userAgent5=5;
+public int userAgent10=10;
+public int userAgent2=2;
 public int commandid6=6;
 public int commandid10=10;
 public int commandid0=0;
 public int commandid3=3;
 public byte areacode=1;
 public String ppid="180501";
-
+public int inventoryauthenticationtype=3;
+public int opgridauthenticationtype=7;
+public String fta="Fta";
+public String Pay="Pay";
 
 
 }

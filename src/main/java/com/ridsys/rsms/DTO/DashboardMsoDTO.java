@@ -14,8 +14,9 @@ public class DashboardMsoDTO {
 	private String casname;
 	private boolean isallocated;
 	private String statusdisplay;
+	private String cottonbox;
 	public DashboardMsoDTO(String cottonboxdisplay, String smartcard, String boxid, String casname, boolean isallocated,
-			String statusdisplay) {
+			String statusdisplay,String cottonbox) {
 		super();
 		this.cottonboxdisplay = cottonboxdisplay;
 		this.smartcard = smartcard;
@@ -23,6 +24,7 @@ public class DashboardMsoDTO {
 		this.casname = casname;
 		this.isallocated = isallocated;
 		this.statusdisplay = statusdisplay;
+		this.cottonbox=cottonbox;
 	}
 	
 

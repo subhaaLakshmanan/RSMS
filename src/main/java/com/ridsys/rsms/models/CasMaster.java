@@ -13,6 +13,8 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 import javax.persistence.UniqueConstraint;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -27,9 +29,9 @@ import lombok.NoArgsConstructor;
 		}) })
 
 //@NamedNativeQuery(name="CasMaster.getallByIsactive",query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.isactive = TRUE",resultSetMapping = "Mapping.GetIcasDetails")
-@NamedNativeQuery(name = "CasMaster.getallByIsactiveIcas", query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id not IN (1, 8) AND cm.isactive = TRUE", resultSetMapping = "Mapping.GetIcasDetails")
-@NamedNativeQuery(name = "CasMaster.getallCasForUnpair", query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id NOT IN (1, 8,6) AND cm.isactive = TRUE", resultSetMapping = "Mapping.GetIcasDetails")
-@NamedNativeQuery(name = "CasMaster.findAllCasMaster", query = "select cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date as createddate, cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id as casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion from cas_master as cm  join master as m on m.castype=cm.id", resultSetMapping = "Mapping.GetIcasDetails")
+@NamedNativeQuery(name = "CasMaster.getallByIsactiveIcas", query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion,cm.username,cm.password FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id not IN (1, 8) AND cm.isactive = TRUE", resultSetMapping = "Mapping.GetIcasDetails")
+@NamedNativeQuery(name = "CasMaster.getallCasForUnpair", query = "SELECT cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date AS createddate,cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id AS casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion,cm.username,cm.password FROM cas_master cm JOIN master m ON m.castype = cm.id WHERE cm.id NOT IN (1, 8,6) AND cm.isactive = TRUE", resultSetMapping = "Mapping.GetIcasDetails")
+@NamedNativeQuery(name = "CasMaster.findAllCasMaster", query = "select cm.isactive,cm.email,cm.contact_no as contactno,cm.created_date as createddate, cm.vendor,cm.website,cm.address,cm.cas_name as casname,cm.id as casid,m.server_ip as serverip,m.server_port as serverport,cm.reference_url as referenceurl,m.sms_ip as smsip,m.smartcard_length as smartcardlength,m.box_length as boxlength,m.sms_version as smsversion,cm.username,cm.password from cas_master as cm  join master as m on m.castype=cm.id where cm.id not in(8)", resultSetMapping = "Mapping.GetIcasDetails")
 @SqlResultSetMapping(name = "Mapping.GetIcasDetails", classes = {
 		@ConstructorResult(targetClass = CasMaster.class, columns = {
 
@@ -48,7 +50,9 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "smsip", type = String.class),
 				@ColumnResult(name = "smartcardlength", type = String.class),
 				@ColumnResult(name = "boxlength", type = String.class),
-				@ColumnResult(name = "smsversion", type = String.class)
+				@ColumnResult(name = "smsversion", type = String.class),
+				@ColumnResult(name="username",type = String.class),
+				@ColumnResult(name="password",type = String.class)
 
 		}) })
 
@@ -72,8 +76,10 @@ public class CasMaster {
 	@Column(name = "isactive")
 	private boolean isactive=true;
 	@Column(name = "created_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createddate;
 	@Column(name = "updated_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updateddate;
 	@Column(name = "vendor")
 	private String vendor;
@@ -108,7 +114,7 @@ public class CasMaster {
 
 	public CasMaster(boolean isactive, String email, String contactno, String createddate, String vendor,
 			String website, String address, String casname, int id, String serverip, String serverport,
-			String referenceurl, String smsip, String smartcardlength, String boxlength, String smsversion) {
+			String referenceurl, String smsip, String smartcardlength, String boxlength, String smsversion,String username,String password) {
 		super();
 		this.id = id;
 		this.casname = casname;
@@ -126,6 +132,8 @@ public class CasMaster {
 		this.smartcardlength = smartcardlength;
 		this.boxlength = boxlength;
 		this.smsversion = smsversion;
+		this.username=username;
+		this.password=password;
 	}
 
 	public CasMaster(String casname, String username, String password, String referenceurl, String vendor,

@@ -4,14 +4,21 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.DateFormat;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -22,10 +29,10 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.hamcrest.core.IsSame;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.web.firewall.HttpStatusRequestRejectedHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -40,19 +47,15 @@ import com.ridsys.rsms.DTO.AsonDateProductwiseSubscriptionDTO;
 import com.ridsys.rsms.DTO.BillDTO;
 import com.ridsys.rsms.DTO.BlockReportDTO;
 import com.ridsys.rsms.DTO.BulkServiceDTO;
+import com.ridsys.rsms.DTO.ChannelAgeingDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.ChannelModificationDTO;
 import com.ridsys.rsms.DTO.ComboPackageModificationDTO;
-import com.ridsys.rsms.DTO.DashboardBlockDTO;
-import com.ridsys.rsms.DTO.DashboardChannelDTO;
-import com.ridsys.rsms.DTO.DashboardCustomerBoxDTO;
-import com.ridsys.rsms.DTO.DashboardDTO;
 import com.ridsys.rsms.DTO.DashboardLcoBoxDTO;
-import com.ridsys.rsms.DTO.DashboardMsoDTO;
 import com.ridsys.rsms.DTO.DashboardNewDTO;
 import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
-import com.ridsys.rsms.DTO.DashboardPackageDTO;
 import com.ridsys.rsms.DTO.FingerprintHistoryReportDTO;
+import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.LcoModelwiseActiveSubCountDTO;
 import com.ridsys.rsms.DTO.MailHistoryReportDTO;
 import com.ridsys.rsms.DTO.MessageHistoryReporDTO;
@@ -65,10 +68,12 @@ import com.ridsys.rsms.DTO.PackagesDTO;
 import com.ridsys.rsms.DTO.PairedBoxReportDTO;
 import com.ridsys.rsms.DTO.RechargeLogDTO;
 import com.ridsys.rsms.DTO.RechargeLogHistoryDTO;
+import com.ridsys.rsms.DTO.ReconcialiationDTO;
 import com.ridsys.rsms.DTO.ScrollHistoryReportDTO;
 import com.ridsys.rsms.DTO.SmartcardAllocationDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 import com.ridsys.rsms.DTO.SubscriberBillDTO;
+import com.ridsys.rsms.DTO.SubscriberDetails;
 import com.ridsys.rsms.DTO.SubscriberPackHistoryDTO;
 import com.ridsys.rsms.DTO.SubscriberRechargeLogDTO;
 import com.ridsys.rsms.DTO.SuspendReportDTO;
@@ -80,7 +85,9 @@ import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.ExcelFileGenerator;
 import com.ridsys.rsms.comm.PdfFileGeneratorPackageMod;
 import com.ridsys.rsms.comm.RefreshHistory;
+import com.ridsys.rsms.models.AddonPackage;
 import com.ridsys.rsms.models.BulkServiceHistory;
+import com.ridsys.rsms.models.DistrictMaster;
 import com.ridsys.rsms.models.Model;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.NetworkSmartcard;
@@ -89,11 +96,16 @@ import com.ridsys.rsms.models.OperatorInvoice;
 import com.ridsys.rsms.models.OperatorWalletShare;
 import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.models.Packages;
+import com.ridsys.rsms.models.Reconciliationreport;
+import com.ridsys.rsms.models.RetailerMaster;
 import com.ridsys.rsms.models.SmartcardAllocation;
 import com.ridsys.rsms.models.SmartcardStatus;
+import com.ridsys.rsms.models.SubscriberAccounts;
 import com.ridsys.rsms.models.SubscriberMst;
 import com.ridsys.rsms.models.SubscriberPackageHistory;
 import com.ridsys.rsms.models.SynchronizationData;
+import com.ridsys.rsms.models.TransactionGroupMaster;
+import com.ridsys.rsms.models.User;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.models.smartcard_allocation;
 import com.ridsys.rsms.models.userlog;
@@ -103,7 +115,9 @@ import com.ridsys.rsms.repository.ChannelRepository;
 import com.ridsys.rsms.repository.ChannelUpdateHistoryRepository;
 import com.ridsys.rsms.repository.ComboPacakgeUpdateHistoryRepository;
 import com.ridsys.rsms.repository.ComboPackagesRepository;
+import com.ridsys.rsms.repository.DistrictMasterRepository;
 import com.ridsys.rsms.repository.FingerprintRepository;
+import com.ridsys.rsms.repository.LogRepository;
 import com.ridsys.rsms.repository.MailLogRepository;
 import com.ridsys.rsms.repository.MessageHistoryRepository;
 import com.ridsys.rsms.repository.ModelRepository;
@@ -111,8 +125,11 @@ import com.ridsys.rsms.repository.OperatorInvoiceRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
 import com.ridsys.rsms.repository.OperatorWalletShareRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
+import com.ridsys.rsms.repository.PackageMasterUpdateHistoryRepository;
 import com.ridsys.rsms.repository.PackagesRepository;
 import com.ridsys.rsms.repository.RechargeLogRepository;
+import com.ridsys.rsms.repository.ReconcialiationReportRepository;
+import com.ridsys.rsms.repository.RepairSmartcardRepository;
 import com.ridsys.rsms.repository.RetailerMasterRepository;
 import com.ridsys.rsms.repository.RetailerRechargeLogRepository;
 import com.ridsys.rsms.repository.ScrollVersionRepository;
@@ -123,9 +140,12 @@ import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.SubscriberPackageHistoryRepository;
 import com.ridsys.rsms.repository.SubscriberRechargeLogRepository;
+import com.ridsys.rsms.repository.TransactionGroupMasterRepository;
+import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.repository.addonpackageRepository;
 import com.ridsys.rsms.repository.userlogRepository;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.responce.ReconciliationResponse;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.ReportService;
@@ -230,9 +250,27 @@ public class ReportServiceImpl implements ReportService {
 
 	@Autowired
 	private BulkServiceHistoryRepository bulkservicehisRepository;
-	
+
 	@Autowired
 	private CasMasterRepository casmasterRepository;
+
+	@Autowired
+	private PackageMasterUpdateHistoryRepository packmasupdateHisRepository;
+
+	@Autowired
+	private DistrictMasterRepository disMasterRepository;
+
+	@Autowired
+	private RepairSmartcardRepository repairsmartRepository;
+
+	@Autowired
+	private ReconcialiationReportRepository reconreportRepository;
+
+	@Autowired
+	private TransactionGroupMasterRepository transgroupmasRepository;
+
+	@Autowired
+	private UserRepository userRepository;
 
 	@Override
 	public ResponseEntity<?> getPackageModificationPdfReport(String fromdate, String todate, int castype, int type,
@@ -248,10 +286,11 @@ public class ReportServiceImpl implements ReportService {
 				String ip = c.getmaster().getSmsIp();
 				System.out.println("packagemodification report**********");
 				System.out.println("fromdate:" + fromdate + "todate:" + todate + "castype:" + castype);
-				String casname=casmasterRepository.getCasenameWithoutRcas();
-				if (reporttype == 2 && type==1) {
-					
-					excelfileGenerator.getPackageModificationReportXl(msoobj, list, casname,fromdate,todate,response);
+				String casname = casmasterRepository.getCasenameWithoutRcas();
+				if (reporttype == 2 && type == 1) {
+
+					excelfileGenerator.getPackageModificationReportXl(msoobj, list, casname, fromdate, todate,
+							response);
 
 					return ResponseEntity.ok().build();
 //
@@ -262,16 +301,14 @@ public class ReportServiceImpl implements ReportService {
 //					}
 
 				}
-				if (reporttype == 2 && type==2) {
+				if (reporttype == 2 && type == 2) {
 
-					
-					int count=casmasterRepository.getCountWithoutRcas();
-					excelfileGenerator.getaddonModificationReportXl(msoobj, list,casname,count,fromdate,todate, response);
+					int count = casmasterRepository.getCountWithoutRcas();
+					excelfileGenerator.getaddonModificationReportXl(msoobj, list, casname, count, fromdate, todate,
+							response);
 
 					return ResponseEntity.ok().build();
-					
-									
-				
+
 				}
 
 				response.setContentType("application/pdf");
@@ -282,8 +319,6 @@ public class ReportServiceImpl implements ReportService {
 						? "attachment; filename=Package_Modification_Report_" + currentDateTime + ".pdf"
 						: "attachment; filename=Addon_Package_Modification_Report_" + currentDateTime + ".pdf";
 				response.setHeader(headerKey, headerValue);
-
-			
 
 				String from_date = Dateformat.dmy(fromdate); //// dd-mm-yyyy
 				String to_date = Dateformat.dmy(todate); //// dd-mm-yyyy
@@ -347,19 +382,26 @@ public class ReportServiceImpl implements ReportService {
 		try {
 
 			if (reporttype != 0) {
-
-				if (reporttype == 2) {
-					Map<String, Object> responsemap = c.getComboModificationXlsReport();
-					if (responsemap.isEmpty()) {
-						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
-					}
-					return ResponseEntity.ok(responsemap);
-				}
-
 				MsoMaster msoobj = c.getMsoMaster();
 				String ip = c.getmaster().getSmsIp();
-				System.out.println("combo modification report**********");
 				List<ComboPackageModificationDTO> list = c.getComboModificationPdfReport();
+				System.out.println("combo modification report**********");
+				if (reporttype == 2) {
+
+//					Map<String, Object> responsemap = c.getComboModificationXlsReport();
+
+					excelfileGenerator.getComboModificationExcel(msoobj, list, c, combopackupdatehistoryRepository,
+							response);
+					return ResponseEntity.ok().build();
+
+				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=COMBO PACKAGE REPORT_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
 				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
 				exporter.getComboModificationPdfReport(msoobj, ip, list, response);
@@ -383,29 +425,34 @@ public class ReportServiceImpl implements ReportService {
 		try {
 			System.out.println("producttype:" + producttype + "reprottype:" + reporttype);
 			if (producttype != 0 && reporttype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				System.out.println("Historical package addon alacarte report**********");
 				list = c.getProductwiseSubscriberReport(producttype, fromdate, todate);
+				String title = getpacktitle(producttype);
+				System.out.println("title:" + title + "producttype" + producttype);
 				if (reporttype == 2) {
 
-					if (list.size() > 0) {
-						return ResponseEntity.ok(list);
-					} else {
-						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-					}
+					excelfileGenerator.getProductwiseHistoricalPackAddonAndAlacarteExcel(msoobj, list, fromdate, todate,
+							title, response);
 
-				} else {
-
-					MsoMaster msoobj = c.getMsoMaster();
-					String ip = c.getmaster().getSmsIp();
-					System.out.println("Historical package addon alacarte report**********");
-
-					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
-							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
-							rechargelogRepository, c);
-					exporter.getProductwiseHistoricalPackAddonAndAlacarteReport(msoobj, ip, fromdate, todate,
-							producttype, list, response);
 					return ResponseEntity.ok().build();
 
 				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
+
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getProductwiseHistoricalPackAddonAndAlacarteReport(msoobj, ip, fromdate, todate, producttype,
+						list, response);
+				return ResponseEntity.ok().build();
+
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please check your input");
 			}
@@ -417,12 +464,42 @@ public class ReportServiceImpl implements ReportService {
 
 	}
 
+	private String getpacktitle(int producttype) {
+		String title = "";
+		try {
+			switch (producttype) {
+			case 1:
+				title = "Base";
+				break;
+			case 2:
+				title = "Addon";
+				break;
+			case 3:
+				title = "Alacarte";
+				break;
+			case 4:
+				title = "Base_Addon_Alacarte";
+				break;
+			default:
+				title = "No title";
+				break;
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getpacktitle:" + e.getMessage());
+		}
+		return title;
+	}
+
 	@Override
 	public ResponseEntity<?> getWeeklyActiveOrDeactiveSubscriptionReport(int month, int year, int datetype,
 			boolean type, int reporttype, HttpServletResponse response) {
 		List<WeeklySubscriptionDTO> list = new ArrayList<>();
 		try {
 			if (month != 0 && year != 0 && datetype != 0 && reporttype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				System.out.println("Weekly active or deactive subscription report**********");
 
 				System.out.println("datetype:" + datetype + "month:" + month + "year" + year);
 				String todate = c.getEnddatebyType(datetype, month, year);
@@ -430,26 +507,32 @@ public class ReportServiceImpl implements ReportService {
 				System.out.println("todate:*****" + todate);
 				list = type ? packagemasterRepository.getWeeklyActiveySubscriberReport(todate)
 						: packagemasterRepository.getWeeklyDeactiveySubscriberReport(todate);
-				if (todate != null) {
-
+				String title = "";
+				if (type) {
+					title = "WEEKLY_ACTIVE_SUBSCRIPTION_REPORT";
+				} else {
+					title = "WEEKLY_DEACTIVE_SUBSCRIPTION_REPORT";
 				}
+				String heading = getweeklyheading(type);
 				if (reporttype == 2)// xls report
 				{
-					if (list.size() > 0) {
-						return ResponseEntity.ok(list);
-					} else {
-						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-					}
+
+					todate = Dateformat.dmy1(todate);
+					excelfileGenerator.getWeeklyActiveOrDeactiveSubscriptionExcel(msoobj, list, month, year, type,
+							todate, title, heading, response, datetype, packagemasterRepository);
+					return ResponseEntity.ok().build();
 
 				}
-
-				MsoMaster msoobj = c.getMsoMaster();
-				String ip = c.getmaster().getSmsIp();
-				System.out.println("Weekly active or deactive subscription report**********");
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
 
 				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
-				exporter.getWeeklyActiveOrDeactiveSubscriptionReport(msoobj, ip, todate, list, response);
+				exporter.getWeeklyActiveOrDeactiveSubscriptionReport(msoobj, ip, todate, list, type, heading, response);
 				return ResponseEntity.ok().build();
 
 			} else {
@@ -463,38 +546,91 @@ public class ReportServiceImpl implements ReportService {
 		}
 	}
 
+	private String getweeklyheading(boolean type) {
+		String heading = "";
+		try {
+
+			if (type) {
+				heading = "WEEKLY ACTIVE SUBSCRIPTION REPORT";
+			} else {
+				heading = "WEEKLY DEACTIVE SUBSCRIPTION REPORT";
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getweeklytitle" + e.getMessage());
+		}
+		return heading;
+	}
+
+	private String getondateheading(boolean type) {
+		String heading = "";
+		try {
+
+			if (type == true) {
+				heading = "As On Date Active Subscription History";
+			} else {
+				heading = "As On Date Deactive Subscription History";
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getondateheading" + e.getMessage());
+		}
+		return heading;
+	}
+
+	private String getondatetitle(boolean type) {
+		String title = "";
+		try {
+
+			if (type == true) {
+				title = "As_On_Date_Active_Subscription_History";
+			} else {
+				title = "As_On_Date_Deactive_Subscription_History";
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getondatetitle" + e.getMessage());
+		}
+		return title;
+	}
+
 	@Override
 	public ResponseEntity<?> asOnDateBaseActiveOrDeactiveSubscriptionReport(int operatorid, String date, boolean type,
-			int reporttype, String role, HttpServletResponse response) {
+			int reporttype, String role, int castype, HttpServletResponse response) {
 		List<AsonDateActiveOrDeactiveSubscriptionDTO> list = new ArrayList<>();
 		try {
 			if (reporttype != 0) {
 
 				boolean isreception = role.equals(pt.reception);
-				list = c.getasondateActiveOrDeactiveSubscriptionReport(isreception, operatorid, type, date);
+				list = c.getasondateActiveOrDeactiveSubscriptionReport(isreception, operatorid, type, date, castype);
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				String operatorname = c.getoperatorname(operatorid);
+				System.out.println("As on date active or deactive subscription report**********");
+				String heading = getondateheading(type);
+				List<AddonPackageSubscriptionDTO> addonlist = new ArrayList<>();
+				String title = getondatetitle(type);
 
 				if (reporttype == 2) {
-					if (list.size() > 0) {
-						return ResponseEntity.ok(list);
-					} else {
-						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-					}
 
-				} else {
-
-					MsoMaster msoobj = c.getMsoMaster();
-					String ip = c.getmaster().getSmsIp();
-					System.out.println("As on date active or deactive subscription report**********");
-
-					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
-							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
-							rechargelogRepository, c);
-					String operatorname = c.getoperatorname(operatorid);
-					exporter.asOnDateBaseActiveOrDeactiveSubscriptionReport(msoobj, ip, date, list, type, operatorname,
-							operatorid, response);
+					excelfileGenerator.asOnDateBaseActiveOrDeactiveSubscriptionExcel(msoobj, date, list, addonlist,
+							type, operatorname, operatorid, heading, title, response);
 					return ResponseEntity.ok().build();
 
 				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+
+				exporter.asOnDateBaseActiveOrDeactiveSubscriptionReport(msoobj, date, list, type, operatorname,
+						operatorid, response);
+				return ResponseEntity.ok().build();
 
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -508,33 +644,45 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	public ResponseEntity<?> asOnDateAddonActiveOrDeactiveSubscriptionReport(int operatorid, String date, boolean type,
-			int reporttype, HttpServletResponse response) {
+			int reporttype, String role, int castype, HttpServletResponse response) {
 		List<AddonPackageSubscriptionDTO> list = new ArrayList<>();
 		try {
 			if (reporttype != 0) {
-				list = c.getasondateAddonpackageSubscriptionReport(date, operatorid, type);
+				boolean isreception = role.equalsIgnoreCase(is.rolereception);
+				list = c.getasondateAddonpackageSubscriptionReport(date, operatorid, type, isreception, castype);
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				System.out.println("As on date active or deactive addon subscription report**********");
+				String operatorname = c.getoperatorname(operatorid);
+				List<AsonDateActiveOrDeactiveSubscriptionDTO> baselist = new ArrayList<>();
+				String heading = getondateheading(type);
+				String title = getondatetitle(type);
 				if (reporttype == 2) {
 					if (list.size() > 0) {
-						return ResponseEntity.ok(list);
+
+						excelfileGenerator.asOnDateBaseActiveOrDeactiveSubscriptionExcel(msoobj, date, baselist, list,
+								type, operatorname, operatorid, heading, title, response);
+						return ResponseEntity.ok().build();
+
 					} else {
 						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 					}
 
-				} else {
-
-					MsoMaster msoobj = c.getMsoMaster();
-					String ip = c.getmaster().getSmsIp();
-					System.out.println("As on date active or deactive subscription report**********");
-
-					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
-							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
-							rechargelogRepository, c);
-					String operatorname = c.getoperatorname(operatorid);
-					exporter.asOnDateAddonActiveOrDeactiveSubscriptionReport(msoobj, ip, date, list, type, operatorname,
-							operatorid, response);
-					return ResponseEntity.ok().build();
-
 				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+
+				exporter.asOnDateAddonActiveOrDeactiveSubscriptionReport(msoobj, date, list, type, operatorname,
+						operatorid, response);
+				return ResponseEntity.ok().build();
+
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
@@ -546,32 +694,40 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	public ResponseEntity<?> asOnDateAlacarteActiveOrDeactiveSubscriptionReport(String date, boolean type,
-			int reporttype, HttpServletResponse response) {
+			int reporttype, String role, int castype, HttpServletResponse response) {
 		List<AlacarteSubscriptionDTO> list = new ArrayList<>();
 		try {
 			if (reporttype != 0) {
-
-				list = c.getAsondateAlacarteReport(type, date);
-				if (reporttype == 2) {
-					if (list.size() > 0) {
-						return ResponseEntity.ok(list);
-					} else {
-						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-					}
-
+				boolean isreception = role.equalsIgnoreCase(is.rolereception);
+				list = c.getAsondateAlacarteReport(type, date, isreception, castype);
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				System.out.println("As on date active or deactive subscription report**********");
+				String title = "";
+				if (type) {
+					title = "As_On_Date_Alacarte_Active_Subscription_History";
 				} else {
-
-					MsoMaster msoobj = c.getMsoMaster();
-					String ip = c.getmaster().getSmsIp();
-					System.out.println("As on date active or deactive subscription report**********");
-
-					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
-							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
-							rechargelogRepository, c);
-
-					exporter.asOnDateAlacarteActiveOrDeactiveSubscriptionReport(msoobj, ip, date, list, type, response);
-					return ResponseEntity.ok().build();
+					title = "As_On_Date_Alacarte_Deactive_Subscription_History";
 				}
+				if (reporttype == 2) {
+
+					excelfileGenerator.asOnDateAlacarteActiveOrDeactiveSubscriptionExcel(msoobj, date, list, type,
+							title, response);
+					return ResponseEntity.ok().build();
+
+				}
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
+
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+
+				exporter.asOnDateAlacarteActiveOrDeactiveSubscriptionReport(msoobj, date, list, type, response);
+				return ResponseEntity.ok().build();
 
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -584,33 +740,47 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	public ResponseEntity<?> asOnDateAllProductActiveOrDeactiveSubscriptionReport(String date, int operatorid,
-			boolean type, int reporttype, HttpServletResponse response) {
+			boolean type, int reporttype, String role, HttpServletResponse response) {
 		List<AsonDateProductwiseSubscriptionDTO> allproductlist = new ArrayList<>();
 		try {
 			if (reporttype != 0) {
+				boolean isreception = role.equalsIgnoreCase(is.rolereception);
+				allproductlist = c.getAsondateAllProductReport(type, date, operatorid, 0, isreception);// 0 is castype
+																										// all
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				String operatorname = c.getoperatorname(operatorid);
 
-				allproductlist = c.getAsondateAllProductReport(type, date, operatorid);
-				if (reporttype == 2) {
-					if (allproductlist.size() > 0) {
-						return ResponseEntity.ok(allproductlist);
-					} else {
-						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-					}
-
+				System.out.println("As on date active or deactive all product subscription report**********");
+				String heading = "";
+				if (type == true) {
+					heading = "As On Date Active Subscription History";
 				} else {
-					MsoMaster msoobj = c.getMsoMaster();
-					String ip = c.getmaster().getSmsIp();
-					String operatorname = c.getoperatorname(operatorid);
-					System.out.println("As on date active or deactive all product subscription report**********");
-
-					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
-							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
-							rechargelogRepository, c);
-
-					exporter.asOnDateAllProductActiveOrDeactiveSubscriptionReport(msoobj, ip, date, allproductlist,
-							type, operatorid, operatorname, response);
-					return ResponseEntity.ok().build();
+					heading = "As On Date Deactive Subscription History";
 				}
+
+				String title = getondatetitle(type);
+				if (reporttype == 2) {
+
+					excelfileGenerator.asOnDateAllProductActiveOrDeactiveSubscriptionExcel(msoobj, date, allproductlist,
+							operatorname, operatorid, heading, title, response);
+					return ResponseEntity.ok().build();
+
+				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
+
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+
+				exporter.asOnDateAllProductActiveOrDeactiveSubscriptionReport(msoobj, date, allproductlist, type,
+						operatorid, operatorname, response);
+				return ResponseEntity.ok().build();
 
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -647,6 +817,7 @@ public class ReportServiceImpl implements ReportService {
 				case 11: // box in mso hand
 				case 12: // box in lco hand
 				case 13: // box in customer hand
+				case 14:// inventory total smartcard
 					return handleReportGeneration(type, reporttype, isReception, msoobj, ip, response);
 				default:
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -684,43 +855,47 @@ public class ReportServiceImpl implements ReportService {
 
 	private List<?> getReportList(int type, boolean isReception) {
 		switch (type) {
-		case 1:
+		case 1:// active
 			return isReception ? subscribermstRepository.getDashboardReceptionActiveOrDeactiveReport(type)
 					: subscribermstRepository.getDashboardAllActiveOrDeactiveReport(type);
-		case 2:
+		case 2:// deactive
 			return isReception ? subscribermstRepository.getDashboardReceptionActiveOrDeactiveReport(type)
 					: subscribermstRepository.getDashboardAllActiveOrDeactiveReport(type);
-		case 3:
+		case 3:// new subscriber
 			return isReception ? subscribermstRepository.getDashboardReceptionNewReport()
 					: subscribermstRepository.getDashboardAllNewReport();
-		case 4:
+		case 4:// active subscription
 			return isReception ? subscribermstRepository.getDashboardReceptionNotExpiryReport()
 					: subscribermstRepository.getDashboardAllNotExpiryReport();
-		case 5:
+		case 5:// expired subscription
 			return isReception ? subscribermstRepository.getDashboardReceptionExpiryReport()
 					: subscribermstRepository.getDashboardAllExpiryReport();
-		case 6:
+		case 6:// block
 			return isReception ? subscribermstRepository.getDashboardReceptionBlockReport()
-					: subscribermstRepository.getDashboardReceptionBlockReport();
-		case 7:
+					: subscribermstRepository.getDashboardAllBlockReport();
+		case 7:// base
 			return isReception ? packagemasterRepository.getDashboardReceptionBaseReport()
 					: packagemasterRepository.getDashboardAllBaseReport();
-		case 8:
+		case 8:// addon
 			return isReception ? packagemasterRepository.getDashboardReceptionAddonReport()
 					: packagemasterRepository.getDashboardAllAddonReport();
-		case 9:
+		case 9:// pay channel
 			return packagemasterRepository.getDashboardPayChannelReport();
-		case 10:
+		case 10:// fta channel
 			return packagemasterRepository.getDashboardFTAChannelReport();
-		case 11:
+		case 11:// box in mso
 			return isReception ? subscribermstRepository.getDashboardReceptionMsoBoxReport()
 					: subscribermstRepository.getDashboardAllMsoBoxReport();
-		case 12:
+		case 12:// box in lco
 			return isReception ? subscribermstRepository.getDashboardReceptionLcoBoxReport()
 					: subscribermstRepository.getDashboardAllLcoBoxReport();
-		case 13:
+		case 13:// box in customer end
 			return isReception ? subscribermstRepository.getDashboardReceptionCustomerBoxReport()
 					: subscribermstRepository.getDashboardAllCustomerBoxReport();
+
+		case 14:// total inventory
+			return isReception ? subscribermstRepository.getDashboardReceptionInventroyReport()
+					: subscribermstRepository.getDashboardAllInventroyReport();
 		default:
 			throw new IllegalArgumentException("Invalid report type");
 		}
@@ -754,6 +929,8 @@ public class ReportServiceImpl implements ReportService {
 			return "BOX IN LCO HAND";
 		case 13:
 			return "BOX IN CUSTOMER HAND";
+		case 14:
+			return "TOTAL BOX IN INVENTORY";
 		default:
 			throw new IllegalArgumentException("Invalid report type");
 		}
@@ -791,11 +968,13 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	public ResponseEntity<?> getOperatorDashboardPdfReport(int type, int reporttype, String role, int operatorid,
-			String yearmonth, String fromdate, String todate, HttpServletResponse response) {
+			String yearmonth, String fromdate, String todate, String username, HttpServletResponse response) {
 		try {
+
 			int month = 0;
 			int year = 0;
 			int useragent = c.getUseragentByRole(role);
+			boolean isoperator = role.equals(is.operator);
 			if (reporttype == 0 && type == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check reporttype and type value"));
@@ -862,7 +1041,7 @@ public class ReportServiceImpl implements ReportService {
 			case 11:// product wise
 			case 12:// area wise
 				return handleOperatorDashboardReportGeneration(type, reporttype, isReception, msoobj, ip, operatorid,
-						month, year, fromdate, todate, useragent, response);
+						month, year, fromdate, todate, useragent, isoperator, username, response);
 			default:
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid report type"));
 			}
@@ -876,9 +1055,9 @@ public class ReportServiceImpl implements ReportService {
 
 	private ResponseEntity<?> handleOperatorDashboardReportGeneration(int type, int reporttype, boolean isReception,
 			MsoMaster msoobj, String ip, int operatorid, int month, int year, String fromdate, String todate,
-			int useragent, HttpServletResponse response) {
-		List<?> valuelist = getOpDashboardReportList(type, isReception, operatorid, month, year, fromdate, todate,
-				useragent);
+			int useragent, boolean isoperator, String username, HttpServletResponse response) {
+		List<?> valuelist = c.getOpDashboardReportList(type, isReception, operatorid, month, year, fromdate, todate,
+				useragent, isoperator, username);
 		int count = valuelist.size();
 		System.out.println("count:" + count);
 		if (reporttype == 2) {
@@ -894,49 +1073,8 @@ public class ReportServiceImpl implements ReportService {
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
 			exporter.getOperatorDashboardPdfReport(type, msoobj, ip, reportTitle, isReception, count, valuelist, opname,
-					operatorid, response);
+					operatorid, isoperator, response);
 			return ResponseEntity.ok().build();
-		}
-	}
-
-	private List<?> getOpDashboardReportList(int type, boolean isreception, int operatorid, int month, int year,
-			String fromdate, String todate, int useragent) {
-		System.out.println("month:" + month + "year:" + year + "fromdate:" + fromdate + "todate:" + todate);
-		switch (type) {
-		case 1:// connection
-			return c.getOperatorDashboardReport(operatorid, isreception, useragent, type);
-		case 2:// not expiry
-			return isreception ? operatorRepository.getOpDashboardReceptionActivePackageReport(operatorid)
-					: operatorRepository.getOpDashboardAllActivePackageReport(operatorid);
-		case 3:// expiry
-			return isreception ? operatorRepository.getOpDashboardReceptionDeactivePackageReport(operatorid)
-					: operatorRepository.getOpDashboardAllDeactivePackageReport(operatorid);
-		case 4:// new
-			return c.getOperatorDashboardReport(operatorid, isreception, useragent, type);
-		case 5:// block
-			return isreception ? operatorRepository.getOpDashboardReceptionBlockReport(operatorid)
-					: operatorRepository.getOpDashboardAllBlockReport(operatorid);
-		case 6:// box in hand
-			return isreception ? operatorRepository.getOpDashboardReceptionBoxInHand(operatorid)
-					: operatorRepository.getOpDashboardAllBoxInHand(operatorid);
-		case 7:// total box
-			return isreception ? operatorRepository.getOpDashboardReceptionTotalBox(operatorid)
-					: operatorRepository.getOpDashboardAllTotalBox(operatorid);
-		case 8:// recharge report
-			return c.getopdashboardrechargereport(isreception, operatorid, month, year, type);
-
-		case 9:// retailer report
-			return retailermasterRepository.getRetailerListByOperatorId(operatorid);
-
-		case 10:// cancel subscription
-			return rechargelogRepository.getCancelsubReportByFromdateTodateOpId(fromdate, todate, operatorid);
-		case 11:// productwise report
-			return new ArrayList<>();
-		case 12:// area wise
-			return new ArrayList<>();
-
-		default:
-			throw new IllegalArgumentException("Invalid type");
 		}
 	}
 
@@ -957,19 +1095,38 @@ public class ReportServiceImpl implements ReportService {
 				System.out.println("first fromdate:" + fromdate + "todate:" + todate + "smartcard:" + smartcard);
 				servicelist = smartcardpackageRepository.getAllServiceReportByFromdateTodate(fromdate, todate);
 			}
-			if (reporttype == 2) {
-				if (servicelist.isEmpty()) {
-					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-				}
-				return ResponseEntity.ok(servicelist);
-			}
 
 			MsoMaster msoobj = c.getMsoMaster();
 			String ip = c.getmaster().getSmsIp();
 			System.out.println("allservice report**********");
+			String title = "ALL_SERVICE_REPORT";
+			if (reporttype == 2) {
+
+				excelfileGenerator.getAllServiceHistoryExcel(msoobj, servicelist, fromdate, todate, smartcard, title,
+						response);
+
+				return ResponseEntity.ok().build();
+
+			}
+			if (reporttype == 3) {
+				if (servicelist.isEmpty()) {
+
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+				}
+
+				return ResponseEntity.ok(servicelist);
+			}
+
+			response.setContentType("application/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+			response.setHeader(headerKey, headerValue);
+
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
-			exporter.getAllServiceHistoryReportPdf(msoobj, ip, servicelist, fromdate, todate, smartcard, response);
+			exporter.getAllServiceHistoryReportPdf(msoobj, servicelist, fromdate, todate, smartcard, response);
 			return ResponseEntity.ok().build();
 
 		} catch (Exception e) {
@@ -987,23 +1144,26 @@ public class ReportServiceImpl implements ReportService {
 			boolean isreception = role.equals(pt.reception) ? is.true_isactive : is.false_isactive;
 			totalsmartlist = isreception ? subscribermstRepository.getTotalSmartcardReportReception()
 					: subscribermstRepository.getTotalSmartcardReportAll();
-			if (reporttype == 2) {
-				if (totalsmartlist.isEmpty()) {
-					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-				}
-				return ResponseEntity.ok(totalsmartlist);
-			}
 
-//			response.setContentType("application/pdf");
-//			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
-//			String currentDateTime = dateFormatter.format(new java.util.Date());
-//			String headerKey = "Content-Disposition";
-//			String headerValue = "attachment; filename=Totalsmartcard" + currentDateTime + ".pdf";
-//			response.setHeader(headerKey, headerValue);
-
+			String title = "Total_Smartcard";
 			MsoMaster msoobj = c.getMsoMaster();
 			String ip = c.getmaster().getSmsIp();
 			System.out.println("Totalsmartcard report**********");
+			if (reporttype == 2) {
+
+				excelfileGenerator.GetTotalSmartcardExcel(msoobj, totalsmartlist, title, response);
+
+				return ResponseEntity.ok().build();
+
+			}
+
+			response.setContentType("application/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+			response.setHeader(headerKey, headerValue);
+
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
 			exporter.getTotalSmartcardReportPdf(msoobj, ip, totalsmartlist, response);
@@ -1022,19 +1182,34 @@ public class ReportServiceImpl implements ReportService {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please check your inputs");
 			}
 			pairedlist = subscribermstRepository.getAllPairedBoxReport();
-			if (reporttype == 2) {
-				if (pairedlist.isEmpty()) {
-					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-				}
-				return ResponseEntity.ok(pairedlist);
-			}
-
 			MsoMaster msoobj = c.getMsoMaster();
 			String ip = c.getmaster().getSmsIp();
 			System.out.println("paired report**********");
+			String title = "PAIRED_BOX_AND_SMARTCARD_REPORT";
+			if (reporttype == 3) {
+				if (pairedlist.isEmpty()) {
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+				}
+
+				return ResponseEntity.ok(pairedlist);
+			}
+			if (reporttype == 2) {
+
+				excelfileGenerator.GetPairedSmartcardExcel(msoobj, pairedlist, title, response);
+
+				return ResponseEntity.ok().build();
+
+			}
+			response.setContentType("application/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+			response.setHeader(headerKey, headerValue);
+
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
-			exporter.getPairedSmartcardReportPdf(msoobj, ip, pairedlist, response);
+			exporter.getPairedSmartcardReportPdf(msoobj, pairedlist, response);
 			return ResponseEntity.ok().build();
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -1049,17 +1224,32 @@ public class ReportServiceImpl implements ReportService {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please check your inputs");
 			}
 			blocklist = subscribermstRepository.getAllBlockReport();
-			if (reporttype == 2) {
-				if (blocklist.isEmpty()) {
-					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
-				}
-				return ResponseEntity.ok(blocklist);
-
-			}
-
 			MsoMaster msoobj = c.getMsoMaster();
 			String ip = c.getmaster().getSmsIp();
 			System.out.println("Blocksmartcard report**********");
+			String title = "BLOCKED_LIST_REPORT";
+
+			if (reporttype == 3) {
+				if (blocklist.isEmpty()) {
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+				}
+
+				return ResponseEntity.ok(blocklist);
+
+			}
+			if (reporttype == 2) {
+
+				excelfileGenerator.GetBlockSmartcardExcel(msoobj, blocklist, title, response);
+				return ResponseEntity.ok().build();
+
+			}
+
+			response.setContentType("application/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+			response.setHeader(headerKey, headerValue);
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
 			exporter.getBlockSmartcardReportPdf(msoobj, ip, blocklist, response);
@@ -1154,7 +1344,7 @@ public class ReportServiceImpl implements ReportService {
 			} else {
 				suspendlist = isreception
 						? subscribermstRepository.getSuspendHisReportReceptionFromdateTodate(fromdate, todate)
-						: subscribermstRepository.getSuspendHisReportAllFromdateTodate(fromdate, todate);
+						: subscribermstRepository.getSuspendHistoryReportFrAndToDate(fromdate, todate);
 			}
 			if (reporttype == 2) {
 				if (suspendlist.isEmpty()) {
@@ -1201,21 +1391,19 @@ public class ReportServiceImpl implements ReportService {
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
 			exporter.getHistoryReportPdf(msoobj, ip, scrolllist, fromdate, todate, pt.basetype, title, response);// this
-																													// method
 																													// is
 																													// used
+																													// for
 																													// mail
 																													// and
 																													// finger
 																													// print
-																													// etc
 																													// so
-																													// passing
+																													// pass
 																													// type
 																													// value
 																													// 1
-																													// for
-																													// scroll
+
 			return ResponseEntity.ok().build();
 
 		} catch (Exception e) {
@@ -1288,7 +1476,7 @@ public class ReportServiceImpl implements ReportService {
 																													// finger
 																													// print
 																													// history
-																													// report
+
 			return ResponseEntity.ok().build();
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
@@ -1318,11 +1506,9 @@ public class ReportServiceImpl implements ReportService {
 			String title = getHistoryReportTitle(4);
 			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
-			exporter.getHistoryReportPdf(msoobj, ip, messagelist, fromdate, todate, 4, title, response);// type 4 for
-																										// message
-																										// history
-																										// history
-																										// report
+			// type 4 for message history report
+			exporter.getHistoryReportPdf(msoobj, ip, messagelist, fromdate, todate, 4, title, response);
+
 			return ResponseEntity.ok().build();
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
@@ -2249,17 +2435,26 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	@Override
-	public ResponseEntity<?> getChannelReport(String type, HttpServletResponse response) {
+	public ResponseEntity<?> getChannelReport(String type, String role, String username, HttpServletResponse response) {
 		try {
 			List<ChannelDTO> chanlist = new ArrayList<>();
-			if (type.equals(pt.all)) {
-				chanlist = chanRepository.getallchannels();
-			} else if (type.equals(pt.active)) {
-				boolean typevalue = is.true_isactive;
-				chanlist = chanRepository.getallchannelbyActive(typevalue);
+			boolean isoperator = role.equals(is.operator);
+			if (isoperator) {
+				Operator op = operatorRepository.getOperatorByUserid(username);
+				int operatorid = op != null ? op.getOperatorid() : 0;
+				String chalist = c.getAvailableproductByCastypeOperatorId(operatorid, pt.channeltype);
+				chanlist = chanRepository.getallChannelsForOperator(chalist);
 			} else {
-				boolean typevalue = is.false_isactive;
-				chanlist = chanRepository.getallchannelbyActive(typevalue);
+
+				if (type.equals(pt.all)) {
+					chanlist = chanRepository.getallchannels();
+				} else if (type.equals(pt.active)) {
+					boolean typevalue = is.true_isactive;
+					chanlist = chanRepository.getallchannelbyActive(typevalue);
+				} else {
+					boolean typevalue = is.false_isactive;
+					chanlist = chanRepository.getallchannelbyActive(typevalue);
+				}
 			}
 
 			MsoMaster msoobj = c.getMsoMaster();
@@ -2404,7 +2599,8 @@ public class ReportServiceImpl implements ReportService {
 
 				String monthStr = getmonth(month).toUpperCase(); // Assuming getMonth() method returns the month as
 																	// string
-				System.out.println("get addonpack list" + addonPackageList);
+				System.out.println(
+						"get addonpack list:" + addonPackageList.size() + "addonpackaeList:" + addonPackageList);
 				for (OverallReportDTO dto : addonPackageList) {
 					dto.setCasname(c.getCasName(dto.getCastype()));
 					dto.setMonthyear(monthStr);
@@ -2414,7 +2610,8 @@ public class ReportServiceImpl implements ReportService {
 					dto.setMonthyear(monthStr);
 				}
 
-				System.out.println("alacarte list " + alacartePackageList);
+				System.out
+						.println("alacarte list:" + alacartePackageList.size() + "alacartelsit:" + alacartePackageList);
 
 				MsoMaster msoobj = c.getMsoMaster();
 				String ip = c.getmaster().getSmsIp();
@@ -2587,7 +2784,7 @@ public class ReportServiceImpl implements ReportService {
 			}
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-					.body("Exception in Overall Broadcaster Report: " + e.getMessage());
+					.body("Exception in getBroadcasterReportCasewise: " + e.getMessage());
 		}
 		return null;
 	}
@@ -2661,18 +2858,26 @@ public class ReportServiceImpl implements ReportService {
 
 	@Override
 	public ResponseEntity<?> getIncludingReport(String fromdate, String todate, int month, int year, int datetype,
-			int type, int reporttype, int operatorid, HttpServletResponse response, int reportgentype) {
+			int type, int reporttype, int operatorid, HttpServletResponse response, int reportgentype, String role) {
 
 		try {
 			List<RechargeLogDTO> list = new ArrayList<>();
+			boolean isspecial = role.equals(pt.special);
+			System.out.println("isspecial" + isspecial);
 			if (reportgentype != 0) {
 
 				if (datetype == 1) {
 					switch (reporttype) {
+					//
 					case 3:
 					case 4:
-						list = rechargelogRepository.includingGSTDatewiseAll(fromdate, todate, operatorid, type,
-								reporttype);
+						if (isspecial) {
+							list = rechargelogRepository.includingGSTDatewiseAllSpecial(fromdate, todate, operatorid,
+									type, reporttype);
+						} else {
+							list = rechargelogRepository.includingGSTDatewiseAll(fromdate, todate, operatorid, type,
+									reporttype);
+						}
 						break;
 					case 0:
 					case 1:
@@ -2687,8 +2892,13 @@ public class ReportServiceImpl implements ReportService {
 					switch (reporttype) {
 					case 3:
 					case 4:
-						list = rechargelogRepository.includingGSTMonthwiseAll(month, year, operatorid, type,
-								reporttype);
+						if (isspecial) {
+							list = rechargelogRepository.includingGSTDatewiseAllSpecial(fromdate, todate, operatorid,
+									type, reporttype);
+						} else {
+							list = rechargelogRepository.includingGSTMonthwiseAll(month, year, operatorid, type,
+									reporttype);
+						}
 						break;
 					case 0:
 					case 1:
@@ -2699,6 +2909,7 @@ public class ReportServiceImpl implements ReportService {
 					}
 
 				}
+
 				String rename = "";
 				String fdate = "";
 				String tdate = "";
@@ -2740,7 +2951,7 @@ public class ReportServiceImpl implements ReportService {
 				String headerValue = "attachment; filename=" + rename + ".pdf";
 				response.setHeader(headerKey, headerValue);
 				list = c.CalculateGST(list, type);
-				System.out.println("report list " + list + " list size   " + list.size());
+//				System.out.println("report list " + list + " list size   " + list.size());
 				MsoMaster msoobj = c.getMsoMaster();
 				String ip = c.getmaster().getSmsIp();
 				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
@@ -2801,7 +3012,7 @@ public class ReportServiceImpl implements ReportService {
 				String ip = c.getmaster().getSmsIp();
 
 				if (reportgentype == 2) { // XLS report
-					excelfileGenerator.getxlsDatewisePaymentCollection(msoobj, list, response); // type 0
+					excelfileGenerator.getxlsDatewisePaymentCollection(msoobj, list, response, 1); // type 0
 					return ResponseEntity.ok().build();
 				} else { // PDF report
 					return ResponseEntity.ok(list);
@@ -2928,11 +3139,11 @@ public class ReportServiceImpl implements ReportService {
 				List<SmartcardAllocation> notallocatedlist = new ArrayList<>();
 				switch (role) {
 				case "ROLE_RECEPTION":
-					notallocatedlist = smartallocRepository.getallByisnotallocatedWithFCAS(pt.fcasname);
+					notallocatedlist = smartallocRepository.getallByisnotallocatedReception();
 					break;
 
 				case "ROLE_CUSSERVICE":
-					notallocatedlist = smartallocRepository.getallByisnotallocatedWithFCAS(pt.fcasname);
+					notallocatedlist = smartallocRepository.getallByisnotallocatedReception();
 					break;
 				default:
 					notallocatedlist = smartallocRepository.getallnotallocateddetails();
@@ -3188,12 +3399,13 @@ public class ReportServiceImpl implements ReportService {
 
 	@Override
 	public ResponseEntity<?> GetRechargeHistoryReport(int reporttype, String fromdate, String todate, int operatorid,
-			int sublcoid, int useragent, String smartcard, int type, String role, HttpServletResponse response) {
+			int sublcoid, int useragent, String smartcard, int type, String role, int subid,
+			HttpServletResponse response, int groupid) {
 		try {
 
 			List<RechargeLogHistoryDTO> list = new ArrayList<>();
 			list = c.getRechargeReport(fromdate, todate, type, String.valueOf(useragent), role, operatorid, smartcard,
-					useragent, smartcard);
+					sublcoid, smartcard, subid, groupid);
 			response.setContentType("application/pdf");
 			String rename = "";
 
@@ -3216,14 +3428,14 @@ public class ReportServiceImpl implements ReportService {
 
 			if (reporttype == 2) { // XLS report
 
-				excelfileGenerator.getxlsInRechargeHistory(list, operatorid, fromdate, todate, type, smartcard,
-						operator_name, response); // type 0
+				boolean res = excelfileGenerator.getxlsInRechargeHistory(list, operatorid, fromdate, todate, type,
+						smartcard, operator_name, response); // type 0
+
 				return ResponseEntity.ok().build();
 
 			} else if (reporttype == 1) { // PDF report
 
 				MsoMaster msoobj = c.getMsoMaster();
-				String ip = c.getmaster().getSmsIp();
 
 				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
 						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
@@ -3243,12 +3455,22 @@ public class ReportServiceImpl implements ReportService {
 
 	@Override
 	public ResponseEntity<?> GetOnlinePaymentHistory(int reporttype, String fromdate, String todate, int operatorid,
-			int sublcoid, String smartcard, int type, String role, HttpServletResponse response) {
+			int sublcoid, String smartcard, int type, String role, boolean special, String username, int subid,
+			HttpServletResponse response) {
 		try {
 			boolean isreception = role.equals(pt.reception);
+			boolean isspecial = role.equals(pt.special);
+			boolean isoperator = role.equals(is.operator);
+			MsoMaster msoobj = c.getMsoMaster();
+			if (isspecial && special) {// differentiate login for special login need to show gateway 4 and 5 so using
+										// that
+										// field special
+				isspecial = is.false_isactive;
+			}
 
 			List<OnlinePaymentDTO> list = new ArrayList<>();
-			list = c.onlinepaymentHistory(operatorid, sublcoid, smartcard, type, role, fromdate, todate, isreception);
+			list = c.onlinepaymentHistory(operatorid, sublcoid, smartcard, type, role, fromdate, todate, isreception,
+					isspecial, isoperator, username, subid, msoobj);
 			response.setContentType("application/pdf");
 			String rename = "";
 			if (type == 1) {
@@ -3261,7 +3483,7 @@ public class ReportServiceImpl implements ReportService {
 			String headerKey = "Content-Disposition";
 			String headerValue = "attachment; filename=" + rename;
 			response.setHeader(headerKey, headerValue);
-			MsoMaster msoobj = c.getMsoMaster();
+
 			if (reporttype == 2) { // XLS report
 
 				excelfileGenerator.exportXLSOnlineRecharge(msoobj, list, operatorid, fromdate, todate, type, response); // type
@@ -3284,11 +3506,14 @@ public class ReportServiceImpl implements ReportService {
 		}
 	}
 
+	@Override
 	public ResponseEntity<?> GetRefreshData(String transactionid, int subid, int operatorid, int type, String role,
-			HttpServletResponse response) {
+			HttpServletResponse response, HttpServletRequest request, String username) {
 		try {
+			User us = userRepository.getLoginByUsername(username);
+			Long userid = us.getId();
 			String responce = "failed";
-			responce = refreshHistory.call_refresh_easebuzz(transactionid, type);
+			responce = refreshHistory.call_refresh_easebuzz(transactionid, type, request, userid, username);
 			Map<String, String> responseMap = new HashMap<>();
 			responseMap.put("responce", responce);
 			return ResponseEntity.ok(responseMap);
@@ -3340,14 +3565,8 @@ public class ReportServiceImpl implements ReportService {
 			int reporttype, HttpServletResponse response) {
 		try {
 			List<OperatorWalletShare> list = new ArrayList<>();
-			list = operatorwalletshareRepository.walletsharelistFromdateTodate(fromdate, todate, operatorid);
+			list = c.walletsharelistFromdateTodate(fromdate, todate, operatorid);
 			System.out.println("list size  " + list.size());
-			for (OperatorWalletShare op : list) {
-				op.setFromopname(operatorRepository.findOperatorNameByOpid(op.getFromopid()).toUpperCase() + " ("
-						+ op.getFromopid() + ")");
-				op.setToopname(operatorRepository.findOperatorNameByOpid(op.getToopid()).toUpperCase() + " ("
-						+ op.getToopid() + ")");
-			}
 			response.setContentType("application/pdf");
 			String rename = "";
 			String headerKey = "Content-Disposition";
@@ -3397,10 +3616,24 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	@Override
-	public ResponseEntity<?> getAllAddonReport(HttpServletResponse response) {
+	public ResponseEntity<?> getAllAddonReport(String role, String username, HttpServletResponse response) {
 		try {
-			String addonid = addonpackRepository.getAddonActiveIds();
-			addonid = addonid != null ? addonid : "0";
+
+			String addonid = "";
+			boolean isoperator = role.equals(is.operator);
+			if (isoperator) {
+				Operator op = operatorRepository.getOperatorByUserid(username);
+				int operatorid = op != null ? op.getOperatorid() : 0;
+				String addonlist = c.getAvailableproductByCastypeOperatorId(operatorid, pt.addontype);
+				addonid = packagemasterRepository.getAllAddonIdByCastypeTypeAndProductList(pt.rcastype, pt.addontype,
+						addonlist);
+				addonid = addonid != null ? addonid : "0";
+			} else {
+				addonid = addonpackRepository.getAddonActiveIds();
+
+				addonid = addonid != null ? addonid : "0";
+
+			}
 			List<AddonPackDTO> addonlist = c.getAddonDetais(addonid);
 
 			System.out.println("addonpack:" + addonlist.size());
@@ -3486,6 +3719,36 @@ public class ReportServiceImpl implements ReportService {
 		}
 	}
 
+//	@Override
+//	public ResponseEntity<?> getModelDetails() {
+//		try {
+//			List<Model> list = modelrepository.getModelList();
+//
+//			if (list.isEmpty()) {
+//				return ResponseEntity.noContent().build();
+//			}
+//
+//			List<Map<String, Integer>> map = new ArrayList<>();
+//			Map<String, Integer> responsemap = new HashMap<>();
+//			responsemap.put("All", 0); // only once
+//
+//			for (Model m : list) {
+//				Map<String, Object> responseMap = new HashMap<>();
+//
+//				// If modelname is numeric, parse; otherwise return as string
+//				responseMap.put("modelname", m.getModelname());
+//
+//				responseMap.put("id", m.getId());
+//				map.add(responsemap);
+//			}
+//
+//			return ResponseEntity.ok(map);
+//
+//		} catch (Exception e) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+//		}
+//	}
+
 	@Override
 	public ResponseEntity<?> getModelDetails() {
 		List<Map<String, Integer>> map = new ArrayList<>();
@@ -3512,29 +3775,59 @@ public class ReportServiceImpl implements ReportService {
 
 	@Override
 	public ResponseEntity<?> lcoactivesubcount(String model, int operatorid, int castype, int reporttype, boolean batch,
-			HttpServletResponse response) {
+			String areaname, HttpServletResponse response) {
 		try {
+			System.out.println("model:" + model + "operatorid:" + operatorid + "castype:" + castype + "batch:" + batch
+					+ "areaname:" + areaname);
 			List<LcoModelwiseActiveSubCountDTO> list = new ArrayList<>();
 			int msoend = 0;
 			if (batch) {
 				msoend = smartcardallocationRepository.getCountMsoEndBatch();
 
-				if (operatorid == -1 && castype == 1) {
-					list = rechargelogRepository.lcowiseBandwidthRcasBatch();
+				if (operatorid == 0) {
+					list = rechargelogRepository.lcowiseAllOperatorModelwiseCount();// all model
+				} else if (operatorid == -1 && castype == 1) {// operator id -1 is bandwidth operator
+					list = rechargelogRepository.lcowiseBatchwiseCount("%" + areaname + "%");
 				} else if (operatorid == -1 && castype == 0) {
-					list = rechargelogRepository.lcowiseBandwidthAllBatch();
+					list = rechargelogRepository.lcowiseBatchwiseAllcaswiseCount("%" + areaname + "%");
 				} else {
-					list = rechargelogRepository.lcowiseopmodellistBatch(operatorid);
+					list = rechargelogRepository.lcowiseBatchOperatorwiseCount(operatorid);
 				}
+
 			} else {
 				msoend = smartcardallocationRepository.getCountMsoEndAll();
 
-				if (operatorid == -1 && castype == 1) {
-					list = rechargelogRepository.lcowiseBandwidthRcas(model);
-				} else if (operatorid == -1 && castype == 0) {
-					list = rechargelogRepository.lcowiseBandwidthAll(model);
+				if (model.equals("0")) {
+
+					if (operatorid == 0 || areaname.equals("0") || areaname.equalsIgnoreCase("null")) {
+						list = rechargelogRepository.lcowiseAllOperatorAllModelCount();
+					} else if (operatorid == -1 && castype == 1) {
+						list = rechargelogRepository.lcowiseAllOperatorAllModelAreawiseCount("%" + areaname + "%");
+					} else if (operatorid == -1 && castype == 0) {
+						list = rechargelogRepository
+								.lcowiseAllOperatorAllModelAllCaseAreawiseCount("%" + areaname + "%");
+					} else if (operatorid == 0 && !areaname.equals("0") && !areaname.equalsIgnoreCase("null")) {
+
+						list = rechargelogRepository.lcoAllmodelAreawise("%" + areaname + "%");
+					} else {
+						list = rechargelogRepository.lcowiseAllModelOperatorwiseCount(operatorid, "%" + areaname + "%");
+					}
+
 				} else {
-					list = rechargelogRepository.lcowiseopmodellist(operatorid, model);
+
+					if (operatorid == 0 || areaname.equals("0") || areaname.equalsIgnoreCase("null")) {
+						list = rechargelogRepository.lcowiseModelwiseAllOperatorCount(model);
+					} else if (operatorid == -1 && castype == 1) {
+						list = rechargelogRepository.lcowiseModeleAreawiseCount(model, "%" + areaname + "%");
+					} else if (operatorid == -1 && castype == 0) {
+						list = rechargelogRepository.lcowiseModeleAreaAllcasewiseCount(model, "%" + areaname + "%");
+					}
+
+					else {
+						list = rechargelogRepository.lcowiseModelOperatorwiseCount(model, operatorid,
+								"%" + areaname + "%");
+					}
+
 				}
 			}
 
@@ -3567,7 +3860,7 @@ public class ReportServiceImpl implements ReportService {
 			String tomonth = String.format("%02d", date.getMonthValue());
 			String toyear = String.valueOf(date.getYear());
 
-			list = rechargelogRepository.getActiveDeactiveDiffByOperatorId(month, tomonth, year, todate);
+			list = rechargelogRepository.getActiveDeactiveDiffByOperatorId(month, tomonth, year, todate, toyear);
 
 			response.setContentType("application/pdf");
 			String rename = "";
@@ -3631,16 +3924,26 @@ public class ReportServiceImpl implements ReportService {
 
 	@Override
 	public ResponseEntity<?> getLcoTransferReport(String smartcard, int operatorid, String fromdate, String todate,
-			int reporttype, HttpServletResponse response) {
+			int reporttype, HttpServletResponse response, String role, String username) {
 		try {
 			if (reporttype == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check your input"));
 			}
+			boolean isoperator = is.operator.equalsIgnoreCase(role);
+			if (isoperator) {
+				Operator op = operatorRepository.getOperatorByUserid(username);
+				if (op == null) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Given username is not found"));
+				}
+				operatorid = op.getOperatorid();
+			}
 			MsoMaster msoobj = c.getMsoMaster();
 			System.out.println("total operator report**********");
 			List<Map<String, Object>> list = new ArrayList<>();
 			String operatorname = "";
+
 			int selection = 0;
 			if (operatorid != 0) {
 				operatorname = c.getoperatorname(operatorid);
@@ -3648,10 +3951,23 @@ public class ReportServiceImpl implements ReportService {
 				list = smartopupdateHisRepository.getLcoTrasferDetailsByOpid(operatorid);
 			} else if ((smartcard != null) && (!smartcard.equals("")) && (!smartcard.equals("0"))
 					&& (fromdate.equals("0")) && (todate.equals("0"))) {
-				list = smartopupdateHisRepository.getLcoTrasferDetailsBySmartcard(smartcard);
+
+				if (isoperator) {
+					list = smartopupdateHisRepository.getLcoTrasferDetailsBySmartcardOpid(smartcard, operatorid);
+				} else {
+					list = smartopupdateHisRepository.getLcoTrasferDetailsBySmartcard(smartcard);
+				}
+
 				selection = 2;
 			} else if (fromdate != null && todate != null) {
-				list = smartopupdateHisRepository.getLcoTrasferDetailsByFromdateTodate(fromdate, todate);
+
+				if (isoperator) {
+
+					list = smartopupdateHisRepository.getLcoTrasferDetailsByFromdateTodateOpid(fromdate, todate,
+							operatorid);
+				} else {
+					list = smartopupdateHisRepository.getLcoTrasferDetailsByFromdateTodate(fromdate, todate);
+				}
 				selection = 3;
 			}
 
@@ -3739,7 +4055,7 @@ public class ReportServiceImpl implements ReportService {
 				System.out.println("fromdate:" + fromdate + "todate:" + todate + "mon:" + mon + "month" + month);
 				if (operatorid != 0) {
 					if (!c.checkOperatorInvoice(month, year, operatorid)) {
-						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						return ResponseEntity.status(HttpStatus.NOT_FOUND)
 								.body(new MessageResponse("Invoice Not Generated!"));
 					}
 				}
@@ -3858,6 +4174,75 @@ public class ReportServiceImpl implements ReportService {
 		}
 	}
 
+	@Override
+	public ResponseEntity<?> getServiceLogReport(String fromdate, String todate, String smartcard, int operatorid,
+			int reporttype, HttpServletResponse response) {
+		try {
+
+			if (reporttype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+
+				List<Map<String, Object>> list = c.getServiceHistory(smartcard, fromdate, todate, operatorid);
+				fromdate = fromdate == null || fromdate.equals("null") ? "-" : fromdate;
+				todate = todate == null || todate.equals("null") ? "-" : todate;
+				if (reporttype == 2)// xls report
+				{
+					excelfileGenerator.getServiceLogExcel(msoobj, list, fromdate, todate, response);
+
+					return ResponseEntity.ok().build();
+
+				}
+				response.setContentType("application/pdf");
+				String rename = "Service_history_" + fromdate + "_" + todate + ".pdf";
+
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + rename;
+				response.setHeader(headerKey, headerValue);
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getServiceLogPDF(msoobj, list, fromdate, todate, response);
+				return ResponseEntity.ok().build();
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your reprot type"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getExpiryPackagePdf(String fromdate, String todate, int operatorid, String role,
+			HttpServletResponse response) {
+		try {
+			List<SubscriberDetails> list = new ArrayList<>();
+			boolean isreception = role.equals(pt.reception);
+			if (isreception) {
+				list = smartcardpackageRepository.getExpirySubscriberListByOperatorReception(fromdate, todate,
+						operatorid);
+			} else {
+				list = smartcardpackageRepository.getExpirySubscriberListByOperatorAll(fromdate, todate, operatorid);
+			}
+			MsoMaster msoobj = c.getMsoMaster();
+			response.setContentType("application/pdf");
+			String rename = "Service_history_" + fromdate + "_" + todate + ".pdf";
+
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + rename;
+			response.setHeader(headerKey, headerValue);
+			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+			exporter.getExpiryPackagePdf(msoobj, list, fromdate, todate, response);
+			return ResponseEntity.ok().build();
+		} catch (Exception e) {
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
 //	@Override
 //	public ResponseEntity<?> getSearchData(String searchname, String role) {
 //
@@ -3913,4 +4298,2066 @@ public class ReportServiceImpl implements ReportService {
 //
 //	}
 
+	@Override
+	public ResponseEntity<?> getOpLoginReportByOpid(int operatorid, int type, int reporttype, String role,
+			String username, HttpServletResponse response) {
+		try {
+
+			if (operatorid != 0 && type != 0 && reporttype != 0) {
+				boolean issublco = role.equals(is.sublco);
+				MsoMaster msoobj = c.getMsoMaster();
+				switch (type) {
+				case 1: // Suspend Report
+				case 2: // Active Report
+				case 3: // Deactive Report
+				case 4: // today recharge
+				case 5: // YesterDay Recharge Report
+				case 6: // Today Expiry Report
+				case 7: // Tomorrow Expiry Report
+				case 8:// Yesterday Expiry Report
+				case 9:// Area Change
+				case 10:// New Subscribe
+				case 11:// active subscription
+				case 12:// deactive subscription
+				case 13:// connection report
+				case 14:// frist timeactivation for mobile app
+
+					return handleReportGeneration(type, reporttype, msoobj, operatorid, role, username, response,
+							issublco);
+				default:
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Invalid report type"));
+				}
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	private String getOpLoginReportTitle(int type) {
+		switch (type) {
+		case 1:
+			return "Suspend_Report";
+		case 2:
+			return "Active_Report";
+		case 3:
+			return "Deactive_Report";
+		case 4:
+			return "Today_Recharge_Report";
+		case 5:
+			return "YesterDay_Recharge_Report";
+		case 6:
+			return "Today_Expiry_Report";
+		case 7:
+			return "Tomorrow_Expiry_Report";
+		case 8:
+			return "Yesterday_Expiry_Report";
+		case 9:
+			return "Area_Change";
+		case 10:
+			return "New_Subscriber";
+		case 11:
+			return "Active_Subscription_Report";
+		case 12:
+			return "Dective_Subscription_Report";
+		case 13:
+			return "Total_Connection_Report";
+		case 14:// first time activation for mobile app
+			return "First_Time_Activation_Report";
+
+		default:
+			throw new IllegalArgumentException("Invalid type");
+		}
+	}
+
+	private ResponseEntity<?> handleReportGeneration(int type, int reporttype, MsoMaster msoobj, int operatorid,
+			String role, String username, HttpServletResponse response, boolean issublco) {
+		String fromdate = "";
+		String todate = "";
+		int useragent = c.getUseragentByRole(role);
+		if (type == 4) {
+			fromdate = Dateformat.getcurrentdate_ymd();
+//			fromdate = "2025-02-01";
+			todate = Dateformat.getcurrentdate_ymd();
+		} else {
+			// type ==5
+
+			fromdate = Dateformat.getyesterdayYmd();
+//			fromdate = "2025-02-01";
+			todate = Dateformat.getyesterdayYmd();
+
+		}
+		List<?> valuelist = c.getOpLoginReportList(type, operatorid, role, fromdate, todate, username, issublco);
+		String reportTitle = getOpLoginReportTitle(type);
+		String title = getOpLoginTitle(type);
+		String opname = "";
+		if (issublco) {
+			opname = c.getretailername(operatorid);
+		} else {
+			opname = c.getoperatorname(operatorid);
+		}
+
+		if (reporttype == 3) {
+
+			if (valuelist.size() > 0) {
+				return ResponseEntity.ok(valuelist);
+			}
+			return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+		}
+
+		else if (reporttype == 2) {
+			System.out.println("valuelist:" + valuelist.size());
+			excelfileGenerator.getOpLoginExcelReport(type, msoobj, title, valuelist, opname, operatorid, reportTitle,
+					response, useragent);
+			return ResponseEntity.ok().build();
+
+		} else {
+			response.setContentType("application/pdf");
+			String rename = reportTitle + "_" + fromdate + "_" + todate + ".pdf";
+
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + rename;
+			response.setHeader(headerKey, headerValue);
+
+//			return ResponseEntity.ok(valuelist);		
+			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+			exporter.getOpLoginPdfReport(type, msoobj, title, valuelist, opname, operatorid, response, issublco,
+					useragent);
+			return ResponseEntity.ok().build();
+
+		}
+	}
+
+	private String getOpLoginTitle(int type) {
+		switch (type) {
+		case 1:
+			return "SUSPEND REPORT";
+		case 2:
+			return "ACTIVE REPORT";
+		case 3:
+			return "DEACTIVE REPORT";
+		case 4:
+			return "TODAY RECHARGE REPORT";
+		case 5:
+			return "YESTERDAY RECHARGE REPORT";
+		case 6:
+			return "TODAY EXPIRY REPORT";
+		case 7:
+			return "TOMORROW EXPIRY REPORT";
+		case 8:
+			return "YESTERDAY EXPIRY REPORT";
+		case 9:
+			return "AREA CHANGE REPORT";
+		case 10:
+			return "NEW SUBSCRIBER REPORT";
+		case 11:
+			return "ACTIVE SUBSCRIPTION REPORT";
+		case 12:
+			return "DEACTIVE SUBSCRIPTION REPORT";
+		case 13:
+			return "TOTAL CONNECTION REPORT";
+
+		default:
+			throw new IllegalArgumentException("Invalid type");
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getBillCollectionReport(int operatorid, int bill_type, int useragent, String fromdate,
+			String todate, String searchname, int reporttype, String username, String role,
+			HttpServletResponse response) {
+		try {
+
+			if (reporttype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+				String opname = "";
+				if (useragent == 4) {
+					RetailerMaster rm = retailermasterRepository.getByRetailerId(operatorid);
+					opname = rm.getRetailerName();
+				} else {
+					opname = c.getoperatorname(operatorid);
+				}
+
+				List<Map<String, Object>> list = c.getBillcollectionReport(operatorid, bill_type, useragent, fromdate,
+						todate, searchname);
+
+				System.out.println("list:" + list);
+				fromdate = fromdate == null || fromdate.equals("null") ? "-" : fromdate;
+				todate = todate == null || todate.equals("null") ? "-" : todate;
+
+				if (reporttype == 2)// xls report
+				{
+					excelfileGenerator.getbillcollectionexcel(msoobj, list, opname, operatorid, fromdate, todate,
+							response, is.initial_integer_value);// type 0 for report differentiate
+
+					return ResponseEntity.ok().build();
+
+				}
+				response.setContentType("application/pdf");
+				String rename = "Bill_Collection_Report" + fromdate + "_" + todate + ".pdf";
+
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + rename;
+				response.setHeader(headerKey, headerValue);
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getbillcollectionpdf(msoobj, list, opname, operatorid, fromdate, todate, useragent, response,
+						is.initial_integer_value);// type 0 for report modification
+				return ResponseEntity.ok().build();
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your report type"));
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class getBillCollectionSmartcardReport:" + e.getMessage());
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getBillCollectionSmartcardReport(int operatorid, String smartcard, String fromdate,
+			String todate, int reporttype, HttpServletResponse response) {
+		try {
+			if (reporttype != 0 && operatorid != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+				String opname = c.getoperatorname(operatorid);
+
+				List<Map<String, Object>> list = c.getBillcollectionReportBySmartcard(operatorid, fromdate, todate,
+						smartcard);
+
+				fromdate = fromdate == null || fromdate.equals("null") ? "-" : fromdate;
+				todate = todate == null || todate.equals("null") ? "-" : todate;
+				if (reporttype == 2)// xls report
+				{
+					excelfileGenerator.getbillcollectionexcel(msoobj, list, opname, operatorid, fromdate, todate,
+							response, is.msoid);// type 1 for report differentiate
+
+					return ResponseEntity.ok().build();
+
+				} else if (reporttype == 3) {
+					if (list.size() > 0) {
+						return ResponseEntity.ok(list);
+					}
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+				}
+
+				response.setContentType("application/pdf");
+				String rename = "Bill_Collection_Smartcard_Report" + fromdate + "_" + todate + ".pdf";
+
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + rename;
+				response.setHeader(headerKey, headerValue);
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getbillcollectionpdf(msoobj, list, opname, operatorid, fromdate, todate, 2, response,
+						is.msoid);// type
+									// 1
+									// for
+									// report
+									// differentiation
+				return ResponseEntity.ok().build();
+
+//				return ResponseEntity.ok(list);
+
+			}
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Please check your report type"));
+
+		} catch (Exception e) {
+			System.out.println("Exception in common class getBillCollectionSmartcardReport:" + e.getMessage());
+			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getlcoMonthwiseActivationReport(int operatorid, String fromdate, String todate,
+			int reporttype, HttpServletResponse response) {
+		try {
+
+			if (reporttype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+				String opname = c.getoperatorname(operatorid);
+
+				List<Map<String, Object>> list = subscribermstRepository.getMonthiWiseActiveCount(operatorid, fromdate,
+						todate);
+
+				fromdate = fromdate == null || fromdate.equals("null") ? "-" : fromdate;
+				todate = todate == null || todate.equals("null") ? "-" : todate;
+
+				if (reporttype == 3) {
+
+					if (list.isEmpty()) {
+						ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+					}
+					return ResponseEntity.ok(list);
+
+				}
+				if (reporttype == 2)// xls report
+				{
+					excelfileGenerator.OperatormonthwiseActiveReport(msoobj, list, opname, operatorid, fromdate, todate,
+							response);
+
+					return ResponseEntity.ok().build();
+
+				}
+				response.setContentType("application/pdf");
+				String rename = "Service_history_" + fromdate + "_" + todate + ".pdf";
+
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + rename;
+				response.setHeader(headerKey, headerValue);
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.OperatormonthwiseActiveReport(msoobj, list, opname, operatorid, fromdate, todate, response);
+				return ResponseEntity.ok().build();
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your report type"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.internalServerError().body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	public ResponseEntity<?> getcomboPackageUpdateHistoryReport(String fromdate, String todate, int packageid,
+			String role, int reporttype, int packagetype, HttpServletResponse response) {
+		try {
+			if (reporttype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+				String packagename = "";
+				String title = "";
+				if (packagetype == 1)// base
+				{
+					packagename = packRepository.getPackagenameByPackid(packageid);
+					title = "BASE PACK";
+				} else if (packagetype == 2)// addon
+				{
+					packagename = addonpackRepository.getAddonpacknameByAddonid(packageid);
+					title = "ADDON PACK";
+				} else {
+					packagename = "All";
+					title = "ALL";
+				}
+
+				fromdate = (fromdate == null || "undefined".equals(fromdate) || fromdate.isEmpty())
+						? Dateformat.getcurrentdate_ymd()
+						: fromdate;
+				todate = (todate == null || "undefined".equals(todate) || todate.isEmpty())
+						? Dateformat.getcurrentdate_ymd()
+						: todate;
+
+				List<Map<String, Object>> combolist = new ArrayList<>();
+
+				if ((packagetype == 1 || packagetype == 2) && packageid != 0) {
+					combolist = combopackupdatehistoryRepository.getComboUpdateHistoryByFromdateTodatePackid(fromdate,
+							todate, packageid);
+				} else {
+					combolist = combopackupdatehistoryRepository.getComboUpdateHistoryByFromdateTodate(fromdate,
+							todate);
+
+				}
+				if (reporttype == 3) {
+					if (!combolist.isEmpty()) {
+						return ResponseEntity.status(HttpStatus.OK).body(combolist);
+
+					}
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+				} else if (reporttype == 1) {
+					response.setContentType("application/pdf");
+					String rename = "Combopackage_Update_history" + fromdate + "_" + todate + ".pdf";
+
+					String headerKey = "Content-Disposition";
+					String headerValue = "attachment; filename=" + rename;
+					response.setHeader(headerKey, headerValue);
+					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
+							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
+							rechargelogRepository, c);
+					exporter.combopackageUpdateHistoryPdf(msoobj, combolist, fromdate, todate, packagename, title,
+							response);
+					return ResponseEntity.ok().build();
+
+				} else {
+					excelfileGenerator.combopackageUpdateHistoryExcel(msoobj, combolist, fromdate, todate, packagename,
+							title, response);
+
+					return ResponseEntity.ok().build();
+
+				}
+
+			}
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		} catch (Exception e) {
+			return ResponseEntity.internalServerError().body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getPackageReferenceReport(String fromdate, String todate, String role, int reporttype,
+			int packagetype, HttpServletResponse response) {
+
+		try {
+			if (reporttype != 0 && packagetype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+
+				String title = "";
+				if (packagetype == 1)// base
+				{
+
+					title = "ALL";
+				} else if (packagetype == 2)// addon
+				{
+
+					title = "BASE PACKAGE";
+				} else if (packagetype == 3) {
+
+					title = "ADDON PACKAGE";
+				} else {
+					title = "ALACARTE";
+				}
+				fromdate = (fromdate == null || "undefined".equals(fromdate) || fromdate.isEmpty())
+						? Dateformat.getcurrentdate_ymd()
+						: fromdate;
+				todate = (todate == null || "undefined".equals(todate) || todate.isEmpty())
+						? Dateformat.getcurrentdate_ymd()
+						: todate;
+
+				List<Map<String, Object>> packRefereList = new ArrayList<>();
+
+				if (packagetype == 1) {
+					packRefereList = packmasupdateHisRepository.getPackageReferenceDetailsByFrAndToDate(fromdate,
+							todate);
+				} else {
+					packRefereList = packmasupdateHisRepository.getPackageReferenceDetaislByFrTodateAndType(fromdate,
+							todate, packagetype);
+				}
+
+				if (reporttype == 1) {
+					response.setContentType("application/pdf");
+					String rename = "Package_Reference_master_report" + fromdate + "_" + todate + ".pdf";
+
+					String headerKey = "Content-Disposition";
+					String headerValue = "attachment; filename=" + rename;
+					response.setHeader(headerKey, headerValue);
+					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
+							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
+							rechargelogRepository, c);
+					exporter.packageReferecneHistoryPdf(msoobj, packRefereList, fromdate, todate, title, response);
+					return ResponseEntity.ok().build();
+
+				} else if (reporttype == 2) {
+					excelfileGenerator.packageReferecneHistoryExcel(msoobj, packRefereList, fromdate, todate, title,
+							response);
+
+					return ResponseEntity.ok().build();
+
+				} else {
+					if (!packRefereList.isEmpty()) {
+						return ResponseEntity.status(HttpStatus.OK).body(packRefereList);
+
+					}
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+				}
+
+			}
+
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		} catch (Exception e) {
+			return ResponseEntity.internalServerError().body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getCaswiseFirsttimeActivationReport(String date, int month, int year, int type,
+			int operatorid, String role, int reporttype, int castype, HttpServletResponse response) {
+		List<Map<String, Object>> responselist = new ArrayList<>();
+		try {
+			if (reporttype != 0 && type != 0 && castype != 0) {
+				MsoMaster msoobj = c.getMsoMaster();
+
+				String heading = getFirsttimeactivationheading(type, date, month, year);
+				String title = getFirsttimeactivationtitle(type);
+				boolean isreception = pt.reception.equals(role);
+				String monthname = "";
+				String operator_name = "";
+				if (operatorid > 0) {
+					operator_name = c.getoperatorname(operatorid);
+				} else {
+					operator_name = "ALL";
+				}
+
+				if (type == 1) {
+					if (date != null && !"undefined".equals(date) && !date.isEmpty()) {
+						month = 0;
+						year = 0;
+
+						responselist = c.getFirstTimeActivationReportList(date, month, year, type, operatorid, castype,
+								reporttype, isreception);
+					} else {
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Please check date"));
+					}
+				} else if (type == 2) {
+					if (month != 0 && year != 0) {
+						date = null;
+						monthname = Dateformat.getmonth1(month);
+						responselist = c.getFirstTimeActivationReportList(date, month, year, type, operatorid, castype,
+								reporttype, isreception);
+					} else {
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Please select month and year"));
+					}
+				} else {
+					if (year != 0) {
+						date = null;
+						month = 0;
+						responselist = c.getFirstTimeActivationReportList(date, month, year, type, operatorid, castype,
+								reporttype, isreception);
+					} else {
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Please select  year"));
+					}
+				}
+
+				if (reporttype == 1) {
+					response.setContentType("application/pdf");
+					String rename = "Caswise_Firsttime_activation_Report_" + heading + ".pdf";
+
+					String headerKey = "Content-Disposition";
+					String headerValue = "attachment; filename=" + rename;
+					response.setHeader(headerKey, headerValue);
+					PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(
+							combopackupdatehistoryRepository, subscribermstRepository, packagemasterRepository,
+							rechargelogRepository, c);
+					exporter.getCaswiseFirsttimeActivationReportPdf(msoobj, responselist, date, month, year, heading,
+							title, response, type, monthname);
+					return ResponseEntity.ok().build();
+
+				} else if (reporttype == 2) {
+
+					excelfileGenerator.getCaswiseFirsttimeActivationReportExcel(msoobj, responselist, date, month, year,
+							heading, title, response, type, monthname, operatorid, operator_name);
+
+					return ResponseEntity.ok().build();
+
+				} else {
+					if (!responselist.isEmpty()) {
+						return ResponseEntity.status(HttpStatus.OK).body(responselist);
+
+					}
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+				}
+
+			}
+
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		} catch (Exception e) {
+			return ResponseEntity.internalServerError().body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	private String getFirsttimeactivationheading(int type, String date, int month, int year) {
+		String name = "";
+		try {
+			if (type == 1) {
+				name = date;
+			} else if (type == 2) {
+				String monthname = Dateformat.getmonth1(month);
+				name = monthname + "_" + year;
+
+			} else {
+				name = String.valueOf(year);
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getFirsttimeactivationtitle:" + e.getMessage());
+		}
+		return name;
+	}
+
+	private String getFirsttimeactivationtitle(int type) {
+		String title = "";
+		try {
+			if (type == 1) {
+				title = "Date_Wise_Firsttime_Activation_Report";
+			} else if (type == 2) {
+				title = "Month_Wise_Firsttime_Activation_Report";
+
+			} else {
+				title = "Year_Wise_Firsttime_Activation_Report";
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in getFirsttimeactivationtitle:" + e.getMessage());
+		}
+		return title;
+	}
+
+	@Override
+	public ResponseEntity<?> getpackageListforReport(String role, String username) {
+		List<Map<String, String>> responselist = new ArrayList<>();
+		try {
+
+			List<Packages> list = packRepository.getActivePackList();
+			if (list.size() > 0) {
+				for (Packages p : list) {
+					Map<String, String> responsemap = new LinkedHashMap<>();
+					responsemap.put("packagename", p.getPackagename() + "(" + p.getPackageid() + ")");
+					responsemap.put("packageid", String.valueOf(p.getPackageid()));
+					responselist.add(responsemap);
+
+				}
+			}
+
+			if (responselist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+			}
+			return ResponseEntity.ok(responselist);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getaddonpackageListforReport(String role, String username) {
+		List<Map<String, String>> responselist = new ArrayList<>();
+		try {
+			List<AddonPackage> list = addonpackRepository.getAddonActiveList();
+
+			for (AddonPackage p : list) {
+				Map<String, String> responsemap = new LinkedHashMap<>();
+//				responsemap.put(p.getAddon_package_name().trim() + "(" + p.getId() + ")", p.getId());
+
+				responsemap.put("packagename", p.getAddon_package_name().trim() + "(" + p.getId() + ")");
+				responsemap.put("packageid", String.valueOf(p.getId()));
+				responselist.add(responsemap);
+			}
+			if (responselist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+			}
+			return ResponseEntity.ok(responselist);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> asOnDateCasewiseAllProductActiveOrDeactiveSubscriptionReport(String date, int operatorid,
+			boolean type, int reporttype, int castype, int optype, String role, HttpServletResponse response) {
+		List<AsonDateProductwiseSubscriptionDTO> allproductlist = new ArrayList<>();
+		try {
+			if (reporttype != 0 && date != null && !"undefined".equals(date)) {
+				boolean isreception = role.equalsIgnoreCase(is.rolereception);
+				allproductlist = c.getAsondateAllProductReport(type, date, operatorid, castype, isreception);
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+				String operatorname = c.getoperatorname(operatorid);
+
+				System.out.println("As on date active or deactive all product subscription report**********");
+				String heading = "";
+				if (type == true) {
+					heading = "As On Date Active Subscription History";
+				} else {
+					heading = "As On Date Deactive Subscription History";
+				}
+
+				String title = getondatetitle(type);
+				if (reporttype == 2) {
+					if (allproductlist.size() > 0) {
+
+						excelfileGenerator.asOnDateAllProductActiveOrDeactiveSubscriptionExcel(msoobj, date,
+								allproductlist, operatorname, operatorid, heading, title, response);
+						return ResponseEntity.ok().build();
+
+					} else {
+						return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+					}
+
+				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:hh:mm:ss");
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+				response.setHeader(headerKey, headerValue);
+
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+
+				exporter.asOnDateAllProductActiveOrDeactiveSubscriptionReport(msoobj, date, allproductlist, type,
+						operatorid, operatorname, response);
+				return ResponseEntity.ok().build();
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getYearlyPaymentCollection(int year, int reportgentype, HttpServletResponse response) {
+
+		try {
+			List<RechargeLogDTO> list = new ArrayList<>();
+			if (reportgentype != 0) {
+				boolean ismvclient = c.getMsoMaster().getMsoName().contains("AJK");
+
+				if (ismvclient) {
+					list = rechargelogRepository.PaymentdetailsYearlyAJK(year);
+					System.out.println("listajk:" + list);
+				} else {
+					list = rechargelogRepository.PaymentdetailsYearly(year);
+					System.out.println("list:" + list);
+				}
+				System.out.println("result:" + list.size());
+				String rename = "YEARLY_MONTHWISE_COLLECTION_REPORT";
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + rename + ".pdf";
+				response.setHeader(headerKey, headerValue);
+
+				MsoMaster msoobj = c.getMsoMaster();
+				String ip = c.getmaster().getSmsIp();
+
+				if (reportgentype == 2) { // XLS report
+					excelfileGenerator.getxlsDatewisePaymentCollection(msoobj, list, response, 2); // type 0 2 for
+																									// yearly report
+					return ResponseEntity.ok().build();
+				} else { // data
+					return ResponseEntity.ok(list);
+				}
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body("Exception in get getYearlyPaymentCollection:" + e.getMessage());
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getPaymentCollectionReport(int month, int year, HttpServletResponse response,
+			int reportgentype) {
+
+		try {
+			List<RechargeLogDTO> list = new ArrayList<>();
+			String rename = "";
+			String title = "";
+			if (reportgentype != 0) {
+
+				boolean ismvclient = c.getMsoMaster().getMsoName().contains("AJK");
+				if (month != 0 && year != 0) {
+					if (ismvclient) {
+						list = rechargelogRepository.AJKPaymentDetails(month, year);
+					}
+					rename = "MONTHLY_DATEWISE_COLLECTION_REPORT";
+					title = "MONTHLY DATEWISE COLLECTION REPORT";
+				} else if (year != 0) {
+					if (ismvclient) {
+						list = rechargelogRepository.YearlyAJKPaymentDetails(year);
+					}
+					rename = "YEARLY_COLLECTION_REPORT";
+					title = "YEARLY MONTHWISE COLLECTION REPORT";
+				}
+
+				response.setContentType("application/pdf");
+				DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
+				String currentDateTime = dateFormatter.format(new java.util.Date());
+				String headerKey = "Content-Disposition";
+				String headerValue = "attachment; filename=" + rename + ".pdf";
+				response.setHeader(headerKey, headerValue);
+
+				MsoMaster msoobj = c.getMsoMaster();
+
+				if (reportgentype == 2) { // XLS report
+					excelfileGenerator.getxlsPaymentCollection(msoobj, list, response, title, rename); // type 0
+					return ResponseEntity.ok().build();
+				} else { // PDF report
+					return ResponseEntity.ok(list);
+				}
+
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body("Exception in get getPaymentCollectionReport:" + e.getMessage());
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getDistrictList(String role, String username) {
+		List<Map<String, String>> responselist = new ArrayList<>();
+		try {
+
+			List<DistrictMaster> list = disMasterRepository.getDistrictList();
+			if (list.size() > 0) {
+				for (DistrictMaster d : list) {
+					Map<String, String> responsemap = new LinkedHashMap<>();
+					responsemap.put("districtname", d.getDistrictName() + "(" + d.getId() + ")");
+					responsemap.put("districtid", d.getDistrictName());
+					responselist.add(responsemap);
+
+				}
+			}
+
+			if (responselist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+			}
+			return ResponseEntity.ok(responselist);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> getReparidSmartcardList(String role, String username, int reporttype,
+			HttpServletResponse response) {
+
+		try {
+			if (reporttype == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			MsoMaster msoobj = c.getMsoMaster();
+			System.out.println("repair smartcard report**********");
+
+			List<Map<String, Object>> list = repairsmartRepository.getAllRepairsmartcardList();
+			switch (reporttype) {
+
+			case 2:
+				excelfileGenerator.getsmartcardRepairdExcel(msoobj, list, response);
+				return ResponseEntity.ok().build();
+
+			case 3:
+
+				if (list.size() > 0) {
+					return ResponseEntity.ok(list);
+				}
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+			case 1:
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getSmartcardRepairPdf(msoobj, list, response);
+				return ResponseEntity.ok().build();
+
+			default:
+				return null;
+			}
+
+		} catch (Exception e)
+
+		{
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getAreaAndStreetWiseReport(String role, String username, int operatorid, int areaid,
+			int streetid, int reporttype, HttpServletResponse response) {
+
+		try {
+			if (reporttype == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			MsoMaster msoobj = c.getMsoMaster();
+			System.out.println("areawise  report**********");
+
+			if (operatorid == 0 || areaid == 0 || streetid == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select operatorid"));
+			}
+			List<LcoChangeDTO> list = new ArrayList<>();
+//			if (areaid == 0) {
+//				list = subscribermstRepository.getLcoChangeSubscriberListByOperatorid(operatorid);
+//
+//			} else if (areaid > 0 && streetid == 0) {
+//				list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaId(operatorid, areaid);
+//			} else if (areaid > 0 && streetid > 0) {
+//				list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(operatorid,
+//						areaid, streetid);
+//			}
+
+			list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(operatorid, areaid,
+					streetid);
+
+			switch (reporttype) {
+
+			case 2:
+				excelfileGenerator.getAreawiseStreetExcel(msoobj, list, response);
+				return ResponseEntity.ok().build();
+
+			case 3:
+
+				if (list.size() > 0) {
+					return ResponseEntity.ok(list);
+				}
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+			case 1:
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getArewiseStreetPdf(msoobj, list, response);
+				return ResponseEntity.ok().build();
+
+			default:
+				return null;
+			}
+
+		} catch (Exception e)
+
+		{
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
+	}
+
+	@Override
+	public ResponseEntity<?> getChannelOrPackageAgeingReport(int reporttype, int type, HttpServletResponse response) {
+		try {
+			// type 1 is channel ageing,2 is package ageing
+			if (reporttype == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+			MsoMaster msoobj = c.getMsoMaster();
+			List<ChannelAgeingDTO> list = new ArrayList<>();
+			String filename = "";
+			String title = "";
+			if (type == 1) {
+
+				list = c.getChannelAgeing();
+				filename = "Channel_Ageing_Report";
+				title = "CHANNEL WISE AGEING REPORT";
+			} else {
+				list = c.getPackageAgeing();
+				filename = "Package_Ageing_Report";
+				title = "PACKAGE WISE AGEING REPORT";
+			}
+
+			switch (reporttype) {
+
+			case 2:
+				excelfileGenerator.getChannelAgeingExcel(msoobj, list, response, filename, title);// 1 for channelageing
+																									// 2 is
+																									// packageageing
+
+				return ResponseEntity.ok().build();
+
+			case 3:
+
+				if (list.size() > 0) {
+					return ResponseEntity.ok(list);
+				}
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+			case 1:
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.channelAgeingPdf(msoobj, list, response, title);// 1 for channelageing and 2 is package ageing
+				return ResponseEntity.ok().build();
+
+			default:
+				return null;
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> uploadFileReconcialiationReport(MultipartFile file, String fromdate, String todate,
+			int reporttype, boolean isupload, HttpServletResponse response) {
+		try {
+			if (reporttype == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			if (file == null || file.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please check your input"));
+			}
+
+			String filepath = c.uploadFileCommon(file, 14); // 14 for file upload reconcialiation report
+
+			if (filepath.contains("Please select a valid file")) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
+			}
+
+			ReconciliationResponse packagecontent = readReconcialiationData(filepath, fromdate, todate, isupload);
+			System.out.println("packagecontent:" + packagecontent);
+			if (reporttype == 3) {
+				if (packagecontent == null) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Package content is null"));
+				}
+
+				if (packagecontent.getMessage() != null) {
+					if (packagecontent.getMessage().contains("Success")) {
+						return ResponseEntity.ok(new MessageResponse(packagecontent.getMessage()));
+					} else {
+						return ResponseEntity.badRequest().body(new MessageResponse(packagecontent.getMessage()));
+
+					}
+
+				} else if (packagecontent.getData() == null || packagecontent.getData().isEmpty()) {
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+				} else {
+					return ResponseEntity.ok(packagecontent);
+				}
+			}
+
+			return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
+					.body(new MessageResponse("Report type not supported yet"));
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new MessageResponse("Error: " + e.getMessage()));
+		}
+	}
+
+	private ReconciliationResponse readReconcialiationData(String filepath, String fromdate, String todate,
+			boolean isupload) {
+//		List<ReconcialiationDTO> result = new ArrayList<>();
+		try (InputStream inputStream = new FileInputStream(filepath);
+				Workbook workbook = WorkbookFactory.create(inputStream)) {
+
+			Sheet sheet = workbook.getSheetAt(0);
+			System.out.println("filepath" + filepath);
+			System.out.println("process:");
+			ReconciliationResponse res = new ReconciliationResponse();
+			res = processRowsForReconcialiationData(sheet, fromdate, todate, isupload);
+			return res;
+
+		} catch (IOException e) {
+
+			System.err.println("IOException: " + e.getMessage());
+			return new ReconciliationResponse(e.getMessage());
+		} catch (Exception e) {
+
+			System.err.println("Exception: " + e.getMessage());
+			return new ReconciliationResponse(e.getMessage());
+		}
+
+	}
+
+//	private List<SubscriberPackHistoryDTO> processRowsForReconcialiationData(Sheet sheet, String fromdate,
+//			String todate) {
+//
+//		List<ReconcialiationDTO> data = new ArrayList<>();
+//		List<SubscriberPackHistoryDTO> list_syn = new ArrayList<>();
+//		List<SubscriberPackHistoryDTO> totalmismatch = new ArrayList<>();
+//		try {
+//
+////			int rownum = 0;
+//			String productname, status, channelname = "";
+//			int packId, cproctid = 0;
+//			double crate = 0;
+//
+//			for (int j = 5; j < sheet.getPhysicalNumberOfRows(); j++) {// start form 5 th row
+//				System.out.println("11111111");
+//				Row row = sheet.getRow(j);
+////				smcard = row.getCell(1).getStringCellValue().trim();
+////				System.out.println("smartcard:" + smcard);
+////				
+//				Cell cell = row.getCell(1);
+////				packId = Integer.parseInt(row.getCell(2).getStringCellValue().trim());
+//				String product = "";
+//
+//				if (cell.getCellType() == CellType.STRING) {
+//					product = cell.getStringCellValue().trim(); // It's a string, no conversion needed
+//				} else if (cell.getCellType() == CellType.NUMERIC) {
+//					product = String.valueOf(cell.getNumericCellValue()).trim(); // Convert numeric to string
+//
+//					double numericValue = cell.getNumericCellValue();
+//
+//					// Check if the value is effectively an integer (no fractional part)
+//					if (numericValue == (int) numericValue) {
+//						// If it's a whole number, convert it to an integer
+//						product = String.valueOf((int) numericValue); // Cast to int to remove decimals
+//					} else {
+//						// If it's not a whole number, handle it as a floating point
+//						product = String.valueOf(numericValue);
+//					}
+//				}
+//
+//				System.out.println("cell type:" + cell.getNumericCellValue());
+//				System.out.println(
+//						"packId:" + product + "cellvalue:" + String.valueOf(cell.getNumericCellValue()).trim());
+//				packId = Integer.parseInt(product);
+//				System.out.println("packId:" + packId);
+//
+//				productname = row.getCell(2).getStringCellValue().trim();
+//				System.out.println("productname:" + productname);
+//
+//				status = row.getCell(3).getStringCellValue().trim();
+//				System.out.println("status" + status);
+//
+//				channelname = row.getCell(4).getStringCellValue().trim();
+//				System.out.println("channelname" + channelname);
+//
+//				Cell cell1 = row.getCell(5);
+////				packId = Integer.parseInt(row.getCell(2).getStringCellValue().trim());
+//				String cproductid = "";
+//
+//				if (cell1.getCellType() == CellType.STRING) {
+//					cproductid = cell1.getStringCellValue().trim(); // It's a string, no conversion needed
+//				} else if (cell1.getCellType() == CellType.NUMERIC) {
+//					cproductid = String.valueOf(cell1.getNumericCellValue()).trim(); // Convert numeric to string
+//
+//					double numericValue = cell1.getNumericCellValue();
+//
+//					// Check if the value is effectively an integer (no fractional part)
+//					if (numericValue == (int) numericValue) {
+//						// If it's a whole number, convert it to an integer
+//						cproductid = String.valueOf((int) numericValue); // Cast to int to remove decimals
+//					} else {
+//						// If it's not a whole number, handle it as a floating point
+//						cproductid = String.valueOf(numericValue);
+//					}
+//				}
+//
+//				cproctid = Integer.parseInt(cproductid);
+//
+//				Cell cell2 = row.getCell(6);
+////				packId = Integer.parseInt(row.getCell(2).getStringCellValue().trim());
+//				String rate = "";
+//
+//				if (cell2.getCellType() == CellType.STRING) {
+//					rate = cell2.getStringCellValue().trim(); // It's a string, no conversion needed
+//				} else if (cell2.getCellType() == CellType.NUMERIC) {
+//					rate = String.valueOf(cell2.getNumericCellValue()).trim(); // Convert numeric to string
+//
+//					double numericValue = cell2.getNumericCellValue();
+//
+//					// Check if the value is effectively an integer (no fractional part)
+//					if (numericValue == (int) numericValue) {
+//						// If it's a whole number, convert it to an integer
+//						rate = String.valueOf((int) numericValue); // Cast to int to remove decimals
+//					} else {
+//						// If it's not a whole number, handle it as a floating point
+//						rate = String.valueOf(numericValue);
+//					}
+//				}
+//
+//				crate = Double.parseDouble(rate);
+//
+//				String[] channellist = {};
+//
+//				ReconcialiationDTO recon = new ReconcialiationDTO();
+//
+//				recon.setCasproductname(productname);
+//				recon.setCasproductid(packId);
+//				recon.setCaschannelname(channelname);
+//				recon.setStatus(status);
+//				recon.setChancasprodictid(cproctid);
+//				recon.setRate(crate);
+//
+//				data.add(recon);
+//
+//				System.out.println("pack id is ==" + packId);
+//				System.out.println("productname is ==" + productname);
+//				System.out.println("channelname is ==" + channelname);
+//				System.out.println("status" + status);
+//				System.out.println("crate ==" + crate);
+//
+//			}
+//
+//			dataReconciliation(data);
+//
+//		} catch (Exception e) {
+//
+//			System.err.println("Exception in process rows for  synchronization report: " + e.getMessage());
+//		}
+//		return totalmismatch;
+//	}
+
+	public ReconciliationResponse processRowsForReconcialiationData(Sheet sheet, String fromdate, String todate,
+			boolean isupload) {
+//		List<ReconcialiationDTO> list = new ArrayList<>();
+		try {
+			// Step 1: detect section header row indices
+			int baseStart = -1, alacarteStart = -1, addonStart = -1;
+
+			for (int i = 0; i < sheet.getPhysicalNumberOfRows(); i++) {
+				Row r = sheet.getRow(i);
+				if (r == null || r.getCell(0) == null)
+					continue;
+				String val = r.getCell(0).getCellType() == CellType.STRING
+						? r.getCell(0).getStringCellValue().trim().toLowerCase()
+						: "";
+				if (val.equalsIgnoreCase("base package"))
+					baseStart = i + 2;
+				else if (val.equalsIgnoreCase("alacarte"))
+					alacarteStart = i + 2;
+				else if (val.equalsIgnoreCase("addon"))
+					addonStart = i + 2;
+			}
+
+			int totalRows = sheet.getPhysicalNumberOfRows();
+			System.out.println("totalrows:" + totalRows);
+			int baseEnd = alacarteStart > 0 ? alacarteStart - 2 : (addonStart > 0 ? addonStart - 2 : totalRows);
+			int alacarteEnd = addonStart > 0 ? addonStart - 2 : totalRows;
+
+			System.out.println("totalrows:" + totalRows + "baseend:" + baseEnd + "alacarteend:" + alacarteEnd);
+
+			List<ReconcialiationDTO> allData = new ArrayList<>();
+			if (baseStart > 0)
+				allData.addAll(parseSection(sheet, baseStart, baseEnd, 1));
+			if (alacarteStart > 0)
+				allData.addAll(parseSection(sheet, alacarteStart, alacarteEnd, 2));
+			if (addonStart > 0)
+				allData.addAll(parseSection(sheet, addonStart, totalRows, 3));
+
+			// Now perform reconciliation
+			System.out.println("alldata:" + allData);
+			ReconciliationResponse res = new ReconciliationResponse();
+			res = dataReconciliation(allData, fromdate, todate, isupload);
+			System.out.println("res:" + res);
+			return res;
+		} catch (Exception e) {
+			System.out.println("Reconciliation process exception:" + e.getMessage());
+			return new ReconciliationResponse(e.getMessage());
+		}
+
+	}
+
+	private List<ReconcialiationDTO> parseSection(Sheet sheet, int startRow, int endRow, int type) {
+		// Use a map to group by CAS Product ID
+		Map<Integer, ReconcialiationDTO> dtoMap = new LinkedHashMap<>();
+
+		System.out.println("startroe:" + startRow + "endRow:" + endRow);
+		for (int i = startRow; i < endRow; i++) {
+			Row row = sheet.getRow(i);
+			if (row == null)
+				continue;
+
+			try {
+				int casProductId = getIntCell(row.getCell(1));
+				String productName = getStringCell(row.getCell(2));
+				String status = getStringCell(row.getCell(3));
+				String channelName = getStringCell(row.getCell(4));
+				int channelProductId = getIntCell(row.getCell(5));
+				double rate = getDoubleCell(row.getCell(6));
+
+				System.out.println("casproductid:" + casProductId + "productname:" + productName + "status:" + status
+						+ "channelName:" + channelName + "channelproductid:" + channelProductId);
+
+				// Fetch existing DTO or create a new one
+				ReconcialiationDTO dto = dtoMap.getOrDefault(casProductId, new ReconcialiationDTO());
+
+				// Set only once if new
+				if (!dtoMap.containsKey(casProductId)) {
+					dto.setCasproductid(casProductId);
+					dto.setCasproductname(productName);
+					dto.setStatus(status);
+					dto.setRate(rate); // assuming same rate applies for whole product
+				}
+
+				// Append channel details
+				String existingChanList = dto.getCaschanproduct() != null ? dto.getCaschanproduct() : "";
+				String existingChanNames = dto.getCaschannelname() != null ? dto.getCaschannelname() : "";
+
+				dto.setCaschanproduct(existingChanList + channelProductId + ",");
+				dto.setCaschannelname(existingChanNames + channelName + " -(" + channelProductId + "),");
+				dto.setType(type);
+				System.err.println("existingChanList:" + existingChanList + "existingChanNames:" + existingChanNames);
+
+				dtoMap.put(casProductId, dto);
+
+			} catch (Exception e) {
+				System.err.println("Error parsing row " + i + ": " + e.getMessage());
+			}
+		}
+
+		List<ReconcialiationDTO> list = new ArrayList<>(dtoMap.values());
+		System.out.println("list reconciliation xl data: " + list);
+		return list;
+	}
+
+//	private List<ReconcialiationDTO> parseSection(Sheet sheet, int startRow, int endRow) {
+//		List<ReconcialiationDTO> list = new ArrayList<>();
+//
+//		for (int i = startRow; i < endRow; i++) {
+//			Row row = sheet.getRow(i);
+//			if (row == null)
+//				continue;
+//			try {
+//				int casProductId = getIntCell(row.getCell(1));
+//				String productName = getStringCell(row.getCell(2));
+//				String status = getStringCell(row.getCell(3));
+//				String channelName = getStringCell(row.getCell(4));
+//				int channelProductId = getIntCell(row.getCell(5));
+//				double rate = getDoubleCell(row.getCell(6));
+//
+//				System.out.println("casproductid:" + casProductId + "productname:" + productName + "status:" + status
+//						+ "channelName:" + channelName + "channelproductid:" + channelProductId);
+//
+//				String rcasChanlist = "";
+//				String rcaschannelname = "";
+//				ReconcialiationDTO dto = new ReconcialiationDTO();
+//				if (casProductId == dto.getCasproductid()) {
+//					rcasChanlist = rcasChanlist + channelProductId + ",";
+//					rcaschannelname = rcaschannelname + channelName + "-(" + channelProductId + "),";
+//				}
+//
+//				dto.setCasproductid(casProductId);
+//				dto.setCasproductname(productName);
+//				dto.setStatus(status);
+//				dto.setCaschannelname(rcaschannelname);
+//				dto.setCaschanproduct(rcasChanlist);
+//				dto.setRate(rate);
+//
+//				list.add(dto);
+//			} catch (Exception e) {
+//				System.err.println("Error parsing row " + i + ": " + e.getMessage());
+//			}
+//		}
+//		System.out.println("list reconcilation xl data:" + list);
+//		return list;
+//	}
+
+	private String getStringCell(Cell cell) {
+		if (cell == null)
+			return "";
+		if (cell.getCellType() == CellType.STRING)
+			return cell.getStringCellValue().trim();
+		if (cell.getCellType() == CellType.NUMERIC) {
+			double d = cell.getNumericCellValue();
+			if (d == (int) d)
+				return String.valueOf((int) d);
+			else
+				return String.valueOf(d);
+		}
+		return "";
+	}
+
+	private int getIntCell(Cell cell) {
+		String s = getStringCell(cell);
+		try {
+			return Integer.parseInt(s);
+		} catch (Exception e) {
+			return 0;
+		}
+	}
+
+	private double getDoubleCell(Cell cell) {
+		String s = getStringCell(cell);
+		try {
+			return Double.parseDouble(s);
+		} catch (Exception e) {
+			return 0.0;
+		}
+	}
+
+//	private List<SubscriberPackHistoryDTO> processRowsForReconcialiationData(Sheet sheet, String fromDate,
+//			String toDate) {
+//		List<ReconcialiationDTO> data = new ArrayList<>();
+//		List<SubscriberPackHistoryDTO> totalMismatch = new ArrayList<>();
+//
+//		try {
+//			for (int rowIndex = 5; rowIndex < sheet.getPhysicalNumberOfRows(); rowIndex++) { // Start from 6th row
+//				Row row = sheet.getRow(rowIndex);
+//				if (row == null)
+//					continue;
+//
+//				int packId = getIntValue(row.getCell(1));
+//				String productName = getStringValue(row.getCell(2));
+//				String status = getStringValue(row.getCell(3));
+//				String channelName = getStringValue(row.getCell(4));
+//				int channelProductId = getIntValue(row.getCell(5));
+//				double rate = getDoubleValue(row.getCell(6));
+//
+//				ReconcialiationDTO recon = new ReconcialiationDTO();
+//				recon.setCasproductid(packId);
+//				recon.setCasproductname(productName);
+//				recon.setStatus(status);
+//				recon.setCaschannelname(channelName);
+//				recon.setChancasprodictid(channelProductId);
+//				recon.setRate(rate);
+//
+//				data.add(recon);
+//
+//				// Debugging logs
+//				System.out.printf("Processed Row %d: packId=%d, productName=%s, channelName=%s, rate=%.2f%n", rowIndex,
+//						packId, productName, channelName, rate);
+//			}
+//
+//			// Run reconciliation
+//			dataReconciliation(data);
+//
+//		} catch (Exception e) {
+//			System.err.println("Exception in processing rows for reconciliation report: " + e.getMessage());
+//			e.printStackTrace();
+//		}
+//
+//		return totalMismatch;
+//	}
+
+//	private String getStringValue(Cell cell) {
+//		String value = "";
+//		switch (cell.getCellType()) { // In Java 8 use getCellTypeEnum()
+//		case STRING:
+//			value = cell.getStringCellValue().trim();
+//			break;
+//		case NUMERIC:
+//			double val = cell.getNumericCellValue();
+//			if (val == (int) val) {
+//				value = String.valueOf((int) val); // no decimal if integer
+//			} else {
+//				value = String.valueOf(val);
+//			}
+//			break;
+//		default:
+//			value = "";
+//		}
+//		return value;
+//	}
+//
+//	private int getIntValue(Cell cell) {
+//		String value = getStringValue(cell);
+//		try {
+//			return Integer.parseInt(value);
+//		} catch (NumberFormatException e) {
+//			return 0;
+//		}
+//	}
+//
+//	private double getDoubleValue(Cell cell) {
+//		String value = getStringValue(cell);
+//		try {
+//			return Double.parseDouble(value);
+//		} catch (NumberFormatException e) {
+//			return 0.0;
+//		}
+//	}
+
+//	private void dataReconciliation(List<ReconcialiationDTO> list) {
+//		try {
+//			if (list == null || list.isEmpty())
+//				return;
+//
+//			// Group input list by casproductid for quick access
+//			Map<Integer, List<ReconcialiationDTO>> dtoMap = list.stream()
+//					.collect(Collectors.groupingBy(ReconcialiationDTO::getCasproductid));
+//
+//			System.out.println("dtomap:" + dtoMap);
+//			List<PackageMaster> packages = packagemasterRepository.getallActivePackages();
+//			if (packages == null || packages.isEmpty())
+//				return;
+//
+//			for (PackageMaster pk : packages) {
+//				int casProductId = pk.getCasproductid();
+//				List<ReconcialiationDTO> matchedDTOs = dtoMap.get(casProductId);
+//				if (matchedDTOs == null || matchedDTOs.isEmpty())
+//					continue;
+//
+//				System.out.println("matcheddtso:" + matchedDTOs);
+//				StringBuilder channelListBuilder = new StringBuilder();
+//				StringBuilder casChanIdListBuilder = new StringBuilder();
+//
+//				for (ReconcialiationDTO dto : matchedDTOs) {
+//					if (dto.getCaschannelname() != null && dto.getCaschannelname().contains("-")) {
+//						String[] channelParts = dto.getCaschannelname().split("-");
+//						System.out.println("channelparts:" + channelParts);
+//						channelListBuilder.append(channelParts[0]).append("-(").append(dto.getChancasprodictid())
+//								.append("),");
+//					}
+//					casChanIdListBuilder.append(dto.getChancasprodictid()).append(",");
+//				}
+//
+//				System.out.println("casChaidlistbuilder:" + casChanIdListBuilder);
+//				String rcasChanList = removeTrailingComma(casChanIdListBuilder.toString());
+//				String channelList = removeTrailingComma(channelListBuilder.toString());
+//
+//				System.out.println("rcaschanlist:" + rcasChanList + "channellsit:" + channelList);
+//
+//				// Get RSMS channel data
+//				String rsmsChanRawList = "";
+//				String rsmsChannelNames = "";
+//				String smsPackageName = "";
+//				int smsProductId = 0;
+//
+//				if (pk.getType() == 1) {
+//					Packages pkg = packRepository.getPackageActiveByOrderid(casProductId);
+//					if (pkg != null) {
+//						rsmsChanRawList = pkg.getChannellist();
+//						smsPackageName = pkg.getPackagename();
+//						smsProductId = pkg.getOrderid();
+//					}
+//				} else if (pk.getType() == 2) {
+//					AddonPackage addon = addonpackRepository.getAddonActiveByorderId(casProductId);
+//					if (addon != null) {
+//						rsmsChanRawList = addon.getAddon_channel_list();
+//						smsPackageName = addon.getAddon_package_name();
+//						smsProductId = addon.getOrder_id();
+//					}
+//				} else {
+//					channel ch = chanRepository.getChannelActiveByProductid(casProductId);
+//					if (ch != null) {
+//						rsmsChanRawList = String.valueOf(ch.getChannelid());
+//						smsPackageName = ch.getChannelname();
+//						smsProductId = ch.getProduct_id();
+//					}
+//				}
+//
+//				String rsmsChanList = "0";
+//				if (rsmsChanRawList != null && !rsmsChanRawList.equals("0")) {
+//					List<Integer> rsmsChanIds = Arrays.stream(rsmsChanRawList.split(",")).map(String::trim)
+//							.filter(s -> !s.isEmpty()).map(Integer::parseInt).collect(Collectors.toList());
+//					rsmsChanList = chanRepository.getProductListByChannelid(rsmsChanIds);
+//					rsmsChannelNames = chanRepository.getChannelNameByProductid(rsmsChanIds);
+//				}
+//
+//				System.out.println("rsmschanrawlist:" + rsmsChanRawList + "rsmschanlist:" + rsmsChanList
+//						+ "rsmschannelname:" + rsmsChannelNames);
+//				// Reconciliation logic
+//				String missingInRcas = removeCommonChannels(rsmsChanList, rcasChanList);
+//				String missingInRsms = removeCommonChannels(rcasChanList, rsmsChanList);
+//
+//				System.out.println("missinginrcas:" + missingInRcas + "missininrsms:" + missingInRsms);
+//
+//				boolean isMismatch = !isEmptyChannelList(missingInRcas) || !isEmptyChannelList(missingInRsms);
+//
+//				// Use the first matched DTO for static fields
+//				ReconcialiationDTO base = matchedDTOs.get(0);
+//
+//				Reconciliationreport report = new Reconciliationreport();
+//				report.setCasproductname(base.getCasproductname());
+//				report.setCasproductid(casProductId);
+//				report.setCasproductlist(channelList);
+//				report.setSmsproductname(smsPackageName);
+//				report.setSmsproductid(smsProductId);
+//				report.setSmsproductlist(rsmsChannelNames);
+//				report.setMismatchcas(missingInRcas);
+//				report.setMismatchsms(missingInRsms);
+//				report.setProducttype(pk.getType());
+//				report.setIsmismatch(isMismatch);
+//				report.setSyncdate(Dateformat.getcurrentdatetime());
+//
+//				reconreportRepository.save(report);
+//
+//				System.out.println("Processed casProductId: " + casProductId + ", Mismatch: " + isMismatch);
+//			}
+//
+//		} catch (Exception e) {
+//			System.err.println("Exception in dataReconciliation report: " + e.getMessage());
+//			e.printStackTrace();
+//		}
+//	}
+
+//	private void dataReconciliation(List<ReconcialiationDTO> list) {
+//	    try {
+//	        if (list == null || list.isEmpty()) return;
+//
+//	        List<PackageMaster> packageList = packagemasterRepository.getallActivePackages();
+//	        if (packageList.isEmpty()) return;
+//
+//	        for (PackageMaster pkg : packageList) {
+//	            List<ReconcialiationDTO> matchedDTOs = list.stream()
+//	                    .filter(p -> p.getCasproductid() == pkg.getCasproductid())
+//	                    .collect(Collectors.toList());
+//
+//	            if (matchedDTOs.isEmpty()) continue;
+//	            System.out.println("matchedDTOs:" + matchedDTOs);
+//	            // Aggregate values
+//	            StringBuilder rcasChanIdList = new StringBuilder();
+//	            StringBuilder channelList = new StringBuilder();
+//	            for (ReconcialiationDTO dto : matchedDTOs) {
+//	                String[] chSplit = dto.getCaschannelname().split("-");
+//	                if (chSplit.length > 0) {
+//	                    channelList.append(chSplit[0])
+//	                               .append("-(")
+//	                               .append(dto.getChancasprodictid())
+//	                               .append("),");
+//	                }
+//	                rcasChanIdList.append(dto.getChancasprodictid()).append(",");
+//	            }
+//	            
+//	            System.out.println("rcasChanIdList:" + rcasChanIdList + "rcasChanIdList:" + rcasChanIdList);
+//
+//	            String rcasChannels = rcasChanIdList.toString().replaceAll(",$", "0");
+//	            String formattedChannelNames = channelList.toString().replaceAll(",$", "0");
+//
+//	            System.out.println("rcasChannels:" + rcasChannels + "formattedChannelNames:" + formattedChannelNames);
+//	            
+//	            
+//	            // Get SMS data (package/channel info)
+//	            String smsChanList = "";
+//	            String packageName = "";
+//	            int smsProductId = 0;
+//
+//	            switch (pkg.getType()) {
+//	                case 1: {
+//	                    Packages pak = packRepository.getPackageActiveByOrderid(pkg.getCasproductid());
+//	                    if (pak != null) {
+//	                        smsChanList = pak.getChannellist();
+//	                        packageName = pak.getPackagename();
+//	                        smsProductId = pak.getOrderid();
+//	                    }
+//	                    break;
+//	                }
+//	                case 2: {
+//	                    AddonPackage addon = addonpackRepository.getAddonActiveByorderId(pkg.getCasproductid());
+//	                    if (addon != null) {
+//	                        smsChanList = addon.getAddon_channel_list();
+//	                        packageName = addon.getAddon_package_name();
+//	                        smsProductId = addon.getOrder_id();
+//	                    }
+//	                    break;
+//	                }
+//	                default: {
+//	                    channel ch = chanRepository.getChannelActiveByProductid(pkg.getCasproductid());
+//	                    if (ch != null) {
+//	                        smsChanList = String.valueOf(ch.getChannelid());
+//	                        packageName = ch.getChannelname();
+//	                        smsProductId = ch.getProduct_id();
+//	                    }
+//	                    break;
+//	                }
+//	            }
+//
+//	            String smsChannelName = "0";
+//	            if (smsChanList != null && !smsChanList.equals("0")) {
+//	                List<Integer> channelIds = Arrays.stream(smsChanList.split(","))
+//	                        .filter(s -> !s.trim().isEmpty())
+//	                        .map(String::trim)
+//	                        .map(Integer::parseInt)
+//	                        .collect(Collectors.toList());
+//
+//	                smsChanList = chanRepository.getProductListByChannelid(channelIds);
+//	                smsChannelName = chanRepository.getChannelNameByProductid(channelIds);
+//	            }
+//	            System.out.println("smsChannelName:" + smsChannelName + "smsChanList:" + smsChanList);
+//	            
+//	            // Compare mismatches
+//	            String mismatchedCAS = removeCommonChannels(smsChanList, rcasChannels);
+//	            String mismatchedSMS = removeCommonChannels(rcasChannels, smsChanList);
+//	            System.out.println("mismatchedCAS:" + mismatchedCAS + "mismatchedSMS:" + mismatchedSMS);
+//
+//	            
+//	            boolean isMismatch = !(isEmptyOrZero(mismatchedCAS) && isEmptyOrZero(mismatchedSMS));
+//
+//	            // Build and save reconciliation report
+//	            Reconciliationreport report = new Reconciliationreport();
+//	            report.setCasproductname(pkg.getProductname());
+//	            report.setCasproductid(pkg.getCasproductid());
+//	            report.setCasproductlist(formattedChannelNames);
+//	            report.setSmsproductname(packageName);
+//	            report.setSmsproductid(smsProductId);
+//	            report.setSmsproductlist(smsChannelName);
+//	            report.setMismatchcas(mismatchedCAS);
+//	            report.setMismatchsms(mismatchedSMS);
+//	            report.setProducttype(pkg.getType());
+//	            report.setIsmismatch(isMismatch);
+//	            report.setSyncdate(Dateformat.getcurrentdatetime());
+//	            System.out.println("Processed casProductId: " + pkg.getCasproductid() + ", Mismatch: " + isMismatch);
+//	            reconreportRepository.save(report);
+//	        }
+//
+//	    } catch (Exception e) {
+//	        System.err.println("Exception in dataReconciliation: " + e.getMessage());
+//	        e.printStackTrace();
+//	    }
+//	}
+	private ReconciliationResponse dataReconciliation(List<ReconcialiationDTO> dataList, String fromdate, String todate,
+			boolean isupload) {
+		List<ReconcialiationDTO> response = new ArrayList<>();
+
+		try
+
+		{
+
+			if (dataList == null || dataList.isEmpty())
+				return new ReconciliationResponse("No Data available");
+			// Step 1: Ensure only one entry per casProductId
+			Map<Integer, ReconcialiationDTO> uniqueMap = new LinkedHashMap<>();
+			for (ReconcialiationDTO dto : dataList) {
+				uniqueMap.put(dto.getCasproductid(), dto); // Overwrites if duplicate
+			}
+
+			// Step 2: Process only unique casProductIds
+			for (ReconcialiationDTO r : uniqueMap.values()) {
+
+				int casId = r.getCasproductid();
+				int type = r.getType();
+
+				// Clean up trailing commas
+				String rcaschnid = removeTrailingComma(r.getCaschanproduct());
+				String rcaschannelname = removeTrailingComma(r.getCaschannelname());
+
+				String smsRaw = "";
+				String smsName = "";
+				int smsProductId = 0;
+
+				// Step 3: Fetch corresponding SMS data based on type
+				if (type == 1) {
+					Packages p = packRepository.getPackageActiveByOrderid(casId);
+					if (p != null) {
+						smsRaw = p.getChannellist();
+						smsName = p.getPackagename();
+						smsProductId = p.getOrderid();
+					}
+				} else if (type == 2) {
+					AddonPackage a = addonpackRepository.getAddonActiveByorderId(casId);
+					if (a != null) {
+						smsRaw = a.getAddon_channel_list();
+						smsName = a.getAddon_package_name();
+						smsProductId = a.getOrder_id();
+					}
+				} else {
+					channel ch = chanRepository.getChannelActiveByProductid(casId);
+					if (ch != null) {
+						smsRaw = String.valueOf(ch.getChannelid());
+						smsName = ch.getChannelname();
+						smsProductId = ch.getProduct_id();
+					}
+				}
+
+				System.out.println("smsName: " + smsName + " | smsProductId: " + smsProductId + " | smsRaw: " + smsRaw);
+
+				// Step 4: Build sets for comparison
+				Set<String> casSet = Arrays.stream(Optional.ofNullable(rcaschnid).orElse("").split(","))
+						.map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+
+				Set<String> smsSet = Arrays.stream(Optional.ofNullable(smsRaw).orElse("").split(",")).map(String::trim)
+						.filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+
+				// Step 5: Determine mismatches
+				Set<String> missingInSms = new HashSet<>(casSet);
+				missingInSms.removeAll(smsSet);
+
+				Set<String> missingInCas = new HashSet<>(smsSet);
+				missingInCas.removeAll(casSet);
+
+				boolean isMismatch = !(missingInSms.isEmpty() && missingInCas.isEmpty());
+				System.out.println("missingInSms: " + missingInSms + " | missingInCas: " + missingInCas
+						+ " | mismatch: " + isMismatch);
+
+				// Step 6: Build and save reconciliation report
+				Reconciliationreport rep = new Reconciliationreport();
+				rep.setCasproductid(casId);
+				rep.setCasproductname(r.getCasproductname());
+				rep.setCasproductlist(rcaschannelname);
+				rep.setSmsproductid(smsProductId);
+				rep.setSmsproductname(smsName);
+
+				// Convert SMS product ID list to readable channel names
+				List<Integer> smsIds = smsSet.stream().filter(s -> s.matches("\\d+")).map(Integer::parseInt)
+						.collect(Collectors.toList());
+
+				String smsChannelNames = chanRepository.getChannelNameByProductid(smsIds);
+				rep.setSmsproductlist(smsChannelNames);
+
+				rep.setMismatchcas(String.join(", ", missingInCas));
+				rep.setMismatchsms(String.join(", ", missingInSms));
+				rep.setProducttype(type);
+				rep.setIsmismatch(isMismatch);
+				rep.setSyncdate(Dateformat.getcurrentdatetime());
+
+				reconreportRepository.save(rep);
+				System.out.println("Saved reconciliation for CAS ID: " + casId);
+			}
+			if (isupload) {
+				String result = "File Uploaded Successfully";
+				return new ReconciliationResponse(result);
+			} else {
+
+				if (fromdate != null && todate != null && !fromdate.equals("undefined") && !todate.equals("undefined")
+						&& !fromdate.equals("0") && !todate.equals("0")) {
+					response = reconreportRepository.getReconciliationreportByFromdateTodate(fromdate, todate);
+
+					return new ReconciliationResponse(response);
+				}
+
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in datareconciliation:" + e.getMessage());
+			return new ReconciliationResponse(e.getMessage());
+		}
+		return null;
+
+	}
+
+//	private void dataReconciliation(List<ReconcialiationDTO> dataList) {
+//		if (dataList == null || dataList.isEmpty())
+//			return;
+//
+//		for (ReconcialiationDTO r : dataList) {
+//
+//			int casId = r.getCasproductid();
+//			int type = r.getType();
+//			String rcaschnid = r.getCaschanproduct();
+//			String rcaschannelname = r.getCaschannelname();
+//			rcaschannelname = removeTrailingComma(rcaschannelname);
+//			rcaschnid = removeTrailingComma(rcaschnid);
+//
+//			String smsRaw = "";
+//			String smsName = "";
+//			int smsProductId = 0;
+//
+//			if (type == 1) {
+//				Packages p = packRepository.getPackageActiveByOrderid(casId);
+//				if (p != null) {
+//					smsRaw = p.getChannellist();
+//					smsName = p.getPackagename();
+//					smsProductId = p.getOrderid();
+//				}
+//			} else if (type == 2) {
+//				AddonPackage a = addonpackRepository.getAddonActiveByorderId(casId);
+//				if (a != null) {
+//					smsRaw = a.getAddon_channel_list();
+//					smsName = a.getAddon_package_name();
+//					smsProductId = a.getOrder_id();
+//				}
+//			} else {
+//				channel ch = chanRepository.getChannelActiveByProductid(casId);
+//				if (ch != null) {
+//					smsRaw = String.valueOf(ch.getChannelid());
+//					smsName = ch.getChannelname();
+//					smsProductId = ch.getProduct_id();
+//				}
+//			}
+//			System.out.println("smsName:" + smsName + "smsProductId" + smsProductId + "smsRaw:" + smsRaw);
+//
+//			Set<String> casSet = Arrays.stream(Optional.ofNullable(rcaschnid).orElse("").split(",")).map(String::trim)
+//					.filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+//
+//			Set<String> smsSet = Arrays.stream(Optional.ofNullable(smsRaw).orElse("").split(",")).map(String::trim)
+//					.filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+//
+//			// Determine mismatches
+//			Set<String> missingInSms = new HashSet<>(casSet);
+//			missingInSms.removeAll(smsSet);
+//
+//			Set<String> missingInCas = new HashSet<>(smsSet);
+//			missingInCas.removeAll(casSet);
+//
+//			boolean isMismatch = !(missingInSms.isEmpty() && missingInCas.isEmpty());
+//			System.out
+//					.println("missingInSms:" + missingInSms + "missingInCas" + missingInCas + "mismatch:" + isMismatch);
+//
+//			Reconciliationreport rep = new Reconciliationreport();
+//			rep.setCasproductid(casId);
+//			rep.setCasproductname(r.getCasproductname());
+//			rep.setCasproductlist(rcaschannelname);
+//			rep.setSmsproductid(smsProductId);
+//			rep.setSmsproductname(smsName);
+//			List<Integer> smsIds = smsSet.stream().map(Integer::parseInt).collect(Collectors.toList());
+//			String smsChannelNames = chanRepository.getChannelNameByProductid(smsIds);
+//			rep.setSmsproductlist(smsChannelNames);
+//			rep.setMismatchcas(String.join(", ", missingInCas));
+//			rep.setMismatchsms(String.join(", ", missingInSms));
+//			rep.setProducttype(type);
+//			rep.setIsmismatch(isMismatch);
+//			rep.setSyncdate(Dateformat.getcurrentdatetime());
+//
+//			reconreportRepository.save(rep);
+//			System.out.println("Saved reconciliation for CAS ID: " + casId);
+//
+//		}
+//
+//	}
+
+//	private void dataReconciliation(List<ReconcialiationDTO> dataList) {
+//		if (dataList == null || dataList.isEmpty())
+//			return;
+//
+//		// Group CAS data by product ID
+//		Map<Integer, List<ReconcialiationDTO>> grouped = dataList.stream()
+//				.collect(Collectors.groupingBy(ReconcialiationDTO::getCasproductid));
+//
+//		for (Map.Entry<Integer, List<ReconcialiationDTO>> entry : grouped.entrySet()) {
+//			int casId = entry.getKey();
+//			List<ReconcialiationDTO> casRecords = entry.getValue();
+//			System.out.println("casRecords:" + casRecords);
+//			// Retrieve SMS package(s) for this CAS ID
+//			List<PackageMaster> pkgList = packagemasterRepository.getPackageListByCasproductid(casId);
+//			if (pkgList == null || pkgList.isEmpty())
+//				continue;
+//			System.out.println("pkglist:" + pkgList);
+//
+//			// Use a Set to track which packages were already processed (to avoid
+//			// duplicates)
+//			Set<Integer> processedPkgIds = new HashSet<>();
+//
+//			for (PackageMaster pkg : pkgList) {
+//				if (!processedPkgIds.add(pkg.getId())) {
+//					// already processed this PackageMaster entry
+//					continue;
+//				}
+//
+//				int type = pkg.getType();
+//
+//				// CAS-side channel product IDs
+//				Set<String> casSet = casRecords.stream().map(dto -> String.valueOf(dto.getChancasprodictid()))
+//						.collect(Collectors.toSet());
+//
+//				// Fetch SMS-side package/channel data
+//				String smsRaw = "";
+//				String smsName = "";
+//				int smsProductId = 0;
+//
+//				if (type == 1) {
+//					Packages p = packRepository.getPackageActiveByOrderid(casId);
+//					if (p != null) {
+//						smsRaw = p.getChannellist();
+//						smsName = p.getPackagename();
+//						smsProductId = p.getOrderid();
+//					}
+//				} else if (type == 2) {
+//					AddonPackage a = addonpackRepository.getAddonActiveByorderId(casId);
+//					if (a != null) {
+//						smsRaw = a.getAddon_channel_list();
+//						smsName = a.getAddon_package_name();
+//						smsProductId = a.getOrder_id();
+//					}
+//				} else {
+//					channel ch = chanRepository.getChannelActiveByProductid(casId);
+//					if (ch != null) {
+//						smsRaw = String.valueOf(ch.getChannelid());
+//						smsName = ch.getChannelname();
+//						smsProductId = ch.getProduct_id();
+//					}
+//				}
+//				System.out.println("smsName:" + smsName + "smsProductId" + smsProductId + "smsRaw:" + smsRaw);
+//				// SMS-side channel IDs
+//				Set<String> smsSet = Arrays.stream(Optional.ofNullable(smsRaw).orElse("").split(",")).map(String::trim)
+//						.filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+//
+//				// Determine mismatches
+//				Set<String> missingInSms = new HashSet<>(casSet);
+//				missingInSms.removeAll(smsSet);
+//
+//				Set<String> missingInCas = new HashSet<>(smsSet);
+//				missingInCas.removeAll(casSet);
+//
+//				boolean isMismatch = !(missingInSms.isEmpty() && missingInCas.isEmpty());
+//				System.out.println(
+//						"missingInSms:" + missingInSms + "missingInCas" + missingInCas + "mismatch:" + isMismatch);
+//				// Build the reconciliation report
+//				ReconcialiationDTO sample = casRecords.get(0);
+//
+//				Reconciliationreport rep = new Reconciliationreport();
+//				rep.setCasproductid(casId);
+//				rep.setCasproductname(sample.getCasproductname());
+//				rep.setCasproductlist(casRecords.stream().map(d -> {
+//					String[] parts = d.getCaschannelname().split("-");
+//					return parts[0].trim() + " (" + d.getChancasprodictid() + ")";
+//				}).collect(Collectors.joining(", ")));
+//				rep.setSmsproductid(smsProductId);
+//				rep.setSmsproductname(smsName);
+//
+//				List<Integer> smsIds = smsSet.stream().map(Integer::parseInt).collect(Collectors.toList());
+//				String smsChannelNames = chanRepository.getChannelNameByProductid(smsIds);
+//				rep.setSmsproductlist(smsChannelNames);
+//
+//				rep.setMismatchcas(String.join(", ", missingInCas));
+//				rep.setMismatchsms(String.join(", ", missingInSms));
+//				rep.setProducttype(type);
+//				rep.setIsmismatch(isMismatch);
+//				rep.setSyncdate(Dateformat.getcurrentdatetime());
+//
+//				reconreportRepository.save(rep);
+//				System.out.println("Saved reconciliation for CAS ID: " + casId);
+//			}
+//		}
+//	}
+
+	private boolean isEmptyOrZero(String str) {
+		return str == null || str.trim().isEmpty() || str.trim().equals("0");
+	}
+
+	private boolean isEmptyChannelList(String input) {
+		return input == null || input.trim().isEmpty() || input.trim().equals("0");
+	}
+
+	private String removeTrailingComma(String input) {
+		if (input == null || input.isEmpty())
+			return "0";
+		return input.endsWith(",") ? input.substring(0, input.length() - 1) : input;
+	}
+
+	private static String removeCommonChannels(String smscasProductlist, String rcasChanlist) {
+		if (smscasProductlist == null || rcasChanlist == null)
+			return "";
+
+		Set<String> smscasSet = Arrays.stream(smscasProductlist.split(",")).map(String::trim).filter(s -> !s.isEmpty())
+				.collect(Collectors.toSet());
+
+		Set<String> rcasSet = Arrays.stream(rcasChanlist.split(",")).map(String::trim).filter(s -> !s.isEmpty())
+				.collect(Collectors.toSet());
+
+		smscasSet.removeAll(rcasSet);
+
+		return String.join(", ", smscasSet);
+	}
+
+	@Override
+	public ResponseEntity<?> GetTransactionGroupList() {
+		Map<String, Integer> transactionlist = new HashMap<>();
+		try {
+
+			List<TransactionGroupMaster> translist = transgroupmasRepository.getAllActiveTransctionGroupList();
+			if (translist.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
+
+			}
+			for (TransactionGroupMaster t : translist) {
+				transactionlist.put(t.getTransactionGroup(), t.getId());
+			}
+
+			return ResponseEntity.status(HttpStatus.OK).body(transactionlist);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+
+		}
+	}
+
+//	private static String removeCommonChannels(String smscasProductlist, String rcasChanlist) {
+//		HashSet<String> smscasSet = new HashSet<String>(Arrays.asList(smscasProductlist.split(",")));
+//		HashSet<String> rcasSet = new HashSet<String>(Arrays.asList(rcasChanlist.split(",")));
+//		smscasSet.removeAll(rcasSet);
+//		return String.join((CharSequence) ", ", smscasSet);
+//	}
 }

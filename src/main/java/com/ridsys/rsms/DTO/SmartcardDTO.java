@@ -2,6 +2,10 @@ package com.ridsys.rsms.DTO;
 
 import org.springframework.http.ResponseEntity;
 
+import com.ridsys.rsms.models.SmartcardPackage;
+
+import java.util.List;
+
 import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,11 +25,21 @@ private boolean isblockbox;
 private String statusdisplay;
 private int castype;
 private int boxstate;
+private String chipid;
+private int totalAddon;
+private int actAddon;
+private int dactAddon;
+private int totalAlacarte;
+private int actAlacarte;
+private int deactAlacarte;
+private List<PackageMasterDTO>managepacklist;
+private boolean suspendstatus=false;
+
 
 
 public SmartcardDTO(String casname,int status,int subid,  String statusdisplay,boolean isblockbox,String smartcard, String boxid,int castype) {
 	super();
-	System.out.println("casname"+casname+"status"+status+"smartcard:"+smartcard);
+//	System.out.println("casname"+casname+"status"+status+"smartcard:"+smartcard);
 	this.smartcard = smartcard;
 	this.boxid = boxid;
 	this.casname = casname;

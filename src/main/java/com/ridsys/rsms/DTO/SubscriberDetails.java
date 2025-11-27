@@ -30,10 +30,13 @@ public class SubscriberDetails {
 	private Long smartpackid;
 	private int operatorid;
 	private double balance;
+	private String areaname;
+	private String streetname;
+	private String activationdate;
 
 	public SubscriberDetails(String smartcard, String operatorname, String customername, Integer areaid,
 			String mobileno, String address, Integer id, String expirydate, String packageid, String productname,
-			String boxid) {
+			String boxid,String areaname,String streetname,String activationdate) {
 		super();
 		this.smartcard = smartcard;
 		this.operatorname = operatorname;
@@ -46,11 +49,14 @@ public class SubscriberDetails {
 		this.packageid = packageid;
 		this.productname = productname;
 		this.boxid = boxid;
+		this.areaname=areaname;
+		this.streetname=streetname;
+		this.activationdate=activationdate;
 	}
 
 	public SubscriberDetails(String smartcard, String customerno, String operatorname, String customername,
 			Integer areaid, String mobileno, String address, Integer id, String expirydate, String packageid,
-			String productname, String boxid, int dummyarea) {
+			String productname, String boxid, int dummyarea,String activationdate) {
 		super();
 		this.smartcard = smartcard;
 		this.operatorname = operatorname;
@@ -65,6 +71,7 @@ public class SubscriberDetails {
 		this.productname = productname;
 		this.boxid = boxid;
 		this.dummyarea = dummyarea;
+		this.activationdate=activationdate;
 	}
 
 	public SubscriberDetails(String smartcard, int addoncount, int alacartecount, String casname, int castype,

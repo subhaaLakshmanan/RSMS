@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.ridsys.rsms.DTO.SubscriberDetails;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -23,6 +24,12 @@ public class BulkPackageUpdationRequest {
 	private Integer packageid;
 	@NotNull(message = "operatorid is must")
 	private Integer operatorid;
+	@NotBlank(message="plan is must")
+	private String plan;
+	@NotNull(message="retaileris is must")
+	private Integer retailerid;
+	
+	
 //	@NotNull(message = "castype")
 //	private Integer castype;
 //	private Boolean isallpack;

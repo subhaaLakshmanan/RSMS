@@ -1,6 +1,7 @@
 package com.ridsys.rsms.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.DTO.AlacarteDTO;
+import com.ridsys.rsms.DTO.ChannelAgeingDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.models.channel;
@@ -40,7 +42,7 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	@Query(value = "select count(*) as count from channel where product_id=:productid and channel_id!=:id", nativeQuery = true)
 	int getcountbyProductId(int productid, int id);
 
-	@Query(value = "select count(*) as count from channel where product_id=:productid or service_id=:serviceid", nativeQuery = true)
+	@Query(value = "select coalesce((select count(*) as count from channel where product_id=:productid or service_id=:serviceid),0) as count", nativeQuery = true)
 	int getcountbyProductService(int serviceid, int productid);
 
 	@Query(value = "select * from channel where channel_id=:chanid", nativeQuery = true)
@@ -62,6 +64,9 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 
 	@Query(nativeQuery = true)
 	List<ChannelDTO> getallchannels();
+	
+	@Query(nativeQuery = true)
+	List<ChannelDTO> getallChannelsForOperator(String productlist);
 
 	@Query(nativeQuery = true)
 //List<ChannelDTO> getallFtachannels(boolean active,String channelist,double rate);
@@ -193,5 +198,33 @@ public interface ChannelRepository extends JpaRepository<channel, Integer> {
 	
 	@Query(value = "select group_concat(channel_name) as channel_name from channel where  FIND_IN_SET(channel_id,:channelid) and FIND_IN_SET(channel_id,:chanlist)", nativeQuery = true)
 	String ChannelnameByChanlist(String channelid,String chanlist);
+	
+	@Query(value="select*from channel where find_in_set(channel_id,:channelid)",nativeQuery = true)
+	List<channel> getChannellistByChannId(String channelid);
+	
+	@Query(nativeQuery = true)
+	List<ChannelAgeingDTO>getAllAlacarteList();
+	
+	@Query(nativeQuery = true)
+	List<ChannelAgeingDTO>getAllBaseList();
+	
+	@Query(value = "select coalesce(group_concat(product_id),'0') as product_id from channel where channel_id in :channelid and isactive=true", nativeQuery = true)
+	String getProductListByChannelid(List<Integer> channelid);
+	
+	@Query(value = "select*from channel where product_id=:channelid and isactive=true", nativeQuery = true)
+	channel getChannelActiveByProductid(int channelid);
+
+	@Query(value="SELECT GROUP_CONCAT(CONCAT(channel_name, '-(', channel_id, ')')) AS formatted_name FROM channel WHERE channel_id IN :productid",nativeQuery = true)
+	String getChannelNameByProductid(List<Integer> productid);
+	
+	@Query(value = "select*from channel  order by channel_name", nativeQuery = true)
+	List<channel> getAllChannellist();
+	
+	@Query(nativeQuery = true)
+	List<ChannelDTO>getAllOperatorFtachannels(String productlist);
+	
+	@Query(nativeQuery = true)
+	List<ChannelDTO>getAllOperatorPaychannels(String productlist);
+	
 	
 }

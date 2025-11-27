@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.ridsys.rsms.DTO.ChannelDTO;
+import com.ridsys.rsms.DTO.OperatornameDTO;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.Dateformat;
@@ -97,12 +98,16 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 				}
 
 				System.out.println("fontcolor:" + fp.getFontcolor() + "backcolor:" + fp.getBgcolor());
-				fp.setBgcolor(cc.getRgbColorvalue(Integer.parseInt(fp.getBgcolor())));
-				fp.setFontcolor(cc.getRgbColorvalue(Integer.parseInt(fp.getFontcolor())));
-
+				
 				if (fp.getCastype() == pt.icastype) {
 					fp.setBgcolor(cc.getHexDecimalColorvalue(Integer.parseInt(fp.getBgcolor())));
 					fp.setFontcolor(cc.getHexDecimalColorvalue(Integer.parseInt(fp.getFontcolor())));
+				}
+				else
+				{
+					fp.setBgcolor(cc.getRgbColorvalue(Integer.parseInt(fp.getBgcolor())));
+					fp.setFontcolor(cc.getRgbColorvalue(Integer.parseInt(fp.getFontcolor())));
+
 				}
 
 				System.out.println("type:" + fp.getType() + " Repeat for :" + fp.getRepeatfor() + " intend_to: "
@@ -172,12 +177,15 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 					time_gap = "0";
 					duration = fp.getDuration();
 					positiontype = fp.getPosition();
+//					positiontype = fp.getPositiontype();
 
 				} else if (castype == dc.icas) {
 					show_style = fp.getFont_style();
 					positiontype = fp.getPosition();
+//					positiontype = fp.getPositiontype();
 				} else {
 					positiontype = fp.getPosition();
+//					positiontype = fp.getPositiontype();
 					System.out.println("FINGER PRINT POSITION:" + fp.getPosition());
 					System.out.println("FINGER PRINT POSITION TYPE:" + fp.getPositiontype());
 					transaperancy = fp.getTransparancy();
@@ -227,7 +235,8 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 				}
 
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Check your Input type value"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Check your Input type value"));
 			}
 
 		} catch (Exception e) {
@@ -287,19 +296,27 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 						+ fingerprint.getIntendid() + ")";
 				System.out.println("lconame" + lconame);
 			}
-			if (fingerprint.getCastype() == pt.telecastype) {
-				fingerprint.setPosition(fingerprint.getPositiontype());
-			}
+//			if (fingerprint.getCastype() == pt.telecastype) {
+//				fingerprint.setPosition(fingerprint.getPositiontype());
+//			}
 			Date d = Dateformat.converttodateymdhms(fingerprint.getStartdate());
 			Date d1 = Dateformat.converttodateymdhms(fingerprint.getEnddate());
 			Date d2 = new Date();
 			Date startdate = d;
 			Date enddate = d1;
 			String display_status = "";
-			if (enddate.after(d2)) {
-				display_status = "SERVICE IS RUNNING";
+			if (fingerprint.isIsforce()) {
+				if (fingerprint.isIsdelete()) {
+					display_status = "SERVICE IS NOT RUNNING";
+				} else {
+					display_status = "SERVICE IS RUNNING";
+				}
 			} else {
-				display_status = "SERVICE IS NOT RUNNING";
+				if (enddate.after(d2)) {
+					display_status = "SERVICE IS RUNNING";
+				} else {
+					display_status = "SERVICE IS NOT RUNNING";
+				}
 			}
 			fingerprint.setDisplay_status(display_status);
 			Date cdate = d2;
@@ -309,7 +326,7 @@ public class FingerPrintServiceImpl implements FingerPrintService {
 				servicename = channelRepository.getByServiceid(sid).getChannelname() + "(" + sid + ")";
 			}
 			System.out.println("Position type: " + fingerprint.getServiceid());
-			for (Operator o : operatorRespository.findByIsactive(iss.issactivetrue)) {
+			for (OperatornameDTO o : operatorRespository.findByIsactive(iss.issactivetrue)) {
 //				System.out.println("testing&&&&");
 				operatorlist.put(o.getOperatorname() + "(" + o.getOperatorid() + ")", o.getOperatorid());
 			}

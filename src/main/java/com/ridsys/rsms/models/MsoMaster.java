@@ -116,9 +116,20 @@ public class MsoMaster {
 
 	@Column(name = "chipid_force")
 	private boolean chipidForce = false;
-
-	private boolean managepack;
+	
+	@Column(name = "managepack")
+	private boolean managepack = false;
+	
 	@Column(name = "calendarrecharge")
 	private boolean calendarrecharge = false;
+
+	@Column(name = "offlinerecharge")
+	private boolean offlinerecharge = true;
+	
+	@Column(name="ishybridmso")
+	private boolean ishybridmso=false;
+	
+	@Column(name="ismso_smsservice")
+	private boolean ismsoSmsService=false;
 
 }

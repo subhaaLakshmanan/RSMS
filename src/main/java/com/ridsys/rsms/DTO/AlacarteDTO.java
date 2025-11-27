@@ -14,8 +14,9 @@ public class AlacarteDTO {
 	private int type;
 	private boolean isactive;
 	private int serviceid;
+	private String broadcastername;
 	public AlacarteDTO(int casproductid, String productname, String channelname, double rate, int type,
-			boolean isactive,int serviceid) {
+			boolean isactive,int serviceid,String broadcastername) {
 		super();
 		this.casproductid = casproductid;
 		this.productname = productname;
@@ -24,6 +25,7 @@ public class AlacarteDTO {
 		this.type = type;
 		this.isactive = isactive;
 		this.serviceid=serviceid;
+		this.broadcastername=broadcastername;
 	}
 	
 	

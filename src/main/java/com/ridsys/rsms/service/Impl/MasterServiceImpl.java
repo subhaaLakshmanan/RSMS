@@ -10,10 +10,12 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 //import javax.validation.Valid;
 
@@ -42,6 +44,7 @@ import com.ridsys.rsms.models.IdProofTypeMst;
 import com.ridsys.rsms.models.LocalProduct;
 import com.ridsys.rsms.models.Login;
 import com.ridsys.rsms.models.PackagePlan;
+import com.ridsys.rsms.models.RetailerMaster;
 import com.ridsys.rsms.models.Role;
 import com.ridsys.rsms.models.TaxMaster;
 import com.ridsys.rsms.models.User;
@@ -55,6 +58,7 @@ import com.ridsys.rsms.repository.DistributorRepository;
 import com.ridsys.rsms.repository.IdProofTypeMstRepository;
 import com.ridsys.rsms.repository.LocalProductRepository;
 import com.ridsys.rsms.repository.LoginRepository;
+import com.ridsys.rsms.repository.NavigationRepository;
 import com.ridsys.rsms.repository.PackagePlanRepository;
 import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
@@ -126,6 +130,9 @@ public class MasterServiceImpl implements MasterService {
 
 	@Autowired
 	private LoginRepository loginRepository;
+
+	@Autowired
+	private NavigationRepository navRepository;
 
 	@Override
 	public ResponseEntity<?> createBroadcaster(Broadcaster brodcaster) {
@@ -927,7 +934,7 @@ public class MasterServiceImpl implements MasterService {
 	public ResponseEntity<?> getAllRoles() {
 		List<Role> list = new ArrayList<>();
 		try {
-			list = roleRepository.FindAllRoles();
+			list = roleRepository.FindRolesExceptOpSubSublco();
 			if (list.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
 			} else {
@@ -1281,7 +1288,8 @@ public class MasterServiceImpl implements MasterService {
 	public ResponseEntity<?> addNewUser(AddNewUserRequest ar) {
 		try {
 			if (ar.getUname() != null && ar.getPassword() != null && ar.getEmail() != null && ar.getUsername() != null
-					&& ar.getRole() != null && ar.getRoleid() != null && ar.getRoleid() != 0) {
+					&& ar.getRole() != null && ar.getRoleid() != null && ar.getRoleid() != 0
+					&& ar.getExpirydate() != null) {
 
 				if (userRepository.existsByUsername(ar.getUname())) {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -1299,6 +1307,12 @@ public class MasterServiceImpl implements MasterService {
 				Long maxid = userRepository.getMaxUserId();
 				UserRole ur = new UserRole(maxid, ar.getRoleid());
 				userroleRepository.save(ur);
+				String rolename = roleRepository.findRoleId(ar.getRoleid()).getName().toString();
+
+				Login l = new Login(ar.getUname(), ar.getPassword(), rolename, ar.getExpirydate(), is.true_isactive,
+						Dateformat.getcurrentdatetime());
+				loginRepository.save(l);
+
 				if (ur != null) {
 					return ResponseEntity.status(HttpStatus.OK)
 							.body(new MessageResponse("New user Added Successfully"));
@@ -1320,30 +1334,44 @@ public class MasterServiceImpl implements MasterService {
 	@Override
 	public ResponseEntity<?> updateUser(UpdateUserRequest ur) {
 		try {
-			if (ur.getUname() != null && ur.getUsername() != null && ur.getRole() != null && ur.getRoleid() != null
-					&& ur.getRoleid() != 0 && ur.getStatus() != null && ur.getId() != null) {
-				User u = userRepository.getUserById(ur.getId());
-				if (u == null) {
+//			if (ur.getUname() != null && ur.getUsername() != null && ur.getRole() != null && ur.getRoleid() != null
+//					&& ur.getRoleid() != 0 && ur.getStatus() != null && ur.getId() != null) {
+
+			if (ur.getUname() != null && ur.getUsername() != null && ur.getPassword() != null && ur.getStatus() != null
+					&& ur.getId() != null) {
+//				User u = userRepository.getUserById(ur.getId());
+
+				Login l = loginRepository.getLoginById(ur.getId());
+
+				if (l == null) {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Given user is Not Found"));
 				}
-				Long checkid = userRepository.getCountByUsernameId(ur.getUname(), ur.getId());
+				User u = userRepository.getLoginByUsername(l.getUsername());
+				Long checkid = userRepository.getCountByUsernameId(ur.getUname(), u.getId());
 				if (checkid > 0) {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Username is already exists"));
 				}
 				u.setIsactive(ur.getStatus());
 				u.setUsername(ur.getUname());
+				u.setPassword(encoder.encode(ur.getPassword()));
 				userRepository.save(u);
 
-				UserRole user = userroleRepository.findbyid(ur.getId());
-				if (user == null) {
-					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-							.body(new MessageResponse("Given user role is Not Found"));
-				}
+				l.setUsername(ur.getUname());
+				l.setPassword(ur.getPassword());
+				l.setValid(ur.getStatus());
+				loginRepository.save(l);
 
-				user.setRole_id(ur.getRoleid());
-				userroleRepository.save(user);
+//				UserRole user = userroleRepository.findbyid(ur.getId());
+//				if (user == null) {
+//					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//							.body(new MessageResponse("Given user role is Not Found"));
+//				}
+//
+//				user.setRole_id(ur.getRoleid());
+//				userroleRepository.save(user);
+
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("New user Updated Successfully"));
 			} else {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT)
@@ -1375,8 +1403,7 @@ public class MasterServiceImpl implements MasterService {
 		try {
 			String expirydate = date + is.endtime;
 			if (loginRepository.updateLiscense(expirydate) > 0) {
-				return ResponseEntity.status(HttpStatus.OK)
-						.body(new MessageResponse("License Updated Successfully"));
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("License Updated Successfully"));
 			} else {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("License Updation Failed"));
@@ -1385,4 +1412,54 @@ public class MasterServiceImpl implements MasterService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
 	}
+@Override
+	public ResponseEntity<?> getallNavigationList(int loginid) {
+		Map<String, Object> map = new HashMap<>();
+		try {
+			Login lg = loginRepository.getLoginById(loginid);
+			if (lg == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Login User not found"));
+			}
+			String navigationlist = lg.getPermission();
+			navigationlist = navigationlist != null ? navigationlist : "0";
+			navigationlist = navigationlist.endsWith(",") ? navigationlist.substring(0, navigationlist.length() - 1)
+					: navigationlist;
+
+			List<Integer> intNavList = Arrays.stream(navigationlist.split(",")).map(str -> Integer.parseInt(str))
+					.collect(Collectors.toList()); // Explicit
+			System.out.println("loginid***:" + lg.getId() + "permission:" + lg.getPermission());
+			map.put("notadded", c.getNotAvailableNavigationByLoginIdNavigationList(lg.getPermission()));
+			map.put("added", navRepository.getAvailableNaviationByNavigationList(intNavList));
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+		if (map.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+		} else {
+			return ResponseEntity.ok(map);
+		}
+	}
+	@Override
+	public ResponseEntity<?> loginUpdatePermission(int loginid, String navigationlist) {
+		try {
+			if (navigationlist.length() > 0) {
+				System.out.println("navigationlist:" + navigationlist);
+				if (loginRepository.UpdatePermission(navigationlist, loginid) > 0) {
+					return ResponseEntity.status(HttpStatus.OK)
+							.body(new MessageResponse("Login Permission Updated Successfully"));
+				} else {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Login Permission Updation Failed"));
+				}
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Please select atleast one Permission"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
 }

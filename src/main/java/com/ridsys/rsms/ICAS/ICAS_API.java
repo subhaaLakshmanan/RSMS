@@ -2,18 +2,23 @@ package com.ridsys.rsms.ICAS;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.service.ProductTypeService;
-@Component
+@Service
 public class ICAS_API {
 	@Autowired
 	CommonClass c;
-	 GenerateStreamICAS gj = new GenerateStreamICAS();
+	@Autowired
+	GenerateStreamICAS gj;
+	@Autowired
+	ProductTypeService pt;
+	 
 	    String URL;
 	    String responce;
-	    ProductTypeService pt=new ProductTypeService();
+	    
 
 	    private Master IpPort() {
 	        Master object = new Master();

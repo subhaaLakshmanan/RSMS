@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @NamedNativeQuery(name = "Role.FindAllRoles", query = "select id,role_name as name,created_date ,expiry_date ,useragent from roles", resultSetMapping = "Mapping.GetAllRoles")
+@NamedNativeQuery(name = "Role.FindRolesExceptOpSubSublco", query = "select id,role_name as name,created_date ,expiry_date ,useragent from roles where id not in(2,4,5,11,12,13,14)", resultSetMapping = "Mapping.GetAllRoles")
 @SqlResultSetMapping(name = "Mapping.GetAllRoles", classes = { @ConstructorResult(targetClass = Role.class, columns = {
 		@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "name", type = String.class),
 		@ColumnResult(name = "created_date", type = String.class),

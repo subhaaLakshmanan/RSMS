@@ -505,5 +505,30 @@ public class MasterController {
 			@RequestParam @NotBlank(message = "date is required") String date) {
 		return masterService.updateLiscense(date);
 	}
+	@GetMapping("/getallNavigationList")
+	public ResponseEntity<?> getallNavigationList(@RequestParam @NotBlank(message = "role can't be empty") String role,
+			@RequestParam @NotBlank(message = "username is not empty") String username,
+			@RequestParam @NotNull(message = "id is not null") Integer loginid) {
+		if (role != null && username != null && loginid != null) {
+			System.out.println("username:" + username);
+			return masterService.getallNavigationList(loginid);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+
+	@PostMapping("/loginUpdatePermission")
+	public ResponseEntity<?> loginUpdatePermission(
+			@RequestParam @NotBlank(message = "role can't be empty") String role,
+			@RequestParam @NotBlank(message = "username is not empty") String username,
+			@RequestParam @NotNull(message = "retailerid is not null") Integer loginid,
+			@RequestParam @NotBlank(message = "permission list is must") String navigationlist) {
+		if (role != null && username != null && loginid != null && navigationlist != null) {
+			System.out.println("username:" + username);
+			return masterService.loginUpdatePermission(loginid, navigationlist);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
 	
 }

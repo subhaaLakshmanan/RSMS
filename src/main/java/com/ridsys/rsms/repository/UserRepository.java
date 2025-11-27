@@ -1,6 +1,7 @@
 package com.ridsys.rsms.repository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,8 +24,13 @@ public interface UserRepository extends JpaRepository<User, Long>{
 
 	Boolean existsByEmail(String email);
 
-	@Query(value = "select id from users where username=:username", nativeQuery = true)
+	@Query(value = "select coalesce(id,0) as id from users where username=:username", nativeQuery = true)
 	Long finduseridbyUsername(String username);
+	
+	
+	@Query(value = "select COALESCE((SELECT id FROM users WHERE username =:username LIMIT 1), 0 ) AS id", nativeQuery = true)
+	Long finduseridbyUsername1(String username);
+	
 	
 	@Query(value="select count(id) as count from users where username=:username and id!=:id",nativeQuery = true)
 	Long checkUsername(String username,Long id);
@@ -54,5 +60,16 @@ public interface UserRepository extends JpaRepository<User, Long>{
 	Long finduseridbyUsernameEmail(String username,String email);
 	
 	@Query(value="select count(*) as count from users where username=:username and password=:password",nativeQuery = true)
-	int checkcountByUsernamePassword(String username,String password);
+	Long checkcountByUsernamePassword(String username,String password);
+	
+	@Query(nativeQuery = true,value="select*from users")
+	List<User> getAllUser();
+	
+	@Query(value="select id,username from users where find_in_set(id,:userid) order by username asc",nativeQuery = true)
+	List<Map<String, Object>> getAllUserByUserId(String userid);
+	
+	@Query(value = "select * from users where username=:username", nativeQuery = true)
+	User getLoginByUsername(String username);
+	
+	
 }

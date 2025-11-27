@@ -50,4 +50,19 @@ public class DistributorCommission {
 	@Column(name = "updateddate")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updatedDate;
+
+	public DistributorCommission(int operatorId,int packageId, int distributorId,  Integer type,
+			Double commission, Double msoAmount,String createdDate) {
+		super();
+		this.createdDate = createdDate;
+		this.distributorId = distributorId;
+		this.packageId = packageId;
+		this.operatorId = operatorId;
+		this.type = type;
+		this.commission = commission;
+		this.msoAmount = msoAmount;
+	}
+	
+	
+	
 }

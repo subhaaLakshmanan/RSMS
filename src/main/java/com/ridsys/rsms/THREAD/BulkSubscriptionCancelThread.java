@@ -26,11 +26,12 @@ public class BulkSubscriptionCancelThread extends Thread {
 	private String remarks;
 	Thread t;
 	String name;
+	private String comments;
 	List<String> smartcard = new ArrayList<>();
 
 	public BulkSubscriptionCancelThread(String thread, List<String> smartcard, int useragent, int retailerid, int type,
 			String ip, BulkServiceHistoryRepository bulkservicehistoryRepository, ProductTypeService pt, CommonClass c,
-			CASAPI casapi, PackageManage pm, String role, String remarks) {
+			CASAPI casapi, PackageManage pm, String role, String remarks,String comments) {
 
 		this.name = thread;
 //		t = new Thread(this, name);
@@ -46,6 +47,7 @@ public class BulkSubscriptionCancelThread extends Thread {
 		this.pm = pm;
 		this.role = role;
 		this.remarks = remarks;
+		this.comments=comments;
 //		t.start();
 	}
 
@@ -64,7 +66,7 @@ public class BulkSubscriptionCancelThread extends Thread {
 						 packageid = c.getSmartcardPackage(s).getPackageid();
 
 						result = casapi.cancelSubscription(s, packageid, subinfo, useragent, remarks, retailerid,
-								isEmi);
+								isEmi,comments,0,"0");//plantype 0 and plan 0
 					} else {
 
 						result = "Already Expired";

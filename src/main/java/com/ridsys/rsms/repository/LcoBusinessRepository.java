@@ -24,4 +24,7 @@ public interface LcoBusinessRepository extends JpaRepository<LcoBusiness, Intege
 	
 	@Query(value="select id from lco_business limit 1",nativeQuery = true)
 	Integer getOnelcoBusinessId();
+	
+	@Query(value="select id from lco_business where name=:businessname",nativeQuery = true)
+	Integer getBusinessidByBusinessname(String businessname);
 }

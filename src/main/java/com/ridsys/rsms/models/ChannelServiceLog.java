@@ -7,6 +7,9 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Lob;
 import javax.persistence.Table;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,6 +28,7 @@ public class ChannelServiceLog {
 	@Lob
 	private String channellist;
 	@Column(name="log_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String logdate;
 	@Column(name="mso_id")
 	private int msoid=0;

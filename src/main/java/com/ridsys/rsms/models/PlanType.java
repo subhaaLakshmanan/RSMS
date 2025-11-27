@@ -47,7 +47,7 @@ public class PlanType {
 
 	public PlanType(Integer id, String plantype) {
 		super();
-		System.out.println("id:" + id + "plantype:" + plantype);
+//		System.out.println("id:" + id + "plantype:" + plantype);
 		this.id = id;
 		this.plantype = plantype;
 

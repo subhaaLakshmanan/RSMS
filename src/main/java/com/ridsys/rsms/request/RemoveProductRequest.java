@@ -22,8 +22,20 @@ public class RemoveProductRequest {
 	private String smartcard;
 	@NotNull(message = "retailerid is must")
 	private Integer retailerid;
-	@NotEmpty(message="remove  list is must")
+	@NotEmpty(message = "remove  list is must")
 	private List<PackageInformation> removeproductlist;
-	
+	@NotNull(message = "iscollected")
 	private Boolean iscollected;
+
+	@NotBlank(message = "androidid is must")
+	private String android_id;
+	@NotBlank(message = "deviceid is must")
+	private String device_id;
+	@NotNull(message = "uitype is must")
+	private Integer ui_type;
+	@NotBlank(message = "comments is must")
+	private String comments;
+	@NotNull(message = "billtype")
+	private Integer billtype;
+
 }

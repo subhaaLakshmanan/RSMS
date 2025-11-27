@@ -18,4 +18,12 @@ public interface AddonpackageLogRepository extends JpaRepository<AddonpackageLog
 	@Transactional
 	@Query(value = "update addonpackage_log set expiry_date =:expirydate,updated_date=now()  where id = :id", nativeQuery = true)
 	int updateExpirydate(String expirydate, int id);
+	
+	@Query(value="select*from addonpackage_log where id=:id",nativeQuery = true)
+	AddonpackageLog getByid(int id);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update addonpackage_log set smartcard =:newsmartcard where smartcard=:oldsmartcard and expiry_date>now()  and addon_package_id=:addonpackageid", nativeQuery = true)
+	int replace_smartcard(String newsmartcard, String oldsmartcard, int addonpackageid);
 }

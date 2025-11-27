@@ -1465,19 +1465,28 @@ public class GenerateStream {
 //	        String action_param=hexservice(arr1, 0, buff_size);
 //	        cur_time = dateformat.dateformatclass.getcurrentdatetime();
 //	        System.out.println("Message Sended  Time: " + cur_time);
-
+			List<Integer> arr = new ArrayList<>();
+			int responce=0;
+			try
+			{
 			byte[] buffer = new byte[4];
 			// or 4096, or more
 
 			in.read(buffer);
 
-			List<Integer> arr = new ArrayList<>();
+//			List<Integer> arr = new ArrayList<>();
 			for (byte f : buffer) {
 				int by = f;
 				arr.add(by);
 				System.out.println("by******" + by);
 			}
-			int responce = arr.get(3);
+			
+			 responce = arr.get(3);
+			}
+			catch(Exception e)
+			{
+				System.out.println("Exception in sendcomand:"+e.getMessage());
+			}
 			System.out.println("res" + responce);
 			int res_conn = arr.get(0);
 			if (responce == 0 && res_conn == 0) {
@@ -1488,6 +1497,7 @@ public class GenerateStream {
 			String res = responce_command(responce);
 //	        cur_time = dateformat.dateformatclass.getcurrentdatetime();
 			System.out.println("responce:********************************************************************" + res);
+			client_socket.close();
 			return res;
 		} catch (Exception e) {
 			System.out.println("send command exception:" + e.getMessage());
@@ -2268,6 +2278,7 @@ public class GenerateStream {
 	public String operatorSmartcardAllocation(int castype, List<String> card_list, int operator_id, String mso_userid,
 			String mso_pass) throws IOException, ClassNotFoundException {
 
+//		System.out.println("castype:"+castype+"smartcardlist:"+card_list+"operatorid:"+operator_id+"msouserid:"+mso_userid+"mso_pass:"+mso_pass);
 		BitOutputStream os = new BitOutputStream(
 				(13 + (mso_userid.length()) + (mso_pass.length()) + (card_list.size() * 20)) * 8);
 		os.writeFromLSB((11 + (mso_userid.length()) + (mso_pass.length()) + (card_list.size() * 20)), 16);

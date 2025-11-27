@@ -1,5 +1,7 @@
 package com.ridsys.rsms.DTO;
 
+import java.math.BigDecimal;
+
 import javax.persistence.ColumnResult;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -42,11 +44,13 @@ public class ChannelDTO {
 	private boolean isactive;
 	private boolean ispaid;
 	private int distributorid;
+	private BigDecimal cusamount;
+	private boolean ispercentage;
 
 	public ChannelDTO(int channel_id, String channel_name, double channel_freq, String channel_desc, int t_id,
 			int service_id, int broadcaster_rate, String broadcastername, String categoryname, String distributorname,
 			double inr_amt, String channeltypename, String statusdisplay, String paidstatus, int product_id,
-			String created_date, String channel_logo, String updated_date,boolean isactive,boolean ispaid,int broadcasterid,int categoryid,int distributorid,int channeltypeid) {
+			String created_date, String channel_logo, String updated_date,boolean isactive,boolean ispaid,int broadcasterid,int categoryid,int distributorid,int channeltypeid,boolean ispercentage,BigDecimal cusamount) {
 		super();
 //		System.out.println("channeltypename%%%%%" + channeltypename);
 		this.channel_id = channel_id;
@@ -72,6 +76,8 @@ public class ChannelDTO {
 		this.categoryid=categoryid;
 		this.distributorid=distributorid;
 		this.channeltypeid=channeltypeid;
+		this.ispercentage=ispercentage;
+		this.customeramount=cusamount.doubleValue();
 	}
 	
 	
@@ -79,7 +85,7 @@ public class ChannelDTO {
 			int service_id,double inr_amt,  String statusdisplay,String paidstatus, int product_id, 
 			String created_date, int chancount, String packagename, double packagerate, int subcount) {
 		super();
-		System.out.println("channeltypename*******:" + channel_name + "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&");
+//		System.out.println("channeltypename*******:" + channel_name + "&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&");
 		this.channel_id = channel_id;
 		this.channel_name = channel_name;
 		this.channel_desc = channel_desc;
@@ -116,13 +122,15 @@ public class ChannelDTO {
 ////		this.subcount = subcount;
 //	}
 
-	public ChannelDTO(int channel_id, String channel_name, int service_id, int product_id, double inr_amt) {
+	public ChannelDTO(int channel_id, String channel_name, int service_id, int product_id, double inr_amt,boolean isactive) {
 		super();
 		this.channel_id = channel_id;
 		this.channel_name = channel_name;
 		this.service_id = service_id;
-		this.inr_amt = inr_amt;
 		this.product_id = product_id;
+		this.inr_amt = inr_amt;
+		this.isactive=isactive;
+		
 	}
 
 	public ChannelDTO(int channel_id, String channel_name, int service_id, int product_id, double inr_amt,

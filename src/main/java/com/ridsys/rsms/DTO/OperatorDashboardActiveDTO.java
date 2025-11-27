@@ -20,10 +20,12 @@ public class OperatorDashboardActiveDTO {
 	private String productname;
 	private String statusdisplay;
 	private String activationdate;
+	private String cottonbox;
 
 	public OperatorDashboardActiveDTO(String customernamelast, int subid, String casname, String smartcard,
 			boolean isblockbox, int status, String boxid, String customername, String address, String mobileno,
-			int packageid, String expirydate, String productname, String statusdisplay,String activationdte) {
+			int packageid, String expirydate, String productname, String statusdisplay, String activationdte,
+			String cottonbox) {
 		super();
 		this.customernamelast = customernamelast;
 		this.subid = subid;
@@ -39,7 +41,8 @@ public class OperatorDashboardActiveDTO {
 		this.expirydate = expirydate;
 		this.productname = productname;
 		this.statusdisplay = statusdisplay;
-		this.activationdate=activationdte;
+		this.activationdate = activationdte;
+		this.cottonbox = cottonbox;
 	}
 
 }

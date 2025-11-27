@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class MailHistoryReportDTO {
 	
+
 	private String intendid;
 	private String intendto;
 	private String sender;
@@ -27,5 +28,6 @@ public class MailHistoryReportDTO {
 		this.expirydate = expirydate;
 		this.casname = casname;
 	}
+	
 	
 }

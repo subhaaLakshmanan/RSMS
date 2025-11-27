@@ -456,7 +456,7 @@ public class PackageController {
 //			@RequestParam int tsid,@RequestParam int serviceid,@RequestParam int broadcasterrate,@RequestParam int broadcasterid,@RequestParam int categoryid,@RequestParam int distributorid,@RequestParam int channeltypeid,@RequestParam double inramt,@RequestParam boolean ispaid,@RequestParam boolean ispercentage,
 //			@RequestParam int productid,@RequestParam double customeramount,@RequestParam String role,@RequestParam String username)
 	public ResponseEntity<?> createchannel(@Valid ChannelRequest chanreq) {
-		
+
 //		if(role!=null && username!=null && channelname!=null && file!=null && channeldesc!=null && channelfreq!=0 && tsid!=0 && serviceid!=0 &&
 //				broadcasterrate!=0 && broadcasterid!=0 && categoryid!=0 && channeltypeid!=0 && distributorid!=0 && inramt!=0 && 
 //				productid!=0 && !role.equals("") && !username.equals("") && !channelname.equals("") && !channeldesc.equals("") && !file.equals(""))
@@ -578,7 +578,8 @@ public class PackageController {
 
 	private boolean isValidXlsFile(MultipartFile file) {
 		String fileName = file.getOriginalFilename();
-		return fileName != null && (fileName.toLowerCase().endsWith(".xlsx") || fileName.toLowerCase().endsWith(".xls") || fileName.toLowerCase().endsWith(".csv"));
+		return fileName != null && (fileName.toLowerCase().endsWith(".xlsx") || fileName.toLowerCase().endsWith(".xls")
+				|| fileName.toLowerCase().endsWith(".csv"));
 	}
 
 	private boolean isValidContentType(MultipartFile file) {
@@ -606,7 +607,7 @@ public class PackageController {
 
 		if (role != null && username != null && type != null && !role.equals("") && !username.equals("")
 				&& !type.equals("")) {
-			return packService.getallchannelist(type);
+			return packService.getallchannelist(type, role, username);
 
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
@@ -618,7 +619,7 @@ public class PackageController {
 	public ResponseEntity<?> getpackageList(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null) {
-			return packService.getpackagelist();
+			return packService.getpackagelist(role, username);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
 		}
@@ -628,7 +629,7 @@ public class PackageController {
 	public ResponseEntity<?> getpackageListforbulk(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null) {
-			return packService.getpackageListforbulk();
+			return packService.getpackageListforbulk(role, username);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
 		}
@@ -638,7 +639,7 @@ public class PackageController {
 	public ResponseEntity<?> getaddonpackageList(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && username != null) {
-			return packService.getaddonpackagelist();
+			return packService.getaddonpackagelist(role, username);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please check your input"));
 		}
@@ -715,7 +716,7 @@ public class PackageController {
 	public ResponseEntity<?> getbasesubscriptiondetails(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username) {
 		if (role != null && !role.isEmpty() && username != null && !username.isEmpty()) {
-			return packService.getAllsubscriptionDetails();
+			return packService.getAllsubscriptionDetails(role);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -836,4 +837,5 @@ public class PackageController {
 		return packService.getServiceList();
 	}
 
+	
 }

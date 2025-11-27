@@ -33,4 +33,9 @@ public interface IdProofTypeMstRepository extends JpaRepository<IdProofTypeMst, 
 	@Transactional
 	@Query(value="update id_proof_type_mst set is_delete=:isdelete where id=:id",nativeQuery = true)
 	Integer updateIsdelete(int id,boolean isdelete);
+	
+	@Query(value = "select coalesce(id,0) as id from id_proof_type_mst where proof_name='Others' order by id limit 1", nativeQuery = true)
+    Integer getIdProofOthers();
+	
+	
 }

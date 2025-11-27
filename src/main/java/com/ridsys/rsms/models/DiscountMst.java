@@ -10,9 +10,11 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Entity
+@NoArgsConstructor
 @Table(name = "discount_mst", uniqueConstraints = { @UniqueConstraint(columnNames = "discount_reason") })
 public class DiscountMst {
 	@Id
@@ -68,5 +70,60 @@ public class DiscountMst {
 
 	@Column(name = "order_id")
 	private Integer orderId = 0;
+	
+	@Column(name="ismsodiscount")
+	private boolean ismsodiscount=false;
+	
+	@Column(name="commission")
+	private double commission=0;
+
+	public DiscountMst(Integer packageId, Integer operatorId, Integer areaId, Boolean isPercentage,
+			Double discountValue, String createdDate, boolean isActive, boolean isDelete, Integer subDiscountType,double commission) {
+		super();
+		this.packageId = packageId;
+		this.operatorId = operatorId;
+		this.areaId = areaId;
+		this.isPercentage = isPercentage;
+		this.discountValue = discountValue;
+		this.createdDate = createdDate;
+		this.isActive = isActive;
+		this.isDelete = isDelete;
+		this.subDiscountType = subDiscountType;
+		this.commission=commission;
+		
+	}
+
+	public DiscountMst(Integer packageId, Integer operatorId, String smartcard, Boolean isPercentage,
+			Double discountValue, String createdDate, boolean isActive, boolean isDelete, Integer subDiscountType,double commission) {
+		super();
+
+		this.packageId = packageId;
+		this.operatorId = operatorId;
+		this.smartcard = smartcard;
+		this.isPercentage = isPercentage;
+		this.discountValue = discountValue;
+		this.createdDate = createdDate;
+		this.isActive = isActive;
+		this.isDelete = isDelete;
+		this.subDiscountType = subDiscountType;
+		this.commission=commission;
+	}
+
+	public DiscountMst(Integer packageId, Integer operatorId, Boolean isPercentage, Double discountValue,
+			String createdDate, boolean isActive, boolean isDelete, Integer noOfMonth, Integer subDiscountType,boolean ismsodiscount,double commission) {
+		super();
+		this.packageId = packageId;
+		this.operatorId = operatorId;
+		this.isPercentage = isPercentage;
+		this.discountValue = discountValue;
+		this.createdDate = createdDate;
+		this.isActive = isActive;
+		this.isDelete = isDelete;
+		this.noOfMonth = noOfMonth;
+		this.subDiscountType = subDiscountType;
+		this.ismsodiscount=ismsodiscount;
+		this.commission=commission;
+
+	}
 
 }

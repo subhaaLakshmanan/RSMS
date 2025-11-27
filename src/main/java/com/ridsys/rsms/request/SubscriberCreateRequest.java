@@ -13,6 +13,9 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.Data;
 
 @Data
@@ -20,13 +23,13 @@ public class SubscriberCreateRequest {
 	
 	@NotBlank(message = "Enter customer name")
 	private String customername;
-	@NotBlank(message = "Enter customer last name")
+//	@NotBlank(message = "Enter customer last name")
 	private String customernamelast;
-	@NotBlank(message = "Enter father name")
+//	@NotBlank(message = "Enter father name")
 	private String fathername;
 	@NotNull(message = "Select date of birth")
 	private Date dateofbirth;
-	@NotBlank(message = "Enter email id")
+//	@NotBlank(message = "Enter email id")
 	@Email(message = "email should be valid")
 	private String email;
 	@NotBlank(message = "Enter address")
@@ -62,5 +65,15 @@ public class SubscriberCreateRequest {
 	private String role;
 	@NotBlank(message = "username is must")
 	private String username;
+	
+	@NotNull(message = "credentials is must")
+	@JsonProperty("credential")
+	private boolean credential;
+//	@NotBlank(message = "userid is must")
+	private String userid;
+//	@NotBlank(message = "password is must")
+	private String password;
+	@JsonProperty("ishybrid")
+	private boolean ishybrid=false;
 
 }

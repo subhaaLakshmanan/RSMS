@@ -11,13 +11,13 @@ public class SubscriberEditRequest {
 	private String customername;
 	@NotNull(message = "id is required")
 	private Integer id;
-	@NotEmpty(message = "customer las name is required")
+	@NotEmpty(message = "customer last name is required")
 	private String customerlastname;
 	@NotEmpty(message = "date of birth is required")
 	private String dateofbirth;
 	@NotEmpty(message = "address is required")
 	private String address;
-	@NotEmpty(message = "landline no is must")
+//	@NotEmpty(message = "landline no is must")
 	private String landlineno;
 	@NotNull(message = "select islivetev")
 	private Boolean islivetv;
@@ -45,5 +45,9 @@ public class SubscriberEditRequest {
 	private String role;
 	@NotEmpty(message = "username is must")
 	private String username;
+	@NotNull(message = "select area id is must")
+	private Integer areaid;
+	@NotNull(message = "select street id is must")
+	private Integer streetid;
 
 }

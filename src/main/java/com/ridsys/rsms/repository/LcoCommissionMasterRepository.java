@@ -80,5 +80,8 @@ public interface LcoCommissionMasterRepository extends JpaRepository<LcoCommissi
 	@Query(value = "select count(id) as count from lco_commission_master WHERE product_id=:packageid and product_type=:producttype and lco_group_id=:lcogroupid and isDistributor=false", nativeQuery = true)
 	Integer getCountByProductIdProductTypeLcogroupid(int packageid,int producttype,int lcogroupid);
 	
+	@Query(value = "select * from lco_commission_master where product_id=:productid and product_type=:producttype and lco_group_id=:lcogroupid and isDistributor=:isdis", nativeQuery = true)
+	LcoCommissionMaster getLcoCommissionByProductIdProductTypeGroupIdIsDis(int productid, int producttype, int lcogroupid,boolean isdis);
+
 	
 }

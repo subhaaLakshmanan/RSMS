@@ -51,8 +51,8 @@ public class operatorMembershipFUP {
 
 	public operatorMembershipFUP(int operatorid, int usedCount, int shareCount, String createdate) {
 		super();
-		System.out.println("*****operatorid" + operatorid + "usedcount:" + usedCount + "sharecount:" + shareCount
-				+ "createddate:" + createdate);
+//		System.out.println("*****operatorid" + operatorid + "usedcount:" + usedCount + "sharecount:" + shareCount
+//				+ "createddate:" + createdate);
 		this.operatorid = operatorid;
 		this.usedCount = usedCount;
 		this.shareCount = shareCount;

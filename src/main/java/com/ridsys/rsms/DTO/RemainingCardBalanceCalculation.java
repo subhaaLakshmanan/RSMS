@@ -47,6 +47,7 @@ public class RemainingCardBalanceCalculation {
 	private List<PackageInformation> logpackinfo;
 	private double olddayperview;
 	private String oldexpirydate;
+	private double billbalance;
 	
 
 	

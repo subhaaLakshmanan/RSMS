@@ -12,6 +12,7 @@ import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.FingerprintHistoryReportDTO;
 import com.ridsys.rsms.DTO.MailHistoryReportDTO;
 
@@ -56,14 +57,18 @@ public class Fingerprint {
 	private String fontcolor;
 	private String duration;
 	@Column(name = "log_date")
+	 @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String logdate;
 	@Column(name = "next_fp")
 	private String nextfp;
 	@Column(name = "mso_id")
 	private int msoid = 0;
 	@Column(name = "end_date")
+	 @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String enddate;
+	
 	@Column(name = "start_date")
+	 @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String startdate;
 	@Column(name = "repeat_for")
 	private String repeatfor;

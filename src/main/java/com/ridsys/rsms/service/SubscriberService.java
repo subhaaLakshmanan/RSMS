@@ -27,9 +27,9 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getoperatorlist(String role);
 
-	ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert,String role);
+	ResponseEntity<?> BulkSubscriberInsert(MultipartFile file, int operatorid, boolean isinsert, String role);
 
-	ResponseEntity<?> getarealistbyOperatorid(int operatorid);
+	ResponseEntity<?> getarealistbyOperatorid(int operatorid, String role, String username);
 
 	ResponseEntity<?> getstreetlistbyAreaid(int areaid);
 
@@ -39,15 +39,15 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getPackagePlanList();
 
-	ResponseEntity<?> getActiveCasList();
+	ResponseEntity<?> getActiveCasList(String role);
 
 	ResponseEntity<?> getSubDetailsBySubId(int subid);
 
-	ResponseEntity<?> getSmartcardListBySubId(int subid);
+	ResponseEntity<?> getSmartcardListBySubId(int subid,String role);
 
-	ResponseEntity<?> getSearchDetails(String searchname, String role);
+	ResponseEntity<?> getSearchDetails(String searchname, String role, String username);
 
-	ResponseEntity<?> getNewSubscriberDetails(int subid);
+	ResponseEntity<?> getNewSubscriberDetails(int subid,String role);
 
 	ResponseEntity<?> UpdateSubscriberDetails(SubscriberEditRequest subedit);
 
@@ -58,19 +58,19 @@ public interface SubscriberService {
 	ResponseEntity<?> addSmartcardToSubscriber(int operatorid, int castype, String smartcard, String boxid, int subid);
 
 	ResponseEntity<?> transferLcoToSubscriber(int operatorid, int areaid, int streetid, int subid,
-			boolean withsubscription, String role, int retailerid, int type, HttpServletRequest httprequest);
+			boolean withsubscription, String role, int retailerid, int type,String android_id,String device_id,int ui_type,String comments ,String username,HttpServletRequest httprequest);
 
 	ResponseEntity<?> getNotInOperatorList(int operatorid);
 
-	ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password,String username);
+	ResponseEntity<?> UpdateLoginDetails(int subid, boolean islock, String password, String username,String role);
 
-	ResponseEntity<?> getQuickOperationDetailsBySearchName(String searchname, String role);
+	ResponseEntity<?> getQuickOperationDetailsBySearchName(String searchname, String role,String username);
 
-	ResponseEntity<?> getQuickOperationDetailsBySmartcard(String smartcard, String role);
+	ResponseEntity<?> getQuickOperationDetailsBySmartcard(String smartcard, String role,String username);
 
-	ResponseEntity<?> getAllBaselistbyOperatorIdCastypeAndType(int operatorid, int castype, int type,String role);
-	
-	ResponseEntity<?>getAllBaselistByExceptPackId(int operatorid,int castype,int type,int packageid,String role);
+	ResponseEntity<?> getAllBaselistbyOperatorIdCastypeAndType(int operatorid, int castype, int type, String role);
+
+	ResponseEntity<?> getAllBaselistByExceptPackId(int operatorid, int castype, int type, int packageid, String role);
 
 	ResponseEntity<?> getPlanTypeList();
 
@@ -78,12 +78,12 @@ public interface SubscriberService {
 			String role, int type, int retailerid, HttpServletRequest httprequest);
 
 	ResponseEntity<?> FirstTimeActivationOfCard(int packageid, int plantype, String plan, String smartcard, String role,
-			String username, int billtype, double paidamount, double dueamount, int type,int retailerid,
+			String username, int billtype, double paidamount, double dueamount, int type, int retailerid,String comments,String andoridid,String deviceid,int uitype,boolean iscollected,
 			HttpServletRequest httprequest);
 
 	ResponseEntity<?> ActivationOfCard(int packageid, int plantype, String plan, String smartcard, String role,
-			String username, int billtype, double paidamount, double dueamount, int type,
-			HttpServletRequest httprequest);
+			String username, int billtype, double paidamount, double dueamount, int type,String comments,String android_id,String device_id,int ui_type,boolean iscollected,
+			int retailerid,HttpServletRequest httprequest);
 
 	ResponseEntity<?> RefreshSmartcard(String smartcard, String role, Integer retailerid, Integer type,
 			HttpServletRequest httprequest);
@@ -94,9 +94,10 @@ public interface SubscriberService {
 	ResponseEntity<?> BlockSmartcard(String smartcard, String role, String username, int type, String reason,
 			HttpServletRequest httprequest);
 
-	ResponseEntity<?> CancelSubscriptionSmartcardDetails(String smartcard, String role);
+	ResponseEntity<?> CancelSubscriptionSmartcardDetails(String smartcard, String role, String username, int retailerid,
+			HttpServletRequest request);
 
-	ResponseEntity<?> CancelSmartcard(String smartcard, String role, String username, int type, int retailerid,
+	ResponseEntity<?> CancelSmartcard(String smartcard, String role, String username, int type, int retailerid,String android_id,String device_id,String comments,int ui_type,
 			HttpServletRequest httprequest);
 
 	ResponseEntity<?> PinChange(String smartcard, String role, int type, int retailerid, int pinnumber,
@@ -114,10 +115,10 @@ public interface SubscriberService {
 
 	ResponseEntity<?> checkLoginCredentials(String username, String password, int type);
 
-	ResponseEntity<?> GetSubscriberIdListByOperatorId(int operatorid);
+	ResponseEntity<?> GetSubscriberIdListByOperatorId(int operatorid,int subid);
 
-	ResponseEntity<?> LcoTransferSmartcard(String role, int operatorid, int newsubid,
-			boolean withsubscription, String smartcard, int retailerid, int type, HttpServletRequest httprequest);
+	ResponseEntity<?> LcoTransferSmartcard(String role, int operatorid, int newsubid, boolean withsubscription,
+			String smartcard, int retailerid, int type, String android_id,String device_id,int ui_type,String comments,HttpServletRequest httprequest,String username);
 
 	ResponseEntity<?> BoxidChange(String smartcard, String boxid, String role, Integer retailerid, Integer type,
 			HttpServletRequest httprequest);
@@ -141,58 +142,99 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getCasformReport(int subid, HttpServletResponse httpresponse);
 
-	ResponseEntity<?> UnpairdSmartcardOrBoxId(String smartcard, Boolean ischeck, String role, int retailerid, int type,
+	ResponseEntity<?> UnpairdSmartcardOrBoxId(String smartcard, Boolean ischeck, String role, int retailerid, int type,String android_id,String device_id,int ui_type,String comments,
 			HttpServletRequest httprequest);
-	
-	ResponseEntity<?>PairSmartcardOrBoxid(String smartcard,String boxid,boolean ischeck,String role,int retailerid,int type,HttpServletRequest httprequest);
-	
-	ResponseEntity<?>managePackageCalculation(String smartcard,int plantype,String plan,int type,String role,List< PackageMasterDTO> notexpirylist,int retailerid,List< PackageMasterDTO> selectedpacklist,HttpServletRequest httprequest);
-	
-	ResponseEntity<?>managePackageRecharge(String smartcard,int plantype,String plan,int type,String role,List< PackageMasterDTO> notexpirylist,int retailerid,List< PackageMasterDTO> selectedpacklist,boolean iscollected,String username,HttpServletRequest httprequest);
-	
-	ResponseEntity<?>getAddonPackageDetails(String smartcard,String role);
-	
-	ResponseEntity<?>baseChangeConfirmation(String smartcard, String role,int type,int plantype,String plan,
-					int packageid, int retailerid,HttpServletRequest httprequest);
-	
-	ResponseEntity<?>baseChangeofSmartcardPackage(int packageid, int plantype, String plan, String smartcard, String role,
-			String username, int billtype, double paidamount, double dueamount, int type,int retailerid,boolean iscollected,
+
+	ResponseEntity<?> PairSmartcardOrBoxid(String smartcard, String boxid, boolean ischeck, String role, int retailerid,
+			int type, HttpServletRequest httprequest);
+
+	ResponseEntity<?> managePackageCalculation(String smartcard, int plantype, String plan, int type, String role,
+			List<PackageMasterDTO> notexpirylist, int retailerid, List<PackageMasterDTO> selectedpacklist,
 			HttpServletRequest httprequest);
+
+	ResponseEntity<?> managePackageRecharge(String smartcard, int plantype, String plan, int type, String role,
+			List<PackageMasterDTO> notexpirylist, int retailerid, List<PackageMasterDTO> selectedpacklist,
+			boolean iscollected, String username,String comment,double dueamount,double paidamount,String android_id,String device_id,int ui_type,int billtype, HttpServletRequest httprequest);
+
+	ResponseEntity<?> getAddonPackageDetails(String smartcard, String role);
+
+	ResponseEntity<?> baseChangeConfirmation(String smartcard, String role, int type, int plantype, String plan,
+			int packageid, int retailerid, HttpServletRequest httprequest);
+
+	ResponseEntity<?> baseChangeofSmartcardPackage(int packageid, int plantype, String plan, String smartcard,
+			String role, String username, int billtype, double paidamount, double dueamount, int type, int retailerid,
+			boolean iscollected,String comments,String androidid,String deviceid,int uitype, HttpServletRequest httprequest);
+
+	ResponseEntity<?> addAddonConfirmation(String smartcard, List<PackageMaster> addonlist, String role, int retailerid,
+			int type, HttpServletRequest httprequest);
+
+	ResponseEntity<?> addAdonForSmartcard(String smartcard, String role, String username, int type, boolean iscollected,
+			int retailerid, List<PackageMaster> selectedaddonlist,double dueamount,double paidamount,String android_id,String device_id,int ui_type,String comments,int billtype, HttpServletRequest httprequest);
+
+	ResponseEntity<?> getAlacarteDetails(String smartcard, String role);
+
+	ResponseEntity<?> addAlacarteConfirmation(String smartcard, List<ChannelDTO> selectedalacartelist, String role,
+			int retailerid, int type, HttpServletRequest httprequest);
+
+	ResponseEntity<?> addAlacarteForSmartcard(String smartcard, String role, String username, int type,
+			boolean iscollected, int retailerid, List<ChannelDTO> selectedalacartelist, double dueamount,double paidamount,String android_id,String device_id,int ui_type,String comments,int billtype,HttpServletRequest httprequest);
+
+	ResponseEntity<?> removeProductDetails(String smartcard, String role);
+
+	ResponseEntity<?> removeProductConfirmation(String smartcard, String role, int type,
+			List<PackageInformation> selectedproductlist, HttpServletRequest httprequest, int retailerid,
+			String username);
 	
-	ResponseEntity<?>addAddonConfirmation(String smartcard, List<PackageMaster> addonlist, String role,int retailerid, int type,HttpServletRequest
-					httprequest);
-	
-	ResponseEntity<?>addAdonForSmartcard(String smartcard, String role, String username, int type, boolean iscollected,
-			int retailerid, List<PackageMaster> selectedaddonlist, HttpServletRequest httprequest);
-	
-	ResponseEntity<?>getAlacarteDetails(String smartcard,String role);
-	
-	ResponseEntity<?>addAlacarteConfirmation(String smartcard, List<ChannelDTO> selectedalacartelist,
-			String role, int retailerid, int type, HttpServletRequest httprequest);
-	
-	ResponseEntity<?>addAlacarteForSmartcard(String smartcard, String role, String username, int type,
-			boolean iscollected, int retailerid, List<ChannelDTO> selectedalacartelist,
+	ResponseEntity<?> removeProductForSmartcard(String smartcard, String role, String username, int type,
+			int retailerid, boolean iscollected, List<PackageInformation> removeproductlist,String android_id,String device_id,int ui_type,String comments,int billtype,
 			HttpServletRequest httprequest);
-	
-	ResponseEntity<?>removeProductDetails(String smartcard,String role);
-	
-	ResponseEntity<?>removeProductConfirmation(String smartcard, String role, int type,
-			List<PackageInformation> selectedproductlist, HttpServletRequest httprequest);
-	
-	ResponseEntity<?>removeProductForSmartcard(String smartcard, String role, String username, int type,
-			int retailerid, boolean iscollected, List<PackageInformation> removeproductlist,
+
+	ResponseEntity<?> getDashboardBoxPieChart(String role);
+
+	ResponseEntity<?> getDashboardStbBarChart(String role);
+
+	ResponseEntity<?> getDashboardProductDetails();
+
+	ResponseEntity<?> getDashboardSubscribtionBarChartDetails(String role, String date);
+
+	ResponseEntity<?> getSearchSmartcard(String searchname);
+
+	ResponseEntity<?> getCasFormActivationReport(String role, String searchname, int reporttype,
+			HttpServletResponse response);
+
+	ResponseEntity<?> getDataBysmartcardOrBoxid(String role, String username, int type, String smartcard,
+			HttpServletResponse response);
+
+	ResponseEntity<?> SmartcardChange(String role, String username, String oldsmartcard, String newsmartcard,
+			String boxid, int type, HttpServletRequest httprequest);
+
+	ResponseEntity<?> BoxChange(String role, String username, String oldboxid, String newboxid, String smartcard,
 			HttpServletRequest httprequest);
+
+	ResponseEntity<?> getSmartcardBoxidList(int type);
+
+	ResponseEntity<?> subscriberOnlineInitialRequest(double amount, int subid, HttpServletRequest httprequest);
 	
-	ResponseEntity<?>getDashboardBoxPieChart(String role);
+	ResponseEntity<?>subscriberOnlineFailurelRecharge(double amount,int subid,String transactionid, String paymentstatus,String hash,String role,String username);
 	
-	ResponseEntity<?>getDashboardStbBarChart(String role);
+	ResponseEntity<?>getSubscriberDetails(String role,String username);
 	
-	ResponseEntity<?>getDashboardProductDetails();
+	ResponseEntity<?>changeSubscriberPassword(String oldpassword,String newpassword,String confirmpassword,int subid);
 	
-	ResponseEntity<?>getDashboardSubscribtionBarChartDetails(String role,String date);
+	ResponseEntity<?>generateQrCode(String role,String username,String smartcard);
 	
-	ResponseEntity<?>getSearchSmartcard(String searchname);
+//	ResponseEntity<?>downloadQR(String smartcard);
 	
-	ResponseEntity<?>getCasFormActivationReport(String role,String searchname,int reporttype,HttpServletResponse response);
+	ResponseEntity<?>swapSubscriberSmartcard(String oldsmartcard,String newsmartcard,int type,int retailerid,String role,String username,HttpServletRequest request);
+
+	ResponseEntity<?>getDashboardCaswiseBoxDetails(String role);
+	
+	ResponseEntity<?>getDashboardMonthwiseFirstTimeActivationDetails(String role);
+	
+	ResponseEntity<?>createSubscriberConfirmation(SubscriberCreateRequest sq);
+	
+	ResponseEntity<?>QRSmartcardMigration(String role,String username,String smartcard,int operatorid,int subid,String android_id,String device_id,HttpServletRequest request);
+	
+	ResponseEntity<?>updateAccountInformationIcas(String smartcard,String role,String username);
 	
 }

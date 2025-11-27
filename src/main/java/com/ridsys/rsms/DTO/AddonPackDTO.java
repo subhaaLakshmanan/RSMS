@@ -29,9 +29,11 @@ public class AddonPackDTO {
 	private int casproductid;
 	
 	private List<ChannelDTO> channellist;
+	
+	
 
 	public AddonPackDTO(int id, String addonpackagename, double rate, double tax, String broadcastername,
-			String addonchannellist, double customeramount) {
+			String addonchannellist, double customeramount,int casproductid) {
 		super();
 		this.id = id;
 		this.addonpackagename = addonpackagename;
@@ -40,14 +42,17 @@ public class AddonPackDTO {
 		this.broadcastername = broadcastername;
 		this.addonchannellist = addonchannellist;
 		this.customeramount = customeramount;
+		this.casproductid=casproductid;
 	}
 
-	public AddonPackDTO(int casproductid, String addonpackagename, String addonchannellist, boolean isactive) {
+	public AddonPackDTO(int casproductid, String addonpackagename, String addonchannellist, boolean isactive,String broadcastername) {
 		super();
 		this.addonpackagename = addonpackagename;
 		this.addonchannellist = addonchannellist;
 		this.isactive = isactive;
 		this.casproductid = casproductid;
+		this.broadcastername=broadcastername;
+		
 	}
 	public AddonPackDTO(int id, String addonpackagename, double rate, double tax, String broadcastername,
 			String addonchannellist, double customeramount,double lcoamount) {

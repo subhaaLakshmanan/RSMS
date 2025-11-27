@@ -2,6 +2,7 @@ package com.ridsys.rsms.controller;
 
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -94,10 +95,12 @@ public class SublcoController {
 	public ResponseEntity<?> sublcoUpdateArea(@RequestParam @NotBlank(message = "role can't be empty") String role,
 			@RequestParam @NotBlank(message = "username is not empty") String username,
 			@RequestParam @NotNull(message = "id is not null") Integer retailerid,
-			@RequestParam @NotNull(message = "arealist is must") @NotEmpty(message = "arealist is not empty") String arealist) {
+			@RequestParam @NotNull(message = "arealist is must") @NotEmpty(message = "arealist is not empty") String arealist,
+			@RequestParam @NotNull(message = "webtype is must") Boolean webtype,
+			@RequestParam @NotNull(message = "areatype is must") Boolean areatype) {
 		if (role != null && username != null && retailerid != null && arealist != null) {
 			System.out.println("username:" + username);
-			return sublcoService.sublcoUpdateArea(retailerid, arealist);
+			return sublcoService.sublcoUpdateArea(retailerid, arealist,webtype,areatype);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -129,7 +132,7 @@ public class SublcoController {
 			@RequestParam @NotNull(message = "fromdate is not empty") Integer month,
 			@RequestParam @NotNull(message = "todate is not empty") Integer year) {
 		if (role != null && username != null && retailerid != null && operatorid != null && month != null
-				&& year != null && month!=0 && year!=0) {
+				&& year != null && month != 0 && year != 0) {
 			System.out.println("username:" + username);
 			return sublcoService.getsublcoMonthwiseReport(retailerid, operatorid, month, year);
 		} else {
@@ -146,7 +149,7 @@ public class SublcoController {
 			@RequestParam @NotNull(message = "fromdate is not empty") Integer month,
 			@RequestParam @NotNull(message = "todate is not empty") Integer year, HttpServletResponse response) {
 		if (role != null && username != null && retailerid != null && operatorid != null && month != null
-				&& year != null && month!=0 && year!=0) {
+				&& year != null && month != 0 && year != 0) {
 			System.out.println("username:" + username);
 			return sublcoService.getsublcoMonthwisePdfReport(retailerid, operatorid, month, year, response);
 		} else {
@@ -171,10 +174,14 @@ public class SublcoController {
 			@RequestParam @NotBlank(message = "role can't be empty") String role,
 			@RequestParam @NotBlank(message = "username is not empty") String username,
 			@RequestParam @NotNull(message = "retailerid is not null") Integer retailerid,
-			@RequestParam @NotBlank(message = "permission list is must") String permissionlist) {
+			@RequestParam @NotBlank(message = "permission list is must") String permissionlist,
+			@RequestParam @NotNull(message = "webtype is must") Boolean webtype,
+			@RequestParam @NotNull(message = "permissiontype is must") Boolean permissiontype
+			
+			) {
 		if (role != null && username != null && retailerid != null && permissionlist != null) {
 			System.out.println("username:" + username);
-			return sublcoService.sublcoUpdatePermission(retailerid, permissionlist);
+			return sublcoService.sublcoUpdatePermission(retailerid, permissionlist,webtype,permissiontype);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -189,15 +196,116 @@ public class SublcoController {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 	}
+
 	@PostMapping("/sublcoUpdatePaymentGateway")
-	public ResponseEntity<?> sublcoUpdatePaymentGateway(@RequestParam @NotBlank(message = "role can't be empty") String role,
+	public ResponseEntity<?> sublcoUpdatePaymentGateway(
+			@RequestParam @NotBlank(message = "role can't be empty") String role,
 			@RequestParam @NotBlank(message = "username is not empty") String username,
-			@RequestParam @NotNull(message = "retailerid is must")Integer retailerid,
-			@RequestParam @NotNull(message = "paymentgatewayid is must")Integer paymentid) {
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "paymentgatewayid is must") Integer paymentid) {
 		if (role != null && username != null) {
-			return sublcoService.sublcoUpdatePaymentGateway(retailerid,paymentid);
+			return sublcoService.sublcoUpdatePaymentGateway(retailerid, paymentid);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 	}
+
+	// get login sublco details
+	@GetMapping("/getSublcoDetails")
+	public ResponseEntity<?> getSublcoDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username) {
+		return sublcoService.getSublcoDetails(role, username);
+	}
+
+	@GetMapping("/getSublcoLoginDashboardCount")
+	public ResponseEntity<?> getSublcoLoginDashboardCount(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotNull(message = "retailer id is must") Integer retailerid) {
+		return sublcoService.getSublcoLoginDashboardCount(role, username, retailerid);
+	}
+
+	@PostMapping("/changeSublcoPassword")
+	public ResponseEntity<?> changeSublcoPassword(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotBlank(message = "oldpassword is must") String oldpassword,
+			@NotBlank(message = "newpassword is must") String newpassword,
+			@NotBlank(message = "confirmpassword is must") String confirmpassword,
+			@NotNull(message = "retailerid is must") Integer retailerid, HttpServletRequest request) {
+		return sublcoService.changeSublcoPassword(oldpassword, newpassword, confirmpassword, retailerid,role,username);
+	}
+
+	@PostMapping("/sublcoOnlineInitialRequest")
+	public ResponseEntity<?> sublcoOnlineInitialRequest(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, @NotNull(message = "amount is must") Double amount,
+			@NotNull(message = "operatorid is must") Integer retailerid, HttpServletRequest request) {
+		return sublcoService.sublcoOnlineInitialRequest(amount, retailerid, request);
+	}
+
+	@PostMapping("/sublcoOnlineFailurelRecharge")
+	public ResponseEntity<?> sublcoOnlineFailurelRecharge(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, @NotNull(message = "amount is must") Double amount,
+			@NotNull(message = "retailerid is must") Integer retailerid,
+			@NotBlank(message = "transactionid is must") String transactionid,
+			@NotBlank(message = "paymentstatus is must") String paymentstatus,
+			@NotBlank(message = "hash is must") String hash, HttpServletRequest request) {
+		return sublcoService.sublcoOnlineFailurelRecharge(amount, retailerid, transactionid, paymentstatus, hash);
+	}
+	@GetMapping("/getSublcoRechargeHistory")
+	public ResponseEntity<?> getSublcoRechargeHistory(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotNull(message = "fromdate is must") String fromdate,
+			@NotBlank(message = "todate is must")String todate,
+			@NotNull(message = "retailerid is must")Integer retailerid,
+			@NotNull(message = "status")Integer status) {
+		return sublcoService.getSublcoRechargeHistory(fromdate,todate, retailerid,status);
+	}
+	
+	@PostMapping("/sublcoRazorpayOnlineInitialRequest")
+	public ResponseEntity<?> sublcoOnlinerechargeRazorpayInitialRequest(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, @NotNull(message = "amount is must") Double amount,
+			@NotNull(message = "retailerid")Integer retailerid,
+			@NotBlank(message = "device id is must")String android_id,@NotBlank(message = "android id is must")String device_id,
+			@NotNull(message = "type is must")Integer type, HttpServletRequest request) {
+		return sublcoService.sublcoOnlinerechargeRazorpayInitialRequest(amount,retailerid,android_id,device_id,type,role,request);
+	}
+	@PostMapping("/sublcoRazorpayOnlineFailureOrSuccessRecharge")
+	public ResponseEntity<?> sublcoRazorpayOnlineFailureOrSuccessRecharge(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username,
+			@NotNull(message = "retailerid is must") Integer retailerid,
+			@NotBlank(message = "orderid")String orderid,
+			@NotBlank(message = "rsmsorderid")String rsmsorderid,
+			@NotBlank(message = "signature")String signature,
+			@NotBlank(message = "paymentid")String paymentid,
+			@NotNull(message = "status")Boolean status,
+			@NotNull(message = "type is must")Integer type,
+			@NotBlank(message = "device id is must")String android_id,
+			@NotBlank(message = "android id is must")String device_id,
+			 HttpServletRequest request) {
+		return sublcoService.sublcoRazorpayFailureorSuccess(retailerid,orderid,rsmsorderid,signature,paymentid,status,type,role,android_id,device_id,request);
+	}
+	
+	
+	
+	@PostMapping("/sublcoAgripayOnlineRechargeRequest")
+	public ResponseEntity<?> sublcoAgripayOnlineRechargeRequest(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, @NotNull(message = "amount is must") Double amount,
+			@NotNull(message = "retailerid")Integer retailerid,
+			@NotBlank(message = "device id is must")String android_id,@NotBlank(message = "android id is must")String device_id,
+			@NotNull(message = "type is must")Integer type, HttpServletRequest request) {
+		return sublcoService.sublcoAgripayOnlineRechargeRequest(retailerid,amount,android_id,device_id,role,type,request);
+	}
+	
+	@PostMapping("/sublcoAgripayFailureorSuccess")
+	public ResponseEntity<?> sublcoAgripayFailureorSuccess(@RequestParam @NotBlank(message = "role is must") String role,
+			@NotBlank(message = "username is must") String username, 
+						@NotNull(message = "retailerid is must") Integer retailerid,
+			@NotBlank(message = "transactionid is must") String response,
+			@NotBlank(message = "device id is must")String android_id,@NotBlank(message = "android id is must")String device_id,
+			@NotNull(message = "type is must")Integer type,
+			 HttpServletRequest request) {
+		return sublcoService.sublcoAgripayFailureorSuccess(retailerid,response,android_id,device_id,type,role,request);
+	}
+	
+	
+	
 }

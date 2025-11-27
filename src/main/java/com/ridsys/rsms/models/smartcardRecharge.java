@@ -70,19 +70,25 @@ import javax.persistence.ConstructorResult;
 
 		}) })
 
-@NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeBySmartcard", query = "select id,smartcard,new_base as newBase,new_expiry_date as newExpiryDate,new_addon as newAddon,new_alacarte as newAlacarte,new_day_per_view as newDayPerView,new_balance as newBalance,log_date as logDate from smartcard_recharge where smartcard=:smartcard order by id desc limit 1", resultSetMapping = "Mapping.RechargeInfo")
+@NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeBySmartcard", query = "select id,smartcard,new_base as newBase,new_expiry_date as newExpiryDate,new_addon as newAddon,new_alacarte as newAlacarte,new_day_per_view as newDayPerView,new_balance as newBalance,log_date as logDate,old_base as oldBase,old_addon as oldAddon,old_alacarte as oldAlacarte,old_expiry_date as oldExpiryDate from smartcard_recharge where smartcard=:smartcard order by id desc limit 1", resultSetMapping = "Mapping.RechargeInfo")
 @SqlResultSetMapping(name = "Mapping.RechargeInfo", classes = {
 		@ConstructorResult(targetClass = smartcardRecharge.class, columns = {
-				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "id", type = Long.class), 
+				@ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "newBase", type = Integer.class),
 				@ColumnResult(name = "newExpiryDate", type = String.class),
 				@ColumnResult(name = "newAddon", type = String.class),
 				@ColumnResult(name = "newAlacarte", type = String.class),
 				@ColumnResult(name = "newDayPerView", type = Double.class),
 				@ColumnResult(name = "newBalance", type = Double.class),
-				@ColumnResult(name = "logDate", type = String.class)
+				@ColumnResult(name = "logDate", type = String.class),
+				@ColumnResult(name = "oldBase", type = Integer.class),
+				@ColumnResult(name = "oldAddon", type = String.class),
+				@ColumnResult(name = "oldAlacarte", type = String.class),
+				@ColumnResult(name = "oldExpiryDate", type = String.class)
 
 		}) })
+
 
 @NamedNativeQuery(name = "smartcardRecharge.getSmartcardRechargeDetails", query = "SELECT id, smartcard,log_date as logDate,old_day_per_view as oldDayPerView,new_day_per_view as newDayPerView,old_expiry_date as oldExpiryDate,new_expiry_date as newExpiryDate,old_balance as oldBalance,recharge_amout as rechargeAmount,new_balance as newBalance,remarks1,remarks2,CONCAT(new_base, ',', new_addon, ',', new_alacarte) AS newProduct,CONCAT(old_base, ',', old_addon, ',', old_alacarte) AS oldProduct from smartcard_recharge where smartcard=:smartcard order by id desc", resultSetMapping = "Mapping.SmartcardRechargeInfo")
 @SqlResultSetMapping(name = "Mapping.SmartcardRechargeInfo", classes = {
@@ -243,7 +249,7 @@ public class smartcardRecharge {
 	}
 
 	public smartcardRecharge(Long id, String smartcard, int newBase, String newExpiryDate, String newAddon,
-			String newAlacarte, double newDayPerView, double newBalance, String logDate) {
+			String newAlacarte, double newDayPerView, double newBalance, String logDate,int oldBase,String oldAddon,String oldAlacarte,String oldExpiryDate) {
 		super();
 		this.id = id;
 		this.smartcard = smartcard;
@@ -254,6 +260,10 @@ public class smartcardRecharge {
 		this.newDayPerView = newDayPerView;
 		this.newBalance = newBalance;
 		this.logDate = logDate;
+		this.oldBase=oldBase;
+		this.oldAddon=oldAddon;
+		this.oldAlacarte=oldAlacarte;
+		this.oldExpiryDate=oldExpiryDate;
 	}
 
 	public smartcardRecharge(Long id, String smartcard, String logDate, double oldDayPerView, Double newDayPerView,

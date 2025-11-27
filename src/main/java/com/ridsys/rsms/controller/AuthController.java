@@ -1,10 +1,14 @@
 package com.ridsys.rsms.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,15 +34,22 @@ import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.UsernamePassword;
 import com.ridsys.rsms.service.Impl.UserDetailsImpl;
+import com.ridsys.rsms.DTO.PermissionDTO;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.ERole;
 import com.ridsys.rsms.models.Login;
+import com.ridsys.rsms.models.Master;
+import com.ridsys.rsms.models.MsoMaster;
+import com.ridsys.rsms.models.NavigationMaster;
+import com.ridsys.rsms.models.PermissionMaster;
 import com.ridsys.rsms.models.Role;
 import com.ridsys.rsms.models.User;
 import com.ridsys.rsms.models.UserRole;
 import com.ridsys.rsms.request.SignupRequest;
 import com.ridsys.rsms.repository.LoginRepository;
+import com.ridsys.rsms.repository.NavigationRepository;
+import com.ridsys.rsms.repository.OperatorRepository;
 import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.repository.UserRoleRepository;
@@ -86,6 +97,11 @@ public class AuthController {
 
 	@Autowired
 	private ProductTypeService pt;
+
+	@Autowired
+	private OperatorRepository operatorRepository;
+	@Autowired
+	private NavigationRepository navRepository;
 
 	@GetMapping("/user")
 	public String helloUser() {
@@ -232,6 +248,12 @@ public class AuthController {
 					roles.add(inventoryRole);
 					break;
 
+				case "ROLE_SERVICECENTER":
+					Role serviceRole = roleRepository.findByName(ERole.ROLE_SERVICECENTER)
+							.orElseThrow(() -> new RuntimeException("Error:Role is not found"));
+					roles.add(serviceRole);
+					break;
+
 				default:
 					Role userRole = roleRepository.findByName(ERole.ROLE_USER)
 							.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
@@ -253,12 +275,13 @@ public class AuthController {
 	}
 
 	@PostMapping("/signin")
-	public ResponseEntity<?> authenticateUserSignIn(@RequestBody LoginRequest loginRequest) {
+	public ResponseEntity<?> authenticateUserSignIn(@RequestBody LoginRequest loginRequest,
+			HttpServletRequest request) {
 		System.out.println("dfkjdfk");
 
 		System.out.println("username:" + loginRequest.getUsername());
 		System.out.println("password:" + loginRequest.getPassword());
-		insertdatainusersifnotexist();//to insert login data to users table for new client
+		insertdatainusersifnotexist();// to insert login data to users table for new client
 		Authentication authentication = authenticationManager.authenticate(
 				new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
 		System.out.println("6");
@@ -272,8 +295,6 @@ public class AuthController {
 				.collect(Collectors.toList());
 		System.out.println("roles:" + roles);
 
-		
-
 		User loginDetails = userRepository.getLoginDetails(loginRequest.getUsername());
 		System.out.println("logindetails:" + loginDetails.getId());
 		UserRole user = userroleRepository.findbyid(loginDetails.getId());
@@ -281,57 +302,123 @@ public class AuthController {
 		System.out.println("role:****" + rl.getName());
 
 		Integer checkLicense = 0;
+		PermissionDTO permission = new PermissionDTO();
 		for (String s : roles) {
+			permission = new PermissionDTO();
 			if (ismatch(s)) {
 				System.out.println("checklicense" + rl.getName());
-//				checkLicense = roleRepository.CheckLicense(rl.getName().toString());
-				String rol = getRole(rl.getName().toString());
+				String rol = c.getRole(rl.getName().toString());// check login table role
 				checkLicense = loginRepository.CheckLicense(rol);
 				System.out.println("checklicense--" + checkLicense);
+				permission = computePermissionsFromRole(rol);
 
 			} else {
-				checkLicense = 1;
+				System.out.println("testelse");
+
+				User us = userRepository.getLoginByUsername(loginRequest.getUsername());
+				if (us == null) {
+					checkLicense = 3;
+				}
+				boolean res = encoder.matches(loginRequest.getPassword(), us.getPassword());
+
+				if (res) {
+					checkLicense = 1;
+				}
+
 			}
 
 		}
-		System.out.println("role:$$$$$$" + rl.getName() + "CHECKLICENSE" + checkLicense);
+		System.out.println("role:$$$$$$" + rl.getName() + "CHECKLICENSE" + checkLicense + "permission:" + permission);
+
 		if (checkLicense == 0) {
 
 			return ResponseEntity.badRequest().body(new MessageResponse("License Expired!"));
+		} else if (checkLicense == 3) {
+			return ResponseEntity.badRequest().body(new MessageResponse("Username and Password not available!"));
 		} else {
 			return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
-					userDetails.getEmail(), roles));
+					userDetails.getEmail(), roles, permission.getPermissionMap(), request.getRemoteAddr(),
+					permission.isLco(), permission.isTopSubs(), permission.isLcoRecharge(),
+					permission.isInventoryUpload(), permission.isVersion()));
 		}
 
-//			return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
-//					userDetails.getEmail(), roles));
+	}
 
-//		return ResponseEntity.badRequest().body(new MessageResponse("Login failed!"));
+	public PermissionDTO computePermissionsFromRole(String roleName) {
+		PermissionDTO dto = new PermissionDTO();
+
+		// Get Login row by role
+		Login login = loginRepository.getIdbyRole(roleName);
+
+		if (login == null || login.getPermission() == null) {
+			return dto; // no permissions
+		}
+		List<String> roles = loginRepository.getPermissionroles();
+		for (String r : roles) {
+			r = r.trim();
+			System.out.println("roles:" + r);
+			if (r.equals(is.opgrid)) {
+				dto.setLco(true);
+			}
+			if (r.equals(is.istopsubscription)) {
+				dto.setTopSubs(true);
+			}
+			if (r.equals(is.lco)) {
+				dto.setLcoRecharge(true);
+			}
+			if (r.equals(is.isinventoryupload)) {
+				dto.setInventoryUpload(true);
+			}
+			if (r.equals(is.isversion)) {
+				dto.setVersion(true);
+			}
+		}
+
+		String permissionListStr = Optional.ofNullable(login.getPermission()).orElse("0").replaceAll(",$", "");
+		System.out.println("permissionListStr:" + permissionListStr + "dabpermission:" + login.getPermission());
+		List<Integer> intPermList = Arrays.stream(permissionListStr.split(",")).map(Integer::parseInt)
+				.collect(Collectors.toList());
+		List<NavigationMaster> permissionname = navRepository.getAvailableNavigationNamesByNavigationList(intPermList);
+
+		if (!permissionname.isEmpty()) {
+			for (NavigationMaster p : permissionname) {
+
+				dto.getPermissionMap().put(p.getNickName(), p.isIsactive());
+
+			}
+		}
+
+		return dto;
 	}
 
 	public void insertdatainusersifnotexist() {
 		try {
 
-			for (Login l : loginRepository.getAllLogin()) {
-				int count = userRepository.checkcountByUsernamePassword(l.getUsername(),
-						encoder.encode(l.getPassword()));
-				System.out.println("count:" + count);
-				String role = getRoleName(l.getRole());
-				int roleid=roleRepository.getRoleidByRoleName(role);
-				System.out.println("role:"+role);
-				if (count == 0) {
-					String email = c.generateemail(l.getUsername(), l.getPassword(), "gmail.com");
-					System.out.println("email:" + email);
-					User user = new User(l.getUsername(), email, encoder.encode(l.getPassword()),
-							Dateformat.getCurrentDatetime(), l.getUsername());
-					userRepository.save(user);
-					
-					Long userid=userRepository.getMaxUserId();
-					UserRole ur=new UserRole(userid,roleid);
-					userroleRepository.save(ur);
+			List<Login> logincontent = loginRepository.getAllLogin();
+			List<User> usercontent = userRepository.getAllUser();
+			System.out.println("contentsize:" + logincontent.size());
+			if (usercontent.size() == 0) {
+				for (Login l : logincontent) {
+					Long count = userRepository.checkcountByUsernamePassword(l.getUsername(),
+							encoder.encode(l.getPassword()));
+					System.out.println("count:" + count);
+					String role = c.getRoleName(l.getRole());
+					int roleid = roleRepository.getRoleidByRoleName(role);
+					System.out.println("role:" + role);
+					if (count == 0) {
+						String email = c.generateemail(l.getUsername(), l.getPassword(), "gmail.com");
+						System.out.println("email:" + email);
+						User user = new User(l.getUsername(), email, encoder.encode(l.getPassword()),
+								Dateformat.getCurrentDatetime(), l.getUsername());
+						userRepository.save(user);
+
+						Long userid = userRepository.getMaxUserId();
+						UserRole ur = new UserRole(userid, roleid);
+						userroleRepository.save(ur);
+
+					}
 
 				}
-
 			}
 
 		} catch (Exception e) {
@@ -350,28 +437,28 @@ public class AuthController {
 		boolean isMatch = false;
 		switch (name) {
 		case "ROLE_ADMIN":
-			isMatch = name.equals(userpass.rolename1.trim());
+			isMatch = name.equals(userpass.rolename1.trim());// admin
 			System.out.println("Comparing with rolename1: " + isMatch);
 			break;
 
 		case "ROLE_RECEPTION":
-			isMatch = name.equals(userpass.rolename2.trim());
+			isMatch = name.equals(userpass.rolename2.trim());// reception
 			System.out.println("Comparing with rolename2: " + isMatch);
 			break;
 		case "ROLE_SPECIAL":
-			isMatch = name.equals(userpass.rolename3.trim());
+			isMatch = name.equals(userpass.rolename3.trim());// special
 			System.out.println("Comparing with rolename3: " + isMatch);
 			break;
 
 		case "ROLE_INVENTORY":
-			isMatch = name.equals(userpass.rolename6.trim());
+			isMatch = name.equals(userpass.rolename6.trim());// inventory
 			System.out.println("Comparing with rolename6: " + isMatch);
 			break;
 
-		case "ROLE_OPERATOR":
-			isMatch = name.equals(userpass.rolename4.trim());
-			System.out.println("Comparing with rolename6: " + isMatch);
-			break;
+//		case "ROLE_OPERATOR":
+//			isMatch = name.equals(userpass.rolename4.trim());
+//			System.out.println("Comparing with rolename6: " + isMatch);
+//			break;
 		default:
 			break;
 
@@ -380,72 +467,31 @@ public class AuthController {
 		return isMatch;
 	}
 
-	public String getRole(String rolename) {
-		String role = "";
+	@GetMapping("/getMso")
+	public ResponseEntity<?> getMso() {
+
 		try {
-			switch (rolename) {
-			case "ROLE_ADMIN":
-				role = is.admin;
-				break;
-			case "ROLE_SPECIAL":
-				role = is.special;
-				break;
-			case "ROLE_INVENTORY":
-				role = is.inventory;
-				break;
-			case "ROLE_RECEPTION":
-				role = is.reception;
-				break;
-			case "ROLE_CUSSERVICE":
-				role = is.cusservice;
-				break;
-			default:
-				break;
-
+			MsoMaster m = c.getMsoMaster();
+			Master ms = c.getmaster();
+			String path = m.getMsoLogo();
+			String ip = "";
+			if (m.getMsoName().contains("AJK")) {
+				ip = "cas.ridsys.in";
+			} else {
+				ip = ms.getSmsIp();
 			}
-
-		} catch (Exception e) {
-			System.out.println("Exception in getrole:" + e.getMessage());
-		}
-		return role;
-
-	}
-
-	public String getRoleName(String rolename) {
-		String role = "";
-		try {
-			switch (rolename) {
-			case "Admin":
-				role = pt.admin;
-				break;
-			case "Special":
-				role = pt.special;
-				break;
-			case "Inventory":
-				role = pt.inventory;
-				break;
-			case "Reception":
-				role = pt.reception;
-				break;
-			case "cus_service":
-				role = pt.cusservice;
-				break;
-			case "Developer":
-				role = pt.developer;
-				break;
-
-			case "service_center":
-				role = pt.servicecenter;
-				break;
-			default:
-				break;
-
+			String newpath = path.substring(13, path.length());
+			System.out.println("newpath:" + newpath);
+			System.out.println("logopath:" + "http://" + ip + newpath);
+			m.setMsoLogo("http://" + ip + newpath);
+			if (m != null) {
+				return ResponseEntity.ok(m);
+			} else {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Mso Details not found"));
 			}
-
 		} catch (Exception e) {
-			System.out.println("Exception in getrole:" + e.getMessage());
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
-		return role;
 
 	}
 

@@ -62,5 +62,7 @@ public interface LcoCommissionService {
 	ResponseEntity<?>getDistributorMembershipDetailsByLcogroupid(int lcogroupid);
 	
 	ResponseEntity<?>updateDistributorMembership(UpdateLcoMembershipRequest lc);
+	
+	ResponseEntity<?>removeDistributor(int distributorid,boolean isdistributor);
 
 }

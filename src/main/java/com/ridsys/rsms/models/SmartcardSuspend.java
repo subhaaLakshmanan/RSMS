@@ -38,7 +38,7 @@ public class SmartcardSuspend {
 	private Integer castype = 0; // Use Integer for nullable fields
 
 	@Column(name = "package_id")
-	private Integer packageid; // Use Integer for nullable fields
+	private Integer packageid=0; // Use Integer for nullable fields
 
 	@Column(name = "sub_id")
 	private Integer subid = 0; // Use Integer for nullable fields
@@ -78,7 +78,7 @@ public class SmartcardSuspend {
 
 	public SmartcardSuspend(String smartcard, String createddate, boolean issuspend, int castype, int subid, String ip,
 			String suspendedby, String remarks, int remainingdays, double cardbalance, double dayperview,
-			String productlist) {
+			String productlist,int packageid) {
 		super();
 		this.smartcard = smartcard;
 		this.createddate = createddate;
@@ -92,5 +92,6 @@ public class SmartcardSuspend {
 		this.cardbalance = cardbalance;
 		this.dayperview = dayperview;
 		this.productlist = productlist;
+		this.packageid=packageid;
 	}
 }

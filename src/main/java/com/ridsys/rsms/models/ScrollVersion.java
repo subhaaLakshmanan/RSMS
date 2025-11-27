@@ -136,7 +136,7 @@ public class ScrollVersion {
 			String languagetype, String scrollbgcolor, String transparency, int castype, boolean isforce,
 			boolean isresend, int serviceid, String createddate) {
 		super();
-		System.out.println("forcemsg***:" + id + "inedndid");
+//		System.out.println("forcemsg***:" + id + "inedndid");
 		this.scrollmsg = scrollmsg;
 		this.scrollfontsize = scrollfontsize;
 		this.scrollposition = scrollposition;
@@ -161,7 +161,7 @@ public class ScrollVersion {
 			String scrollbgcolor, String repeatfor, String transparency, String timegap, String duration,
 			String casname, String forcemsg, String deletemsg, String createddate, boolean isforce, boolean isdelete) {
 		super();
-		System.out.println("forcemsg:" + id + "inedndid");
+//		System.out.println("forcemsg:" + id + "inedndid");
 		this.id = id;
 		this.scrollcolor = scrollcolor;
 		this.intendto = intendto;

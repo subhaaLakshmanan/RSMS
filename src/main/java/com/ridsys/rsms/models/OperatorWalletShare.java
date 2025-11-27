@@ -1,4 +1,5 @@
 package com.ridsys.rsms.models;
+
 import java.math.BigDecimal;
 
 import javax.persistence.Column;
@@ -18,6 +19,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 @NamedNativeQuery(name = "OperatorWalletShare.walletsharelistFromdateTodate", query = "select id,From_operatorId as fromopid,To_operatorId as toopid,amount,FR_OP_OB as fromopoldbalance,FR_OP_NB as fromopnewbalance,TO_OP_OB as toopoldbalance,TO_OP_NB as toopnewbalance,Log_Date as logdate from Operator_Wallet_Share where  (:operatorid = 0 OR From_operatorId = :operatorid) and date(Log_Date)>=:fromdate and date(Log_Date)<=:todate", resultSetMapping = "Mapping.walletshare")
 @SqlResultSetMapping(name = "Mapping.walletshare", classes = {
 		@ConstructorResult(targetClass = OperatorWalletShare.class, columns = {
@@ -25,11 +27,11 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "fromopid", type = Integer.class),
 				@ColumnResult(name = "toopid", type = Integer.class),
 				@ColumnResult(name = "amount", type = BigDecimal.class),
-				@ColumnResult(name="fromopoldbalance",type = BigDecimal.class),
-				@ColumnResult(name="fromopnewbalance",type = BigDecimal.class),
-				@ColumnResult(name="toopoldbalance",type = BigDecimal.class),
-				@ColumnResult(name="toopnewbalance",type = BigDecimal.class),
-				@ColumnResult(name="logdate",type = String.class)
+				@ColumnResult(name = "fromopoldbalance", type = BigDecimal.class),
+				@ColumnResult(name = "fromopnewbalance", type = BigDecimal.class),
+				@ColumnResult(name = "toopoldbalance", type = BigDecimal.class),
+				@ColumnResult(name = "toopnewbalance", type = BigDecimal.class),
+				@ColumnResult(name = "logdate", type = String.class)
 
 		}) })
 @Entity
@@ -39,11 +41,13 @@ import lombok.NoArgsConstructor;
 public class OperatorWalletShare {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name="Id")
 	private int id;
 	@Column(name = "From_operatorId")
-	private int fromopid;
+	private int fromopid=0;
 	@Column(name = "To_operatorId")
-	private int toopid;
+	private int toopid=0;
+	@Column(name="Amount")
 	private BigDecimal amount = BigDecimal.ZERO;
 	@Column(name = "FR_OP_OB")
 	private BigDecimal fromopoldbalance = BigDecimal.ZERO;
@@ -53,33 +57,53 @@ public class OperatorWalletShare {
 	private BigDecimal toopoldbalance = BigDecimal.ZERO;
 	@Column(name = "TO_OP_NB")
 	private BigDecimal toopnewbalance = BigDecimal.ZERO;
-	
+	@Column(name="Remarks")
 	private String Remarks;
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "Log_Date")
-	private String logdate;	
-	
+	private String logdate;
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@Column(name = "Updated_Date")
-	private String updateddate;	
+	private String updateddate;
+	@Column(name="isupdate")
+	private boolean isupdate=false;
 	
-	private boolean isupdate;
 	@Transient
 	private String fromopname;
 	@Transient
 	private String toopname;
 	
-	public OperatorWalletShare(int id, int fromopid,int toopid,BigDecimal amount,BigDecimal fromopoldbalance, BigDecimal fromopnewbalance,BigDecimal toopoldbalance,BigDecimal toopnewbalance ,
-			String logdate) {
+
+	public OperatorWalletShare(int id, int fromopid, int toopid, BigDecimal amount, BigDecimal fromopoldbalance,
+			BigDecimal fromopnewbalance, BigDecimal toopoldbalance, BigDecimal toopnewbalance, String logdate) {
 		super();
 		this.id = id;
 		this.fromopid = fromopid;
 		this.toopid = toopid;
-		this.amount=amount;
+		this.amount = amount;
 		this.fromopoldbalance = fromopoldbalance;
 		this.fromopnewbalance = fromopnewbalance;
 		this.toopoldbalance = toopoldbalance;
 		this.toopnewbalance = toopnewbalance;
 		this.logdate = logdate;
 	}
+
+	public OperatorWalletShare(int fromopid, int toopid, BigDecimal amount, BigDecimal fromopoldbalance,
+			BigDecimal fromopnewbalance, BigDecimal toopoldbalance, BigDecimal toopnewbalance, String logdate,
+			String updateddate, boolean isupdate, String Remarks) {
+		super();
+
+		this.fromopid = fromopid;
+		this.toopid = toopid;
+		this.amount = amount;
+		this.fromopoldbalance = fromopoldbalance;
+		this.fromopnewbalance = fromopnewbalance;
+		this.toopoldbalance = toopoldbalance;
+		this.toopnewbalance = toopnewbalance;
+		this.logdate = logdate;
+		this.updateddate = updateddate;
+		this.isupdate = isupdate;
+		this.Remarks = Remarks;
+	}
+
 }

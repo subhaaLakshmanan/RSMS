@@ -85,7 +85,7 @@ public class MailLog {
 	public MailLog(String intendid, String intendto, String sender, String mailtitle, String message, String expirydate,
 			boolean isresend, int castype, int mailid, String logdate) {
 		super();
-		System.out.println("isresend***********:" + isresend);
+//		System.out.println("isresend***********:" + isresend);
 		this.intendto = intendto;
 		this.intendid = intendid;
 		this.sender = sender;

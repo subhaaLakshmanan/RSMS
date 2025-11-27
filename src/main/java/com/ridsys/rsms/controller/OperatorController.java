@@ -30,7 +30,9 @@ import com.ridsys.rsms.request.CreateOperatorRequest;
 import com.ridsys.rsms.request.RechargeRequest;
 import com.ridsys.rsms.request.StreetRequest;
 import com.ridsys.rsms.request.StreetUpdateRequest;
+import com.ridsys.rsms.responce.ApiResponse;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.responce.PagedResponse;
 import com.ridsys.rsms.service.OperatorService;
 
 import javax.servlet.http.HttpServletRequest;
@@ -40,6 +42,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
+import javax.websocket.OnOpen;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -94,7 +97,7 @@ public class OperatorController {
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotNull(message = "type is must") Integer type) {
 		System.out.println("type:" + type);
-		return opertorService.getOperatorList(type);
+		return opertorService.getOperatorList(type, role, username);
 
 	}
 
@@ -467,5 +470,504 @@ public class OperatorController {
 		}
 
 	}
+
+	@GetMapping("/getOpDetails")
+	public ResponseEntity<?> getOpDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		return opertorService.getOpDetails(role, username);
+	}
+
+	@GetMapping("/getOperatorLoginDashboardCount")
+	public ResponseEntity<?> getOperatorLoginDashboardCount(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		return opertorService.getOperatorLoginDashboardCount(role, username);
+	}
+
+	@GetMapping("/getMonthWiseRechargeBarchart")
+	public ResponseEntity<?> getMonthWiseRechargeBarchart(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "month is must") int month,
+			@RequestParam @NotNull(message = "year is must") int year,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+		return opertorService.getMonthWiseRechargeBarchart(month, year, operatorid);
+	}
+
+	@GetMapping("/getMonthWisePackageRechargePiechart")
+	public ResponseEntity<?> getMonthWisePackageRechargePiechart(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "month is must") int month,
+			@RequestParam @NotNull(message = "year is must") int year,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+		return opertorService.getMonthWisePackageRechargePiechart(month, year, operatorid);
+	}
+
+	@PostMapping("/getLcoPaymentGatewayDetails")
+	public ResponseEntity<?> lcogetPaymentGatewayDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid, HttpServletRequest request) {
+		return opertorService.lcogetPaymentGatewayDetails(operatorid);
+	}
+
+	@PostMapping("/lcoOnlineInitialRequest")
+	public ResponseEntity<?> lcoOnlineInitialRequest(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "amount is must") Double amount,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid, HttpServletRequest request) {
+		return opertorService.lcoOnlineInitialRequest(amount, operatorid, request);
+	}
+
+	@PostMapping("/lcoOnlineFailurelRecharge")
+	public ResponseEntity<?> lcoOnlineFailurelRecharge(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "amount is must") Double amount,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "transactionid is must") String transactionid,
+			@RequestParam @NotBlank(message = "paymentstatus is must") String paymentstatus,
+			@RequestParam @NotBlank(message = "hash is must") String hash, HttpServletRequest request) {
+		return opertorService.lcoOnlineFailurelRecharge(amount, operatorid, transactionid, paymentstatus, hash);
+	}
+
+	@PostMapping("/ChangeLcoPassword")
+	public ResponseEntity<?> ChangeLcoPassword(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "oldpassword is must") String oldpassword,
+			@RequestParam @NotBlank(message = "newpassword is must") String newpassword,
+			@RequestParam @NotBlank(message = "confirmpassword is must") String confirmpassword,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid, HttpServletRequest request) {
+		return opertorService.ChangeLcoPassword(oldpassword, newpassword, confirmpassword, operatorid, role, username);
+	}
+
+	@GetMapping("/getPackageList")
+	public ResponseEntity<?> getPackageList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+		return opertorService.getPackageList(operatorid, type);
+	}
+
+	@GetMapping("/getOperatorAllStreetList")
+	public ResponseEntity<?> getOperatorAllStreetList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+		return opertorService.getOperatorAllStreetList(operatorid);
+	}
+
+	// for distributor get lcolist
+	@GetMapping("/getAllLcoList")
+	public ResponseEntity<?> getAllLcoList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid) {
+		return opertorService.getAllLcoList(operatorid);
+	}
+
+	@GetMapping("/checkLcoForceMessage")
+	public ResponseEntity<?> checkLcoForceMessage(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid
+
+	) {
+		return opertorService.checkLcoForceMessage(operatorid);
+	}
+
+	@PostMapping("/lcoOfflineWalletShare")
+	public ResponseEntity<?> lcoOfflineWalletShare(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "selected operatorid is must") Integer selectedopid,
+			@RequestParam @NotNull(message = "amount is must") Double amount,
+			@RequestParam @NotBlank(message = "remarks is must") String remarks
+
+	) {
+		return opertorService.lcoOfflineWalletShare(operatorid, selectedopid, amount, remarks);
+	}
+
+	@PostMapping("/updateLcoDiscountBytype")
+	public ResponseEntity<?> updateLcoDiscountBytype(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "discount type must") Integer discount_type,
+			@RequestParam @NotNull(message = "isdiscount is must") Boolean isdiscount
+
+	) {
+		return opertorService.updateLcoDiscountBytype(operatorid, discount_type, isdiscount);
+	}
+
+	@GetMapping("/getLcoDiscountListByOpidAreaid")
+	public ResponseEntity<?> getLcoDiscountListByOpidAreaid(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "areaid is must") Integer areaid,
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotNull(message = "ismso") Boolean ismso) {
+		return opertorService.getLcoDiscountListByOpidAreaid(operatorid, areaid, type, ismso);
+	}
+
+	@GetMapping("/getSmartcardWiseDiscountList")
+	public ResponseEntity<?> getSmartcardWiseDiscountList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "araid is must") Integer areaid,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard) {
+		return opertorService.getSmartcardWiseDiscountList(operatorid, areaid, smartcard);
+	}
+
+	@GetMapping("/getPlanDiscountDetailsByOpidPackageid")
+	public ResponseEntity<?> getPlanDiscountDetailsByOpidPackageid(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "orderid type must") Integer orderid,
+			@RequestParam @NotNull(message = "customeramount is must") Double customer_amount,
+			@RequestParam @NotNull(message = "lcocommission is must") Double lco_commission,
+			@RequestParam @NotNull(message = "ismso is must") Boolean ismso,
+			@RequestParam @NotNull(message = "mso_amount is must") Double mso_amount
+
+	) {
+		return opertorService.getPlanDiscountDetailsByOpidPackageid(operatorid, orderid, customer_amount,
+				lco_commission, ismso, mso_amount);
+	}
+
+	@PostMapping("/updatePlanwiseDiscount")
+	public ResponseEntity<?> updatePlanwiseDiscount(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "orderid type must") Integer orderid,
+			@RequestParam @NotBlank(message = "plandiscount is must") String plan_discount,
+			@RequestParam @NotNull(message = "type is must") Integer type
+
+	) {
+		return opertorService.updatePlanwiseDiscount(operatorid, orderid, plan_discount, type);
+	}
+
+	@PostMapping("updateDiscountByArea")
+	public ResponseEntity<?> updateDiscountByArea(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "operatorid is must") Integer areaid,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotNull(message = "ispercentage") Boolean ispercentage,
+			@RequestParam @NotNull(message = "commission") Double commission,
+			@RequestParam @NotNull(message = "oldcustomer amount is must") Double old_customeramount,
+			@RequestParam @NotNull(message = "newcustomer amount is must") Double new_customeramount,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "discountvalue is must") Double discount_value,
+			@RequestParam @NotNull(message = "mso_amount") Double mso_amount) {
+		return opertorService.updateDiscountByArea(operatorid, areaid, packageid, ispercentage, commission,
+				old_customeramount, new_customeramount, smartcard, discount_value, mso_amount);
+	}
+
+	@GetMapping("/billCollectionReport")
+	public ResponseEntity<?> billCollectionReport(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "bill type must") Integer bill_type,
+			@RequestParam @NotNull(message = "useragent type is must") Integer useragent,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotBlank(message = "searchname is must") String searchname) {
+		return opertorService.billCollectionReport(operatorid, bill_type, useragent, fromdate, todate, searchname);
+	}
+
+	@PostMapping("updatePaybill")
+	public ResponseEntity<?> updatePaybill(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "paid amount is must") Double paid_amount,
+			@RequestParam @NotNull(message = "status is must") Integer status,
+			@RequestParam @NotNull(message = "useragent is must") Integer useragent,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "type is must") Integer type) {
+		return opertorService.updatePaybill(operatorid, smartcard, paid_amount, status, useragent, retailerid, type);
+	}
+
+	@PostMapping("/resetPayBill")
+	public ResponseEntity<?> resetPayBill(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotEmpty(message = "resetid is must") List<Integer> resetid) {
+		return opertorService.resetPayBill(resetid);
+	}
+
+	// not used
+	@GetMapping("/getBulkRechargeList")
+	public ResponseEntity<?> getBulkRechargeList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "areaid must") Integer areaid,
+			@RequestParam @NotNull(message = "streetid  is must") Integer streetid,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "orderid is must") Integer orderid, HttpServletRequest request) {
+		return opertorService.getBulkRechargeList(operatorid, areaid, streetid, orderid, fromdate, todate, role,
+				request);
+	}
+
+	@GetMapping("/getSublcoDiscountList")
+	public ResponseEntity<?> getSublcoDiscountList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "orderid type must") Integer retailerid
+
+	) {
+		return opertorService.getSublcoDiscountList(operatorid, retailerid);
+	}
+
+	@PostMapping("updateSublcoDiscount")
+	public ResponseEntity<?> updateSublcoDiscount(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "packageid is must") Integer packageid,
+			@RequestParam @NotNull(message = "isgst") Boolean isgst,
+			@RequestParam @NotNull(message = "msoamount is must") Double msoamount,
+			@RequestParam @NotNull(message = "oldcustomer amount is must") Double old_msoamount,
+			@RequestParam @NotNull(message = "newcustomer amount is must") Double new_msoamount) {
+		return opertorService.updateSublcoDiscount(operatorid, retailerid, packageid, isgst, msoamount, old_msoamount,
+				new_msoamount);
+	}
+
+	@GetMapping("/getDistributorPackageList")
+	public ResponseEntity<?> getAllLcoDiscountList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "operatorid is must") Integer distributorid) {
+		return opertorService.getDistributorPackageList(operatorid, distributorid);
+	}
+
+	@PostMapping("/updatedistributorDiscount")
+	public ResponseEntity<?> updateLcoDiscount(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "operatorid is must") String operatorid,
+			@RequestParam @NotNull(message = "operatorid is must") Integer distributorid,
+			@RequestParam @NotNull(message = "packageid") Integer packageid,
+			@NotNull(message = "msoamount") Double msoamount,
+			@RequestParam @NotNull(message = "oldmsoamount") Double oldmsoamount,
+			@RequestParam @NotNull(message = "newmsoamount") Double newmsoamount
+
+	) {
+		return opertorService.updatedistributorDiscount(operatorid, distributorid, packageid, msoamount, oldmsoamount,
+				newmsoamount);
+	}
+
+//sublco
+	@GetMapping("/getRetailerListByOpid")
+	public ResponseEntity<?> getRetailerListByOpid(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid)
+
+	{
+		return opertorService.getRetailerListByOpid(operatorid);
+	}
+
+	// sublco offline recharge
+	@PostMapping("/retailerOfflineRecharge")
+	public ResponseEntity<?> retailerOfflineRecharge(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "retaielrid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "amount is must") Double amount)
+
+	{
+		return opertorService.retailerOfflineRecharge(operatorid, retailerid, amount);
+	}
+
+	@PostMapping("/updateSublcoRate")
+	public ResponseEntity<?> updateSublcoRate(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "retaielrid is must") Integer retailerid,
+			@RequestParam @NotNull(message = "discounttype is must") Integer discounttype)
+
+	{
+		return opertorService.updateSublcoRate(operatorid, retailerid, discounttype);
+	}
+
+	@GetMapping("/searchoperator")
+	public ResponseEntity<ApiResponse<PagedResponse<OperatorDTO>>> getOperators(
+			@RequestParam(required = false) String operatorname, @RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size) {
+
+		PagedResponse<OperatorDTO> paged = opertorService.searchOperators(operatorname, page, size);
+
+		if (paged.getContent().isEmpty()) {
+			return ResponseEntity.status(HttpStatus.NO_CONTENT)
+					.body(new ApiResponse<>(false, "No operators found", null));
+		}
+
+		return ResponseEntity.ok(new ApiResponse<>(true, "Operators retrieved successfully", paged));
+	}
+
+	@GetMapping("/getDynamicReportName")
+	public ResponseEntity<?> getDynamicReportName(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid)
+
+	{
+		return opertorService.getDynamicReportName(role, username, operatorid);
+	}
+
+	@GetMapping("/getDynamicReportButtonName")
+	public ResponseEntity<?> getDynamicReportButtonName(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "reportid is must") Integer reportid)
+
+	{
+		return opertorService.getDynamicReportButtonName(role, username, operatorid, reportid);
+	}
+
+	@GetMapping("/getDynamicReportList")
+	public ResponseEntity<?> getDynamicReportList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "reportid is must") Integer reportid,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "spinid is must") Integer spinid)
+
+	{
+		return opertorService.getDynamicReportList(role, username, operatorid, reportid, fromdate, todate, spinid);
+	}
+
+	@GetMapping("/getLcoAccountsReport")
+	public ResponseEntity<?> getLcoAccountsReport(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "useragent is must") Integer useragent,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "status is must") Integer status,
+			@RequestParam @NotNull(message = "retailerid is must") Integer retailerid
+
+	)
+
+	{
+		return opertorService.getLcoAccountsReport(role, username, operatorid, fromdate, todate, useragent, status,
+				retailerid);
+	}
+
+	@GetMapping("/getDistributorReport")
+	public ResponseEntity<?> getDistributorReport(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "useragent is must") Integer distributorid,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate
+
+	)
+
+	{
+		return opertorService.getDistributorReport(role, username, distributorid, operatorid, fromdate, todate);
+	}
+
+	@GetMapping("/getDynamicSpinList")
+	public ResponseEntity<?> getDynamicSpinList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype)
+
+	{
+		return opertorService.getDynamicSpinList(role, username, operatorid, reporttype);
+	}
+
+	@PostMapping("/lcoRazorpayInitialRequest")
+	public ResponseEntity<?> lcorazorpayinitialrequest(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "amount is must") Double amount,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "androidid") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest request) {
+
+		return opertorService.lcoRazorPayInitialRequest(amount, operatorid, android_id, device_id, role, type, request);
+
+	}
+
+	@PostMapping("/getlcoRazorPayFailureOrSuccess")
+	public ResponseEntity<?> getlcoRazorPayFailureOrSuccess(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "orderid is must") String orderid,
+			@RequestParam @NotBlank(message = "rsmsorderid is must") String rsmsorderid,
+			@RequestParam @NotBlank(message = "signature is must") String signature,
+			@RequestParam @NotBlank(message = "paymentid is must") String paymentid,
+			@RequestParam @NotNull(message = "staus is must") Boolean status,
+			@RequestParam @NotBlank(message = "androidid") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest request) {
+
+		return opertorService.getlcoRazorPayFailureOrSuccess(operatorid, orderid, rsmsorderid, signature, paymentid,
+				status, role, android_id, device_id, type, request);
+
+	}
+
+	@PostMapping("/lcoAgriPayInitialRequest")
+	public ResponseEntity<?> lcoAgriPayInitialRequest(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "amount is must") Double amount,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "androidid") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest request) {
+
+		return opertorService.lcoAgriPayInitialRequest(amount, operatorid, android_id, device_id, type, role, request);
+
+	}
+
+	@PostMapping("/lcoAgripaySuccessOrFailure")
+	public ResponseEntity<?> lcoAgripaySuccessOrFailure(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotBlank(message = "response is must") String response,
+			@RequestParam @NotBlank(message = "androidid") String android_id,
+			@RequestParam @NotBlank(message = "deviceid is must") String device_id,
+			@RequestParam @NotNull(message = "type is must") Integer type, HttpServletRequest request) {
+
+		return opertorService.lcoAgripaySuccessOrFailure(operatorid, response, android_id, device_id, role, type,
+				request);
+
+	}
+
+	@GetMapping("/getActiveDeactivePackageCountByOpid")
+	public ResponseEntity<?> getActiveDeactivePackageCountByOpid(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid)
+
+	{
+		return opertorService.getActiveDeactivePackageCountByOpid(role, username, operatorid);
+	}
+
+	@GetMapping("/getActiveORDeactiveSubListByPackageOpid")
+	public ResponseEntity<?> getActiveORDeactiveSubListByPackageOpid(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "referenceid is must") Integer referenceid,
+			@RequestParam @NotNull(message = "status is must") Integer status)
+
+	{
+		return opertorService.getActiveORDeactiveSubListByPackageOpid(role, username, operatorid, referenceid, status);
+	}
+
+//	@PostMapping("/getlcoInventoryAllocation")
+//	public ResponseEntity<?> getlcoInventoryAllocation(
+//			@RequestParam @NotBlank(message = "role is must") String role,
+//			@NotBlank(message = "username is must") String username,
+//			@NotNull(message = "operatorid is must") Integer operatorid,
+//			@NotNull(message="areaid is must") Integer areaid,
+//			@NotNull(message = "streetid is must")Integer streetid,
+//			@NotBlank(message = "firrstname is must")String firstname,
+//			@NotNull(message="smartcardlist is must") List<String> smartcard,
+//			@NotNull(message = "plantype") Integer plantype,
+//			@NotNull(message = "type is must") Integer type,
+//			@NotBlank(message = "plantype") Integer plan,
+//			@NotNull(message = "retailer id is must") Integer retailerid) {
+//		return opertorService.getlcoInventoryAllocation(role, username,retailerid);
+//	}
 
 }

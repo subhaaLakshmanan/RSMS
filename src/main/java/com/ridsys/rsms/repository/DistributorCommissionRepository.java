@@ -1,6 +1,9 @@
 package com.ridsys.rsms.repository;
 
+import javax.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -13,4 +16,13 @@ public interface DistributorCommissionRepository extends JpaRepository<Distribut
 	
 	@Query(value="select commission  from distributorCommission where operatorid=:opid and distributorid=:distributorid and packageid=:packageid",nativeQuery = true)
 	Double getDistributorCommission(int opid,int distributorid,int packageid);
+	
+	@Query(value="select * from distributorCommission where operatorid=:opid and distributorid=:distributorid and packageid=:packageid",nativeQuery = true)
+	DistributorCommission getDistributorComm(int opid,int distributorid,int packageid);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update distributorCommission set commission=0.00,updateddate=now() where distributorid=:distributorid",nativeQuery = true)
+	Integer UpdateDisCommission(int distributorid);
+	
 }

@@ -78,11 +78,11 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 	public ResponseEntity<?> getAllLocalChannelList() {
 		List<PaymentChannelDTO> list = new ArrayList<>();
 		try {
-			System.out.println("list:");
+//			System.out.println("list:");
 			list = paymentchannelRepository.getAllPaymentChannelList();
-			System.out.println("list:" + list);
+//			System.out.println("list:" + list);
 			if (list.isEmpty()) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			} else {
 				return ResponseEntity.ok(list);
 			}
@@ -338,7 +338,7 @@ public class LocalChannelServiceImpl implements LocalChannelService {
 			list = operatorRepository.getLocalChannelOperatorList();
 			System.out.println("list:" + list);
 			if (list.isEmpty()) {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("No content"));
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 			} else {
 				return ResponseEntity.ok(list);
 			}

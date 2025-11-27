@@ -62,5 +62,7 @@ public class SubscriberInfo {
 	private double lcoCommissionAmt;
 	private double emiAmt;
 	private boolean isvisible;
+	private double billbalance;
+	private double opbalance;
 
 }

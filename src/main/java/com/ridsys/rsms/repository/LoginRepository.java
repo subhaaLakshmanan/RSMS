@@ -39,4 +39,18 @@ Login getLoginByRole(String role);
 
 @Query(value="select * from login",nativeQuery = true)
 List<Login>getAllLogin();
+
+@Query(value="select*from login where id=:id",nativeQuery = true)
+Login getLoginById(int id);
+
+@Modifying
+@Transactional
+@Query(value="update login set permission=:permission where id=:id",nativeQuery = true)
+Integer UpdatePermission(String permission,int id);
+
+@Query(value="select role from login where role in('LCO','ROLE_INVENTORYUPLOAD','ROLE_TOPSUBSCRIPTION','ROLE_LOGINSETTINGS','ROLE_VERSION','LCORECHARGE')",nativeQuery = true)
+List<String> getPermissionroles();
+
+
+
 }

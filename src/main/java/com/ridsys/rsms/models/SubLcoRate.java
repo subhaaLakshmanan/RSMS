@@ -1,6 +1,7 @@
 package com.ridsys.rsms.models;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ridsys.rsms.comm.Dateformat;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -55,5 +56,24 @@ public class SubLcoRate {
 
 	@Column(name = "isgst")
 	private Boolean isgst = false;
+
+	public SubLcoRate(  Integer operatorId, Integer retailerId,Integer packageId,
+			 Integer type, Double sublcoRate, Boolean isgst,Double msoAmount,String createdDate,Boolean isDelete, Boolean isActive) {
+		super();
+		this.isDelete = isDelete;
+		this.isActive = isActive;
+		this.createdDate = createdDate;
+		this.operatorId = operatorId;
+		this.packageId = packageId;
+		this.retailerId = retailerId;
+		this.type = type;
+		this.sublcoRate = sublcoRate;
+		this.msoAmount = msoAmount;
+		this.isgst = isgst;
+	}
+	
+	
+	
+	
 
 }

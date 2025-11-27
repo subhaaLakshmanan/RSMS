@@ -22,7 +22,7 @@ private Integer ts_id;
 @NotNull(message="service id is must")
 private Integer service_id;
 @NotNull(message="broadcaster rate is must")
-private Integer broadcaster_rate;
+private Double broadcaster_rate;
 @NotNull(message="broadcaster id is must")
 private Integer broadcaster_id;
 @NotNull(message="distributor id is must")

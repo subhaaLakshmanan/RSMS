@@ -67,15 +67,69 @@ public interface SmartcardAllocationService {
 
 	ResponseEntity<?> cartonBoxUpload(MultipartFile file);
 
-	ResponseEntity<?> getCottonBoxList(String model);
+	ResponseEntity<?> getCottonBoxList(String model,String role,String username);
 
-	ResponseEntity<?> getCartonBoxDetails(String model, List<String> cartonbox);
+	ResponseEntity<?> getCartonBoxDetails(String model, List<String> cartonbox,String role,String username);
 
 	ResponseEntity<?> UploadCartonBox(boolean isemi, double dueamount, int operatorid, int type, String subscribername,
-			int areaid, int streetid, int packageid, int days, List<String> selectedlist, String role, String username,
+			int areaid, int streetid, int packageid, int days, List<String> selectedlist, String role, String username,int plantype,String plan,
 			HttpServletRequest httprequest);
 
 	ResponseEntity<?> getAllCartonBoxList();
 
 	ResponseEntity<?> getEmiDetails();
+	
+	ResponseEntity<?>getStbProblemList();
+	
+	ResponseEntity<?>getHardwardEmployeeList(String role);
+	
+	ResponseEntity<?>getSmartcardSearch(String searchname);
+	
+	ResponseEntity<?>getSmartcardDetails(String searchname);
+	
+	ResponseEntity<?>getNoSmartcardDetails(boolean nosmartcard);
+	
+	
+	ResponseEntity<?>getServiceHistoryDetails(int operatorid,String smartcard,String fromdate,String todate);
+	
+	ResponseEntity<?>getReplaceSmartcardList(String smartcard);
+	
+	ResponseEntity<?>updateServiceEntry(String smartcard,int problemid,String remarks,String tokenno,boolean replace,int attenderid,int boxtype,String replacesmartcard,double amount,Long id,String role,String username);;
+	
+	ResponseEntity<?>serviceBulkDispath(List<Integer>id,String remarks,String username);
+	
+	ResponseEntity<?>updateServiceLog(Long id,int problemid,String dispatchremarks,String deliveryremarks,double amount);
+	
+	
+	ResponseEntity<?>getSmartcardList();
+	
+	ResponseEntity<?>getServiceLogDetails(Long id,int type);
+	
+	ResponseEntity<?>modelSearch(String searchname);
+	
+	ResponseEntity<?>getModelSearchDetails(String searchname);
+	
+	ResponseEntity<?>chipidUpdate(String smartcard,String chipid,int model);
+	
+	ResponseEntity<?>getStbModlelList();
+	
+	ResponseEntity<?>createModel(String modelname,Integer model,Double mrp);
+	
+	ResponseEntity<?>updateModel(String modelname,Integer model,boolean status,int id);
+	
+	ResponseEntity<?>getOperatorWiseModelList(int operatorid);
+	
+	ResponseEntity<?>updateModelForOperator(int operatorid,String modellist);
+	
+	ResponseEntity<?>getOperatorWiseChipidForceList(int operatorid);
+	
+	ResponseEntity<?>updateChipidForce(int operatorid,boolean status);
+	
+	ResponseEntity<?>updateChipidForceDate(int operatorid,String date);
+	
+//	ResponseEntity<?>getCartonListByOpidModel(String model,int operatorid);
+	
+	ResponseEntity<?>getOperatorModelCottonWiseSubscriber(int operatorid,String model,List<Integer> cartonid,String role,String username);
+	
+//	ResponseEntity<?>getOperatorCartonBoxDetails(String model,List<String> cartonbox,int operatorid);
 }

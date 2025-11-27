@@ -2,6 +2,7 @@ package com.ridsys.rsms.repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -81,8 +82,8 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	@Query(nativeQuery = true) // active status
 	SubscriberAccountsDTO getCardDetailStatus(String smartcard);
 
-	@Query(value = "SELECT castype FROM subscriber_accounts WHERE smartcard=:smartcard", nativeQuery = true)
-	int findByCastype(String smartcard);
+	@Query(value = "SELECT coalesce(castype,0) FROM subscriber_accounts WHERE smartcard=:smartcard", nativeQuery = true)
+	Integer findByCastype(String smartcard);
 
 	SubscriberAccounts findBySmartcard(String smartcard);
 
@@ -110,6 +111,9 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	@Query(value = "select isblock_box from subscriber_accounts where smartcard = :smartcard", nativeQuery = true)
 	Boolean checkIsblockSmartcard(String smartcard);
 
+//	@Query(value = "select isblock_box from subscriber_accounts where smartcard = :smartcard", nativeQuery = true)
+//	Byte checkIsblockSmartcard(String smartcard);
+	
 	@Query(value = "select isblock_box from subscriber_accounts where boxid=:boxid", nativeQuery = true)
 	Boolean checkIsblockBoxId(String boxid);
 
@@ -220,7 +224,114 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	@Query(value = "update subscriber_accounts set bill_balance=:amount where smartcard =:smartcard", nativeQuery = true)
 	int updatebill_balance(String smartcard, double amount);
 
-	@Query(value = "select bill_balance from subscriber_accounts where smartcard=:smartcard", nativeQuery = true)
+	@Query(value = "select coalesce((SELECT IF(bill_balance IS NULL OR bill_balance = '' OR bill_balance = 'NULL', 0, bill_balance) AS bill_balance FROM subscriber_accounts WHERE smartcard = :smartcard),0) as bill_balance", nativeQuery = true)
 	BigDecimal getBillBalance(String smartcard);
 
+	
+	@Modifying
+	@Transactional
+	@Query(value="update subscriber_accounts set updated_date=now(),status=2 where smartcard=:smartcard",nativeQuery = true)
+	Integer updateSubscriberDeactive(String smartcard);
+	
+	@Query(value="select * from subscriber_accounts limit 1",nativeQuery = true)
+	SubscriberAccounts checkDummyAreaCustomno();
+		
+//	@Query(nativeQuery = true)
+//	List<SubscriberAccountsDTO> getSearchDetailsForOperator(String searchname,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberAccountsDTO> getSearchDetailsForOperatorDis(String searchname,String operatorid);
+	
+//	@Query(nativeQuery = true)
+//	List<SubscriberAccountsDTO> getSearchDetailsForAllOperator(String searchname,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberAccountsDTO> getSearchDetailsForAllOperatorDis(String searchname,String operatorid);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update subscriber_accounts set  smartcard=:smartcard ,updated_date = now() where smartcard=:oldsmartcard", nativeQuery = true)
+	Integer replace_smartcard(String smartcard, String oldsmartcard);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update subscriber_accounts set  boxid=:newboxid ,updated_date = now() where boxid=:oldboxid", nativeQuery = true)
+	Integer replace_boxid(String newboxid, String oldboxid);
+	
+	@Query(value="select boxid from subscriber_accounts where smartcard =:smartcard",nativeQuery = true)
+	String getBoxidBySmartcard(String smartcard);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberAccountsDTO> getSearchDetailsForSublco(String searchname,int operatorid,List<Integer>areaid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberAccountsDTO> getSearchDetailsForSubscriber(String searchname,int operatorid,int subid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberAccountsDTO> getSearchDetailsForAllSublco(String searchname,int operatorid,List<Integer>areaid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberAccountsDTO> getSearchDetailsForAllSubscriber(String searchname,int operatorid,int subid);
+	
+	
+	@Modifying
+	@Transactional
+	@Query(value="update subscriber_accounts set bill_balance=0 where find_in_set(smartcard,:smartcardlist)",nativeQuery = true)
+	Integer updateBillBalance(String smartcardlist);
+	
+	@Query(value="select coalesce(count(sub_id),0) as count from subscriber_accounts where sub_id=:subid",nativeQuery = true)
+	Integer getSubCount(int subid);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where  date(sa.activation_date)=:date and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeIsreceptionReportByDateCastype(String date,int castype);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where  date(sa.activation_date)=:date  and cm.isactive=1 and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeAllReportByDateCastype(String date,int castype);
+	
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where  date(sa.activation_date)=:date  and sm.operator_id=:operatorid and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeIsreceptionReportByDateCastypeOpid(String date,int castype,int operatorid);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where  date(sa.activation_date)=:date  and sm.operator_id=:operatorid and cm.isactive=1 and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeAllReportByDateCastypeOpid(String date,int castype,int operatorid);
+	
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeIsreceptionReportByMonthYearCastype(int month,int year,int castype);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year and cm.isactive=1 and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeAllReportByMonthYearCastype(int month,int year,int castype);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year and sm.operator_id=:operatorid and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeIsreceptionReportByMonthYearCastypeOpid(int month,int year,int castype,int operatorid);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sa.isactive,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year and sm.operator_id=:operatorid and cm.isactive=1 and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeAllReportByMonthYearCastypeOpid(int month,int year,int castype,int operatorid);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sm.address,sa.isactive,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype  where  year(sa.activation_date)=:year and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeIsreceptionReportByYearCastype(int year,int castype);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sm.address,sa.isactive,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype  where  year(sa.activation_date)=:year and  cm.isactive=1 and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeAllReportByYearCastype(int year,int castype);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sm.address,sa.isactive,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype  where  year(sa.activation_date)=:year and sm.operator_id=:operatorid and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeIsreceptionReportByYearCastypeOpid(int year,int castype,int operatorid);
+	
+	@Query(value="select sm.id as subid,sm.customer_name as customername,sm.address,sa.isactive,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sa.status,sa.castype,op.operator_id as operatorid,op.operator_name  as operatorname,CASE WHEN sa.status = 0 THEN 'New' WHEN sa.status = 1 THEN 'Active' WHEN sa.status = 2 AND sa.isblock_box THEN 'Blocked' ELSE 'Deactive' END AS statusdisplay from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype  where  year(sa.activation_date)=:year and sm.operator_id=:operatorid and cm.isactive=1 and sa.castype=:castype",nativeQuery = true)
+	List<Map<String, Object>>getFirsttimeAllReportByYearCastypeOpid(int year,int castype,int operatorid);
+	
+	@Query(value="select coalesce((select count(id) from subscriber_accounts where sub_id=:subid  group by sub_id having count(sub_id) >1),0) as count",nativeQuery = true)
+	Integer getCountBySubid(int subid);
+	
+	@Query(value="select count(sa.smartcard) as count  from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year",nativeQuery = true)
+	Integer getReceptionMonthwiseFirsttimeActCount(int month,int year);
+	
+//	@Query(value="select count(sa.smartcard) as count  from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year and cm.isactive=1 ",nativeQuery = true)
+	@Query(value="select count(sa.smartcard) as count  from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join operator op on op.operator_id=sm.operator_id join smartcard_allocation sal on sal.smartcard=sa.smartcard join cas_master cm on cm.id=sal.castype where month(sa.activation_date)=:month and year(sa.activation_date)=:year and cm.isactive=1 and sa.smartcard in(select smartcard from subscriber_package_history group by smartcard)",nativeQuery = true)
+	
+	Integer getAllMonthwiseFirsttimeActCount(int month,int year);
+	
+	@Query(value="select*from subscriber_accounts where smartcard=:smartcard",nativeQuery = true)
+	SubscriberAccounts getBySubAccountsSmartcard(String smartcard);
+	
 }

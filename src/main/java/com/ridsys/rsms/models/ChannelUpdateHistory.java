@@ -11,6 +11,7 @@ import javax.persistence.NamedNativeQuery;
 import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.ChannelModificationDTO;
 import com.ridsys.rsms.DTO.PackageModificationDTO;
 
@@ -92,6 +93,7 @@ public class ChannelUpdateHistory {
 	@Column(name = "channel_type_id_cur")
 	private int channeltypeidcur = 0;
 	@Column(name = "created_at")
+	  @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createdat;
 	@Column(name = "channel_name_pre")
 	private String channelnamepre;

@@ -1,5 +1,7 @@
 package com.ridsys.rsms.DTO;
 
+import java.math.BigDecimal;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,8 +15,11 @@ public class RecurringSubscriberDTO {
 	private String expirydate;
 	private boolean isrecurring;
 	private int packageid;
+	private String casname;
+	private String productname;
+	private BigDecimal customeramount;
 	public RecurringSubscriberDTO(String smartcard, String boxid,boolean isrecurring, String customername, String address,
-			String expirydate,int packageid) {
+			String expirydate,int packageid,String casname,String productname,BigDecimal customeramount) {
 		super();
 		this.smartcard = smartcard;
 		this.boxid = boxid;
@@ -23,6 +28,9 @@ public class RecurringSubscriberDTO {
 		this.expirydate = expirydate;
 		this.isrecurring = isrecurring;
 		this.packageid=packageid;
+		this.casname=casname;
+		this.productname=productname;
+		this.customeramount=customeramount;
 	}
 
 }

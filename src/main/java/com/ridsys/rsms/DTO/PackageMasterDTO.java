@@ -41,7 +41,6 @@ public class PackageMasterDTO {
 	private int castype;
 	private String expirystatus;
 	private BigDecimal sublcocommission;
-	
 
 	public PackageMasterDTO(int packageid, int referenceid, String expirydate, boolean isrecurring, String productname,
 			BigDecimal customeramount, int type, String ptype, int casproductid, BigDecimal rate, double lcocommission,
@@ -105,10 +104,10 @@ public class PackageMasterDTO {
 			int days) {
 		super();
 		this.id = id;
-		this.productname = productname;
 		this.referenceid = referenceid;
-		this.type = type;
+		this.productname = productname;
 		this.casproductid = casproductid;
+		this.type = type;
 		this.ptype = ptype;
 		this.noofdays = days;
 	}
@@ -147,7 +146,4 @@ public class PackageMasterDTO {
 		this.referenceid = referenceid;
 	}
 
-	
-		
-	
 }

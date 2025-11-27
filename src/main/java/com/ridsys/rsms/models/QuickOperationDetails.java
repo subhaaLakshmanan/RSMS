@@ -97,5 +97,8 @@ public class QuickOperationDetails {
 	private String operatorcontact;
 	private String idproofname;
 	private String addressproofname;
+	private boolean issuspend;
+	private Long hybridid;
+	private String oldexpirydate;
 
 }

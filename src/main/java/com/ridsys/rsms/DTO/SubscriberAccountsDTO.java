@@ -30,6 +30,7 @@ public class SubscriberAccountsDTO {
 	private int id;
 	private int customerno;
 	private String customerid;
+	private long hybridid;
 
 		
 	
@@ -61,7 +62,7 @@ public class SubscriberAccountsDTO {
 	}
 
 	public SubscriberAccountsDTO(int id, int subid, String smartcard, String boxid, String cusname, String mobile,
-			String casformid) {
+			String casformid,Long hybridid) {
 		super();
 		this.smartcard = smartcard;
 		this.boxid = boxid;
@@ -69,6 +70,7 @@ public class SubscriberAccountsDTO {
 		this.mobile = mobile;
 		this.cusname = cusname;
 		this.casformid = casformid;
+		this.hybridid=hybridid;
 	}
 
 }

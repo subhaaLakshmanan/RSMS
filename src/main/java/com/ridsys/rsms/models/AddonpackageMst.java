@@ -7,6 +7,9 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Lob;
 import javax.persistence.Table;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,10 +28,12 @@ public class AddonpackageMst {
 	@Column(name = "package_id")
 	private int packageid = 0;
 	@Column(name = "created_at")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String createdat;
 	@Column(name = "created_by")
 	private int createdby = 0;
 	@Column(name = "expiry_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String expirydate;
 	@Column(name = "is_active")
 	private boolean isactive = true;

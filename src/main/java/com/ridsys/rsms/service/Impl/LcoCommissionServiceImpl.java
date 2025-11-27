@@ -1,9 +1,11 @@
 package com.ridsys.rsms.service.Impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +23,9 @@ import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.AddonPackage;
+import com.ridsys.rsms.models.DiscountMst;
+import com.ridsys.rsms.models.DistributorCommission;
+import com.ridsys.rsms.models.DistributorCommissionUpdateHistory;
 import com.ridsys.rsms.models.LcoCommissionMaster;
 import com.ridsys.rsms.models.LcoGroupMaster;
 import com.ridsys.rsms.models.Operator;
@@ -29,6 +34,9 @@ import com.ridsys.rsms.models.Packages;
 import com.ridsys.rsms.models.channel;
 import com.ridsys.rsms.models.operatorMembershipFUP;
 import com.ridsys.rsms.repository.ChannelRepository;
+import com.ridsys.rsms.repository.DiscountMstRepository;
+import com.ridsys.rsms.repository.DistributorCommissionRepository;
+import com.ridsys.rsms.repository.DistributorCommissionUpdateHistoryRepository;
 import com.ridsys.rsms.repository.LcoCommissionMasterRepository;
 import com.ridsys.rsms.repository.LcoGroupMasterRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
@@ -70,6 +78,15 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 	private CommonClass c;
 	@Autowired
 	private operatorMembershipFUPRepository operatormembershipFUPRepository;
+
+	@Autowired
+	private DistributorCommissionRepository disCommRepository;
+
+	@Autowired
+	private DistributorCommissionUpdateHistoryRepository disCommUpdateHisRepository;
+
+	@Autowired
+	private DiscountMstRepository dismstRepository;
 
 	@Override
 	public ResponseEntity<?> getLcogroupmasterList() {
@@ -147,8 +164,10 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 			double oldrate) {
 		boolean result = false;
 		try {
+			System.out.println("id:" + id + "istax:" + istax + "commission" + commission + "ispercentage:"
+					+ ispercentage + "oldrate:" + oldrate);
 			// Validate inputs
-			if (id <= 0 || commission <= 0) {
+			if (id <= 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Invalid input: ID and commission must be greater than 0."));
 			}
@@ -170,7 +189,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 			double lcoCommission = ispercentage ? ((rate + taxAmount) * (commission / 100)) : commission;
 
 			// Check commission validity
-			if (lcoCommission < productRate) {
+			if (lcoCommission <= productRate) {
 
 				System.out.println("testing:+productRate:" + productRate);
 
@@ -178,10 +197,8 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 				if (lcocommissionmasterRepository.updateLcoCommissionValue(commission, ispercentage, id) <= 0) {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Failed to update Lco commission."));
-				}
-				else
-				{
-					result=true;
+				} else {
+					result = true;
 				}
 
 				// Update PackageMaster if necessary
@@ -197,13 +214,98 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 					if (pmd != null && pmd.getId() > 0) {
 						double customerAmount = rate + taxAmount;
 						double msoAmount = customerAmount - lcoCommission;
-
-						if (packagemasterRepository.updateCasProduct_Rate(rate, pmd.getCasproductid(),
+						System.out.println("msoamount:" + msoAmount);
+						if (packagemasterRepository.updatePackageRate(rate, pmd.getCasproductid(),
 								pmd.getProductname(), taxAmount, lcoCommission, customerAmount, msoAmount,
-								pmd.getReferenceid(), pt.rcastype, lcm.getProducttype()) > 0) {
+								pmd.getReferenceid(), lcm.getProducttype()) > 0) {
 							System.out.println("referenceid" + pmd.getReferenceid() + "rate:" + rate + "casproductid"
 									+ pmd.getCasproductid());
 							result = true;
+
+							// update discount
+
+							System.out.println("packageid:" + lcm.getProductid());
+
+							PackageMaster pm = packagemasterRepository.getbyReferenceCasAndType(lcm.getProductid(), 1,
+									1);
+							Packages pk = packageRepository.getByOrderid(pm.getReferenceid());
+							System.out.println("pm:" + pm);
+							List<Map<String, Object>> dm = dismstRepository
+									.getAllDiscountListByPackid(pk.getPackageid());
+							if (!dm.isEmpty()) {
+								for (Map<String, Object> map : dm) {
+
+									DiscountMst dd = dismstRepository
+											.getDiscountById(Integer.parseInt(map.get("id").toString()));
+									int dopid = dd.getOperatorId();
+									int lcogroupid=operatorRepository.getlcogroupid(dopid);
+									System.out.println("lcogroupid:"+lcogroupid);
+									Packages ppk = packageRepository
+											.getById(Integer.parseInt(map.get("package_id").toString()));
+									PackageMaster ppm = packagemasterRepository
+											.getbyReferenceCasAndType(ppk.getOrderid(), pt.rcastype, pt.basetype);
+									System.out.println("ppm:" + ppm);
+									double customeramount = ppm != null ? ppm.getCustomeramount().doubleValue() : 0;
+									System.out.println("customeramount:" + customeramount);
+
+									LcoCommissionMaster lm = lcocommissionmasterRepository
+											.getLcoCommissionByProductIdProductTypeGroupIdIsDis(ppm.getReferenceid(),
+													pt.basetype, lcogroupid, is.false_isactive);// isdistributor
+
+									double commissionvalue = lm != null ? lm.getCommissionvalue() : 0;
+									double msoamount = customerAmount - commissionvalue;
+
+									System.out.println("msoamount:" + msoamount);
+									System.out.println("customeramount:" + customerAmount + "msoamount:" + msoAmount);
+									double dcommission = Double.parseDouble(map.get("commission").toString());
+									double dislcocommission = 0;
+									double discount = 0;
+									double newcusamount = (customerAmount - commissionvalue) + dcommission;
+									discount = customerAmount - newcusamount;
+									System.out.println("lcodiscount:" + discount);
+									System.out.println("discount:" + discount);
+									boolean isdistributor = operatorRepository.checkIsDistributor(dopid) > 0;
+									if (isdistributor) {
+										lm = lcocommissionmasterRepository
+												.getLcoCommissionByProductIdProductTypeGroupIdIsDis(
+														ppm.getReferenceid(), pt.basetype, lcogroupid,
+														is.true_isactive);// isdistributor
+										boolean isDistributorUnderLco = operatorRepository
+												.checkIsDistributorUnderLco(dopid) > 0;
+										if (isDistributorUnderLco) {
+											int distributorId = operatorRepository.getDistributorId(dopid);
+											boolean isChecked = disCommRepository.checkIsUsed(dopid, distributorId,
+													dd.getPackageId()) > 0;
+
+											if (isChecked) {
+												dislcocommission = disCommRepository.getDistributorCommission(dopid,
+														distributorId, dd.getPackageId());
+											}
+
+										}
+										System.out.println("dislcocommission:" + dislcocommission + "lmcommission:"
+												+ lm.getCommissionvalue() + "msoamount:" + ppm.getMsoamount());
+										double comm_value = lm != null ? lm.getCommissionvalue() : 0;
+										System.out.println("comm" + comm_value);
+										msoamount = msoAmount + comm_value + dislcocommission;
+										System.out.println("distrimsoamount:" + msoamount);
+										discount = customerAmount - (msoamount + dcommission);
+										System.out.println("distributordiscount:" + discount);
+									}
+
+									System.out.println(
+											"commissionvalue:" + commissionvalue + "dcommission:" + dcommission);
+//									double finalmsoamount = msoamount + commissionvalue+dislcocommission;
+									System.out.println("fianlsmoamount:" + msoamount + "comission" + dcommission);
+
+									System.out.println("discount:" + discount);
+									dd.setDiscountValue(discount);
+									dd.setUpdatedDate(Dateformat.getcurrentdatetime());
+									dismstRepository.save(dd);
+
+								}
+							}
+
 						}
 					}
 
@@ -448,7 +550,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 
 				list = c.getOperatorListByLcogroupId(lcogroupid);
 				System.out.println("size:" + list.size());
-System.out.println("test:************");
+				System.out.println("test:************");
 
 				if (list.isEmpty()) {
 					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
@@ -656,9 +758,11 @@ System.out.println("test:************");
 			}
 			double msoamt = packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(lcm.getProductid(),
 					lcm.getProducttype(), pt.rcastype);// default fetching rcas
-			
-			double customeramount = packagemasterRepository.getCustomeramountByProductIdTypeAndCastype(lcm.getProductid(),
-					lcm.getProducttype(), pt.rcastype);// default fetching rcas
+
+			double customeramount = packagemasterRepository
+					.getCustomeramountByProductIdTypeAndCastype(lcm.getProductid(), lcm.getProducttype(), pt.rcastype);// default
+																														// fetching
+																														// rcas
 			System.out.println("msoamt:" + msoamt + "msoamount:" + msoamount);
 			double lco_commission = msoamount - msoamt;
 
@@ -666,6 +770,51 @@ System.out.println("test:************");
 
 				if (lcocommissionmasterRepository.updateLcoCommissionValue(lco_commission, lcm.isIspercentage(),
 						id) > 0) {
+
+					// update discount
+
+					System.out.println("packageid:" + lcm.getProductid());
+					PackageMaster pm = packagemasterRepository.getbyReferenceCasAndType(lcm.getProductid(), 1, 1);
+					Packages pk = packageRepository.getByOrderid(pm.getReferenceid());
+					System.out.println("pm:" + pm);
+					List<Map<String, Object>> dm = dismstRepository.getAllDiscountListByPackid(pk.getPackageid());
+					if (!dm.isEmpty()) {
+						for (Map<String, Object> map : dm) {
+							int opid = Integer.parseInt(map.get("operator_id").toString());
+							int dpackid = Integer.parseInt(map.get("package_id").toString());
+							double dislcocommission = 0;
+							boolean isdistributor = operatorRepository.checkIsDistributor(opid) > 0;
+							if (isdistributor) {
+								boolean isDistributorUnderLco = operatorRepository.checkIsDistributorUnderLco(opid) > 0;
+								if (isDistributorUnderLco) {
+									int distributorId = operatorRepository.getDistributorId(opid);
+									boolean isChecked = disCommRepository.checkIsUsed(opid, distributorId, dpackid) > 0;
+
+									if (isChecked) {
+										dislcocommission = disCommRepository.getDistributorCommission(opid,
+												distributorId, dpackid);
+									}
+
+								}
+
+								double commission = Double.parseDouble(map.get("commission").toString());
+								int did = Integer.parseInt(map.get("id").toString());
+
+								double newcusamt = msoamount + commission + dislcocommission;
+								double newdis = customeramount - newcusamt;// old customer amount - new customer
+																			// amount
+								System.out.println("newcusamount:" + newcusamt + "commission:" + commission
+										+ "oldcusamount:" + customeramount + "newdis:" + newdis);
+								DiscountMst d = dismstRepository.getDiscountById(did);
+								d.setDiscountValue(newdis);
+								d.setUpdatedDate(Dateformat.getcurrentdatetime());
+								dismstRepository.save(d);
+
+							}
+
+						}
+					}
+
 					return ResponseEntity.status(HttpStatus.OK)
 							.body(new MessageResponse("Distributor commission Updated Successfully"));
 				} else {
@@ -730,16 +879,16 @@ System.out.println("test:************");
 
 			for (LcoCommissionDTO s : id) {
 				double lco_commission = 0;
-			
-				Double msoamt=packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(s.getProductid(),
+
+				Double msoamt = packagemasterRepository.getMsoAmountByProductIdTypeAndCastype(s.getProductid(),
 						s.getProducttype(), lcogroupid);
-				msoamt=msoamt!=null?msoamt:0.00;
+				msoamt = msoamt != null ? msoamt : 0.00;
 				lco_commission = s.getMsoamount() - msoamt;
 				if (msoamt <= s.getMsoamount() && s.getCustomeramount() >= s.getMsoamount()) {
 
 					Integer count = lcocommissionmasterRepository.getCountByProductIdProductType(s.getProductid(),
-							producttype,lcogroupid);// check if product is already available in lco commission master
-					if (count == 0 && count!=null) {
+							producttype, lcogroupid);// check if product is already available in lco commission master
+					if (count == 0 && count != null) {
 						LcoCommissionMaster lcm = new LcoCommissionMaster(s.getProductid(), lco_commission,
 								is.true_isactive, Dateformat.getCurrentDatetime(), s.getProducttype(),
 								s.getProductname(), lcogroupid, is.true_isactive);
@@ -756,8 +905,8 @@ System.out.println("test:************");
 				return ResponseEntity.status(HttpStatus.OK)
 						.body(new MessageResponse("Distributor Product Details Added Successfully"));
 			} else {
-				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(
-						"It must less than Customer Amount and Greater than Mso Amount"));
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("It must less than Customer Amount and Greater than Mso Amount"));
 			}
 
 		} catch (Exception e) {
@@ -911,4 +1060,48 @@ System.out.println("test:************");
 		}
 	}
 
+	@Override
+	public ResponseEntity<?> removeDistributor(int distributorid, boolean isdistributor) {
+		try {
+			if (distributorid != 0) {
+				Operator op = operatorRepository.getOperatorByOperatorId(distributorid);
+				String oplist = op.getLcolist();
+				oplist = oplist != null ? oplist : "0";
+				oplist = oplist.endsWith(",") ? oplist.substring(0, oplist.length() - 1) : oplist;
+				List<Integer> intoplist = Arrays.stream(oplist.split(",")).map(Integer::parseInt)
+						.collect(Collectors.toList());
+				op.setIsdistributor(is.false_isactive);
+				op.setLcolist(String.valueOf(is.initial_integer_value));
+				if (operatorRepository.save(op) != null) {
+
+					if (operatorRepository.updateLcoMembership(intoplist) != null) {
+						if (disCommRepository.UpdateDisCommission(distributorid) != null) {
+
+							for (Map<String, Object> map : disCommUpdateHisRepository
+									.getDisCommListByDisId(distributorid)) {
+
+								DistributorCommissionUpdateHistory dcuh = new DistributorCommissionUpdateHistory(
+										Double.parseDouble(map.get("newmsoamount").toString()),
+										Double.parseDouble(map.get("oldmsoamount").toString()), 0.00,
+										Double.parseDouble(map.get("oldcommission").toString()),
+										Integer.parseInt(map.get("operatorid").toString()),
+										Integer.parseInt(map.get("packageid").toString()), distributorid,
+										Dateformat.getCurrentDatetime());
+								disCommUpdateHisRepository.save(dcuh);
+							}
+
+						}
+					}
+
+				}
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Distributor Updated Successfully"));
+
+			}
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new MessageResponse("An error occurred: " + e.getMessage()));
+		}
+	}
 }

@@ -24,5 +24,8 @@ public interface SubscriberPVRInforRepository extends JpaRepository<SubscriberPv
 	@Query(value="update  subscriber_pvr_info set pvr_support = :pvrstatus , updated_date = now() where smartcard=:smartcard",nativeQuery = true)
 	int UpdatePvrstatus(String smartcard,boolean pvrstatus);
 
+	@Query(value = "select coalesce((select coalesce(pvr_support,0) as pvr_support from  subscriber_pvr_info where smartcard=:smartcard),0) as pvr_support", nativeQuery = true)
+	Integer  getPVRStatus(String smartcard);
+	
 	
 }

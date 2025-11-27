@@ -15,7 +15,7 @@ import javax.transaction.Transactional;
 
 @Repository
 public interface addonpackageRepository extends JpaRepository<AddonPackage, Integer> {
-	@Query(value = "select count(*) as count from addonpackage where order_id=:orderid", nativeQuery = true)
+	@Query(value = "select coalesce((select count(*) as count from addonpackage where order_id=:orderid),0) as count", nativeQuery = true)
 	int getcountbyOrderId(int orderid);
 
 	@Query(value = "select count(*) as count from addonpackage where addon_package_name=:addon_package_name", nativeQuery = true)
@@ -36,8 +36,11 @@ public interface addonpackageRepository extends JpaRepository<AddonPackage, Inte
 	@Query(value = "update addonpackage set addon_package_logo=:packlogo where id=:id", nativeQuery = true)
 	boolean updateaddonlogo(String packlogo, int id);
 
-	@Query(value = "", nativeQuery = true)
+	@Query(nativeQuery = true)
 	List<AddonPackage> getallactivelist();
+	
+	@Query(nativeQuery = true)
+	List<AddonPackage>getallAddonlistForOperator(String productlist);
 
 	@Query(value = "select group_concat(id) as id from addonpackage where find_in_set(order_id,:orderlist)", nativeQuery = true)
 	String addonidlist(String orderlist);
@@ -49,7 +52,7 @@ public interface addonpackageRepository extends JpaRepository<AddonPackage, Inte
 	@Query(value = "select if(replace(group_concat(addon_channel_list),',,','') is null or replace(group_concat(addon_channel_list),',,','')='',0,replace(group_concat(addon_channel_list),',,','')) as list from addonpackage where find_in_set(id,:addonlist)", nativeQuery = true)
 	String getaddonchanlist(String addonlist);
 
-	@Query(value = "SELECT REPLACE(GROUP_CONCAT(addon_channel_list), ',,', '') AS list FROM addonpackage WHERE find_in_set(id,:addonlist)", nativeQuery = true)
+	@Query(value = "SELECT REPLACE(GROUP_CONCAT(addon_channel_list), ',,', '') AS list FROM addonpackage WHERE addon_channel_list IS NOT NULL AND addon_channel_list != '' AND addon_channel_list!='NULL' AND find_in_set(id,:addonlist)", nativeQuery = true)
 	String getAddonChanList(String addonlist);
 
 	@Query(value = "select if(replace(group_concat(addon_channel_list),',,','') is null or replace(group_concat(addon_channel_list),',,','')='',0,replace(group_concat(addon_channel_list),',,','')) as list from addonpackage where id=:addonid", nativeQuery = true)
@@ -152,7 +155,7 @@ public interface addonpackageRepository extends JpaRepository<AddonPackage, Inte
 	@Query(value = "select if(a.addon_channel_list is null or a.addon_channel_list='',0,a.addon_channel_list) as addon_channellist from addonpackage  as a,broadcaster_master as b where a.order_id=:id and a.broadcaster_id=:broadcasterid and a.broadcaster_id=b.id", nativeQuery = true)
 	String getchannelist_with_broadcaster(int id, int broadcasterid);
 
-	@Query(value = "select order_id from addonpackage where id=:id", nativeQuery = true)
+	@Query(value = "select coalesce((select order_id from addonpackage where id=:id),0) as order_id", nativeQuery = true)
 	int findOrderidById(int id);
 
 	@Query(nativeQuery = true)
@@ -190,6 +193,22 @@ public interface addonpackageRepository extends JpaRepository<AddonPackage, Inte
 	
 	@Query(value="WITH RECURSIVE split_values AS (SELECT id, addon_package_name,TRIM(SUBSTRING_INDEX(addon_channel_list, ',', 1)) AS addon_channel,SUBSTRING(addon_channel_list, LENGTH(SUBSTRING_INDEX(addon_channel_list, ',', 1)) + 2) AS remaining_channels FROM addonpackage WHERE addon_channel_list IS NOT NULL UNION ALL SELECT id,addon_package_name,TRIM(SUBSTRING_INDEX(remaining_channels, ',', 1)) AS addon_channel, SUBSTRING(remaining_channels, LENGTH(SUBSTRING_INDEX(remaining_channels, ',', 1)) + 2) AS remaining_channels FROM split_values WHERE remaining_channels != '') SELECT group_concat(distinct (id)) as id FROM split_values where find_in_set(addon_channel,:existbouquetchanlist)  ORDER BY id, addon_channel",nativeQuery = true)
 	String getAvailableBouquetIds(String existbouquetchanlist);
+	
+	@Query(value="select coalesce(addon_package_name,'-') as addon_package_name from addonpackage where id=:id",nativeQuery = true)
+	String getAddonpacknameByAddonid(int id);
 
+	@Query(value="select*from addonpackage where is_active=true",nativeQuery = true)
+	List<AddonPackage>getAddonActiveList();
+	
+	@Query(value = "select coalesce((select coalesce(order_id,0) as order_id from addonpackage where id=:id),0) as order_id", nativeQuery = true)
+	Integer getOrderIdById(int id);
+	
+	
+	@Query(value = "select * from addonpackage where order_id=:orderid and is_active=true", nativeQuery = true)
+	AddonPackage getAddonActiveByorderId(int orderid);
+
+	@Query(value="select*from addonpackage order by id",nativeQuery = true)
+	List<AddonPackage>getAllAddonList();
+	
 	
 }

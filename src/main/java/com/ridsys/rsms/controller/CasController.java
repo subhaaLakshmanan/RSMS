@@ -36,7 +36,7 @@ public class CasController {
 	public ResponseEntity<?> getcaslist(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username) {
 		if (role != null && username != null) {
-			return casService.getallcaslist();
+			return casService.getallcaslist(role);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("check Your Input"));
 		}

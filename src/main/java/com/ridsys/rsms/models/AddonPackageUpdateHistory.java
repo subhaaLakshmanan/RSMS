@@ -11,6 +11,7 @@ import javax.persistence.NamedNativeQuery;
 import javax.persistence.SqlResultSetMapping;
 import javax.persistence.Table;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ridsys.rsms.DTO.PackageModificationDTO;
 
 import lombok.AllArgsConstructor;
@@ -70,10 +71,12 @@ public class AddonPackageUpdateHistory {
 	@Column(name = "addon_package_name_cur")
 	private String addon_pacakge_name_cur;
 	@Column(name = "updated_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String updated_date;
 	@Column(name = "mso_id")
 	private int mso_id = 0;
 	@Column(name = "created_date")
+	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	private String created_date;
 	@Column(name = "broadcaster_id_pre")
 	private int broadcaster_id_pre = 0;

@@ -183,7 +183,7 @@ public class MessageHistory {
 
 	) {
 		super();
-		System.out.println("forcemsg****" + forcemsg);
+//		System.out.println("forcemsg****" + forcemsg);
 		this.intendto = intendto;
 		this.intendid = intendid;
 		this.msgcontent = msgcontent;

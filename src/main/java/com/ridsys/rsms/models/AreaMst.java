@@ -48,13 +48,18 @@ import lombok.NoArgsConstructor;
 
 		}) })
 
-@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorId", query = "select id,operator_id as operatorid,name from area_mst where operator_id=:operatorid and is_delete=false order by name", resultSetMapping = "Mapping.GetAllAreaList")
-@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorIdArealistNot", query = "select id,operator_id as operatorid,name from area_mst where id not in (:arealist) and operator_id=:operatorid and is_delete=false order by name", resultSetMapping = "Mapping.GetAllAreaList")
-@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorIdArealistIn", query = "select id,operator_id as operatorid,name from area_mst where find_in_set(id,:arealist) and operator_id=:operatorid and is_delete=false order by name", resultSetMapping = "Mapping.GetAllAreaList")
+@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorId", query = "select id,operator_id as operatorid,name,if(is_delete,'Deactive','Active') as statusdisplay,pincode,is_delete as isdelete from area_mst where operator_id=:operatorid and is_delete=false order by name", resultSetMapping = "Mapping.GetAllAreaList")
+//@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorIdArealistNot", query = "select id,operator_id as operatorid,name,if(is_delete,'Deactive','Active') as statusdisplay,pincode,is_delete as isdelete from area_mst where id not in (:arealist) and operator_id=:operatorid and is_delete=false order by name", resultSetMapping = "Mapping.GetAllAreaList")
+@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorIdArealistNot", query = "select area_mst.id,operator_id as operatorid,name,if(is_delete,'Deactive','Active') as statusdisplay,pincode,is_delete as isdelete from area_mst left join(select id from area_mst where find_in_set(id,:arealist)) as excluded on excluded.id=area_mst.id  where  operator_id=:operatorid and is_delete=false and excluded.id is null order by name", resultSetMapping = "Mapping.GetAllAreaList")
+@NamedNativeQuery(name = "AreaMst.getAreaListbyOperatorIdArealistIn", query = "select id,operator_id as operatorid,name,if(is_delete,'Deactive','Active') as statusdisplay,pincode,is_delete as isdelete from area_mst where find_in_set(id,:arealist) and operator_id=:operatorid and is_delete=false order by name", resultSetMapping = "Mapping.GetAllAreaList")
 @SqlResultSetMapping(name = "Mapping.GetAllAreaList", classes = {
-		@ConstructorResult(targetClass = AreaMstDTO.class, columns = { @ColumnResult(name = "id", type = Integer.class),
+		@ConstructorResult(targetClass = AreaMstDTO.class, columns = {
+				@ColumnResult(name = "id", type = Integer.class),
 				@ColumnResult(name = "operatorid", type = Integer.class),
 				@ColumnResult(name = "name", type = String.class),
+				@ColumnResult(name="statusdisplay",type = String.class),
+				@ColumnResult(name="pincode",type = Integer.class),
+				@ColumnResult(name="isdelete",type = Boolean.class)
 
 		}) })
 

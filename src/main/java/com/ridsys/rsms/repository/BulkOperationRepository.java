@@ -21,10 +21,17 @@ public interface BulkOperationRepository extends JpaRepository<BulkOperation, Lo
 	List<BulkOperationDTO> getAllPackageBulkListByOperatoridAndStatus(int operatorid, int status);
 
 	@Query(nativeQuery = true)
-	List<BulkOperationDTO> getPackageBulkListByCreatedDateAndStatus(String fromdate, String todate, int status);
+	List<BulkOperationDTO> getPackageBulkListByCreatedDateAndStatus(String fromdate, String todate, int status,int useragent);
 	
 	@Query(nativeQuery = true)
-	List<BulkOperationDTO> getAllPackageBulkListByCreatedDateAndStatus(String fromdate, String todate, int status);
+	List<BulkOperationDTO> getPackageBulkListByCreatedDateAndStatusOpid(String fromdate, String todate, int status,int useragent,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getAllPackageBulkListByCreatedDateAndStatus(String fromdate, String todate, int status,int useragent);
+		
+	
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getAllPackageBulkListByCreatedDateAndStatusOpid(String fromdate, String todate, int status,int useragent,int operatorid);
 
 
 	@Query(nativeQuery = true)
@@ -35,4 +42,24 @@ public interface BulkOperationRepository extends JpaRepository<BulkOperation, Lo
 
 	@Query(value="select max(id) as id from bulk_operation",nativeQuery = true)
 	Long getMaxBulkId();
+	
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getAllPackageBulkListByOperatoridAndStatusSublco(int operatorid, int status,int retailerid);
+	
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getPackageBulkListByOperatoridAndStatusSublco(int operatorid, int status,int retailerid);
+
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getAllPackageBulkListByCreatedDateAndStatusSublco(String fromdate, String todate, int status,int retailerid);
+		
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getPackageBulkListByCreatedDateAndStatusSublco(String fromdate, String todate, int status,int retailerid);
+	
+	
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getAllPackageBulkListBySearchnamedAndStatusSublco(String searchname, int status,int retailerid);
+	
+	
+	@Query(nativeQuery = true)
+	List<BulkOperationDTO> getPackageBulkListBySearchnameAndStatusSublco(String searchname, int status,int retailerid);
 }

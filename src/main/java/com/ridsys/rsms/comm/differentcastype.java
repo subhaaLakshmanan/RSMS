@@ -12,5 +12,6 @@ public class differentcastype {
 	    public int icas = 6;//icas
 	    public int ensurity = 7;//ensuritycas
 	    public int fcas = 8;//fake cas
+	    public int safeview=9;//safeview cas
 		
 }

@@ -38,8 +38,18 @@ public class SubscriptionActivation {
 	private Double paidamt;
 	@NotNull(message = "type is required")
 	private Integer type;//get subscriber information type
-	private Integer retailerid = 0;
+	@NotNull(message="retailerid")
+	private Integer retailerid;
+	@NotNull(message = "iscollected")
 	private Boolean iscollected;
 	private String useragentremarks;
+	@NotBlank(message = "comments")
+	private String comments;
+	@NotNull(message = "uitype is must")
+	private Integer ui_type;
+	@NotBlank(message = "androidid is must")
+	private String android_id;
+	@NotBlank(message = "deviceid is must")
+	private String device_id;
 	
 }

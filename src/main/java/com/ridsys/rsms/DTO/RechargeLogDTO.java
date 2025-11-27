@@ -47,6 +47,13 @@ private double total;
 private String transactionid;
 private double account;
 private String transaction_date;
+private String mode;
+private double walletcredit;
+private double walletshare;
+private double sharepaid;
+private double ridpaydetection;
+private double ridpaycredit;
+private double free;
 
 
 
@@ -104,7 +111,7 @@ public RechargeLogDTO(int id,int packageid, String referenceid, int transactiong
 		BigDecimal mrp, BigDecimal customeramount,
 		String expirydate) {
 	super();
-	System.out.println("id************************"+id+"packageid"+packageid+"referenceid"+referenceid);
+//	System.out.println("id************************"+id+"packageid"+packageid+"referenceid"+referenceid);
 	this.packagename = packagename;
 
 	this.lcoamount = lcoamount;
@@ -120,7 +127,7 @@ public RechargeLogDTO(int id,int packageid, String referenceid, int transactiong
 	this.packageid=packageid;
 }
 public RechargeLogDTO(int id,String transactiongroupname,String operatorname, int operatorid, BigDecimal lcoamount,BigDecimal oldbalance,BigDecimal currentbalance, 
-		String transactiondate, String transactionremarks) {
+		String transactiondate, String transactionremarks,String mode) {
 	super();
 	this.operatorname = operatorname;
 	this.operatorid = operatorid;
@@ -131,6 +138,7 @@ public RechargeLogDTO(int id,String transactiongroupname,String operatorname, in
 	this.transactionremarks = transactionremarks;
 	this.id = id;
 	this.transactiongroupname=transactiongroupname;
+	this.mode=mode;
 }
 
 //
@@ -164,8 +172,9 @@ String transactionremarks,int transactiongrouptype,String packagename) {
 	this.transactiondate=transactiondate;
 }
 
-public RechargeLogDTO(String transaction_date,double cheque,double cash,double account,double online,double detection,double total) {
+public RechargeLogDTO(String transaction_date,Double cheque,Double cash,Double account,Double online,Double detection,Double total) {
 	super();
+	System.out.println("testing:"+transaction_date+"checque:"+cheque+"cash:"+cash+"account:"+account+"online:"+online+"detection:"+detection+"total:"+total);
 	this.transaction_date=transaction_date;
 	this.cheque=cheque;
 	this.cash=cash;
@@ -174,6 +183,19 @@ public RechargeLogDTO(String transaction_date,double cheque,double cash,double a
 	this.detection=detection;
 	this.total=total;
 }
-
+public RechargeLogDTO(String transaction_month,double walletcredit, double walletshare,double online,double detection, double sharepaid, double free, double ridpaycredit, 
+		 double ridpaydetection, double total ) {
+	super();
+	this.online = online;
+	this.free = free;
+	this.detection = detection;
+	this.total = total;
+	this.transaction_date = transaction_month;
+	this.walletcredit = walletcredit;
+	this.walletshare = walletshare;
+	this.sharepaid = sharepaid;
+	this.ridpaydetection = ridpaydetection;
+	this.ridpaycredit = ridpaycredit;
+}
 
 }

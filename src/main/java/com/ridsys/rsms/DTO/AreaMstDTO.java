@@ -43,11 +43,14 @@ public class AreaMstDTO {
 		this.operatorname = operatorname;
 	}
 
-	public AreaMstDTO(int id, int operatorid, String name) {
+	public AreaMstDTO(int id, int operatorid, String name,String statusdisplay,int pincode,boolean isdelete) {
 		super();
 		this.id = id;
 		this.name = name;
 		this.operatorid = operatorid;
+		this.statusdisplay=statusdisplay;
+		this.pincode=pincode;
+		this.isdelete=isdelete;
 	}
 
 	public AreaMstDTO(int id, String name, int pincode, boolean isdelete, String statusdisplay, String operatorname,

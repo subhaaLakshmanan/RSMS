@@ -15,9 +15,12 @@ public class AreaChangeDTO {
 	private String streetname;
 	private String address;
 	private String mobileno;
+	private String cartonbox;
+	private Long hybid;
+	private String hybridid;
 
 	public AreaChangeDTO(int id, String smartcard, String customername, String fathername, String areaname,
-			String streetname, String address, String mobileno) {
+			String streetname, String address, String mobileno,String cartonbox,Long hybid) {
 		super();
 		this.id = id;
 		this.smartcard = smartcard;
@@ -27,6 +30,8 @@ public class AreaChangeDTO {
 		this.streetname = streetname;
 		this.address = address;
 		this.mobileno = mobileno;
+		this.cartonbox=cartonbox;
+		this.hybridid=String.valueOf(hybid);
 	}
 
 }

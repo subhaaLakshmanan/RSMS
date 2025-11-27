@@ -40,7 +40,7 @@ public class MessageLog {
 	private String timegap;
 	private String duration;
 	@Column(name = "scroll_msg")
-	private String scrollmsg;
+	private boolean scrollmsg=false;
 	@Column(name = "language_type")
 	private String languagetype;
 	private int castype = 0;
@@ -63,7 +63,7 @@ public class MessageLog {
 //	private String fontsize;
 	public MessageLog(String msgcontent, String intendid, String intendto, boolean forcemsg, boolean deletemsg,
 			String nooftime, String duration, String timegap, String fontcolor, String bgcolor, String sentdate,
-			int castype) {
+			int castype,boolean scrollmsg) {
 		super();
 		this.msgcontent = msgcontent;
 		this.intendto = intendto;
@@ -77,12 +77,13 @@ public class MessageLog {
 		this.bgcolor = bgcolor;
 		this.sentdate = sentdate;
 		this.castype = castype;
+		this.scrollmsg=scrollmsg;
 
 	}
 
 	public MessageLog(String msgcontent, String intendid, String intendto, boolean forcemsg, boolean deletemsg,
 			String nooftime, String duration, String timegap, String fontcolor, String bgcolor, String uid,
-			String sentdate, int castype, boolean isresend) {
+			String sentdate, int castype, boolean isresend,boolean scrollmsg) {
 		super();
 		this.msgcontent = msgcontent;
 		this.intendto = intendto;
@@ -98,6 +99,7 @@ public class MessageLog {
 		this.sentdate = sentdate;
 		this.castype = castype;
 		this.isresend = isresend;
+		this.scrollmsg=scrollmsg;
 
 	}
 
