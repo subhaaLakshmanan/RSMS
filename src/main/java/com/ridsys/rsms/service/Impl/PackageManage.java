@@ -5119,7 +5119,7 @@ public class PackageManage {
 		}
 		return result;
 	}
-
+@Transactional
 	public void recharge_logUser(String smartcard, int castype, List<PackageInformation> lco, String expiry_date,
 			int useragent, String useragent_remarks, int user_id, String remarks2, boolean iscollected) {
 		try {

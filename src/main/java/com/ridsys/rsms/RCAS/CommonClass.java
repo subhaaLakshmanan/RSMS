@@ -4085,7 +4085,7 @@ public class CommonClass {
 		try {
 			// get operator list
 
-			for (Operator o : operatorRepository.findAllByOperatorid(is.issactivetrue, opid)) {
+			for (OperatornameDTO o : operatorRepository.findAllByOperatorid(is.issactivetrue, opid)) {
 				String key = o.getOperatorname() + "(" + o.getOperatorid() + ")";
 				operatorlist.put(key, o.getOperatorid());
 			}
@@ -6723,8 +6723,8 @@ public class CommonClass {
 //						sd.setTotalAlacarte(totalalacarte);
 //						sd.setActAlacarte(alAcount);
 //						sd.setDeactAlacarte(alDcount);
-//						sd.setStatusdisplay("Deactive");
-//						sd.setSuspendstatus(false);
+						sd.setStatusdisplay("Deactive");
+						sd.setSuspendstatus(false);
 						//
 
 						if (hybridid != 0) {
@@ -6931,8 +6931,15 @@ public class CommonClass {
 //				s = s.endsWith(",") ? s.substring(0, s.length() - 1) : s;
 
 				String areaid = getOnlyAreaIdByopidAndRetailerId(r.getRetailerId());
-				List<Integer> arealist = Arrays.stream(areaid.split(",")).map(Integer::parseInt)
-						.collect(Collectors.toList());
+				
+				List<Integer> arealist = Arrays.stream(areaid.split(","))
+				        .map(String::trim)             // removes spaces
+				        .filter(s -> !s.isEmpty())     // avoid empty strings
+				        .map(Integer::parseInt)        // convert to integer
+				        .collect(Collectors.toList());
+
+//				List<Integer> arealist = Arrays.stream(areaid.split(",")).map(Integer::parseInt)
+//						.collect(Collectors.toList());
 //				int activecount = smartcardpackageRepository.getCountActiveCountByAreaId(areaid);
 
 //				int activesubscriptioncount = subscribermstRepository.getSublcoActiveSubscriptionCount(arealist);
@@ -14099,31 +14106,40 @@ public class CommonClass {
 		}
 
 		catch (FeignException e) {
-			try {
-				String content = e.contentUTF8();
-				ObjectMapper mapper = new ObjectMapper();
-				JsonNode jsonNode = mapper.readTree(content);
+		    try {
+		        String content = e.contentUTF8();
+		        ObjectMapper mapper = new ObjectMapper();
+		        JsonNode jsonNode = mapper.readTree(content);
 
-				String message;
-				if (jsonNode.isArray() && jsonNode.size() > 0) {
-					message = jsonNode.get(0).get("message").asText();
-				} else if (jsonNode.has("message")) {
-					message = jsonNode.get("message").asText();
-				} else {
-					message = "Unknown error from API";
-				}
+		        String message;
+		        if (jsonNode.isArray() && jsonNode.size() > 0) {
+		            message = jsonNode.get(0).get("message").asText();
+		        } else if (jsonNode.has("message")) {
+		            message = jsonNode.get("message").asText();
+		        } else {
+		            message = "Unknown error from API";
+		        }
 
-				// ✅ Wrap the ResponseEntity in HybridCheckResult
-				return new HybridCheckResult(ResponseEntity.status(HttpStatus.valueOf(e.status()))
-						.body(Collections.singletonMap("message", message)));
+		        // SAFE HTTP STATUS HANDLING
+		        HttpStatus status = HttpStatus.resolve(e.status());
+		        if (status == null) {
+		            status = HttpStatus.SERVICE_UNAVAILABLE; 
+		        }
 
-			} catch (Exception ex) {
-				ex.printStackTrace();
+		        return new HybridCheckResult(
+		                ResponseEntity.status(status)
+		                        .body(Collections.singletonMap("message", message))
+		        );
 
-				return new HybridCheckResult(ResponseEntity.status(HttpStatus.BAD_REQUEST)
-						.body(Collections.singletonMap("message", "Failed to read error from API")));
-			}
+		    } catch (Exception ex) {
+		        ex.printStackTrace();
+		        return new HybridCheckResult(
+		                ResponseEntity.status(HttpStatus.BAD_REQUEST)
+		                        .body(Collections.singletonMap("message", "Failed to read error from API"))
+		        );
+		    }
 		}
+
 
 //		catch (Exception e) {
 //			System.out.println("Exception in checkhybrid: " + e.getMessage());

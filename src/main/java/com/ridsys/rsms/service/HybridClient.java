@@ -18,9 +18,9 @@ import com.ridsys.rsms.security.HybridClientConfig;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
-@FeignClient(name = "user-check", url = "http://192.168.70.201:8989/Hybrid", configuration = HybridClientConfig.class)
+//@FeignClient(name = "user-check", url = "http://192.168.70.201:8989/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "http://scnw.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
-//@FeignClient(name = "user-check", url = "https://cas.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
+@FeignClient(name = "user-check", url = "https://cas.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "https://jcmpy.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 public interface HybridClient {
 

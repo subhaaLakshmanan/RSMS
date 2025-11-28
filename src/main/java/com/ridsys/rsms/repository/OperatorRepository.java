@@ -83,7 +83,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	List<OperatornameDTO> findByIsactiveDeactive();
 
 	@Query(nativeQuery = true)
-	List<Operator> findAllByOperatorid(String isactive, int operatorid);
+	List<OperatornameDTO> findAllByOperatorid(String isactive, int operatorid);
 
 	@Query(value = "select * from operator where Isactive='true' and isfcas=0 order by Operator_Name", nativeQuery = true)
 	List<Operator> getAllFcas();
