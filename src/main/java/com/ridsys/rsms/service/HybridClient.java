@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
 //@FeignClient(name = "user-check", url = "http://192.168.70.201:8989/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "http://scnw.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
+//@FeignClient(name = "user-check", url = "http://103.183.47.213:8585/Hybrid", configuration = HybridClientConfig.class)
 @FeignClient(name = "user-check", url = "https://cas.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "https://jcmpy.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 public interface HybridClient {
@@ -36,7 +37,8 @@ public interface HybridClient {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "newoperatorid is must") Long newoperatorid,
 			@RequestParam @NotNull(message = "oldoperatorid is must") Long oldoperatorid,
-			@RequestParam @NotBlank(message = "userid is must") String userids);
+			@RequestParam @NotBlank(message = "userid is must") String userids,
+			@RequestParam @NotBlank(message = "areaname is must")String areaname);
 
 	@PostMapping("/api/user/EditUser")
 	ResponseEntity<?> EditUser(@RequestParam @NotBlank(message = "role is must") String role,

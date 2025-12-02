@@ -3416,7 +3416,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 			} else {
 				remarks = android_id + ":::" + device_id;
 			}
-
+			String areaname=areamstRepository.getAreanameByid(areaId);
+					
 			// Get smartcard list
 			List<SubscriberAccounts> smartcardList = subscriberaccountsRepository.getallSmartcardBySubId(subId);
 			if (!smartcardList.isEmpty()) {
@@ -3475,7 +3476,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 						if (oldophybrdid != 0) {
 
-							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser);
+							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser,areaname);
 						}
 
 					}
@@ -3502,7 +3503,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				if (c.updateSmartcardAllocationOpSub(is.lcotransfersmartcard, subId, operatorId, oldOpId)) {
 					if (msoMaster.isIshybridmso()) {
 						if (oldophybrdid != 0) {
-							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser);
+							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser,areaname);
 						}
 					}
 					return ResponseEntity.status(HttpStatus.OK)
@@ -4604,6 +4605,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				int oldsubid = sa.getSubid();
 				System.out.println("newsubid********:" + newsubid + "oldsubid:" + oldsubid + "type:" + type);
 				SubscriberMst sub = c.getSubscriberMstDetailsbySubId(newsubid);
+				String areaname=areamstRepository.getAreanameByid(sub.getAreaid());
 				SubscriberMst oldsub = c.getSubscriberMstDetailsbySubId(oldsubid);
 				Long oldophybrdid = operatorRepository.getHybrididByOpid(oldsub.getOperatorid());
 				Long newophybrdid = operatorRepository.getHybrididByOpid(operatorid);
@@ -4659,7 +4661,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 									.collect(Collectors.joining(","));
 							System.out.println("hybriduserid:" + hybrduser);
 							ResponseEntity<?> response = hybridClient.TransferLco(role, username, newophybrdid,
-									oldophybrdid, hybrduser);
+									oldophybrdid, hybrduser,areaname);
 							System.out.println("hybrid response:" + response);
 						}
 

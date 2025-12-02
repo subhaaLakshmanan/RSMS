@@ -2274,8 +2274,8 @@ public class CASAPI {
 			String ppid = masterRepository.findByCastype(castype).getGroupId(); // Assuming 3 is for ABV
 			abv.smart_card_resuming(smartcard);
 			String startdate = currentDatetime;
-			result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(), subinfo.getExpiryDate(),
-					subinfo.getPackageInfo());
+//			result = abv.EntitleUpdation(ppid, smartcard, startdate, subinfo.getExpiryDate(), subinfo.getExpiryDate(),
+//					subinfo.getPackageInfo());
 
 			result = cancelEntitlements(ppid, smartcard, startdate, subinfo.getPackageInfo(), result);
 			result = cancelEntitlements(ppid, smartcard, startdate, subinfo.getRemovePackageInfo(), result);

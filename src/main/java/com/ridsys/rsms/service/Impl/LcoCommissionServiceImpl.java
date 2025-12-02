@@ -766,7 +766,7 @@ public class LcoCommissionServiceImpl implements LcoCommissionService {
 			System.out.println("msoamt:" + msoamt + "msoamount:" + msoamount);
 			double lco_commission = msoamount - msoamt;
 
-			if (msoamt < msoamount && customeramount > msoamount) {
+			if (msoamt <= msoamount && customeramount > msoamount) {
 
 				if (lcocommissionmasterRepository.updateLcoCommissionValue(lco_commission, lcm.isIspercentage(),
 						id) > 0) {

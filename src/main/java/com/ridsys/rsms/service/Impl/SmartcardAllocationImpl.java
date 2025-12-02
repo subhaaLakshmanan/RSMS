@@ -1840,7 +1840,13 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 					opid = op.getOperatorid();
 				}
 			}
-			List<String> cartonlist = smartcardallocationRepository.getCottonbox(model, opid);// operatorid 0 inventory
+			List<String> cartonlist = new ArrayList<>();
+			if (model.equalsIgnoreCase("0") && opid != 0) {
+
+				cartonlist = smartcardallocationRepository.getCottonbox(opid);// operatorid 0 inventory
+			} else {
+				cartonlist = smartcardallocationRepository.getCottonbox(model, opid);// operatorid 0 inventory
+			}
 
 			if (cartonlist.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No Content"));
@@ -3312,12 +3318,11 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 			if (operatorid == 0) {
 				responselist = subscribermstRepository.getSubscriberListByOpid(intoplist);
 			} else if (model != null && !"null".equalsIgnoreCase(model)) {
-				
-				if(model.equals("0") && cartonid.size()==0)
-				{
+
+				if (model.equals("0") && cartonid.size() == 0) {
 					responselist = subscribermstRepository.getSubscriberListByOpid(intoplist);
 				}
-				
+
 				else if (!model.equals("0") && cartonid.size() > 0) {
 					responselist = subscribermstRepository.getSubscriberListByOpidModelCotton(intoplist, model,
 							cartonid);

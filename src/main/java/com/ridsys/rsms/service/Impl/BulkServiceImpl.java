@@ -2935,11 +2935,12 @@ public class BulkServiceImpl implements BulkService {
 							if (result.contains("Success")) {
 
 								if (msoMaster.isIshybridmso()) {
+									String areaname=areamstRepository.getAreanameByid(lc.getAreaid());
 									String hybrduser = hybrduserids.stream().map(String::valueOf)
 											.collect(Collectors.joining(","));
 									System.out.println("hybrduser:" + hybrduser);
 									hybridClient.TransferLco(lc.getRole(), lc.getUsername(), newophybrdid, oldophybrdid,
-											hybrduser);
+											hybrduser,areaname);
 								}
 								res++;
 

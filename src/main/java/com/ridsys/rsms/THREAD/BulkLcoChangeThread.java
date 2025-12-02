@@ -113,7 +113,7 @@ public class BulkLcoChangeThread extends Thread {
 											.collect(Collectors.joining(","));
 
 									ResponseEntity<?> response = hybrdClient.TransferLco(role, username, newophybrid,
-											oldophybrdid, hybrduser);
+											oldophybrdid, hybrduser,areaname);
 									System.out.println("response:" + response);
 								}
 
@@ -132,7 +132,7 @@ public class BulkLcoChangeThread extends Thread {
 									result = "Success";
 									if (ma.isIshybridmso()) {
 									ResponseEntity<?> response = hybrdClient.TransferLco(role, username, newophybrid,
-											oldophybrdid, hybrduser);
+											oldophybrdid, hybrduser,areaname);
 									System.out.println("response:" + response);
 									}
 								}

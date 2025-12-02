@@ -580,6 +580,31 @@ public interface RechargeLogRepository extends JpaRepository<RechargeLog, Intege
 	@Query(value = "select coalesce(lco_group_id,0)  as lco_group_id from recharge_log  where reference_id =:smartcard  and operator_id=:operatorid and transaction_remarks2 like '%BASE Activation%' order by id desc limit 1", nativeQuery = true)
 	Integer getRechargeLogLastLcogroupId(String smartcard, int operatorid);
 	
+	@Query(nativeQuery = true)
+	List<RechargeLogHistoryDTO> getOperatorUnderrechargeList(String smartcard, String fromdate, String todate,
+			 int operatorid);
+	
+	
+	@Query(nativeQuery = true)
+	List<RechargeLogHistoryDTO> getRechargeForOperatorDateTgroup(String smartcard, String fromdate, String todate,
+			 int operatorid,int tgrouptype);
+	
+	
+	@Query(nativeQuery = true)
+	List<RechargeLogHistoryDTO> getOperatorRechargeByDateTgroup(String fromdate, String todate,
+			 int operatorid,int tgrouptype);
+	
+	
+	@Query(nativeQuery = true)
+	List<RechargeLogHistoryDTO> getOperatorWalletShareByDateOpid(String fromdate, String todate,
+			 int operatorid);
+	
+	
+	@Query(nativeQuery = true)
+	List<RechargeLogHistoryDTO> getOperatorPCTRechargeByDateOpid(String fromdate, String todate,
+			 int operatorid);
+	
+	
 //	@Query(value="select if(rl.extra1='NULL',0,rl.extra1) as extra1,rl.comment,am.name,rl.extra3,sm.address,rl.transaction_remarks2,rl.transaction_type, sm.customer_name,rl.reference_id,pm.product_name,rl.days,rl.expiry_date,rl.transaction_date,rl.old_balance,rl.lco_amount,rl.current_balance,tg.transaction_group,rl.transaction_remarks1,case when rl.transaction_type=2 then ' MSO AMOUNT DEBIT FROM WALLET' when rl.transaction_type=3 then 'MSO AMOUNT CREDIT TO LCO WALLET' when rl.transaction_type=4 then 'LCO COMMISSION DEBIT FROM LCO WALLET' when rl.transaction_type=5 then 'LCO COMMISSION CREDIT TO WALLET' else 'Not Define' end  as Remarks ,case when rl.extra3=1 then 'MSO' when rl.extra3=2 then 'LCO' when rl.extra3=3  then 'LCOWEB' when rl.extra3=4 then 'SUBLCO' when rl.extra3=5  then 'SUB APP' else '-' end as useragent,rl.operator_id,op.operator_name from  operator as op,recharge_log as rl,subscriber_accounts as sa,subscriber_mst as sm,package_master as pm,transaction_group_master as tg  ,smartcard_allocation sal,cas_master cm,area_mst as am  where am.id=sm.area_id and sal.smartcard=rl.reference_id and cm.id=sal.castype and cm.isactive=1 and  tg.id=rl.transaction_group_type and sm.id=sa.sub_id and sa.smartcard=rl.reference_id and rl.operator_id=:operatorid and pm.id=rl.package_id and date(rl.transaction_date)>=:fromdate  and date(rl.transaction_date)<=:todate and op.operator_id=rl.operator_id order by rl.id",nativeQuery = true)
 //	List<Map<String, Object>>getAllSubPackRechReportByFrToDateOpid1(String fromdate,String todate,int operatorid);
 //	

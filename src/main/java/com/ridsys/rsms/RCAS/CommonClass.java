@@ -5745,7 +5745,7 @@ public class CommonClass {
 		try {
 			result = packagemasterRepository.getPackIdByLcogroupIdAndCastypeDistributor(lcogroupid, castype,
 					isdistributor);
-			
+
 		} catch (Exception e) {
 			System.out.println("Exception in common class get packageidbylcogroupidandcastype:" + e.getMessage());
 		}
@@ -6931,29 +6931,30 @@ public class CommonClass {
 //				s = s.endsWith(",") ? s.substring(0, s.length() - 1) : s;
 
 				String areaid = getOnlyAreaIdByopidAndRetailerId(r.getRetailerId());
-				
-				List<Integer> arealist = Arrays.stream(areaid.split(","))
-				        .map(String::trim)             // removes spaces
-				        .filter(s -> !s.isEmpty())     // avoid empty strings
-				        .map(Integer::parseInt)        // convert to integer
-				        .collect(Collectors.toList());
+
+				List<Integer> arealist = Arrays.stream(areaid.split(",")).map(String::trim) // removes spaces
+						.filter(s -> !s.isEmpty()) // avoid empty strings
+						.map(Integer::parseInt) // convert to integer
+						.collect(Collectors.toList());
 
 //				List<Integer> arealist = Arrays.stream(areaid.split(",")).map(Integer::parseInt)
 //						.collect(Collectors.toList());
 //				int activecount = smartcardpackageRepository.getCountActiveCountByAreaId(areaid);
 
-//				int activesubscriptioncount = subscribermstRepository.getSublcoActiveSubscriptionCount(arealist);
-//				int deactivesubscriptioncount = subscribermstRepository.getSublcoDeactiveSubscriptionCount(arealist);
-				int activecounts = smartcardallocationRepository.getSublcoActiveOrDeactiveCount(arealist, operatorid,
-						is.msoid);// 1 for active
-				int deactivecount = smartcardallocationRepository.getSublcoActiveOrDeactiveCount(arealist, operatorid,
-						pt.addontype);// 2 for deactive
+				int activesubscriptioncount = subscribermstRepository.getSublcoActiveSubscriptionCount(arealist);
+				int deactivesubscriptioncount = subscribermstRepository.getSublcoDeactiveSubscriptionCount(arealist);
+//				int activecounts = smartcardallocationRepository.getSublcoActiveOrDeactiveCount(arealist, operatorid,
+//						is.msoid);// 1 for active
+//				int deactivecount = smartcardallocationRepository.getSublcoActiveOrDeactiveCount(arealist, operatorid,
+//						pt.addontype);// 2 for deactive
 
-				int newcount = smartcardallocationRepository.getSublcoNewCount(arealist, operatorid);
+//				int newcount = smartcardallocationRepository.getSublcoNewCount(arealist, operatorid);
 
-				r.setActivecount(activecounts);
+				int newcount = smartcardallocationRepository.getSublcoNewSmartcard(arealist, operatorid);
+
+				r.setActivecount(activesubscriptioncount);
 				r.setIswallet(iswallet);
-				r.setDeactivecount(deactivecount);
+				r.setDeactivecount(deactivesubscriptioncount);
 				r.setNewcount(newcount);
 			}
 
@@ -7082,8 +7083,13 @@ public class CommonClass {
 					System.out.println("oplist:" + oplist);
 					if (operatorRepository.UpdateLcoGroupIdByOplistAndLcogroupId(lcogroupid, oplist) > 0) {
 
-						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(Integer::parseInt)
-								.collect(Collectors.toList());
+//						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(Integer::parseInt)
+//								.collect(Collectors.toList());
+
+						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(Integer::valueOf)
+								.filter(v -> v != 0).collect(Collectors.toList());
+
+						System.out.println("oplistint:" + oplistint);
 						if (!oplistint.isEmpty()) {
 
 							for (Integer num : oplistint) {
@@ -10834,12 +10840,44 @@ public class CommonClass {
 			} else {
 
 				if (groupid == 0) {
-					rechargelist = rechargelogRepository.getallrechargeForOperatorlist(smartcard, fromdate, todate,
-							useragent, opid);
-				} else {
+					if (smartcard.equalsIgnoreCase("0") && useragent.equalsIgnoreCase("2")) {// mobile application
+						rechargelist = rechargelogRepository.getOperatorUnderrechargeList(smartcard, fromdate, todate,
+								opid);
+					} else {
+						rechargelist = rechargelogRepository.getallrechargeForOperatorlist(smartcard, fromdate, todate,
+								useragent, opid);
 
-					rechargelist = rechargelogRepository.getallrechargeForOperatorlistTgroup(smartcard, fromdate,
-							todate, useragent, opid, groupid);
+					}
+				} else {
+					if (smartcard.equalsIgnoreCase("0") && useragent.equalsIgnoreCase("2")) {// mobile application
+
+						if (groupid == 1) {
+							rechargelist = rechargelogRepository.getOperatorRechargeByDateTgroup(fromdate, todate, opid,
+									groupid);// mobile application
+
+						}
+
+						else if (groupid == 12) {
+
+							rechargelist = rechargelogRepository.getOperatorPCTRechargeByDateOpid(fromdate, todate,
+									opid);// mobile application
+
+						} else if (groupid == 14) {
+
+							rechargelist = rechargelogRepository.getOperatorWalletShareByDateOpid(fromdate, todate,
+									opid);// mobile application wallet share
+						}
+
+						else {
+
+							rechargelist = rechargelogRepository.getRechargeForOperatorDateTgroup(smartcard, fromdate,
+									todate, opid, groupid);
+						}
+					} else {
+
+						rechargelist = rechargelogRepository.getallrechargeForOperatorlistTgroup(smartcard, fromdate,
+								todate, useragent, opid, groupid);
+					}
 				}
 
 			}
@@ -14106,40 +14144,35 @@ public class CommonClass {
 		}
 
 		catch (FeignException e) {
-		    try {
-		        String content = e.contentUTF8();
-		        ObjectMapper mapper = new ObjectMapper();
-		        JsonNode jsonNode = mapper.readTree(content);
+			try {
+				String content = e.contentUTF8();
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode jsonNode = mapper.readTree(content);
 
-		        String message;
-		        if (jsonNode.isArray() && jsonNode.size() > 0) {
-		            message = jsonNode.get(0).get("message").asText();
-		        } else if (jsonNode.has("message")) {
-		            message = jsonNode.get("message").asText();
-		        } else {
-		            message = "Unknown error from API";
-		        }
+				String message;
+				if (jsonNode.isArray() && jsonNode.size() > 0) {
+					message = jsonNode.get(0).get("message").asText();
+				} else if (jsonNode.has("message")) {
+					message = jsonNode.get("message").asText();
+				} else {
+					message = "Unknown error from API";
+				}
 
-		        // SAFE HTTP STATUS HANDLING
-		        HttpStatus status = HttpStatus.resolve(e.status());
-		        if (status == null) {
-		            status = HttpStatus.SERVICE_UNAVAILABLE; 
-		        }
+				// SAFE HTTP STATUS HANDLING
+				HttpStatus status = HttpStatus.resolve(e.status());
+				if (status == null) {
+					status = HttpStatus.SERVICE_UNAVAILABLE;
+				}
 
-		        return new HybridCheckResult(
-		                ResponseEntity.status(status)
-		                        .body(Collections.singletonMap("message", message))
-		        );
+				return new HybridCheckResult(
+						ResponseEntity.status(status).body(Collections.singletonMap("message", message)));
 
-		    } catch (Exception ex) {
-		        ex.printStackTrace();
-		        return new HybridCheckResult(
-		                ResponseEntity.status(HttpStatus.BAD_REQUEST)
-		                        .body(Collections.singletonMap("message", "Failed to read error from API"))
-		        );
-		    }
+			} catch (Exception ex) {
+				ex.printStackTrace();
+				return new HybridCheckResult(ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(Collections.singletonMap("message", "Failed to read error from API")));
+			}
 		}
-
 
 //		catch (Exception e) {
 //			System.out.println("Exception in checkhybrid: " + e.getMessage());

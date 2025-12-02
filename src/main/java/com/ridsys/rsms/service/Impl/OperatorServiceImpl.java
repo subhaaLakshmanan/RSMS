@@ -434,6 +434,9 @@ public class OperatorServiceImpl implements OperatorService {
 				}
 
 				Operator opr = operatorsRepository.getOperatorByOperatorId(maxopid);
+
+				// new
+
 				System.out.println("ishybrid:" + reqobj.isIshybrid());
 				if (msoobj.isIshybridmso() && !reqobj.isIshybrid()) {
 					Long hybridid = c.createhybridoperatorAndUpdatehybridid(opr, reqobj.getRole(),
@@ -4136,16 +4139,37 @@ public class OperatorServiceImpl implements OperatorService {
 
 						for (Map<String, Object> s : content1) {
 							Map map1 = new HashMap();
-							Lco_Amount_Total = Boolean.parseBoolean(s.get("is_refund").toString()) ? Lco_Amount_Total
-									: (Lco_Amount_Total += Double.parseDouble(s.get("lco_amount").toString()));
+							System.out.println("isrefund:" + Boolean.parseBoolean(s.get("is_refund").toString()));
+//							Lco_Amount_Total = Boolean.parseBoolean(s.get("is_refund").toString()) ? Lco_Amount_Total
+//									: (Lco_Amount_Total += Double.parseDouble(s.get("lco_amount").toString()));
+//
+//							sum_cus_amount = Boolean.parseBoolean(s.get("is_refund").toString()) ? sum_cus_amount
+//									: (sum_cus_amount += Double.parseDouble(s.get("customer_amount").toString()));
+//
+//							lco_comission = Boolean.parseBoolean(s.get("is_refund").toString()) ? lco_comission
+//									: (lco_comission += Double.parseDouble(s.get("lco_commission").toString()));
+							boolean isRefund = "1".equals(s.get("is_refund").toString());
+							System.out.println("isrefund:" + isRefund);
 
-							sum_cus_amount = Boolean.parseBoolean(s.get("is_refund").toString()) ? sum_cus_amount
-									: (sum_cus_amount += Double.parseDouble(s.get("customer_amount").toString()));
+							double lco = Double.parseDouble(s.get("lco_amount").toString());
+							double cus = Double.parseDouble(s.get("customer_amount").toString());
+							double com = Double.parseDouble(s.get("lco_commission").toString());
+							System.out.println(
+									"Row -> refund=" + isRefund + ", lco=" + lco + ", cus=" + cus + ", com=" + com);
 
-							lco_comission = Boolean.parseBoolean(s.get("is_refund").toString()) ? lco_comission
-									: (lco_comission += Double.parseDouble(s.get("lco_commission").toString()));
+							if (!isRefund) {
+								System.out.println("ADDING: lco=" + lco + ", cus=" + cus + ", com=" + com);
+
+								Lco_Amount_Total += lco;
+								sum_cus_amount += cus;
+								lco_comission += com;
+							} else {
+								System.out.println("SKIPPING REFUND ROW");
+							}
+
 							System.out.println("lcoamounttotal:" + Lco_Amount_Total + "sumcusamount:" + sum_cus_amount
 									+ "lcocommission:" + lco_comission);
+
 							String doneby = s.get("doneby").toString();
 
 							map1.put("transaction_date", s.get("transactiondate").toString());
@@ -4193,7 +4217,7 @@ public class OperatorServiceImpl implements OperatorService {
 				System.out.println("final*******lcoamounttotal:" + Lco_Amount_Total + "sumcusamount:" + sum_cus_amount
 						+ "lcocommission:" + lco_comission);
 				map2.put("content", lst3);
-				map2.put("mso_amt", df2.format(Lco_Amount_Total));// <------MSO AMT(UI) && GRAND TOTAL AMOUNT(REPORT)
+				map2.put("mso_amt", df2.format(Lco_Amount_Total));// <------MSO AMT(UI)
 				map2.put("lco_amt", df2.format(lco_comission));// <------LCO AMT(UI)
 				map2.put("cus_amt", df2.format(sum_cus_amount));// <------CUS AMT(UI)
 				map2.put("count", count);
