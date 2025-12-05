@@ -378,7 +378,8 @@ public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAl
 	@Query(value = "update smartcard_allocation set cottonbox=:cottonbox  where smartcard =:smartcard", nativeQuery = true)
 	Integer updateCottonbox(String smartcard, String cottonbox);
 
-	@Query(value = "select cottonbox from smartcard_allocation  where SUBSTRING(box_id,5,3) = :model  and cottonbox!=0 and operator_id =:operatorid group by cottonbox ORDER BY cottonbox ASC", nativeQuery = true)
+//	@Query(value = "select cottonbox from smartcard_allocation  where SUBSTRING(box_id,5,3) = :model  and cottonbox!=0 and operator_id =:operatorid group by cottonbox ORDER BY cottonbox ASC", nativeQuery = true)
+	@Query(value="SELECT cottonbox FROM smartcard_allocation WHERE SUBSTRING(box_id,5,3)  =:model  AND operator_id =:operatorid AND cottonbox <> '0'  AND cottonbox <> '' GROUP BY cottonbox ORDER BY cottonbox ASC",nativeQuery = true)
 	List<String> getCottonbox(String model,int operatorid);
 	
 	

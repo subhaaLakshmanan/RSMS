@@ -577,7 +577,7 @@ public interface RechargeLogRepository extends JpaRepository<RechargeLog, Intege
 	@Query(value="select coalesce((select coalesce(count(id),0) as count from recharge_log where operator_id=:operatorid and transaction_remarks2 like :type and date(transaction_date)=date(now())  and extra3='2' and reference_id=:smartcard),0) as count",nativeQuery = true)
 	Integer getSmartcardRechargeLimitCountByOpidType(int operatorid,String type,String smartcard);
 	
-	@Query(value = "select coalesce(lco_group_id,0)  as lco_group_id from recharge_log  where reference_id =:smartcard  and operator_id=:operatorid and transaction_remarks2 like '%BASE Activation%' order by id desc limit 1", nativeQuery = true)
+	@Query(value = "select coalesce(lco_group_id,0)  as lco_group_id from recharge_log  where reference_id =:smartcard  and operator_id=:operatorid and transaction_remarks2 like '%BASE%' order by id desc limit 1", nativeQuery = true)
 	Integer getRechargeLogLastLcogroupId(String smartcard, int operatorid);
 	
 	@Query(nativeQuery = true)

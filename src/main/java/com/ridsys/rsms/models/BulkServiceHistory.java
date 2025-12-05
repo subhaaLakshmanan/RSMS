@@ -171,6 +171,8 @@ public class BulkServiceHistory {
 	public BulkServiceHistory(String smartcard, String packageid, String addingpackageid, String remarks,
 			String createddate, String role, int days,String status,String username) {
 		super();
+		
+		System.out.println("smartcard:"+smartcard+"packageid:"+packageid+"addingpack:"+addingpackageid+"reamkrs:"+remarks+"createddte:"+createddate+"role:"+role+"days:"+days+"status:"+status+"username:"+username);
 		this.smartcard = smartcard;
 		this.packageid = packageid;
 		this.remarks = remarks;

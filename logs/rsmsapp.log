@@ -1,4 +1,4 @@
-2025-12-02 10:19:40.212  WARN 1769491 --- [main] ory$DuplicateJsonObjectContextCustomizer : 
+2025-12-05 10:29:40.848  WARN 106475 --- [main] ory$DuplicateJsonObjectContextCustomizer : 
 
 Found multiple occurrences of org.json.JSONObject on the class path:
 
@@ -7,60 +7,57 @@ Found multiple occurrences of org.json.JSONObject on the class path:
 
 You may wish to exclude one of them to ensure predictable runtime behavior
 
-2025-12-02 10:19:40.432  INFO 1769491 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Starting RsmsApplicationTests using Java 1.8.0_261 on user-H81M-DS2 with PID 1769491 (started by user in /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms)
-2025-12-02 10:19:40.435  INFO 1769491 --- [main] com.ridsys.rsms.RsmsApplicationTests     : No active profile set, falling back to 1 default profile: "default"
-2025-12-02 10:19:43.204  INFO 1769491 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2025-12-02 10:19:43.552  INFO 1769491 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 339 ms. Found 102 JPA repository interfaces.
-2025-12-02 10:19:44.198  INFO 1769491 --- [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=a4b84705-aa1a-3f52-beb8-1a84cfbe478a
-2025-12-02 10:19:45.238 DEBUG 1769491 --- [main] o.f.core.internal.util.FeatureDetector   : Scanning for classpath resources at 'classpath:db/callback' ...
-2025-12-02 10:19:45.238 DEBUG 1769491 --- [main] o.f.core.internal.util.FeatureDetector   : Determining location urls for classpath:db/callback using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
-2025-12-02 10:19:45.239 DEBUG 1769491 --- [main] o.f.core.internal.util.FeatureDetector   : Unable to resolve location classpath:db/callback.
-2025-12-02 10:19:45.240 DEBUG 1769491 --- [main] o.f.core.internal.util.FeatureDetector   : AWS SDK available: false
-2025-12-02 10:19:45.241 DEBUG 1769491 --- [main] o.f.core.internal.util.FeatureDetector   : Google Cloud Storage available: false
-2025-12-02 10:19:45.241 DEBUG 1769491 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classpath resources at 'classpath:db/migration' ...
-2025-12-02 10:19:45.241 DEBUG 1769491 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Determining location urls for classpath:db/migration using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
-2025-12-02 10:19:45.242 DEBUG 1769491 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning URL: file:/home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration
-2025-12-02 10:19:45.242 DEBUG 1769491 --- [main] o.f.core.internal.util.FeatureDetector   : JBoss VFS v2 available: false
-2025-12-02 10:19:45.244 DEBUG 1769491 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning starting at classpath root in filesystem: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/
-2025-12-02 10:19:45.245 DEBUG 1769491 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning for resources in path: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration (db/migration)
-2025-12-02 10:19:45.246 DEBUG 1769491 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Found resource: db/migration/V1__alter_bulktables.sql
-2025-12-02 10:19:45.248 DEBUG 1769491 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classes at classpath:db/migration
-2025-12-02 10:19:45.251  INFO 1769491 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2025-12-02 10:19:45.804  INFO 1769491 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2025-12-02 10:19:45.917  INFO 1769491 --- [main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 7.15.0 by Redgate
-2025-12-02 10:19:45.918  INFO 1769491 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Database: jdbc:mysql://localhost:3306/rsms (MySQL 8.0)
-2025-12-02 10:19:45.919 DEBUG 1769491 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Driver  : MySQL Connector/J mysql-connector-j-8.0.33 (Revision: 7d6b0800528b6b25c68b52dc10d6c1c8429c100c)
-2025-12-02 10:19:46.045 DEBUG 1769491 --- [main] org.flywaydb.core.Flyway                 : DDL Transactions Supported: false
-2025-12-02 10:19:46.047 DEBUG 1769491 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Schemas: 
-2025-12-02 10:19:46.047 DEBUG 1769491 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Default schema: null
-2025-12-02 10:19:46.113 DEBUG 1769491 --- [main] o.f.c.i.c.SqlScriptCallbackFactory       : Scanning for SQL callbacks ...
-2025-12-02 10:19:46.299 DEBUG 1769491 --- [main] o.f.core.internal.command.DbValidate     : Validating migrations ...
-2025-12-02 10:19:46.315 DEBUG 1769491 --- [main] o.f.core.internal.scanner.Scanner        : Filtering out resource: db/migration/V1__alter_bulktables.sql (filename: V1__alter_bulktables.sql)
-2025-12-02 10:19:46.373  INFO 1769491 --- [main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.071s)
-2025-12-02 10:19:46.390  INFO 1769491 --- [main] o.f.core.internal.command.DbMigrate      : Current version of schema `rsms`: 1
-2025-12-02 10:19:46.392  INFO 1769491 --- [main] o.f.core.internal.command.DbMigrate      : Schema `rsms` is up to date. No migration necessary.
-2025-12-02 10:19:46.397 DEBUG 1769491 --- [main] org.flywaydb.core.Flyway                 : Memory usage: 145 of 383M
-2025-12-02 10:19:46.695  INFO 1769491 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2025-12-02 10:19:46.777  INFO 1769491 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
-2025-12-02 10:19:47.049  INFO 1769491 --- [main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
-2025-12-02 10:19:47.205  INFO 1769491 --- [main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
-2025-12-02 10:19:49.353  INFO 1769491 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.Log (class must be instantiated by Interceptor)
-2025-12-02 10:19:49.412  INFO 1769491 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.NavigationMaster (class must be instantiated by Interceptor)
-2025-12-02 10:19:49.429  INFO 1769491 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.DistributorCommissionUpdateHistory (class must be instantiated by Interceptor)
-2025-12-02 10:19:49.539  INFO 1769491 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.StbProblems (class must be instantiated by Interceptor)
-2025-12-02 10:19:49.824  INFO 1769491 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
-2025-12-02 10:19:49.890  INFO 1769491 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2025-12-02 10:19:54.855  WARN 1769491 --- [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2025-12-02 10:19:55.555 DEBUG 1769491 --- [main] org.hibernate.SQL                        : select*from mso_master
-2025-12-02 10:19:58.705  INFO 1769491 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@448ca967, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@400a5164, org.springframework.security.web.context.SecurityContextPersistenceFilter@6d8948b2, org.springframework.security.web.header.HeaderWriterFilter@6c76a792, org.springframework.web.filter.CorsFilter@13a80b56, org.springframework.security.web.authentication.logout.LogoutFilter@51a4feef, com.ridsys.rsms.security.jwt.AuthTokenFilter@17f856a3, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@7b601e55, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@1db8ec3, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@1714fe69, org.springframework.security.web.session.SessionManagementFilter@12cd1fe6, org.springframework.security.web.access.ExceptionTranslationFilter@68e1f0a1, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@e06d647]
-2025-12-02 10:20:00.580  INFO 1769491 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Started RsmsApplicationTests in 21.08 seconds (JVM running for 23.0)
-2025-12-02 10:20:01.004 DEBUG 1769491 --- [scheduling-1] org.hibernate.SQL                        : select*from master limit 1
-2025-12-02 10:20:01.164 DEBUG 1769491 --- [scheduling-1] org.hibernate.SQL                        : select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = ? and status='Initiated' order by id desc
-2025-12-02 10:20:01.170 TRACE 1769491 --- [scheduling-1] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [first_time_activation]
-2025-12-02 10:20:01.200  INFO 1769491 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2025-12-02 10:20:01.241  INFO 1769491 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2025-12-02 10:20:01.258  INFO 1769491 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
-2025-12-02 11:03:55.515  WARN 1943709 --- [main] ory$DuplicateJsonObjectContextCustomizer : 
+2025-12-05 10:29:40.950  INFO 106475 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Starting RsmsApplicationTests using Java 1.8.0_261 on user-H81M-DS2 with PID 106475 (started by user in /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms)
+2025-12-05 10:29:40.951  INFO 106475 --- [main] com.ridsys.rsms.RsmsApplicationTests     : No active profile set, falling back to 1 default profile: "default"
+2025-12-05 10:29:47.015  INFO 106475 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-05 10:29:47.546  INFO 106475 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 372 ms. Found 102 JPA repository interfaces.
+2025-12-05 10:29:48.380  INFO 106475 --- [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=a4b84705-aa1a-3f52-beb8-1a84cfbe478a
+2025-12-05 10:29:49.736 DEBUG 106475 --- [main] o.f.core.internal.util.FeatureDetector   : Scanning for classpath resources at 'classpath:db/callback' ...
+2025-12-05 10:29:49.736 DEBUG 106475 --- [main] o.f.core.internal.util.FeatureDetector   : Determining location urls for classpath:db/callback using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 10:29:49.736 DEBUG 106475 --- [main] o.f.core.internal.util.FeatureDetector   : Unable to resolve location classpath:db/callback.
+2025-12-05 10:29:49.736 DEBUG 106475 --- [main] o.f.core.internal.util.FeatureDetector   : AWS SDK available: false
+2025-12-05 10:29:49.736 DEBUG 106475 --- [main] o.f.core.internal.util.FeatureDetector   : Google Cloud Storage available: false
+2025-12-05 10:29:49.737 DEBUG 106475 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classpath resources at 'classpath:db/migration' ...
+2025-12-05 10:29:49.737 DEBUG 106475 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Determining location urls for classpath:db/migration using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 10:29:49.737 DEBUG 106475 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning URL: file:/home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration
+2025-12-05 10:29:49.737 DEBUG 106475 --- [main] o.f.core.internal.util.FeatureDetector   : JBoss VFS v2 available: false
+2025-12-05 10:29:49.739 DEBUG 106475 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning starting at classpath root in filesystem: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/
+2025-12-05 10:29:49.740 DEBUG 106475 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning for resources in path: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration (db/migration)
+2025-12-05 10:29:49.742 DEBUG 106475 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Found resource: db/migration/V1__alter_bulktables.sql
+2025-12-05 10:29:49.742 DEBUG 106475 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classes at classpath:db/migration
+2025-12-05 10:29:49.745  INFO 106475 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-05 10:29:50.199  INFO 106475 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-05 10:29:50.296  INFO 106475 --- [main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 7.15.0 by Redgate
+2025-12-05 10:29:50.296  INFO 106475 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Database: jdbc:mysql://localhost:3306/rsms (MySQL 8.0)
+2025-12-05 10:29:50.297 DEBUG 106475 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Driver  : MySQL Connector/J mysql-connector-j-8.0.33 (Revision: 7d6b0800528b6b25c68b52dc10d6c1c8429c100c)
+2025-12-05 10:29:50.482 DEBUG 106475 --- [main] org.flywaydb.core.Flyway                 : DDL Transactions Supported: false
+2025-12-05 10:29:50.485 DEBUG 106475 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Schemas: 
+2025-12-05 10:29:50.485 DEBUG 106475 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Default schema: null
+2025-12-05 10:29:50.497 DEBUG 106475 --- [main] o.f.c.i.c.SqlScriptCallbackFactory       : Scanning for SQL callbacks ...
+2025-12-05 10:29:50.539 DEBUG 106475 --- [main] o.f.core.internal.command.DbValidate     : Validating migrations ...
+2025-12-05 10:29:50.558 DEBUG 106475 --- [main] o.f.core.internal.scanner.Scanner        : Filtering out resource: db/migration/V1__alter_bulktables.sql (filename: V1__alter_bulktables.sql)
+2025-12-05 10:29:50.855  INFO 106475 --- [main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.313s)
+2025-12-05 10:29:50.887  INFO 106475 --- [main] o.f.core.internal.command.DbMigrate      : Current version of schema `rsms`: 1
+2025-12-05 10:29:50.902  INFO 106475 --- [main] o.f.core.internal.command.DbMigrate      : Schema `rsms` is up to date. No migration necessary.
+2025-12-05 10:29:50.911 DEBUG 106475 --- [main] org.flywaydb.core.Flyway                 : Memory usage: 143 of 320M
+2025-12-05 10:29:52.169  INFO 106475 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-05 10:29:52.370  INFO 106475 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
+2025-12-05 10:29:54.466  INFO 106475 --- [main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-05 10:29:55.927  INFO 106475 --- [main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
+2025-12-05 10:29:59.359  INFO 106475 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.Log (class must be instantiated by Interceptor)
+2025-12-05 10:29:59.398  INFO 106475 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.NavigationMaster (class must be instantiated by Interceptor)
+2025-12-05 10:29:59.412  INFO 106475 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.DistributorCommissionUpdateHistory (class must be instantiated by Interceptor)
+2025-12-05 10:29:59.491  INFO 106475 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.StbProblems (class must be instantiated by Interceptor)
+2025-12-05 10:30:00.068  INFO 106475 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-05 10:30:00.166  INFO 106475 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 10:30:05.186  WARN 106475 --- [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-05 10:30:05.915 DEBUG 106475 --- [main] org.hibernate.SQL                        : select*from mso_master
+2025-12-05 10:30:09.326  INFO 106475 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@789f27e5, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1dea0730, org.springframework.security.web.context.SecurityContextPersistenceFilter@321325d7, org.springframework.security.web.header.HeaderWriterFilter@6aabacb7, org.springframework.web.filter.CorsFilter@7dfe23c2, org.springframework.security.web.authentication.logout.LogoutFilter@34d5d5f7, com.ridsys.rsms.security.jwt.AuthTokenFilter@22801099, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@452bcee, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@76577a33, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@285290a1, org.springframework.security.web.session.SessionManagementFilter@11a0aee8, org.springframework.security.web.access.ExceptionTranslationFilter@39086d6b, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@6ac3ceda]
+2025-12-05 10:30:11.526  INFO 106475 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Started RsmsApplicationTests in 33.541 seconds (JVM running for 37.851)
+2025-12-05 10:30:11.888  INFO 106475 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 10:30:11.891  INFO 106475 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-12-05 10:30:11.901  INFO 106475 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2025-12-05 14:01:35.413  WARN 994085 --- [main] ory$DuplicateJsonObjectContextCustomizer : 
 
 Found multiple occurrences of org.json.JSONObject on the class path:
 
@@ -69,65 +66,172 @@ Found multiple occurrences of org.json.JSONObject on the class path:
 
 You may wish to exclude one of them to ensure predictable runtime behavior
 
-2025-12-02 11:03:55.678  INFO 1943709 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Starting RsmsApplicationTests using Java 1.8.0_261 on user-H81M-DS2 with PID 1943709 (started by user in /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms)
-2025-12-02 11:03:55.680  INFO 1943709 --- [main] com.ridsys.rsms.RsmsApplicationTests     : No active profile set, falling back to 1 default profile: "default"
-2025-12-02 11:03:59.331  INFO 1943709 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2025-12-02 11:03:59.821  INFO 1943709 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 420 ms. Found 102 JPA repository interfaces.
-2025-12-02 11:04:00.424  INFO 1943709 --- [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=a4b84705-aa1a-3f52-beb8-1a84cfbe478a
-2025-12-02 11:04:02.864 DEBUG 1943709 --- [main] o.f.core.internal.util.FeatureDetector   : Scanning for classpath resources at 'classpath:db/callback' ...
-2025-12-02 11:04:02.865 DEBUG 1943709 --- [main] o.f.core.internal.util.FeatureDetector   : Determining location urls for classpath:db/callback using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
-2025-12-02 11:04:02.865 DEBUG 1943709 --- [main] o.f.core.internal.util.FeatureDetector   : Unable to resolve location classpath:db/callback.
-2025-12-02 11:04:02.866 DEBUG 1943709 --- [main] o.f.core.internal.util.FeatureDetector   : AWS SDK available: false
-2025-12-02 11:04:02.866 DEBUG 1943709 --- [main] o.f.core.internal.util.FeatureDetector   : Google Cloud Storage available: false
-2025-12-02 11:04:02.866 DEBUG 1943709 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classpath resources at 'classpath:db/migration' ...
-2025-12-02 11:04:02.866 DEBUG 1943709 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Determining location urls for classpath:db/migration using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
-2025-12-02 11:04:02.867 DEBUG 1943709 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning URL: file:/home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration
-2025-12-02 11:04:02.867 DEBUG 1943709 --- [main] o.f.core.internal.util.FeatureDetector   : JBoss VFS v2 available: false
-2025-12-02 11:04:02.901 DEBUG 1943709 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning starting at classpath root in filesystem: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/
-2025-12-02 11:04:02.902 DEBUG 1943709 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning for resources in path: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration (db/migration)
-2025-12-02 11:04:02.983 DEBUG 1943709 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Found resource: db/migration/V1__alter_bulktables.sql
-2025-12-02 11:04:02.983 DEBUG 1943709 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classes at classpath:db/migration
-2025-12-02 11:04:02.986  INFO 1943709 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2025-12-02 11:04:04.078  INFO 1943709 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2025-12-02 11:04:04.210  INFO 1943709 --- [main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 7.15.0 by Redgate
-2025-12-02 11:04:04.211  INFO 1943709 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Database: jdbc:mysql://localhost:3306/rsms (MySQL 8.0)
-2025-12-02 11:04:04.212 DEBUG 1943709 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Driver  : MySQL Connector/J mysql-connector-j-8.0.33 (Revision: 7d6b0800528b6b25c68b52dc10d6c1c8429c100c)
-2025-12-02 11:04:04.223 DEBUG 1943709 --- [main] org.flywaydb.core.Flyway                 : DDL Transactions Supported: false
-2025-12-02 11:04:04.226 DEBUG 1943709 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Schemas: 
-2025-12-02 11:04:04.227 DEBUG 1943709 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Default schema: null
-2025-12-02 11:04:04.239 DEBUG 1943709 --- [main] o.f.c.i.c.SqlScriptCallbackFactory       : Scanning for SQL callbacks ...
-2025-12-02 11:04:04.304 DEBUG 1943709 --- [main] o.f.core.internal.command.DbValidate     : Validating migrations ...
-2025-12-02 11:04:04.409 DEBUG 1943709 --- [main] o.f.core.internal.scanner.Scanner        : Filtering out resource: db/migration/V1__alter_bulktables.sql (filename: V1__alter_bulktables.sql)
-2025-12-02 11:04:04.478  INFO 1943709 --- [main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.172s)
-2025-12-02 11:04:04.491  INFO 1943709 --- [main] o.f.core.internal.command.DbMigrate      : Current version of schema `rsms`: 1
-2025-12-02 11:04:04.493  INFO 1943709 --- [main] o.f.core.internal.command.DbMigrate      : Schema `rsms` is up to date. No migration necessary.
-2025-12-02 11:04:04.498 DEBUG 1943709 --- [main] org.flywaydb.core.Flyway                 : Memory usage: 102 of 339M
-2025-12-02 11:04:05.014  INFO 1943709 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2025-12-02 11:04:05.128  INFO 1943709 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
-2025-12-02 11:04:05.349  INFO 1943709 --- [main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
-2025-12-02 11:04:05.684  INFO 1943709 --- [main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
-2025-12-02 11:04:08.226  INFO 1943709 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.Log (class must be instantiated by Interceptor)
-2025-12-02 11:04:08.295  INFO 1943709 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.NavigationMaster (class must be instantiated by Interceptor)
-2025-12-02 11:04:08.309  INFO 1943709 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.DistributorCommissionUpdateHistory (class must be instantiated by Interceptor)
-2025-12-02 11:04:08.397  INFO 1943709 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.StbProblems (class must be instantiated by Interceptor)
-2025-12-02 11:04:08.764  INFO 1943709 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
-2025-12-02 11:04:08.873  INFO 1943709 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2025-12-02 11:04:14.333  WARN 1943709 --- [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2025-12-02 11:04:15.276 DEBUG 1943709 --- [main] org.hibernate.SQL                        : select*from mso_master
-2025-12-02 11:04:19.424  INFO 1943709 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@b50cfa7, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@209c0be5, org.springframework.security.web.context.SecurityContextPersistenceFilter@3777e395, org.springframework.security.web.header.HeaderWriterFilter@745955ba, org.springframework.web.filter.CorsFilter@4ef69c53, org.springframework.security.web.authentication.logout.LogoutFilter@22bb0f5, com.ridsys.rsms.security.jwt.AuthTokenFilter@724f5157, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@15a7fda8, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@36fe4eb0, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@7cbaf548, org.springframework.security.web.session.SessionManagementFilter@3c2ed946, org.springframework.security.web.access.ExceptionTranslationFilter@767cacee, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@460a31ce]
-2025-12-02 11:04:21.619  INFO 1943709 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Started RsmsApplicationTests in 26.939 seconds (JVM running for 31.234)
-2025-12-02 11:04:22.004 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select*from master limit 1
-2025-12-02 11:04:22.200 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = ? and status='Initiated' order by id desc
-2025-12-02 11:04:22.235 TRACE 1943709 --- [scheduling-1] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [first_time_activation]
-2025-12-02 11:04:22.260 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select*from master limit 1
-2025-12-02 11:04:22.265 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = ? and status='Initiated' order by id desc
-2025-12-02 11:04:22.265 TRACE 1943709 --- [scheduling-1] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [deactivation]
-2025-12-02 11:04:23.001 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select*from master limit 1
-2025-12-02 11:04:23.003 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = ? and status='Initiated' order by id desc
-2025-12-02 11:04:23.004 TRACE 1943709 --- [scheduling-1] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [first_time_activation]
-2025-12-02 11:04:23.006 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select*from master limit 1
-2025-12-02 11:04:23.009 DEBUG 1943709 --- [scheduling-1] org.hibernate.SQL                        : select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = ? and status='Initiated' order by id desc
-2025-12-02 11:04:23.010 TRACE 1943709 --- [scheduling-1] o.h.type.descriptor.sql.BasicBinder      : binding parameter [1] as [VARCHAR] - [deactivation]
-2025-12-02 11:04:23.065  INFO 1943709 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2025-12-02 11:04:23.085  INFO 1943709 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2025-12-02 11:04:23.231  INFO 1943709 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2025-12-05 14:01:35.486  INFO 994085 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Starting RsmsApplicationTests using Java 1.8.0_261 on user-H81M-DS2 with PID 994085 (started by user in /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms)
+2025-12-05 14:01:35.487  INFO 994085 --- [main] com.ridsys.rsms.RsmsApplicationTests     : No active profile set, falling back to 1 default profile: "default"
+2025-12-05 14:01:37.612  INFO 994085 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-05 14:01:38.257  INFO 994085 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 626 ms. Found 102 JPA repository interfaces.
+2025-12-05 14:01:38.631  INFO 994085 --- [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=a4b84705-aa1a-3f52-beb8-1a84cfbe478a
+2025-12-05 14:01:39.617 DEBUG 994085 --- [main] o.f.core.internal.util.FeatureDetector   : Scanning for classpath resources at 'classpath:db/callback' ...
+2025-12-05 14:01:39.618 DEBUG 994085 --- [main] o.f.core.internal.util.FeatureDetector   : Determining location urls for classpath:db/callback using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 14:01:39.618 DEBUG 994085 --- [main] o.f.core.internal.util.FeatureDetector   : Unable to resolve location classpath:db/callback.
+2025-12-05 14:01:39.618 DEBUG 994085 --- [main] o.f.core.internal.util.FeatureDetector   : AWS SDK available: false
+2025-12-05 14:01:39.618 DEBUG 994085 --- [main] o.f.core.internal.util.FeatureDetector   : Google Cloud Storage available: false
+2025-12-05 14:01:39.619 DEBUG 994085 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classpath resources at 'classpath:db/migration' ...
+2025-12-05 14:01:39.619 DEBUG 994085 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Determining location urls for classpath:db/migration using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 14:01:39.619 DEBUG 994085 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning URL: file:/home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration
+2025-12-05 14:01:39.619 DEBUG 994085 --- [main] o.f.core.internal.util.FeatureDetector   : JBoss VFS v2 available: false
+2025-12-05 14:01:39.621 DEBUG 994085 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning starting at classpath root in filesystem: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/
+2025-12-05 14:01:39.621 DEBUG 994085 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning for resources in path: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration (db/migration)
+2025-12-05 14:01:39.622 DEBUG 994085 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Found resource: db/migration/V1__alter_bulktables.sql
+2025-12-05 14:01:39.626 DEBUG 994085 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classes at classpath:db/migration
+2025-12-05 14:01:39.631  INFO 994085 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-05 14:01:40.040  INFO 994085 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-05 14:01:40.276  INFO 994085 --- [main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 7.15.0 by Redgate
+2025-12-05 14:01:40.279  INFO 994085 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Database: jdbc:mysql://localhost:3306/rsms (MySQL 8.0)
+2025-12-05 14:01:40.280 DEBUG 994085 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Driver  : MySQL Connector/J mysql-connector-j-8.0.33 (Revision: 7d6b0800528b6b25c68b52dc10d6c1c8429c100c)
+2025-12-05 14:01:41.017 DEBUG 994085 --- [main] org.flywaydb.core.Flyway                 : DDL Transactions Supported: false
+2025-12-05 14:01:41.018 DEBUG 994085 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Schemas: 
+2025-12-05 14:01:41.019 DEBUG 994085 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Default schema: null
+2025-12-05 14:01:41.083 DEBUG 994085 --- [main] o.f.c.i.c.SqlScriptCallbackFactory       : Scanning for SQL callbacks ...
+2025-12-05 14:01:41.291 DEBUG 994085 --- [main] o.f.core.internal.command.DbValidate     : Validating migrations ...
+2025-12-05 14:01:41.302 DEBUG 994085 --- [main] o.f.core.internal.scanner.Scanner        : Filtering out resource: db/migration/V1__alter_bulktables.sql (filename: V1__alter_bulktables.sql)
+2025-12-05 14:01:41.909  INFO 994085 --- [main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.616s)
+2025-12-05 14:01:41.968  INFO 994085 --- [main] o.f.core.internal.command.DbMigrate      : Current version of schema `rsms`: 1
+2025-12-05 14:01:41.970  INFO 994085 --- [main] o.f.core.internal.command.DbMigrate      : Schema `rsms` is up to date. No migration necessary.
+2025-12-05 14:01:41.979 DEBUG 994085 --- [main] org.flywaydb.core.Flyway                 : Memory usage: 128 of 424M
+2025-12-05 14:01:42.192  INFO 994085 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-05 14:01:42.245  INFO 994085 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
+2025-12-05 14:01:42.414  INFO 994085 --- [main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-05 14:01:42.564  INFO 994085 --- [main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
+2025-12-05 14:01:45.135  INFO 994085 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.Log (class must be instantiated by Interceptor)
+2025-12-05 14:01:45.214  INFO 994085 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.NavigationMaster (class must be instantiated by Interceptor)
+2025-12-05 14:01:45.235  INFO 994085 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.DistributorCommissionUpdateHistory (class must be instantiated by Interceptor)
+2025-12-05 14:01:45.349  INFO 994085 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.StbProblems (class must be instantiated by Interceptor)
+2025-12-05 14:01:45.767  INFO 994085 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-05 14:01:45.848  INFO 994085 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 14:01:51.110  WARN 994085 --- [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-05 14:01:51.924 DEBUG 994085 --- [main] org.hibernate.SQL                        : select*from mso_master
+2025-12-05 14:01:54.991  INFO 994085 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7286f0a, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@96c760b, org.springframework.security.web.context.SecurityContextPersistenceFilter@134a27c1, org.springframework.security.web.header.HeaderWriterFilter@1f1d7c52, org.springframework.web.filter.CorsFilter@bfe51c3, org.springframework.security.web.authentication.logout.LogoutFilter@30decae, com.ridsys.rsms.security.jwt.AuthTokenFilter@20e06d7b, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@6d36529a, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@64e5f67b, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@42754496, org.springframework.security.web.session.SessionManagementFilter@6d9f0836, org.springframework.security.web.access.ExceptionTranslationFilter@67e9d8cb, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@38171f9]
+2025-12-05 14:02:00.145  INFO 994085 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Started RsmsApplicationTests in 25.156 seconds (JVM running for 26.417)
+2025-12-05 14:02:00.719  INFO 994085 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 14:02:00.728  INFO 994085 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-12-05 14:02:00.773  INFO 994085 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2025-12-05 14:14:52.333  WARN 1049072 --- [main] ory$DuplicateJsonObjectContextCustomizer : 
+
+Found multiple occurrences of org.json.JSONObject on the class path:
+
+	jar:file:/home/user/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/home/user/.m2/repository/org/json/json/20230227/json-20230227.jar!/org/json/JSONObject.class
+
+You may wish to exclude one of them to ensure predictable runtime behavior
+
+2025-12-05 14:14:52.420  INFO 1049072 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Starting RsmsApplicationTests using Java 1.8.0_261 on user-H81M-DS2 with PID 1049072 (started by user in /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms)
+2025-12-05 14:14:52.421  INFO 1049072 --- [main] com.ridsys.rsms.RsmsApplicationTests     : No active profile set, falling back to 1 default profile: "default"
+2025-12-05 14:14:54.435  INFO 1049072 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-05 14:14:54.996  INFO 1049072 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 551 ms. Found 102 JPA repository interfaces.
+2025-12-05 14:14:55.373  INFO 1049072 --- [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=a4b84705-aa1a-3f52-beb8-1a84cfbe478a
+2025-12-05 14:14:56.293 DEBUG 1049072 --- [main] o.f.core.internal.util.FeatureDetector   : Scanning for classpath resources at 'classpath:db/callback' ...
+2025-12-05 14:14:56.293 DEBUG 1049072 --- [main] o.f.core.internal.util.FeatureDetector   : Determining location urls for classpath:db/callback using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 14:14:56.294 DEBUG 1049072 --- [main] o.f.core.internal.util.FeatureDetector   : Unable to resolve location classpath:db/callback.
+2025-12-05 14:14:56.294 DEBUG 1049072 --- [main] o.f.core.internal.util.FeatureDetector   : AWS SDK available: false
+2025-12-05 14:14:56.294 DEBUG 1049072 --- [main] o.f.core.internal.util.FeatureDetector   : Google Cloud Storage available: false
+2025-12-05 14:14:56.297 DEBUG 1049072 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classpath resources at 'classpath:db/migration' ...
+2025-12-05 14:14:56.298 DEBUG 1049072 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Determining location urls for classpath:db/migration using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 14:14:56.298 DEBUG 1049072 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning URL: file:/home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration
+2025-12-05 14:14:56.298 DEBUG 1049072 --- [main] o.f.core.internal.util.FeatureDetector   : JBoss VFS v2 available: false
+2025-12-05 14:14:56.301 DEBUG 1049072 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning starting at classpath root in filesystem: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/
+2025-12-05 14:14:56.304 DEBUG 1049072 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning for resources in path: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration (db/migration)
+2025-12-05 14:14:56.306 DEBUG 1049072 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Found resource: db/migration/V1__alter_bulktables.sql
+2025-12-05 14:14:56.306 DEBUG 1049072 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classes at classpath:db/migration
+2025-12-05 14:14:56.313  INFO 1049072 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-05 14:14:56.815  INFO 1049072 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-05 14:14:56.911  INFO 1049072 --- [main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 7.15.0 by Redgate
+2025-12-05 14:14:56.913  INFO 1049072 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Database: jdbc:mysql://localhost:3306/rsms (MySQL 8.0)
+2025-12-05 14:14:56.913 DEBUG 1049072 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Driver  : MySQL Connector/J mysql-connector-j-8.0.33 (Revision: 7d6b0800528b6b25c68b52dc10d6c1c8429c100c)
+2025-12-05 14:14:56.926 DEBUG 1049072 --- [main] org.flywaydb.core.Flyway                 : DDL Transactions Supported: false
+2025-12-05 14:14:56.929 DEBUG 1049072 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Schemas: 
+2025-12-05 14:14:56.929 DEBUG 1049072 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Default schema: null
+2025-12-05 14:14:56.943 DEBUG 1049072 --- [main] o.f.c.i.c.SqlScriptCallbackFactory       : Scanning for SQL callbacks ...
+2025-12-05 14:14:56.996 DEBUG 1049072 --- [main] o.f.core.internal.command.DbValidate     : Validating migrations ...
+2025-12-05 14:14:57.017 DEBUG 1049072 --- [main] o.f.core.internal.scanner.Scanner        : Filtering out resource: db/migration/V1__alter_bulktables.sql (filename: V1__alter_bulktables.sql)
+2025-12-05 14:14:57.036  INFO 1049072 --- [main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.037s)
+2025-12-05 14:14:57.060  INFO 1049072 --- [main] o.f.core.internal.command.DbMigrate      : Current version of schema `rsms`: 1
+2025-12-05 14:14:57.061  INFO 1049072 --- [main] o.f.core.internal.command.DbMigrate      : Schema `rsms` is up to date. No migration necessary.
+2025-12-05 14:14:57.069 DEBUG 1049072 --- [main] org.flywaydb.core.Flyway                 : Memory usage: 63 of 532M
+2025-12-05 14:14:57.302  INFO 1049072 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-05 14:14:57.363  INFO 1049072 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
+2025-12-05 14:14:57.576  INFO 1049072 --- [main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-05 14:14:57.831  INFO 1049072 --- [main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
+2025-12-05 14:15:00.327  INFO 1049072 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.Log (class must be instantiated by Interceptor)
+2025-12-05 14:15:00.375  INFO 1049072 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.NavigationMaster (class must be instantiated by Interceptor)
+2025-12-05 14:15:00.389  INFO 1049072 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.DistributorCommissionUpdateHistory (class must be instantiated by Interceptor)
+2025-12-05 14:15:00.505  INFO 1049072 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.StbProblems (class must be instantiated by Interceptor)
+2025-12-05 14:15:00.835  INFO 1049072 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-05 14:15:00.919  INFO 1049072 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 14:15:06.910  WARN 1049072 --- [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-05 14:15:07.786 DEBUG 1049072 --- [main] org.hibernate.SQL                        : select*from mso_master
+2025-12-05 14:15:10.997  INFO 1049072 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@789f27e5, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1dea0730, org.springframework.security.web.context.SecurityContextPersistenceFilter@2511ddb7, org.springframework.security.web.header.HeaderWriterFilter@30decae, org.springframework.web.filter.CorsFilter@7dfe23c2, org.springframework.security.web.authentication.logout.LogoutFilter@1cc1813a, com.ridsys.rsms.security.jwt.AuthTokenFilter@7803a877, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@142c0c3e, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@80249b0, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@285290a1, org.springframework.security.web.session.SessionManagementFilter@2122eb64, org.springframework.security.web.access.ExceptionTranslationFilter@6516a5e9, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@6ac3ceda]
+2025-12-05 14:15:12.423  INFO 1049072 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Started RsmsApplicationTests in 20.605 seconds (JVM running for 22.06)
+2025-12-05 14:15:12.730  INFO 1049072 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 14:15:12.744  INFO 1049072 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-12-05 14:15:12.762  INFO 1049072 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2025-12-05 14:23:45.183  WARN 1085814 --- [main] ory$DuplicateJsonObjectContextCustomizer : 
+
+Found multiple occurrences of org.json.JSONObject on the class path:
+
+	jar:file:/home/user/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/home/user/.m2/repository/org/json/json/20230227/json-20230227.jar!/org/json/JSONObject.class
+
+You may wish to exclude one of them to ensure predictable runtime behavior
+
+2025-12-05 14:23:45.228  INFO 1085814 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Starting RsmsApplicationTests using Java 1.8.0_261 on user-H81M-DS2 with PID 1085814 (started by user in /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms)
+2025-12-05 14:23:45.230  INFO 1085814 --- [main] com.ridsys.rsms.RsmsApplicationTests     : No active profile set, falling back to 1 default profile: "default"
+2025-12-05 14:23:47.046  INFO 1085814 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-05 14:23:47.538  INFO 1085814 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 483 ms. Found 102 JPA repository interfaces.
+2025-12-05 14:23:47.876  INFO 1085814 --- [main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=a4b84705-aa1a-3f52-beb8-1a84cfbe478a
+2025-12-05 14:23:49.087 DEBUG 1085814 --- [main] o.f.core.internal.util.FeatureDetector   : Scanning for classpath resources at 'classpath:db/callback' ...
+2025-12-05 14:23:49.088 DEBUG 1085814 --- [main] o.f.core.internal.util.FeatureDetector   : Determining location urls for classpath:db/callback using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 14:23:49.088 DEBUG 1085814 --- [main] o.f.core.internal.util.FeatureDetector   : Unable to resolve location classpath:db/callback.
+2025-12-05 14:23:49.088 DEBUG 1085814 --- [main] o.f.core.internal.util.FeatureDetector   : AWS SDK available: false
+2025-12-05 14:23:49.088 DEBUG 1085814 --- [main] o.f.core.internal.util.FeatureDetector   : Google Cloud Storage available: false
+2025-12-05 14:23:49.089 DEBUG 1085814 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classpath resources at 'classpath:db/migration' ...
+2025-12-05 14:23:49.089 DEBUG 1085814 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Determining location urls for classpath:db/migration using ClassLoader sun.misc.Launcher$AppClassLoader@3d4eac69 ...
+2025-12-05 14:23:49.089 DEBUG 1085814 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning URL: file:/home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration
+2025-12-05 14:23:49.096 DEBUG 1085814 --- [main] o.f.core.internal.util.FeatureDetector   : JBoss VFS v2 available: false
+2025-12-05 14:23:49.099 DEBUG 1085814 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning starting at classpath root in filesystem: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/
+2025-12-05 14:23:49.100 DEBUG 1085814 --- [main] i.s.c.FileSystemClassPathLocationScanner : Scanning for resources in path: /home/user/Documents/workspace-spring-tool-suite-4-4.23.1.RELEASE22/rsms/target/classes/db/migration (db/migration)
+2025-12-05 14:23:49.101 DEBUG 1085814 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Found resource: db/migration/V1__alter_bulktables.sql
+2025-12-05 14:23:49.102 DEBUG 1085814 --- [main] o.f.c.i.s.classpath.ClassPathScanner     : Scanning for classes at classpath:db/migration
+2025-12-05 14:23:49.108  INFO 1085814 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-05 14:23:49.389  INFO 1085814 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-05 14:23:49.518  INFO 1085814 --- [main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 7.15.0 by Redgate
+2025-12-05 14:23:49.519  INFO 1085814 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Database: jdbc:mysql://localhost:3306/rsms (MySQL 8.0)
+2025-12-05 14:23:49.520 DEBUG 1085814 --- [main] o.f.c.i.database.base.BaseDatabaseType   : Driver  : MySQL Connector/J mysql-connector-j-8.0.33 (Revision: 7d6b0800528b6b25c68b52dc10d6c1c8429c100c)
+2025-12-05 14:23:49.532 DEBUG 1085814 --- [main] org.flywaydb.core.Flyway                 : DDL Transactions Supported: false
+2025-12-05 14:23:49.534 DEBUG 1085814 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Schemas: 
+2025-12-05 14:23:49.535 DEBUG 1085814 --- [main] o.f.c.i.s.SchemaHistoryFactory           : Default schema: null
+2025-12-05 14:23:49.548 DEBUG 1085814 --- [main] o.f.c.i.c.SqlScriptCallbackFactory       : Scanning for SQL callbacks ...
+2025-12-05 14:23:49.569 DEBUG 1085814 --- [main] o.f.core.internal.command.DbValidate     : Validating migrations ...
+2025-12-05 14:23:49.582 DEBUG 1085814 --- [main] o.f.core.internal.scanner.Scanner        : Filtering out resource: db/migration/V1__alter_bulktables.sql (filename: V1__alter_bulktables.sql)
+2025-12-05 14:23:49.616  INFO 1085814 --- [main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.045s)
+2025-12-05 14:23:49.632  INFO 1085814 --- [main] o.f.core.internal.command.DbMigrate      : Current version of schema `rsms`: 1
+2025-12-05 14:23:49.633  INFO 1085814 --- [main] o.f.core.internal.command.DbMigrate      : Schema `rsms` is up to date. No migration necessary.
+2025-12-05 14:23:49.640 DEBUG 1085814 --- [main] org.flywaydb.core.Flyway                 : Memory usage: 62 of 521M
+2025-12-05 14:23:49.854  INFO 1085814 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-05 14:23:49.908  INFO 1085814 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
+2025-12-05 14:23:50.155  INFO 1085814 --- [main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-05 14:23:50.398  INFO 1085814 --- [main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
+2025-12-05 14:23:53.090  INFO 1085814 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.Log (class must be instantiated by Interceptor)
+2025-12-05 14:23:53.136  INFO 1085814 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.NavigationMaster (class must be instantiated by Interceptor)
+2025-12-05 14:23:53.153  INFO 1085814 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.DistributorCommissionUpdateHistory (class must be instantiated by Interceptor)
+2025-12-05 14:23:53.303  INFO 1085814 --- [main] org.hibernate.tuple.PojoInstantiator     : HHH000182: No default (no-argument) constructor for class: com.ridsys.rsms.models.StbProblems (class must be instantiated by Interceptor)
+2025-12-05 14:23:53.822  INFO 1085814 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-05 14:23:53.900  INFO 1085814 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 14:23:59.953  WARN 1085814 --- [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-05 14:24:00.660 DEBUG 1085814 --- [main] org.hibernate.SQL                        : select*from mso_master
+2025-12-05 14:24:12.772  INFO 1085814 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@78288298, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@544364ba, org.springframework.security.web.context.SecurityContextPersistenceFilter@50118662, org.springframework.security.web.header.HeaderWriterFilter@7d1a1ee9, org.springframework.web.filter.CorsFilter@1e0ccdd6, org.springframework.security.web.authentication.logout.LogoutFilter@7f1c1df5, com.ridsys.rsms.security.jwt.AuthTokenFilter@688c1b2a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@290def7d, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@4c14b1bd, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5f849a79, org.springframework.security.web.session.SessionManagementFilter@7edc785e, org.springframework.security.web.access.ExceptionTranslationFilter@d424f08, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@6cfd4d4d]
+2025-12-05 14:24:20.740  INFO 1085814 --- [main] com.ridsys.rsms.RsmsApplicationTests     : Started RsmsApplicationTests in 35.902 seconds (JVM running for 36.871)
+2025-12-05 14:24:21.001 DEBUG 1085814 --- [scheduling-1] org.hibernate.SQL                        : select*from master limit 1
+2025-12-05 14:24:22.871  INFO 1085814 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-05 14:24:22.977  INFO 1085814 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-12-05 14:24:23.378  INFO 1085814 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

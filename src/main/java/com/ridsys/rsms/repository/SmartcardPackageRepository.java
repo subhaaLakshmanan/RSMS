@@ -337,5 +337,51 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	List<SubscriberDetails> getExpirySubscriberDetailsByDatePackOperatoridAndOrderIdSublcoAreaStreet(String fromdate,
 			String todate, int operatorid, int orderid, int areaid,int streetid);
 	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListBySublcoAll(String fromdate, String todate,List<Integer>areaid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListBySublcoOpid(String fromdate, String todate,int areaid,int operatorid);
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforSublcoAll(String fromdate, String todate,List<Integer>areaid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforSublcoOpid(String fromdate, String todate,List<Integer>areaid,int operatorid);
+	
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListBySublcoOpidArea(String fromdate, String todate,List<Integer> areaid,int operatorid);
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforSublcoOpidAreaid(String fromdate, String todate,int areaid,int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListByOperatorArea(String fromdate, String todate, int opid,int areaid);
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforOperatorArea(String fromdate, String todate,int areaid);
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforByOperatorArea(String fromdate, String todate, int opid,int areaid);
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListByOperatorAreaStreet(String fromdate, String todate, int opid,int areaid,int streetid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListBySublcoOpidStreetid(String fromdate, String todate,int areaid,int operatorid,int streetid);
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforByOperatorAreaStreet(String fromdate, String todate, int opid,int areaid,int streetid);
+	
+	
+	@Query(nativeQuery = true)
+	List<SubscriberDetails> getExpirySubscriberListforSublcoOpidAreaidStreet(String fromdate, String todate,int areaid,int operatorid,int streetid);
 	
 }

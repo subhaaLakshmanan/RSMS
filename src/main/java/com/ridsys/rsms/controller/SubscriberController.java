@@ -74,16 +74,22 @@ public class SubscriberController {
 	}
 
 	@GetMapping("/getExpirySubscriberByOperator")
-	public ResponseEntity<?> getExpirySubscriberList(@RequestParam @NotEmpty(message = "role is must") String role,
-			@RequestParam @NotEmpty(message = "username is must") String username,
+	public ResponseEntity<?> getExpirySubscriberList(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
-			@RequestParam @NotEmpty(message = "fromdate is must") String fromdate,
-			@RequestParam @NotEmpty(message = "todate is must") String todate,
-			@RequestParam @NotNull(message = "format is must") Integer format) {
+			@RequestParam @NotBlank(message = "fromdate is must") String fromdate,
+			@RequestParam @NotBlank(message = "todate is must") String todate,
+			@RequestParam @NotNull(message = "format is must") Integer format,
+			@RequestParam(required = false) Integer areaid, @RequestParam(required = false) Integer streetid) {
 
-		if (role != null && username != null && !role.equals("") && !username.equals("") && format != 0
-				&& format != null && fromdate != null && todate != null && !fromdate.equals("") && !todate.equals("")) {
-			return subscriberService.getexpirysubscriberlist(operatorid, fromdate, todate, format, role);
+		if (areaid == null || streetid == null) {
+			areaid = 0;
+			streetid = 0;
+		}
+
+		if (format != 0) {
+			return subscriberService.getexpirysubscriberlist(operatorid, fromdate, todate, format, role, username,
+					areaid, streetid);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check  your input"));
 		}
@@ -334,7 +340,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotEmpty(message = "searchname is required") String searchname) {
 		if (role != null && username != null && searchname != null) {
-			return subscriberService.getQuickOperationDetailsBySearchName(searchname, role,username);
+			return subscriberService.getQuickOperationDetailsBySearchName(searchname, role, username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -346,7 +352,7 @@ public class SubscriberController {
 			@RequestParam @NotEmpty(message = "username is required") String username,
 			@RequestParam @NotEmpty(message = "searchname is required") String smartcard) {
 		if (role != null && username != null && smartcard != null) {
-			return subscriberService.getQuickOperationDetailsBySmartcard(smartcard, role,username);
+			return subscriberService.getQuickOperationDetailsBySmartcard(smartcard, role, username);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -572,10 +578,9 @@ public class SubscriberController {
 			@RequestParam @NotBlank(message = "role is required") String role,
 			@RequestParam @NotBlank(message = "username is required") String username,
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
-			@RequestParam @NotNull(message = "subid is must")Integer subid
-			) {
+			@RequestParam @NotNull(message = "subid is must") Integer subid) {
 		if (role != null && username != null && operatorid != null) {
-			return subscriberService.GetSubscriberIdListByOperatorId(operatorid,subid);
+			return subscriberService.GetSubscriberIdListByOperatorId(operatorid, subid);
 		} else {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
@@ -1219,15 +1224,14 @@ public class SubscriberController {
 				device_id, request);
 
 	}
-	
+
 	@GetMapping("/updateAccountInformationIcas")
 	public ResponseEntity<?> updateAccountInformationIcas(
 			@RequestParam @NotBlank(message = "role is required") String role,
 			@RequestParam @NotBlank(message = "username is required") String username,
-			@RequestParam @NotBlank(message = "smartcard is must") String smartcard
-						) {
-		
-return subscriberService.updateAccountInformationIcas(smartcard,role,username);
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard) {
+
+		return subscriberService.updateAccountInformationIcas(smartcard, role, username);
 	}
 
 }

@@ -216,19 +216,31 @@ public class HybridServiceImpl implements HybridService {
 		}
 		String areaListStr = Optional.ofNullable(rm.getAreaId()).orElse("0").replaceAll(",$", "");
 		System.out.println("areaListStr:" + areaListStr + "dbareaid:" + rm.getAreaId());
-		List<Integer> intAreaList = Arrays.stream(areaListStr.split(",")).map(Integer::parseInt)
+//		List<Integer> intAreaList = Arrays.stream(areaListStr.split(",")).map(Integer::parseInt)
+//				.collect(Collectors.toList());
+//		
+		List<Integer> intAreaList = Arrays.stream(areaListStr.split(",")).map(String::trim) // remove spaces
+				.map(Integer::parseInt) // then parse
 				.collect(Collectors.toList());
 
 		String opname = c.getoperatorname(rm.getOperatorId());
 		Operator op = opRepository.getOperatorByOperatorId(rm.getOperatorId());
 		String gatewayname = paymentgatewayRepository.getGatewaynameById(op.getPaymentid());
 
-		String permissionListStr = Optional.ofNullable(rm.getPermission()).orElse("0").replaceAll(",$", "");
+//		String permissionListStr = Optional.ofNullable(rm.getPermission()).orElse("0").replaceAll(",$", "");
+		String permissionListStr = Optional.ofNullable(rm.getPermission())
+                .map(s -> s.equalsIgnoreCase("null") ? "" : s)  // treat "Null" as empty
+                .orElse("")
+                .replaceAll(",$", "")
+                .trim();
+
 		System.out.println("permissionListStr:" + permissionListStr + "dabpermission:" + rm.getPermission());
-		List<Integer> intPermList = Arrays.stream(permissionListStr.split(",")).map(Integer::parseInt)
-				.collect(Collectors.toList());
-		List<PermissionMaster> permissionname = permissionmasterRepository
-				.getAvailablePermissionNamesByPermissionList(intPermList);
+		List<Integer> intPermList = Arrays.stream(permissionListStr.split(",")).map(String::trim)
+				.filter(s -> !s.isEmpty()).map(Integer::parseInt).collect(Collectors.toList());
+		List<PermissionMaster> permissionname = new ArrayList<>();
+		if (!intPermList.isEmpty()) {
+			permissionname = permissionmasterRepository.getAvailablePermissionNamesByPermissionList(intPermList);
+		}
 
 		Map<String, Boolean> permissionmap = new HashMap<>();
 		Map<String, Integer> areamap = new HashMap<>();
@@ -313,7 +325,9 @@ public class HybridServiceImpl implements HybridService {
 		response.put("streetname", streetmstRepository.getStreetNameByid(sub.getStreetid()));
 		response.put("operatorname", opRepository.getOpertornameByOpid(sub.getOperatorid()));
 		response.put("subphoto", ip + photo);
-		List<SmartcardDTO> smartcardList = c.getSmartcardListBySubid(sub.getId(), useragent,hybridid);//for mobile application send hyrbidid
+		List<SmartcardDTO> smartcardList = c.getSmartcardListBySubid(sub.getId(), useragent, hybridid);// for mobile
+																										// application
+																										// send hyrbidid
 		response.put("smartcardlist", smartcardList);
 
 		return response;
@@ -793,7 +807,7 @@ public class HybridServiceImpl implements HybridService {
 			}
 
 			SubscriberMst sub = submstRepository.getSubByHybridId(hybridid);
-			String areaname=areamstRepository.getAreanameByid(areaid);
+			String areaname = areamstRepository.getAreanameByid(areaid);
 			sub.setCustomername(customername);
 			sub.setAreaid(areaid);
 			sub.setStreetid(streetid);
@@ -807,7 +821,8 @@ public class HybridServiceImpl implements HybridService {
 			u.setUpdateddate(Dateformat.getcurrentdatetime());
 			userRepository.save(u);
 
-			return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Subscriber Edited Successfully:"+sub.getId()+":areaname:"+areaname));
+			return ResponseEntity.status(HttpStatus.OK).body(
+					new MessageResponse("Subscriber Edited Successfully:" + sub.getId() + ":areaname:" + areaname));
 
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));

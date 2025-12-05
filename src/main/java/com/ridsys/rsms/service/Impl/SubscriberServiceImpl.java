@@ -707,25 +707,65 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 	@Override
 	public ResponseEntity<?> getexpirysubscriberlist(int operatorid, String fromdate, String todate, int format,
-			String role) {
+			String role, String username, int areaid, int streetid) {
 
 		List<SubscriberDetails> list = new ArrayList<>();
 		try {
 
 			boolean isreception = role.equals(pt.reception);
 			boolean issublco = role.equals(is.sublco);
+			boolean isoperator = is.operator.equalsIgnoreCase(role);
+						
+			
 			if (format == is.reportformat) {
 				if (operatorid == 0) {
-					if (isreception) {
+					if (isreception || isoperator) {
 						list = smartcardpackageRepository.getExpirySubscriberListReception(fromdate, todate);
+					}
+					if (issublco) {
+
+						List<Integer> arealist = getArealist(username);
+						list = smartcardpackageRepository.getExpirySubscriberListBySublcoAll(fromdate, todate,
+								arealist);
+
 					} else {
 						list = smartcardpackageRepository.getExpirySubscriberListAll(fromdate, todate);
 					}
 				} else {
-					if (isreception) {
-						list = smartcardpackageRepository.getExpirySubscriberListByOperatorReception(fromdate, todate,
-								operatorid);
-					} else {
+					if (isreception || isoperator) {
+
+						if (areaid > 0 && streetid == 0) {
+
+							list = smartcardpackageRepository.getExpirySubscriberListByOperatorArea(fromdate, todate,
+									operatorid, areaid);
+						} else if (areaid > 0 && streetid > 0) {
+							list = smartcardpackageRepository.getExpirySubscriberListByOperatorAreaStreet(fromdate,
+									todate, operatorid, areaid, streetid);
+						} else {
+							list = smartcardpackageRepository.getExpirySubscriberListByOperatorReception(fromdate,
+									todate, operatorid);
+						}
+
+					} else if (issublco) {
+						List<Integer> arealist = getArealist(username);
+
+						if (areaid > 0 && streetid == 0) {
+
+							list = smartcardpackageRepository.getExpirySubscriberListBySublcoOpid(fromdate, todate,
+									areaid, operatorid);
+						} else if (areaid > 0 && streetid > 0) {
+
+							list = smartcardpackageRepository.getExpirySubscriberListBySublcoOpidStreetid(fromdate,
+									todate, areaid, operatorid, streetid);
+						} else {
+							list = smartcardpackageRepository.getExpirySubscriberListBySublcoOpidArea(fromdate, todate,
+									arealist, operatorid);
+
+						}
+
+					}
+
+					else {
 						list = smartcardpackageRepository.getExpirySubscriberListByOperatorAll(fromdate, todate,
 								operatorid);
 					}
@@ -734,18 +774,62 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 			} else {
 				if (operatorid == 0) {
-					if (isreception) {
-						list = smartcardpackageRepository.getExpirySubscriberListReceptions(fromdate, todate);
+					if (isreception || isoperator) {
 
-					} else {
+						list = smartcardpackageRepository.getExpirySubscriberListReceptions(fromdate, todate);
+						// areaid!=0
+
+						// list =
+						// smartcardpackageRepository.getExpirySubscriberListforOperatorArea(fromdate,
+						// todate,areaid);
+
+					} else if (issublco) {
+						List<Integer> arealist = getArealist(username);
+						list = smartcardpackageRepository.getExpirySubscriberListforSublcoAll(fromdate, todate,
+								arealist);
+					}
+
+					else {
 						list = smartcardpackageRepository.getExpirySubscriberListAlls(fromdate, todate);
 					}
 
 				} else {
-					if (isreception) {
-						list = smartcardpackageRepository.getExpirySubscriberListByOperatorReceptions(fromdate, todate,
-								operatorid);
+					if (isreception || isoperator) {
 
+						if (areaid > 0 && streetid == 0) {
+
+							list = smartcardpackageRepository.getExpirySubscriberListforByOperatorArea(fromdate, todate,
+									operatorid, areaid);
+						} else if (areaid > 0 && streetid > 0) {
+
+							
+							list = smartcardpackageRepository.getExpirySubscriberListforByOperatorAreaStreet(fromdate, todate,
+									operatorid, areaid,streetid);
+						} else {
+							list = smartcardpackageRepository.getExpirySubscriberListByOperatorReceptions(fromdate,
+									todate, operatorid);
+						}
+
+					} else if (issublco) {
+						List<Integer> arealist = getArealist(username);
+						
+
+						if(areaid>0 && streetid==0)
+						{
+							 list = smartcardpackageRepository.getExpirySubscriberListforSublcoOpidAreaid(fromdate,	 todate,areaid, operatorid);
+						}
+						else if(areaid>0 && streetid>0)
+						{
+							
+							list = smartcardpackageRepository.getExpirySubscriberListforSublcoOpidAreaidStreet(fromdate, todate,areaid, operatorid,streetid);
+						}
+						else
+						{
+							list = smartcardpackageRepository.getExpirySubscriberListforSublcoOpid(fromdate, todate,
+									arealist, operatorid);
+						}
+
+						
 					} else {
 
 						list = smartcardpackageRepository.getExpirySubscriberListByOperatorAlls(fromdate, todate,
@@ -764,6 +848,24 @@ public class SubscriberServiceImpl implements SubscriberService {
 //			System.out.println("list:" + list.size());
 			return new ResponseEntity<List<SubscriberDetails>>(list, HttpStatus.NO_CONTENT);
 		}
+	}
+
+	private List<Integer> getArealist(String username) {
+		List<Integer> arealist = new ArrayList<>();
+		try {
+			RetailerMaster rm = retailmasterRepository.getRetailerByUsername(username);
+
+			String areaid = c.getOnlyAreaIdByopidAndRetailerId(rm.getRetailerId());
+
+			arealist = Arrays.stream(areaid.split(",")).map(String::trim) // removes spaces
+					.filter(s -> !s.isEmpty()) // avoid empty strings
+					.map(Integer::parseInt) // convert to integer
+					.collect(Collectors.toList());
+
+		} catch (Exception e) {
+			System.out.println("Exception:" + e.getMessage());
+		}
+		return arealist;
 	}
 
 	@Override
@@ -3416,8 +3518,8 @@ public class SubscriberServiceImpl implements SubscriberService {
 			} else {
 				remarks = android_id + ":::" + device_id;
 			}
-			String areaname=areamstRepository.getAreanameByid(areaId);
-					
+			String areaname = areamstRepository.getAreanameByid(areaId);
+
 			// Get smartcard list
 			List<SubscriberAccounts> smartcardList = subscriberaccountsRepository.getallSmartcardBySubId(subId);
 			if (!smartcardList.isEmpty()) {
@@ -3476,7 +3578,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 
 						if (oldophybrdid != 0) {
 
-							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser,areaname);
+							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser, areaname);
 						}
 
 					}
@@ -3503,7 +3605,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				if (c.updateSmartcardAllocationOpSub(is.lcotransfersmartcard, subId, operatorId, oldOpId)) {
 					if (msoMaster.isIshybridmso()) {
 						if (oldophybrdid != 0) {
-							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser,areaname);
+							hybridClient.TransferLco(role, username, newophybrdid, oldophybrdid, hybrduser, areaname);
 						}
 					}
 					return ResponseEntity.status(HttpStatus.OK)
@@ -4016,7 +4118,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 			SubscriberAccounts sa = c.getSubAccountsDetailsBySmartcard(smartcard);
 			SubscriberMst sm = c.getSubscriberMstDetailsbySubId(sa.getSubid());
 			String remarks = role + ":::" + httprequest.getRemoteAddr() + username;
-			int operid = 0;
+			int opid = 0;
 			if (userAgent == 2) {
 				Operator op = operatorRepository.getOperatorByUserid(username);
 				if (op == null) {
@@ -4024,9 +4126,14 @@ public class SubscriberServiceImpl implements SubscriberService {
 							.body(new MessageResponse("Operator is not Found"));
 
 				}
-				operid = op.getOperatorid();
+				opid = op.getOperatorid();
+			} else if (userAgent == 4) {
+				RetailerMaster rm = retailmasterRepository.getRetailerByUsername(username);
+				opid = rm != null ? rm.getOperatorId() : 0;
+
+				retailerid = rm.getRetailerId();
 			}
-			String rechargeresponse = c.RechargeLimitCheck(smartcard, operid, "BASE CANCEL SUBSCRIPTION", userAgent,
+			String rechargeresponse = c.RechargeLimitCheck(smartcard, opid, "BASE CANCEL SUBSCRIPTION", userAgent,
 					retailerid);
 			System.out.println("rechargeresposne" + rechargeresponse);
 			if (rechargeresponse.contains("Success")) {
@@ -4034,8 +4141,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				if (c.is_not_expired(sr.getNewExpiryDate())) {
 					// new
 					if (userAgent == 4) {
-						RetailerMaster rm = retailmasterRepository.getByRetailerId(retailerid);
-						int opid = rm != null ? rm.getOperatorId() : 0;
+
 						DecimalFormat df2 = new DecimalFormat("##.##");
 						SubscriberInfo subinfo = pm.getSubscriberInfo(smartcard, role, retailerid, pt.addontype,
 								httprequest.getRemoteAddr(), remarks);// addontype is 2 for cancel type
@@ -4605,7 +4711,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 				int oldsubid = sa.getSubid();
 				System.out.println("newsubid********:" + newsubid + "oldsubid:" + oldsubid + "type:" + type);
 				SubscriberMst sub = c.getSubscriberMstDetailsbySubId(newsubid);
-				String areaname=areamstRepository.getAreanameByid(sub.getAreaid());
+				String areaname = areamstRepository.getAreanameByid(sub.getAreaid());
 				SubscriberMst oldsub = c.getSubscriberMstDetailsbySubId(oldsubid);
 				Long oldophybrdid = operatorRepository.getHybrididByOpid(oldsub.getOperatorid());
 				Long newophybrdid = operatorRepository.getHybrididByOpid(operatorid);
@@ -4661,7 +4767,7 @@ public class SubscriberServiceImpl implements SubscriberService {
 									.collect(Collectors.joining(","));
 							System.out.println("hybriduserid:" + hybrduser);
 							ResponseEntity<?> response = hybridClient.TransferLco(role, username, newophybrdid,
-									oldophybrdid, hybrduser,areaname);
+									oldophybrdid, hybrduser, areaname);
 							System.out.println("hybrid response:" + response);
 						}
 

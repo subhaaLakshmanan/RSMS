@@ -27,7 +27,7 @@ public class HybridController {
 	private HybridService hybridService;
 
 	@GetMapping("/info")
-	public Map<String, Object> gethybridinfo(@RequestParam @NotNull(message = "hybrid id is must") Long hybridid,
+	public Map<String, Object> gethybridinfo(@RequestParam @NotNull(message = "hybridid is must") Long hybridid,
 			@RequestParam @NotBlank(message = "role is must") String role) {
 		return hybridService.getHybridInfo(hybridid, role);
 	}

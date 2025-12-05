@@ -23,7 +23,7 @@ public interface SubscriberService {
 
 	ResponseEntity<?> getsubscriberlist(String role, int status);
 
-	ResponseEntity<?> getexpirysubscriberlist(int operatorid, String fromdate, String todate, int format, String role);
+	ResponseEntity<?> getexpirysubscriberlist(int operatorid, String fromdate, String todate, int format, String role,String username,int areaid,int streetid);
 
 	ResponseEntity<?> getoperatorlist(String role);
 

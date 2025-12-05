@@ -104,4 +104,9 @@ public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceH
 	Integer UpdateBulkDeactivationStatus(String status,int id,int days,String packageid);
 	
 	
+	@Modifying
+	@Transactional
+	@Query(value="Update  bulk_service_history set status =:status,updated_date = now() where id=:id",nativeQuery = true)
+	Integer UpdateBulkCancelStatus(String status,int id);
+	
 }

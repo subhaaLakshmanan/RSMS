@@ -82,7 +82,7 @@ public interface BulkService {
 	ResponseEntity<?> updateAreaChangeSubscriber(UpdateAreaChangeRequest ac);
 
 	ResponseEntity<?> uploadFileForSubscriptionCancel(MultipartFile file, String role, int type, int retailerid,
-			int optype,String comments,String android_id,String device_id,int ui_type, HttpServletRequest httprequest);
+			int optype,String comments,String android_id,String device_id,int ui_type, HttpServletRequest httprequest,String username);
 
 	ResponseEntity<?> uploadFileForBulkLcoTransfer(MultipartFile file, int operatorid, int areaid, int streetid,
 			String role, int type, int retailerid, int optype,String username, HttpServletRequest httprequest);

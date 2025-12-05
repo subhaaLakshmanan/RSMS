@@ -1685,14 +1685,14 @@ public class PackageManage {
 				double sublcoamount = 0;
 				if (userAgent == 4) {
 					sublcoamount = commonClass.getSublcoRate(Object.getOpid(), retailer_id, new_pack_id, dayscal,
-							Object.getLcogroupid(), packageid);// this is doubt
+							Object.getLcogroupid(), packid);// this is doubt
 					System.out.println("sublcoamount:" + sublcoamount);
 					lcodeductamount = commonClass.getsublcorateDedecttoLco(Object.getOpid(), retailer_id, new_pack_id,
-							dayscal, Object.getLcogroupid(), packageid); // lco
+							dayscal, Object.getLcogroupid(), packid); // lco
 					System.out.println("lcodeductamount:" + lcodeductamount);
 					withoutbaseamount = c.getPerdayCustomerAmountWithoutBase(new_addonlist, dayscal) - days_discount;
 					System.out.println("withoutbaseamount:" + withoutbaseamount);
-					sublco = c.getPerDayAmountBysublco(new_addonlist, dayscal, retailer_id, Object.getOpid(), packageid,
+					sublco = c.getPerDayAmountBysublco(new_addonlist, dayscal, retailer_id, Object.getOpid(), packid,
 							new_pack_id, Object.getLcogroupid());
 					System.out.println("sublco:" + sublco);
 				}
@@ -4462,7 +4462,7 @@ public class PackageManage {
 				// Set common properties for the DistributorRechargeLog
 				rl.setSmartCard(smartcard);
 				rl.setOperatorId(operatorid);
-				int groupid = Integer.parseInt(operatorrepo.getGroupid(operatorid));
+				int groupid = Integer.parseInt(operatorrepo.getGroupid(distributorid));
 				System.out.println("groupid" + groupid);
 				rl.setGroupId(groupid);
 				rl.setCaType(castype);
@@ -4470,7 +4470,7 @@ public class PackageManage {
 				rl.setExpiryDate(expiry_date);
 
 				// Calculate balance and other values for each package
-				double old_balance = c.getOperatorBalance(operatorid);
+				double old_balance = c.getOperatorBalance(distributorid);
 				System.out.println("old_balance" + old_balance);
 				double amount = 0.0;
 				double new_balance = 0;

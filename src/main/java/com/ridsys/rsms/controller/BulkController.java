@@ -412,7 +412,7 @@ public class BulkController {
 			HttpServletRequest httprequest) {
 
 		return bulkService.uploadFileForSubscriptionCancel(file, role, type, retailerid, optype, comments, android_id,
-				device_id, ui_type, httprequest);
+				device_id, ui_type, httprequest,username);
 
 	}
 

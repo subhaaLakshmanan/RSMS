@@ -46,6 +46,7 @@ public class ScheduledTask {
 	private final AtomicBoolean isDeactivationRunning = new AtomicBoolean(false); // For deactivation task
 	private final AtomicBoolean isMessageRunning = new AtomicBoolean(false);
 	private final AtomicBoolean isPink4smsRunning = new AtomicBoolean(false);
+	private final AtomicBoolean isbulkcancelRunning = new AtomicBoolean(false);
 	@Autowired
 	private SubscriberOnlinePaymentLogRepository subOnlinePayLogRepository;
 	@Autowired
@@ -260,6 +261,39 @@ public class ScheduledTask {
 		}
 	}
 
+	@Scheduled(cron = "*/1 * * * * *") // run at the 0th second every second
+	public void runCancelSubscriptionTaskEverySecond() {
+
+		if (!isbulkcancelRunning.compareAndSet(false, true)) {
+			System.out.println("Cancel task already running, skipping.");
+			return;
+		}
+
+		try {
+
+			String ip = masterRespository.getmaster().getSmsIp();
+			List<Map<String, Object>> cancellist = bulkserhisRepository.getFirstTimeActivationList(is.cancelremarks);
+
+			System.out.println("listsize:" + cancellist.size());
+
+			if (cancellist.isEmpty()) {
+				System.out.println("No cancel records found");
+
+				return;
+			}
+
+			for (Map<String, Object> record : cancellist) {
+				processCancelRecord(record, ip);
+			}
+
+		} catch (Exception e) {
+			System.out.println("Exception in Cancel Task: " + e.getMessage());
+		} finally {
+			isbulkcancelRunning.set(false);
+		}
+
+	}
+
 	private void processActivationRecord(Map<String, Object> record, String ip) {
 		try {
 			String smartcard = record.get("smartcard").toString();
@@ -318,12 +352,44 @@ public class ScheduledTask {
 		}
 	}
 
+	private void processCancelRecord(Map<String, Object> record, String ip) {
+
+		try {
+			String smartcard = record.get("smartcard").toString();
+			String packid = record.get("package_id").toString();
+			String role = record.get("role").toString();
+			String username = record.get("username").toString();
+			String remarks = role + ":::" + ip + ":::" + is.cancelremarks;
+			int recordId = Integer.parseInt(record.get("id").toString());
+			boolean isEmi = c.checkEmiStatus(smartcard);
+			int userAgent = c.getUseragentByRole(role);
+			int retailerid = 0;
+			if (userAgent == 4) {
+				retailerid = retailermasRepository.getRetailerByUsername(username).getRetailerId();
+			}
+			SubscriberInfo subinfo = pakmag.getSubscriberInfo(smartcard, role, retailerid, 2, ip, remarks);
+			String result = ca.cancelSubscription(smartcard, Integer.parseInt(packid), subinfo, userAgent, remarks,
+					retailerid, isEmi, is.comment, is.initial_integer_value, is.initial_value);
+
+			updateCancelStatus(recordId, result);
+
+		} catch (Exception e) {
+			System.out.println("Exception in processCancelRecord record:" + e.getMessage());
+		}
+
+	}
+
 	private void updateStatus(int recordId, String smartcard, String result, String plan) {
 		smartcardRecharge recharge = smartrechrgeRepository.getBySmartcardLastRecord(smartcard);
 		String expiryDate = recharge != null ? recharge.getNewExpiryDate() : "0";
 		int packageid = recharge != null ? recharge.getNewBase() : Integer.parseInt(plan);
 
 		bulkserhisRepository.UpdateBulkActivationStatus(result, expiryDate, recordId, String.valueOf(packageid));
+	}
+
+	private void updateCancelStatus(int recordId, String result) {
+
+		bulkserhisRepository.UpdateBulkCancelStatus(result, recordId);
 	}
 
 	private boolean checkBalance(SubscriberMst subscriber, SubscriberInfo subInfo, int userAgent, int retailerId,
@@ -347,7 +413,6 @@ public class ScheduledTask {
 			return c.checkOperatorBalanceForUpdation(subscriber.getOperatorid(), subInfo.getMsoAmount());
 		}
 	}
-
 
 	private List<SubscriptionActivation> prepareSubscriptionActivationList(String smartcard, int packageId,
 			int plantype, String plan, String role, int retailerId, String remarks, double dueAmount, String username) {
@@ -407,5 +472,5 @@ public class ScheduledTask {
 	private void updateDeactiveStatus(String result, int recordId, int days, String packageid) {
 		bulkserhisRepository.UpdateBulkDeactivationStatus(result, recordId, days, packageid);
 	}
-	
+
 }

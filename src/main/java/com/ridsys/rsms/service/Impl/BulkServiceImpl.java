@@ -3067,7 +3067,7 @@ public class BulkServiceImpl implements BulkService {
 	@Override
 	public ResponseEntity<?> uploadFileForSubscriptionCancel(MultipartFile file, String role, int type, int retailerid,
 			int optype, String comments, String android_id, String device_id, int ui_type,
-			HttpServletRequest httprequest) {
+			HttpServletRequest httprequest,String username) {
 		try {
 
 			String result = "";
@@ -3087,7 +3087,7 @@ public class BulkServiceImpl implements BulkService {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
 				}
 				result = readBulkCancelSubscribtionData(filepath, type, userAgent, httprequest, retailerid, role,
-						remarks, comments);
+						remarks, comments,username);
 
 				if (result.contains("BULK UPDATE CANCELLATION STARTED")) {
 					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
@@ -3105,7 +3105,7 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	private String readBulkCancelSubscribtionData(String filepath, int type, int userAgent,
-			HttpServletRequest httprequest, int retailerid, String role, String remarks, String comments) {
+			HttpServletRequest httprequest, int retailerid, String role, String remarks, String comments,String username) {
 		String result = "";
 		try (InputStream inputStream = new FileInputStream(filepath);
 				Workbook workbook = WorkbookFactory.create(inputStream)) {
@@ -3114,7 +3114,7 @@ public class BulkServiceImpl implements BulkService {
 			System.out.println("filepath" + filepath);
 
 			result = processRowsForCancelSubscribtion(sheet, type, userAgent, httprequest.getRemoteAddr(), retailerid,
-					role, remarks, comments);
+					role, remarks, comments,username);
 
 			System.out.println("process:" + result);
 
@@ -3130,7 +3130,7 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	private String processRowsForCancelSubscribtion(Sheet sheet, int type, int userAgent, String ip, int retailerid,
-			String role, String remarks, String comments) {
+			String role, String remarks, String comments,String username) {
 		String result = "";
 		try {
 			Iterator<Row> rowIterator = sheet.iterator();
@@ -3164,20 +3164,30 @@ public class BulkServiceImpl implements BulkService {
 					} finally {
 					}
 					if (!smartcard.isEmpty()) {
-						smartcardlist.add(smartcard);
-
-						if ((rownum % 1) == 0) {
-
-							BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
-									"Activethread_set :: " + (rownum / 1), smartcardlist, userAgent, retailerid, type,
-									ip, bulkservicehistoryRepository, pt, c, casapi, pm, role, remarks, comments);
-							System.out.println("row num === 10  " + smartcardlist.size());
-							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
-							Update_subscription_cancel_thread.start();
-							smartcardlist = new ArrayList<>();
-							Thread.sleep(50);
-
-						}
+						
+						int packid = c.getexistingpackage_id(smartcard);
+						System.out.println("packid"+packid);
+						BulkServiceHistory log = new BulkServiceHistory(smartcard, String.valueOf(packid), "0",
+								is.cancelremarks, Dateformat.getcurrentdatetime(), role, 0,
+								is.bulkfrstInit, username);
+						bulkservicehistoryRepository.save(log);
+						
+//						smartcardlist.add(smartcard);
+//						
+//						if ((rownum % 1) == 0) {
+//
+//							BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
+//									"Activethread_set :: " + (rownum / 1), smartcardlist, userAgent, retailerid, type,
+//									ip, bulkservicehistoryRepository, pt, c, casapi, pm, role, remarks, comments);
+//							System.out.println("row num === 10  " + smartcardlist.size());
+//							System.out.println(z + ") CHECK MANDATORY FIELDS ARE AVAILABLE");
+//							Update_subscription_cancel_thread.start();
+//							smartcardlist = new ArrayList<>();
+//							Thread.sleep(50);
+//
+//						}
+						
+						
 					}
 
 					z++;
@@ -3185,15 +3195,18 @@ public class BulkServiceImpl implements BulkService {
 				}
 
 			}
-			if (smartcardlist.size() > 0) {
-
-				BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
-						"Activethread_set :: " + (rownum / 10), smartcardlist, userAgent, retailerid, type, ip,
-						bulkservicehistoryRepository, pt, c, casapi, pm, role, remarks, comments);
-				Update_subscription_cancel_thread.start();
-				System.out.println("row number 1 :  " + smartcardlist.size());
-				smartcardlist = new ArrayList<>();
-			}
+			
+			
+//			if (smartcardlist.size() > 0) {
+//
+//				BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
+//						"Activethread_set :: " + (rownum / 10), smartcardlist, userAgent, retailerid, type, ip,
+//						bulkservicehistoryRepository, pt, c, casapi, pm, role, remarks, comments);
+//				Update_subscription_cancel_thread.start();
+//				System.out.println("row number 1 :  " + smartcardlist.size());
+//				smartcardlist = new ArrayList<>();
+//			}
+			
 
 			result = "BULK UPDATE CANCELLATION STARTED,It will update on background!...";
 

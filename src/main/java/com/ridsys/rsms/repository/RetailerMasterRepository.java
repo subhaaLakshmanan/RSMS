@@ -134,10 +134,10 @@ public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,I
 	@Query(value="select * from retailer_master where hybrid_id=:hybridid",nativeQuery = true)
 	RetailerMaster getRetailerByHybridid(Long hybridid);
 	
-	@Query(value="select((select coalesce(count(distinct(reference_id)),0) as count from recharge_log where extra1=:retailerid and transaction_remarks2 like :type and date(transaction_date)=date(now()) and extra3='2'),0) as count ",nativeQuery = true)
+	@Query(value="select coalesce((select coalesce(count(distinct(reference_id)),0) as count from recharge_log where extra1=:retailerid and transaction_remarks2 like :type and date(transaction_date)=date(now()) and extra3='2'),0) as count",nativeQuery = true)
 	Integer getRetailerRechargeLimit(int retailerid,String type);
 	
-	@Query(value="select((select coalesce(count(id),0) as count from recharge_log where retailer_id=:retailerid and transaction_remarks2 like :type and date(transaction_date)=date(now())  and extra3='2' and reference_id=:smartcard),0) as count",nativeQuery = true)
+	@Query(value="select coalesce((select coalesce(count(id),0) as count from recharge_log where extra1=:retailerid and transaction_remarks2 like :type and date(transaction_date)=date(now())  and extra3='2' and reference_id=:smartcard),0) as count",nativeQuery = true)
 	Integer getSmartcardRecahrgeLimitcountByRetaileridType(int retailerid,String type,String smartcard);
 	
 }

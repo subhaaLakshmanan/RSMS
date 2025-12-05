@@ -7086,7 +7086,7 @@ public class CommonClass {
 //						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(Integer::parseInt)
 //								.collect(Collectors.toList());
 
-						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(Integer::valueOf)
+						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(String::trim).map(Integer::valueOf)
 								.filter(v -> v != 0).collect(Collectors.toList());
 
 						System.out.println("oplistint:" + oplistint);
@@ -13129,7 +13129,7 @@ public class CommonClass {
 			String areaid = getOnlyAreaIdByopidAndRetailerId(retailerid);
 
 			if (areaid != null && !areaid.isEmpty()) {
-				arealist = Arrays.stream(areaid.split(",")).map(Integer::parseInt).collect(Collectors.toList());
+				arealist = Arrays.stream(areaid.split(",")).map(String::trim).map(Integer::parseInt).collect(Collectors.toList());
 			}
 
 		} catch (Exception e) {
