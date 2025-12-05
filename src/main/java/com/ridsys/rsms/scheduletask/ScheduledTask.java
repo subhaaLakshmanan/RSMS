@@ -261,7 +261,7 @@ public class ScheduledTask {
 		}
 	}
 
-	@Scheduled(cron = "*/1 * * * * *") // run at the 0th second every second
+	@Scheduled(cron = "* */1 * * * *") // run at the 1 minute every second
 	public void runCancelSubscriptionTaskEverySecond() {
 
 		if (!isbulkcancelRunning.compareAndSet(false, true)) {
@@ -272,7 +272,7 @@ public class ScheduledTask {
 		try {
 
 			String ip = masterRespository.getmaster().getSmsIp();
-			List<Map<String, Object>> cancellist = bulkserhisRepository.getFirstTimeActivationList(is.cancelremarks);
+			List<Map<String, Object>> cancellist = bulkserhisRepository.getFirstTimeActivationList(is.cancel);
 
 			System.out.println("listsize:" + cancellist.size());
 

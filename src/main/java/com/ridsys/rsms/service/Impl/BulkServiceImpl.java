@@ -3168,7 +3168,7 @@ public class BulkServiceImpl implements BulkService {
 						int packid = c.getexistingpackage_id(smartcard);
 						System.out.println("packid"+packid);
 						BulkServiceHistory log = new BulkServiceHistory(smartcard, String.valueOf(packid), "0",
-								is.cancelremarks, Dateformat.getcurrentdatetime(), role, 0,
+								is.cancel, Dateformat.getcurrentdatetime(), role, 0,
 								is.bulkfrstInit, username);
 						bulkservicehistoryRepository.save(log);
 						
