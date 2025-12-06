@@ -7086,8 +7086,8 @@ public class CommonClass {
 //						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(Integer::parseInt)
 //								.collect(Collectors.toList());
 
-						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(String::trim).map(Integer::valueOf)
-								.filter(v -> v != 0).collect(Collectors.toList());
+						List<Integer> oplistint = Arrays.stream(oplist.split(",")).map(String::trim)
+								.map(Integer::valueOf).filter(v -> v != 0).collect(Collectors.toList());
 
 						System.out.println("oplistint:" + oplistint);
 						if (!oplistint.isEmpty()) {
@@ -13129,7 +13129,8 @@ public class CommonClass {
 			String areaid = getOnlyAreaIdByopidAndRetailerId(retailerid);
 
 			if (areaid != null && !areaid.isEmpty()) {
-				arealist = Arrays.stream(areaid.split(",")).map(String::trim).map(Integer::parseInt).collect(Collectors.toList());
+				arealist = Arrays.stream(areaid.split(",")).map(String::trim).map(Integer::parseInt)
+						.collect(Collectors.toList());
 			}
 
 		} catch (Exception e) {
@@ -14465,6 +14466,7 @@ public class CommonClass {
 					dc.add(new DynamicReportDTO("Package Name", "#330C4C"));
 					dc.add(new DynamicReportDTO("Expiry Date", "#330C4C"));
 					dc.add(new DynamicReportDTO("Package Status", "#330C4C"));
+					dc.add(new DynamicReportDTO("Mobile No", "#330C4C"));
 					lst2 = new ArrayList();
 					for (DynamicReportDTO dc1 : dc) {
 						m2 = new HashMap<>();
@@ -15795,6 +15797,7 @@ public class CommonClass {
 					dr.add(new DynamicReportDTO("Mso Amount", "#330C4C"));
 					dr.add(new DynamicReportDTO("Log Date", "#330C4C"));
 					dr.add(new DynamicReportDTO("Expiry Date", "#330C4C"));
+					dr.add(new DynamicReportDTO("Operator Name", "#330C4C"));
 
 					lst2 = new ArrayList();
 					for (DynamicReportDTO dc9 : dr) {
@@ -16055,6 +16058,7 @@ public class CommonClass {
 					dc.add(new DynamicReportDTO("Package Name", "#330C4C"));
 					dc.add(new DynamicReportDTO("Expiry Date", "#330C4C"));
 					dc.add(new DynamicReportDTO("Package Status", "#330C4C"));
+					dc.add(new DynamicReportDTO("Mobile No", "#330C4C"));
 
 					lst2 = new ArrayList();
 					for (DynamicReportDTO dc1 : dc) {
@@ -16786,6 +16790,7 @@ public class CommonClass {
 								m2.put("Package Name", ac.get("productname").toString());
 								m2.put("Expiry Date", ac.get("expirydate").toString());
 								m2.put("Package Status", ac.get("statusdisplay").toString());
+								m2.put("Mobile No", ac.get("mobileno").toString());
 								lst2.add(m2);
 							}
 						}
@@ -16801,6 +16806,7 @@ public class CommonClass {
 					m2.put("Package Name", "No Data");
 					m2.put("Expiry Date", "No Data");
 					m2.put("Package Status", "No Data");
+					m2.put("Mobile No", "No Data");
 					lst2.add(m2);
 				}
 
@@ -17445,6 +17451,7 @@ public class CommonClass {
 						m2.put("Mso Amount", sa.get("msocommission").toString());
 						m2.put("Log Date", sa.get("logdate").toString());
 						m2.put("Expiry Date", sa.get("expirydate").toString());
+						m2.put("Operator Name", sa.get("operatorname").toString());
 
 						lst2.add(m2);
 						i++;
@@ -17465,6 +17472,7 @@ public class CommonClass {
 					m2.put("Mso Amount", "NO DATA");
 					m2.put("Log Date", "NO DATA");
 					m2.put("Expiry Date", "NO DATA");
+					m2.put("Operator Name", "NO DATA");
 
 					lst2.add(m2);
 
@@ -17682,10 +17690,14 @@ public class CommonClass {
 
 				case 3:
 					lst2 = new ArrayList();
-					int status = (reporttype == 2) ? 12 : 11; // 12 means active subscription report -------- 11 means
+//					int status = (reporttype == 2) ? 12 : 11; // 12 means active subscription report -------- 11 means
 																// expired subscription
-					List<Map<String, Object>> sublist = subscribermstRepository
-							.getSublcoActiveSubscriptionList(arealist, opid);
+					List<Map<String, Object>> sublist = new ArrayList<>();
+					if (reporttype == 2) {
+						sublist = subscribermstRepository.getSublcoActiveSubscriptionList(arealist, opid);
+					} else {
+						sublist = subscribermstRepository.getSublcoDeactiveSubscriptionList(arealist, opid);
+					}
 
 					if (!sublist.isEmpty()) {
 						int i = 1;
@@ -17698,6 +17710,7 @@ public class CommonClass {
 							m2.put("Package Name", sa.get("product_name").toString());
 							m2.put("Expiry Date", sa.get("expirydate").toString());
 							m2.put("Package Status", sa.get("statusdisplay").toString());
+							m2.put("Mobile No", sa.get("mobileno").toString());
 							lst2.add(m2);
 							i++;
 						}
@@ -17710,6 +17723,7 @@ public class CommonClass {
 						m2.put("Package Name", "No Data");
 						m2.put("Expiry Date", "No Data");
 						m2.put("Package Status", "No Data");
+						m2.put("Mobile No", "No Data");
 						lst2.add(m2);
 					}
 

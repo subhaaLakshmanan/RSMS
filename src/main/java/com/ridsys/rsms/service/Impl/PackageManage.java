@@ -5119,7 +5119,8 @@ public class PackageManage {
 		}
 		return result;
 	}
-@Transactional
+
+	@Transactional
 	public void recharge_logUser(String smartcard, int castype, List<PackageInformation> lco, String expiry_date,
 			int useragent, String useragent_remarks, int user_id, String remarks2, boolean iscollected) {
 		try {
@@ -5191,11 +5192,15 @@ public class PackageManage {
 
 				rl.setTransactionType(3); // mSO amount credit
 				double old_balance = 0;
-				double customer_amount = 0;
+
 				old_balance = c.getOperatorBalance(lcoid);
 
 				String OplabelEnabled = c.getOperator(lcoid).getLcolabel();
 				System.out.println("oplabelenabled:" + OplabelEnabled);
+
+				double customer_amount = (pf.getCustomeramount().doubleValue() * pf.getDays());
+				System.out
+						.println("lco commission in qr ---" + lco_amount + " customer pay amount  " + customer_amount);
 				double submsocommission = pf.getMsoamount().doubleValue() * pf.getDays();
 				int reference_id = 0;
 

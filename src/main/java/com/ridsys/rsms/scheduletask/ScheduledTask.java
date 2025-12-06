@@ -261,7 +261,7 @@ public class ScheduledTask {
 		}
 	}
 
-	@Scheduled(cron = "* */1 * * * *") // run at the 1 minute every second
+	@Scheduled(cron = "* */5 * * * *") // run at the 5 minute every second
 	public void runCancelSubscriptionTaskEverySecond() {
 
 		if (!isbulkcancelRunning.compareAndSet(false, true)) {
@@ -283,7 +283,7 @@ public class ScheduledTask {
 			}
 
 			for (Map<String, Object> record : cancellist) {
-				processCancelRecord(record, ip);
+//				processCancelRecord(record, ip);
 			}
 
 		} catch (Exception e) {

@@ -109,7 +109,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Query(value = "UPDATE operator set balance=(balance - :amount) WHERE operator_id=:opid", nativeQuery = true)
 	Integer debitBalance(int opid, double amount);
 
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Lock(LockModeType.PESSIMISTIC_READ)
 	@Query("SELECT o FROM Operator o WHERE o.operatorid = :operatorid")
 	Operator findByOperatorids(int operatorid);
 
