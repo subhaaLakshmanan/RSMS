@@ -14,7 +14,7 @@ public interface DistributorCommissionRepository extends JpaRepository<Distribut
 	@Query(value="SELECT CASE WHEN EXISTS (SELECT 1 FROM distributorCommission WHERE operatorid = :opid AND distributorid = :distributorid  AND packageid = :packageid) THEN TRUE  ELSE FALSE  END AS result",nativeQuery = true)
 	Integer checkIsUsed(int opid,int distributorid,int packageid);
 	
-	@Query(value="select commission  from distributorCommission where operatorid=:opid and distributorid=:distributorid and packageid=:packageid",nativeQuery = true)
+	@Query(value="select coalesce((select coalesce(commission,0.0) as commission  from distributorCommission where operatorid=:opid and distributorid=:distributorid and packageid=:packageid),0.00) as commission",nativeQuery = true)
 	Double getDistributorCommission(int opid,int distributorid,int packageid);
 	
 	@Query(value="select * from distributorCommission where operatorid=:opid and distributorid=:distributorid and packageid=:packageid",nativeQuery = true)

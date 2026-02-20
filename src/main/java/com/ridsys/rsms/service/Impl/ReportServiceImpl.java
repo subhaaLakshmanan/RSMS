@@ -54,11 +54,13 @@ import com.ridsys.rsms.DTO.ComboPackageModificationDTO;
 import com.ridsys.rsms.DTO.DashboardLcoBoxDTO;
 import com.ridsys.rsms.DTO.DashboardNewDTO;
 import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
+import com.ridsys.rsms.DTO.DepairDTO;
 import com.ridsys.rsms.DTO.FingerprintHistoryReportDTO;
 import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.LcoModelwiseActiveSubCountDTO;
 import com.ridsys.rsms.DTO.MailHistoryReportDTO;
 import com.ridsys.rsms.DTO.MessageHistoryReporDTO;
+import com.ridsys.rsms.DTO.MonthwiseLcoActivationCountDTO;
 import com.ridsys.rsms.DTO.OfflinePaymentSublcoDTO;
 import com.ridsys.rsms.DTO.OnlinePaymentDTO;
 import com.ridsys.rsms.DTO.OverallReportDTO;
@@ -115,6 +117,7 @@ import com.ridsys.rsms.repository.ChannelRepository;
 import com.ridsys.rsms.repository.ChannelUpdateHistoryRepository;
 import com.ridsys.rsms.repository.ComboPacakgeUpdateHistoryRepository;
 import com.ridsys.rsms.repository.ComboPackagesRepository;
+import com.ridsys.rsms.repository.DepairVcRepository;
 import com.ridsys.rsms.repository.DistrictMasterRepository;
 import com.ridsys.rsms.repository.FingerprintRepository;
 import com.ridsys.rsms.repository.LogRepository;
@@ -271,6 +274,8 @@ public class ReportServiceImpl implements ReportService {
 
 	@Autowired
 	private UserRepository userRepository;
+	@Autowired
+	private DepairVcRepository depairvcRepository;
 
 	@Override
 	public ResponseEntity<?> getPackageModificationPdfReport(String fromdate, String todate, int castype, int type,
@@ -975,6 +980,7 @@ public class ReportServiceImpl implements ReportService {
 			int year = 0;
 			int useragent = c.getUseragentByRole(role);
 			boolean isoperator = role.equals(is.operator);
+			boolean isdistributor = c.checkDistributor(operatorid);
 			if (reporttype == 0 && type == 0) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 						.body(new MessageResponse("Please check reporttype and type value"));
@@ -1041,7 +1047,7 @@ public class ReportServiceImpl implements ReportService {
 			case 11:// product wise
 			case 12:// area wise
 				return handleOperatorDashboardReportGeneration(type, reporttype, isReception, msoobj, ip, operatorid,
-						month, year, fromdate, todate, useragent, isoperator, username, response);
+						month, year, fromdate, todate, useragent, isoperator, username, response, isdistributor, role);
 			default:
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid report type"));
 			}
@@ -1055,9 +1061,10 @@ public class ReportServiceImpl implements ReportService {
 
 	private ResponseEntity<?> handleOperatorDashboardReportGeneration(int type, int reporttype, boolean isReception,
 			MsoMaster msoobj, String ip, int operatorid, int month, int year, String fromdate, String todate,
-			int useragent, boolean isoperator, String username, HttpServletResponse response) {
+			int useragent, boolean isoperator, String username, HttpServletResponse response, boolean isdistributor,
+			String role) {
 		List<?> valuelist = c.getOpDashboardReportList(type, isReception, operatorid, month, year, fromdate, todate,
-				useragent, isoperator, username);
+				useragent, isoperator, username, isdistributor, role);
 		int count = valuelist.size();
 		System.out.println("count:" + count);
 		if (reporttype == 2) {
@@ -5213,8 +5220,9 @@ public class ReportServiceImpl implements ReportService {
 //				list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(operatorid,
 //						areaid, streetid);
 //			}
+			List<Integer> intoplist = c.getOperatorListByDistributor(operatorid);
 
-			list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(operatorid, areaid,
+			list = subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(intoplist, areaid,
 					streetid);
 
 			switch (reporttype) {
@@ -6354,10 +6362,104 @@ public class ReportServiceImpl implements ReportService {
 		}
 	}
 
-//	private static String removeCommonChannels(String smscasProductlist, String rcasChanlist) {
-//		HashSet<String> smscasSet = new HashSet<String>(Arrays.asList(smscasProductlist.split(",")));
-//		HashSet<String> rcasSet = new HashSet<String>(Arrays.asList(rcasChanlist.split(",")));
-//		smscasSet.removeAll(rcasSet);
-//		return String.join((CharSequence) ", ", smscasSet);
-//	}
+	@Override
+	public ResponseEntity<?> getLcowiseMonthwiseActiveCountReport(String role, String username, int month, int year,
+			int operatorid, int reporttype, HttpServletResponse httpresponse) {
+		try {
+			if (month <= 0 || month > 12) {
+				return ResponseEntity.badRequest().body(new MessageResponse("Please check month"));
+			}
+
+			if (year <= 0) {
+				return ResponseEntity.badRequest().body(new MessageResponse("Please check year"));
+			}
+
+			if (operatorid <= 0) {
+				return ResponseEntity.badRequest().body(new MessageResponse("Please check operator id"));
+			}
+
+			String fdate = Dateformat.GetDateUsingMonthNumberByStartingDate1(year, month);
+			String tdate = Dateformat.GetDateUsingMonthNumberByEndDate(year, month);
+
+			boolean isReception = "ROLE_RECEPTION".equalsIgnoreCase(role);
+			String monthname = Dateformat.getmonth1(month);
+			monthname = monthname + "-" + year;
+			MonthwiseLcoActivationCountDTO response = isReception
+					? subscribermstRepository.getAllLcowiseMonthwiseActiveCount(fdate, tdate, operatorid, monthname)
+					: subscribermstRepository.getLcowiseMonthwiseActiveCount(fdate, tdate, operatorid, monthname);
+
+			if (response == null) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No data found"));
+			}
+
+			System.out.println("fromdate:" + fdate + "todate:" + tdate + "monthanme:" + monthname);
+
+			MsoMaster msoobj = c.getMsoMaster();
+			switch (reporttype) {
+
+			case 1:
+				PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+						subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+				exporter.getLcowiseMonthwiseActivepdfreport(msoobj, response, monthname, httpresponse);
+				return ResponseEntity.ok().build();
+
+			case 2:
+				excelfileGenerator.getLcowiseMonthwiseActiveExcel(msoobj, response, monthname, httpresponse);
+				return ResponseEntity.ok().build();
+
+			case 3:
+				return ResponseEntity.ok(response);
+
+			default:
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Invalid report type"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+	public ResponseEntity<?> GetDepairReport(int reporttype, HttpServletResponse response) {
+		List<DepairDTO> depairlist = new ArrayList<>();
+		try {
+			if (reporttype == 0) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please check your inputs");
+			}
+			depairlist = depairvcRepository.getDepairReport();
+			MsoMaster msoobj = c.getMsoMaster();
+			String ip = c.getmaster().getSmsIp();
+			String title = "De-Paired Smartcard Report";
+			PdfFileGeneratorPackageMod exporter = new PdfFileGeneratorPackageMod(combopackupdatehistoryRepository,
+					subscribermstRepository, packagemasterRepository, rechargelogRepository, c);
+			if (reporttype == 3) {
+				if (depairlist.isEmpty()) {
+					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
+				}
+
+				return ResponseEntity.ok(depairlist);
+
+			}
+			else if (reporttype == 2) {
+
+				excelfileGenerator.Depair_Xls(msoobj, depairlist, title, response);
+				return ResponseEntity.ok().build();
+
+			}
+			
+			
+
+			response.setContentType("application/pdf");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyy-MM-dd:HH:mm:ss"); // Use HH for 24-hour format
+			String currentDateTime = dateFormatter.format(new java.util.Date());
+			String headerKey = "Content-Disposition";
+			String headerValue = "attachment; filename=" + title + "_" + currentDateTime + ".pdf";
+			response.setHeader(headerKey, headerValue);
+			exporter.depair_print_report(msoobj, depairlist, response);
+			return ResponseEntity.ok().build();
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body("Exception in GetBlockSmartcardReport: " + e.getMessage());
+		}
+	}
+
 }

@@ -40,4 +40,5 @@ public class SublcoUpdateRequest {
 	private String userid;
 	@NotNull(message = "isactive is must")
 	private Boolean isactive;
+	private boolean ishybrid=false;
 }

@@ -1932,7 +1932,8 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 				System.out.println("havalidcartonbox:" + hasValidCartonBox + "hasvalidmodel:" + hasValidModel);
 
 				if (!hasValidCartonBox && !hasValidModel) {
-					cartonlist = smartcardallocationRepository.getOperatorCartonBoxDetails(operatorId);
+					List<Integer> oplist=c.getOperatorListByDistributor(operatorId);
+					cartonlist = smartcardallocationRepository.getOperatorCartonBoxDetails(oplist);
 				} else if (!hasValidCartonBox && hasValidModel) {
 					cartonlist = smartcardallocationRepository.getCartonBoxDetailsByModel(model, operatorId);
 					System.out.println("cartonlist.size:" + cartonlist.size());
@@ -2186,7 +2187,7 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 							System.out.println("testtype2:");
 
 							HybridCheckResult rt = c.checkhybridConfirmation(object.getUsername(), object.getMobileno(),
-									mm, role, 0l);
+									mm, role, 0l,false);
 
 							boolean hybridcheck = false;
 
@@ -3036,9 +3037,8 @@ public class SmartcardAllocationImpl implements SmartcardAllocationService {
 				if (model == 0) {
 
 					model = smartcardallocationRepository.getModelBysmartcard(smartcard);
-				} else {
-					model = model;
-				}
+				} 
+				chipid=model==844?"0":chipid;
 
 				if (chipcount == 0) {
 					int castype = sl.getCastype();

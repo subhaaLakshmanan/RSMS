@@ -131,5 +131,5 @@ public class MsoMaster {
 	
 	@Column(name="ismso_smsservice")
 	private boolean ismsoSmsService=false;
-
+	private boolean isiptvsms=false;
 }

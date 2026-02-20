@@ -1,6 +1,7 @@
 package com.ridsys.rsms.repository;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -210,5 +211,8 @@ public interface addonpackageRepository extends JpaRepository<AddonPackage, Inte
 	@Query(value="select*from addonpackage order by id",nativeQuery = true)
 	List<AddonPackage>getAllAddonList();
 	
+	
+	@Query(value = "select p.id as package_id,p.addon_package_name as package_name ,p.addon_package_rate as package_rate,p.order_id  as order_id,pm.id as packid,pm.cas_type as castype from addonpackage as p left join package_master  as pm on pm.reference_id=p.order_id where p.is_active=true and pm.is_delete=0  and pm.type=2 and pm.cas_type=1 group by p.id,addon_package_name,p.addon_package_rate,p.order_id,pm.id", nativeQuery = true)
+	List<Map<String, Object>> getAllAddonpackageList();
 	
 }

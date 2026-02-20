@@ -396,7 +396,7 @@ public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAl
 	List<SmartcardAllocation> getOpCartonBoxDetails(String model, String cottonbox, int operatorid);
 	
 	@Query(nativeQuery = true)
-	List<SmartcardAllocation> getOperatorCartonBoxDetails(int operatorid);
+	List<SmartcardAllocation> getOperatorCartonBoxDetails(List<Integer> operatorid);
 	
 	@Query(nativeQuery = true)
 	List<SmartcardAllocation> getCartonboxList();
@@ -503,5 +503,10 @@ public interface SmartcardAllocationRepository extends JpaRepository<SmartcardAl
 	@Transactional
 	@Query(value = " update smartcard_allocation set is_defective = false,allocation_date = now(),sub_id = :subid  where smartcard =:smartcard and box_id=:boxid", nativeQuery = true)
 	int updateSmartAllocDefectiveStatus(String smartcard, String boxid,int subid);
+	
+	
+	@Query(value = "select coalesce(count(smartcard),0) as count from smartcard_allocation where (sub_id is null or sub_id=0) and operator_id in :operatorid", nativeQuery = true)
+	Integer getNotAllocatedCountByDistributor(List<Integer> operatorid);
+	
 	
 }

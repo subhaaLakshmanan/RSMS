@@ -46,6 +46,7 @@ import com.ridsys.rsms.models.Login;
 import com.ridsys.rsms.models.PackagePlan;
 import com.ridsys.rsms.models.RetailerMaster;
 import com.ridsys.rsms.models.Role;
+import com.ridsys.rsms.models.StreamDetails;
 import com.ridsys.rsms.models.TaxMaster;
 import com.ridsys.rsms.models.User;
 import com.ridsys.rsms.models.UserRole;
@@ -61,6 +62,7 @@ import com.ridsys.rsms.repository.LoginRepository;
 import com.ridsys.rsms.repository.NavigationRepository;
 import com.ridsys.rsms.repository.PackagePlanRepository;
 import com.ridsys.rsms.repository.RoleRepository;
+import com.ridsys.rsms.repository.StreamDetailsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.TaxMasterRepository;
 import com.ridsys.rsms.repository.UserRepository;
@@ -133,6 +135,10 @@ public class MasterServiceImpl implements MasterService {
 
 	@Autowired
 	private NavigationRepository navRepository;
+	
+
+	@Autowired
+	private StreamDetailsRepository streamdetailsRepository;
 
 	@Override
 	public ResponseEntity<?> createBroadcaster(Broadcaster brodcaster) {
@@ -1460,6 +1466,56 @@ public class MasterServiceImpl implements MasterService {
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
 		}
+	}
+	
+
+	public ResponseEntity<?> createStreamUrl(String streamurl,String servername) {
+
+		if (streamdetailsRepository.existsByStreamurl(streamurl)) {
+			return ResponseEntity.badRequest().body(new MessageResponse("The Streamurl is already Exists!"));
+
+		} else {
+			StreamDetails streamobj = new StreamDetails(servername,streamurl);
+			streamdetailsRepository.save(streamobj);
+			return ResponseEntity.ok(new MessageResponse("Streamurl created successfully!"));
+		}
+
+	}
+	
+	public ResponseEntity<?> UpdateStreamUrl(String streamurl,String servername,int streamid) {
+
+	
+
+		if (streamdetailsRepository.existsById(streamid) > 0) {
+			if (!streamdetailsRepository.checkStreamUrl(streamurl,streamid)) {
+				return ResponseEntity.badRequest().body(new MessageResponse("streamurl Already Exists"));
+			}
+			StreamDetails bm = streamdetailsRepository.getById(streamid);
+
+			bm.setServername(servername);
+			bm.setStreamurl(streamurl);
+			streamdetailsRepository.save(bm);
+			return ResponseEntity.ok(new MessageResponse("streamurl Updated Successfully"));
+		} else {
+
+			return ResponseEntity.ok(new MessageResponse("streamurl Id Not Exists"));
+		}
+
+	}
+	
+	
+	public ResponseEntity<?> StreamUrlList() {
+
+		List<StreamDetails> list = new ArrayList<>();
+
+			list = streamdetailsRepository.findAll();
+
+		if (list.size() > 0) {
+			return new ResponseEntity<List<StreamDetails>>(list, HttpStatus.OK);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("No content"));
+		}
+
 	}
 
 }

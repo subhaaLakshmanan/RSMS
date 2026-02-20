@@ -1,18 +1,29 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import com.ridsys.rsms.DRMAPI.RdrmApi;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
 import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.models.MailLog;
+import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.repository.MailLogRepository;
+import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.request.MailRequest;
 import com.ridsys.rsms.responce.MessageResponse;
@@ -30,6 +41,14 @@ public class MailServiceImpl implements MailService {
 	private ProductTypeService pt;
 	@Autowired
 	private CommonClass c;
+	
+	@Autowired
+	RestTemplate restTemplate;
+	@Autowired
+	private RdrmApi rdrmapi;
+	
+	@Autowired
+	private MasterRepository masterRepository;
 
 	@Autowired
 	public MailServiceImpl(RSMSAPI a) {
@@ -69,13 +88,57 @@ public class MailServiceImpl implements MailService {
 			}
 			Integer ms =maillogRepository.getMaxId();
 			int mid=ms!=null?ms+1:0;
-					
+					System.out.println("check response -"+mid);
 			mid = (mid > 24) ? 1 : mid;
 
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
 			String password = mm.getMsoMasterPassword();
-			String expiry_date = Dateformat.formatdatetoymdhms(mail.getExpirydate());
+
+			boolean isiptv=false;
+			isiptv=mm.isIsiptvsms();
+			boolean isiptvcheck=true;
+			
+
+//			String expiry_date = Dateformat.formatdatetoymdhms(mail.getExpirydate());
+			String intendtosm="";
+			String s_date = Dateformat.getcurrentdates();
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+			LocalDateTime dt = LocalDateTime.parse(s_date, formatter);
+			dt = dt.withHour(23).withMinute(59).withSecond(59);
+			String expiry_date = dt.format(formatter);
+			if (isiptv) {
+			
+			    Master masterobj = masterRepository.getmaster();
+			    String serverip = masterobj.getServerIp();
+			    String serverport = masterobj.getServerPort();
+			    if (mail.getIntendto().contains("1")) {
+					intend_id = "1";
+					intend_to = "mso";
+					intendtosm="1";
+				} else if (mail.getIntendto().contains("2")) {
+					intend_id = mail.getIntendid();
+					intend_to = "subscriber";
+						intendtosm="3";
+
+				} else {
+					intend_id = String.valueOf(mail.getIntendid());
+					intend_to = "lco";
+					intendtosm="2";
+
+				}
+			  result= rdrmapi.VCMail(mail,expiry_date);
+
+			    System.out.println("API Response = " + result);
+			    mail.setIntendto(intendtosm);
+
+			    if(result.equalsIgnoreCase("Success")) {
+			    	isiptvcheck=true;
+			    }else {
+			    	isiptvcheck=false;
+			    }
+			}
+			if(isiptvcheck) {
 			if (intend_to.equals("lco")) {
 				System.out.println("Send Mail To LCO");
 				result = a.sendMailByLco(mail.getCastype(), intend_id, Integer.parseInt(mail.getIntendto()),
@@ -92,7 +155,7 @@ public class MailServiceImpl implements MailService {
 						expiry_date, mail.getMailtitle(), mail.getMessage(), mail.getSender(), false, mid, display_type,
 						msoid, password);
 			}
-
+			}
 		} catch (Exception e) {
 			System.out.println("Exception in send mail: " + e.getMessage());
 		}

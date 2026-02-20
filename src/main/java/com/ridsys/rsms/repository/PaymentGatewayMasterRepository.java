@@ -31,4 +31,7 @@ public interface PaymentGatewayMasterRepository extends JpaRepository<PaymentGat
 	@Query(value="select gateway_name from payment_gateway_master where id=:id",nativeQuery = true)
 	String getGatewaynameById(int id);
 	
+	@Query(value="select * from payment_gateway_master where id=:id",nativeQuery = true)
+	PaymentGatewayMaster getPaymentGatewayById(int id);
+	
 }

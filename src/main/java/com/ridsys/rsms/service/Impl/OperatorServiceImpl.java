@@ -19,13 +19,16 @@ import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -65,14 +68,25 @@ import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.repository.UserRoleRepository;
 import com.ridsys.rsms.repository.addonpackageRepository;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ridsys.rsms.DTO.AddonPackDTO;
 import com.ridsys.rsms.DTO.AddonPackageDTO;
 import com.ridsys.rsms.DTO.AllOpDTO;
 import com.ridsys.rsms.DTO.AreaMstDTO;
 import com.ridsys.rsms.DTO.DynamicReportDTO;
+import com.ridsys.rsms.DTO.LcoPayoutResult;
+import com.ridsys.rsms.DTO.MonthwiseLcoActivationCountDTO;
 import com.ridsys.rsms.DTO.OperatorDTO;
 import com.ridsys.rsms.DTO.Operator_permissionDTO;
+import com.ridsys.rsms.DTO.Payout;
+import com.ridsys.rsms.DTO.PayoutApiResponse;
+import com.ridsys.rsms.DTO.PayoutSplitGroup;
+import com.ridsys.rsms.DTO.PebTransaction;
 import com.ridsys.rsms.DTO.RechargeLogDTO;
+import com.ridsys.rsms.DTO.SplitPayout;
+import com.ridsys.rsms.DTO.SplitResponse;
+import com.ridsys.rsms.DTO.SplitTransaction;
 import com.ridsys.rsms.DTO.StreetDTO;
 import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.RCAS.CommonClass;
@@ -146,10 +160,11 @@ import com.ridsys.rsms.responce.PagedResponse;
 import com.ridsys.rsms.service.ClientIP;
 import com.ridsys.rsms.service.HybridClient;
 import com.ridsys.rsms.service.IsactiveService;
+import com.ridsys.rsms.service.LcoLabelView;
 import com.ridsys.rsms.service.OperatorService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.UsernamePassword;
-
+import javax.net.ssl.HttpsURLConnection;
 import javax.persistence.ColumnResult;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -367,13 +382,16 @@ public class OperatorServiceImpl implements OperatorService {
 			}
 
 			HybridCheckResult result = c.checkhybridConfirmation(reqobj.getUserid(), reqobj.getContactnumber1(), msoobj,
-					reqobj.getRole(), 0l);
+					"ROLE_OPERATOR", 0l, reqobj.isIshybrid());
 			boolean hybridcheck = false;
 			if (result.hasError()) {
 				// Handle error response
 				ResponseEntity<?> error = result.getErrorResponse();
 				System.out.println("Hybrid check failed with status: " + error.getStatusCode());
 				System.out.println("Error body: " + error.getBody());
+
+				// You can return this error if in a controller, or log/report it
+				return false;
 				// You can return this error if in a controller, or log/report it
 			} else {
 				// Handle success (true/false)
@@ -382,6 +400,8 @@ public class OperatorServiceImpl implements OperatorService {
 					System.out.println("Hybrid check passed");
 				} else {
 					System.out.println("Hybrid check failed (but not due to HTTP error)");
+					return false;
+
 				}
 			}
 
@@ -439,8 +459,7 @@ public class OperatorServiceImpl implements OperatorService {
 
 				System.out.println("ishybrid:" + reqobj.isIshybrid());
 				if (msoobj.isIshybridmso() && !reqobj.isIshybrid()) {
-					Long hybridid = c.createhybridoperatorAndUpdatehybridid(opr, reqobj.getRole(),
-							reqobj.getUsername());
+					Long hybridid = c.createhybridoperatorAndUpdatehybridid(opr, "ROLE_OPERATOR", reqobj.getUsername());
 					System.out.println("hybridid:" + hybridid);
 					opr.setHybridid(hybridid);
 					operatorsRepository.save(opr);
@@ -516,7 +535,11 @@ public class OperatorServiceImpl implements OperatorService {
 			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
 		}
 
+//		int roleid=roleRepository.getRoleidByRoleName("ROLE_OPERATOR");
+
 		Long id = userRepository.finduseridbyUsername(opObj.getUserid());
+
+//		Long id = userRepository.finduseridbyUsernameRoleid(opObj.getUserid(),roleid);
 
 		if (!reqobj.getUserid().isEmpty() && userRepository.checkUsername(reqobj.getUserid(), id) > 0) {
 
@@ -586,7 +609,7 @@ public class OperatorServiceImpl implements OperatorService {
 		}
 		//
 		HybridCheckResult result = c.checkhybridConfirmation(reqobj.getUserid(), reqobj.getContactnumber1(), msoobj,
-				reqobj.getRole(), opObj.getHybridid());
+				"ROLE_OPERATOR", opObj.getHybridid(), reqobj.isIshybrid());
 
 		boolean hybridcheck = false;
 		if (result.hasError()) {
@@ -594,7 +617,11 @@ public class OperatorServiceImpl implements OperatorService {
 			ResponseEntity<?> error = result.getErrorResponse();
 			System.out.println("Hybrid check failed with status: " + error.getStatusCode());
 			System.out.println("Error body: " + error.getBody());
+			Map<String, Object> smsbody = (Map<String, Object>) error.getBody();
+			String responsemsg = smsbody.get("message").toString();
+			System.out.println("responsemsg:" + responsemsg);
 			// You can return this error if in a controller, or log/report it
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(responsemsg));
 		} else {
 			// Handle success (true/false)
 			if (result.getSuccess()) {
@@ -602,14 +629,17 @@ public class OperatorServiceImpl implements OperatorService {
 				System.out.println("Hybrid check passed");
 			} else {
 				System.out.println("Hybrid check failed (but not due to HTTP error)");
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Hybrid check failed (but not due to HTTP error"));
 			}
 		}
 		System.out.println("hybridcheck:" + hybridcheck);
 		if (msoobj.isIshybridmso()) {
 			if (opObj.getHybridid() != 0) {
+				boolean status = Boolean.parseBoolean(opObj.getIsactive());
 				ResponseEntity<?> response = hybridClient.EditUser(reqobj.getRole(), reqobj.getUserid(),
 						reqobj.getOperatorname(), reqobj.getContactnumber1(), reqobj.getPassword(), reqobj.getArea(),
-						opObj.getHybridid());
+						opObj.getHybridid(), status);
 				System.out.println("response:" + response);
 			}
 		}
@@ -689,6 +719,16 @@ public class OperatorServiceImpl implements OperatorService {
 		operatorsRepository.save(opObj);
 
 		subscribermstRepository.updatIslock(reqobj.getSubscriberlock(), reqobj.getOperatorid());
+		MsoMaster msoobj = c.getMsoMaster();
+		if (msoobj.isIshybridmso()) {
+			if (opObj.getHybridid() != 0) {
+				boolean status = Boolean.parseBoolean(opObj.getIsactive());
+				ResponseEntity<?> response = hybridClient.EditUser(reqobj.getRole(), opObj.getUserid(),
+						opObj.getOperatorname(), opObj.getContactnumber1(), opObj.getPassword(), opObj.getArea(),
+						opObj.getHybridid(), status);
+				System.out.println("response:" + response);
+			}
+		}
 
 		return ResponseEntity.ok(new MessageResponse("Operator Permission Updated Successfully"));
 	}
@@ -1894,6 +1934,7 @@ public class OperatorServiceImpl implements OperatorService {
 			if (op == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Operator not Found!"));
 			}
+			MsoMaster ma=msomasterRepository.getMsoMasterDetails();
 			int distributorid = 0;
 			if (op.isIsdistributor()) {
 				distributorid = op.getOperatorid();
@@ -1928,6 +1969,11 @@ public class OperatorServiceImpl implements OperatorService {
 			responsemap.put("isrecurring", op.isIsrecurring());
 			responsemap.put("distributorid", distributorid);
 			responsemap.put("iscollected", op.isIscollection());
+			responsemap.put("state", op.getState());
+			responsemap.put("userid", op.getUserid());
+			responsemap.put("password", op.getPassword());
+			responsemap.put("msocanceldays", ma.getIsCancelDays());
+
 			if (responsemap.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body("No Content");
 			}
@@ -1942,29 +1988,68 @@ public class OperatorServiceImpl implements OperatorService {
 	public ResponseEntity<?> getOperatorLoginDashboardCount(String role, String username) {
 		Map<String, Object> responsemap = new HashMap<>();
 		try {
-			int operatorid = operatorsRepository.getOperatorIdByUserid(username);
+			Integer operatorid = operatorsRepository.getOperatorIdByUserid(username);
+
+			if (operatorid == 0 || operatorid == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Operator Not Found"));
+
+			}
+
+			List<Integer> intoplist = c.getOperatorListByDistributor(operatorid);
+
+			System.out.println("operatorid:" + operatorid + "oplist:" + intoplist);
+
+			int activesubscription = smartpackRepository.getActiveSubscriptionByDistributor(intoplist);
+			int deactivesubscription = smartpackRepository.getDeactiveSubscriptionByDistributor(intoplist);
+			int todayexpirycount = subscribermstRepository.getExpiryCountByDistributorToDay(intoplist, is.todayexpiry);// 0
+																														// is
+
+			int tomorrowexpirycount = subscribermstRepository.getExpiryCountByDistributorToDay(intoplist,
+					is.tomorrowexpiry);// 1
+
+			int yesterdayexpirycount = subscribermstRepository.getExpiryCountByDistributorToDay(intoplist,
+					is.yesterdayexpiry);// -1
+
+			int suspendcount = subscribermstRepository.getSuspendCountByDistributor(intoplist);
+			int activecount = subscribermstRepository.getActiveStatusCountDistributor(intoplist);
+			int deactivecount = subscribermstRepository.getDectiveStatusCountDistributor(intoplist);
+			int notallocated = smartallocRepository.getNotAllocatedCountByDistributor(intoplist);
+			int todayrechargecount = rechargelogRepository.getTodayRechargeCountByDistributor(intoplist,
+					is.todayexpiry);// 0 means
+
+			int yesterdayrechargecount = rechargelogRepository.getTodayRechargeCountByDistributor(intoplist,
+					is.yesterdayexpiry);// -1
+
+			int areachange = subscribermstRepository.getAreaCountByDistributor(intoplist);
+			int newsubscribercount = subscribermstRepository.getNewSubscriberCountByDistributor(intoplist);
+			int newsmartcard = subscribermstRepository.getFirsttimeActivationCountByDistributor(intoplist);
+			BigDecimal msorechargeamount = rechargelogRepository.getMsoRechargeamountByDistributor(intoplist);
+			int totalconnection = subscribermstRepository.getTotalConnectionCountByDistributor(intoplist);
+
 			System.out.println("operatorid:" + operatorid);
-			int activesubscription = smartpackRepository.getActiveSubscriptionByOpid(operatorid);
-			int deactivesubscription = smartpackRepository.getDeactiveSubscriptionByOpid(operatorid);
-			int todayexpirycount = subscribermstRepository.getExpiryCountByOpidDay(operatorid, is.todayexpiry);// 0 is
+//			int activesubscription = smartpackRepository.getActiveSubscriptionByOpid(operatorid);
+//			int deactivesubscription = smartpackRepository.getDeactiveSubscriptionByOpid(operatorid);
+//			int todayexpirycount = subscribermstRepository.getExpiryCountByOpidDay(operatorid, is.todayexpiry);// 0 is
+//
+//			int tomorrowexpirycount = subscribermstRepository.getExpiryCountByOpidDay(operatorid, is.tomorrowexpiry);// 1
+//
+//			int yesterdayexpirycount = subscribermstRepository.getExpiryCountByOpidDay(operatorid, is.yesterdayexpiry);// -1
+//
+//			int suspendcount = subscribermstRepository.getSuspendCountByOpid(operatorid);
+//			int activecount = subscribermstRepository.getActiveStatusCount(operatorid);
+//			int deactivecount = subscribermstRepository.getDectiveStatusCount(operatorid);
+//			int notallocated = smartallocRepository.getNotAllocatedCountByOpid(operatorid);
+//			int todayrechargecount = rechargelogRepository.getTodayRechargeCount(operatorid, is.todayexpiry);// 0 means
+//
+//			int yesterdayrechargecount = rechargelogRepository.getTodayRechargeCount(operatorid, is.yesterdayexpiry);// -1
+//
+//			int areachange = subscribermstRepository.getAreaCountByOpid(operatorid);
+//			int newsubscribercount = subscribermstRepository.getNewSubscriberCountByOpid(operatorid);
+//			int newsmartcard = subscribermstRepository.getFirsttimeActivationCountByOpid(operatorid);
+//			BigDecimal msorechargeamount = rechargelogRepository.getMsoRechargeamount(operatorid);
+//			int totalconnection = subscribermstRepository.getTotalConnectionCount(operatorid);
+//			
 
-			int tomorrowexpirycount = subscribermstRepository.getExpiryCountByOpidDay(operatorid, is.tomorrowexpiry);// 1
-
-			int yesterdayexpirycount = subscribermstRepository.getExpiryCountByOpidDay(operatorid, is.yesterdayexpiry);// -1
-
-			int suspendcount = subscribermstRepository.getSuspendCountByOpid(operatorid);
-			int activecount = subscribermstRepository.getActiveStatusCount(operatorid);
-			int deactivecount = subscribermstRepository.getDectiveStatusCount(operatorid);
-			int notallocated = smartallocRepository.getNotAllocatedCountByOpid(operatorid);
-			int todayrechargecount = rechargelogRepository.getTodayRechargeCount(operatorid, is.todayexpiry);// 0 means
-
-			int yesterdayrechargecount = rechargelogRepository.getTodayRechargeCount(operatorid, is.yesterdayexpiry);// -1
-
-			int areachange = subscribermstRepository.getAreaCountByOpid(operatorid);
-			int newsubscribercount = subscribermstRepository.getNewSubscriberCountByOpid(operatorid);
-			int newsmartcard = subscribermstRepository.getFirsttimeActivationCountByOpid(operatorid);
-			BigDecimal msorechargeamount = rechargelogRepository.getMsoRechargeamount(operatorid);
-			int totalconnection = subscribermstRepository.getTotalConnectionCount(operatorid);
 			responsemap.put("todayexpirycount", todayexpirycount);
 			responsemap.put("tomorrowexpirycount", tomorrowexpirycount);
 			responsemap.put("yesterdayexpirycount", yesterdayexpirycount);
@@ -2164,9 +2249,9 @@ public class OperatorServiceImpl implements OperatorService {
 				m.put("furl", furl);
 				m.put("hash", hash);
 				System.out.println("hash trim ---" + hash);
-
+				System.out.println("m  ---" + m);
 				String url_param = c.getDataString(m);
-
+				System.out.println("url_param---" + url_param);
 				System.out.println("insert start -------------");
 				OnlinePaymentLog opl = new OnlinePaymentLog(is.msoid, operatorid, String.valueOf(operatorid),
 						String.valueOf(pt.userAgent2), BigDecimal.valueOf(amount),
@@ -2328,8 +2413,8 @@ public class OperatorServiceImpl implements OperatorService {
 				userRepository.save(u);
 
 				if (mm.isIshybridmso()) {
-					ResponseEntity<?> response = hybridClient.PasswordUpdate(role, username, op.getHybridid(),
-							newpassword, false);
+					ResponseEntity<?> response = hybridClient.PasswordUpdate("ROLE_OPERATOR", username,
+							op.getHybridid(), newpassword, false);
 					System.out.println("response:" + response);
 				}
 				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Password successfully changed."));
@@ -2610,7 +2695,8 @@ public class OperatorServiceImpl implements OperatorService {
 
 //discount list for all,area,smartcard,package
 	@Override
-	public ResponseEntity<?> getLcoDiscountListByOpidAreaid(int operatorid, int areaid, int type, boolean ismso) {
+	public ResponseEntity<?> getLcoDiscountListByOpidAreaid(int operatorid, int areaid, int type, boolean ismso,
+			int packagetype) {
 		List<Map<String, Object>> responselist = new ArrayList<>();
 		try {
 
@@ -2629,12 +2715,12 @@ public class OperatorServiceImpl implements OperatorService {
 						boolean isdistributor = c.checkIsDistributor(operatorid);
 						if (type == 1 || type == 2) {
 							responselist = c.getDiscountListOpidAreaidSmartcard(operatorid, areaid, smartcard,
-									isdistributor, lcogroupid, discountype);
+									isdistributor, lcogroupid, discountype, packagetype);
 						} else if (type == 3) {
 							responselist = subscribermstRepository.getDiscountSubscriberListByOpid(operatorid);
 
 						} else {
-							responselist = c.getOperatorwisePlanList(operatorid, ismso);
+							responselist = c.getOperatorwisePlanList(operatorid, ismso, packagetype);
 						}
 						if (responselist.isEmpty()) {
 							return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
@@ -2644,7 +2730,7 @@ public class OperatorServiceImpl implements OperatorService {
 				}
 			} else if (operatorid == 0 && areaid == 0 && ismso && type == 4) {
 
-				responselist = c.getOperatorwisePlanList(operatorid, ismso);
+				responselist = c.getOperatorwisePlanList(operatorid, ismso, packagetype);
 				if (responselist.isEmpty()) {
 					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
 				}
@@ -2660,7 +2746,8 @@ public class OperatorServiceImpl implements OperatorService {
 	}
 
 	@Override
-	public ResponseEntity<?> getSmartcardWiseDiscountList(int operatorid, int areaid, String smartcard) {
+	public ResponseEntity<?> getSmartcardWiseDiscountList(int operatorid, int areaid, String smartcard,
+			int packagetype) {
 		List<Map<String, Object>> responselist = new ArrayList<>();
 		try {
 			if (operatorid != 0 && areaid != 0 && smartcard != null && !smartcard.equalsIgnoreCase("null")
@@ -2669,7 +2756,7 @@ public class OperatorServiceImpl implements OperatorService {
 				boolean isdistributor = c.checkIsDistributor(operatorid);
 				int discounttype = operatorsRepository.getOperatorByOperatorId(operatorid).getSubdiscounttype();
 				responselist = c.getDiscountListOpidAreaidSmartcard(operatorid, areaid, smartcard, isdistributor,
-						lcogroupid, discounttype);
+						lcogroupid, discounttype, packagetype);
 
 				if (responselist.isEmpty()) {
 					return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
@@ -2687,19 +2774,24 @@ public class OperatorServiceImpl implements OperatorService {
 
 	@Override
 	public ResponseEntity<?> getPlanDiscountDetailsByOpidPackageid(int operatorid, int orderid, double customer_amount,
-			double lco_commission, boolean ismso, double mso_amount) {
+			double lco_commission, boolean ismso, double mso_amount, int packagetype) {
 		List<Map<String, Object>> lst = new ArrayList<>();
 		try {
 			for (PackagePlan p : packPlanRepository.getActivePackagePlanList()) {
 				int month = p.getDays() / 30;
 				if (month != 0) {
-					int package_id = c.getPackageIdByOrderid(orderid);
+//					int package_id = c.getPackageIdByOrderid(orderid);
+					int package_id = c.getPackageIdByOrderidPackagetype(orderid, packagetype);
 
 					System.out.println("month:" + month);
-					Map<String, Object> obj = new HashMap<>(discountmstRepository
-							.getDiscountDetailsByOpidMonthDistype(operatorid, package_id, month, 3, ismso)); // 3
-																												// planwise
+//					Map<String, Object> obj = new HashMap<>(discountmstRepository
+//							.getDiscountDetailsByOpidMonthDistype(operatorid, package_id, month, 3, ismso)); // 3
+//																												// planwise
 					// discount type
+
+					Map<String, Object> obj = new HashMap<>(
+							discountmstRepository.getDiscountDetailsByOpidMonthDistypePackageType(operatorid,
+									package_id, month, 3, ismso, packagetype)); // 3
 
 					System.out.println("testing:" + obj);
 					List<Map<String, Object>> lst1 = new ArrayList<>();
@@ -2737,18 +2829,32 @@ public class OperatorServiceImpl implements OperatorService {
 
 					} else {
 //						map.put("lco_commission", Math.round(((lco_commission / 30) * p.getDays())));
-						Double commission = obj.containsKey("commission")
-								? Double.parseDouble(obj.get("commission").toString())
-								: 0.0; // Default to 0 if not found
+						double commission = 0.0;
+						int id = Integer.parseInt(obj.get("id").toString());
+						map.put("mso_amount", Math.round(((mso_amount / 30) * p.getDays())));
+						if (id == 0) {
+//						commission=	Math.round((lco_commission / 30) * p.getDays());
+							commission = 0.0;
+							map.put("current_cus_amt", Math.round(((customer_amount) / 30) * p.getDays()));
+							System.out.println("id zero customeramount:" + map.get("current_cus_amt").toString()
+									+ "commission:" + commission);
+						} else {
 
+							commission = obj.containsKey("commission")
+									? Double.parseDouble(obj.get("commission").toString())
+									: 0.0; // Default to 0 if not found
+							map.put("current_cus_amt", Math.round(((mso_amount) / 30) * p.getDays() + commission));
+							System.out.println("customeramount:" + map.get("current_cus_amt").toString() + "commission:"
+									+ commission);
+						}
 //							double commission = Double.parseDouble(obj.get("commission").toString());
 						System.out.println("mso_amount:" + mso_amount + "commission:" + commission);
 //						map.put("lco_commission", Math.round(((commission / 30) * p.getDays())));
 						map.put("lco_commission", commission);
-						map.put("mso_amount", Math.round(((mso_amount / 30) * p.getDays())));
-//						System.out.println("msoamount:"+map.get("mso_amount").toString());
+
+						System.out.println("msoamount:" + map.get("mso_amount").toString());
 //						map.put("current_cus_amt", Math.round(((customer_amount / 30) * p.getDays()) - discountValue));
-						map.put("current_cus_amt", Math.round(((mso_amount) / 30) * p.getDays() + commission));
+
 					}
 					lst1.add(map);
 					map1.put("plan", month);
@@ -2768,7 +2874,8 @@ public class OperatorServiceImpl implements OperatorService {
 	}
 
 	@Override
-	public ResponseEntity<?> updatePlanwiseDiscount(int operatorid, int orderid, String plan_discount, int type) {
+	public ResponseEntity<?> updatePlanwiseDiscount(int operatorid, int orderid, String plan_discount, int type,
+			int packagetype) {
 
 		try {
 
@@ -2783,7 +2890,9 @@ public class OperatorServiceImpl implements OperatorService {
 				}
 			}
 
-			int package_id = c.getPackageIdByOrderid(orderid);
+//			int package_id = c.getPackageIdByOrderid(orderid);
+			int package_id = c.getPackageIdByOrderidPackagetype(orderid, packagetype);
+
 			String[] discountPairs = plan_discount.split(",");// 1:55:33:44,2:45:22:44,3:67:55:66,4:45:44:33// 1 is
 																// plan,55 is new newmsoamount,33 is oldmso amount 44 is
 																// old customer amount
@@ -2813,25 +2922,26 @@ public class OperatorServiceImpl implements OperatorService {
 							}
 							double lcocommission = old_cus_amount - msovalue;
 							int count = discountmstRepository.getCountByOperatoridPackAndPlanIsMso(operatorid, 3,
-									planId, package_id, ismsodiscount);// 3 planwise discount
+									planId, package_id, ismsodiscount, packagetype);// 3 planwise discount
 
 							if (count == 0) {
 
 								DiscountMst ds = new DiscountMst(package_id, operatorid, is.false_isactive,
 										discountValue, Dateformat.getcurrentdatetime(), is.true_isactive,
-										is.false_isactive, planId, 3, ismsodiscount, lcocommission);
+										is.false_isactive, planId, 3, ismsodiscount, lcocommission, packagetype);
 
 								discountmstRepository.save(ds);
 
 							} else {
 
 								DiscountMst res = discountmstRepository.getDiscountDetailsByOpidMonthDistypePackid(
-										operatorid, package_id, planId, 3, ismsodiscount);
+										operatorid, package_id, planId, 3, ismsodiscount, packagetype);
 
 								res.setDiscountValue(discountValue);
 								res.setUpdatedDate(Dateformat.getcurrentdatetime());
 								res.setIsmsodiscount(ismsodiscount);
 								res.setCommission(lcocommission);
+								res.setPackagetype(packagetype);
 								discountmstRepository.save(res);
 
 							}
@@ -2872,25 +2982,26 @@ public class OperatorServiceImpl implements OperatorService {
 							double lcocommission = new_cus_amount - msovalue;
 							System.out.println("lcocommission:" + lcocommission);
 							int count = discountmstRepository.getCountByOperatoridPackAndPlanIsMso(operatorid, 3,
-									planId, package_id, ismsodiscount);// 3 planwise discount
+									planId, package_id, ismsodiscount, packagetype);// 3 planwise discount
 
 							if (count == 0) {
 
 								DiscountMst ds = new DiscountMst(package_id, operatorid, is.false_isactive,
 										discountValue, Dateformat.getcurrentdatetime(), is.true_isactive,
-										is.false_isactive, planId, 3, ismsodiscount, lcocommission);
+										is.false_isactive, planId, 3, ismsodiscount, lcocommission, packagetype);
 
 								discountmstRepository.save(ds);
 
 							} else {
 
 								DiscountMst res = discountmstRepository.getDiscountDetailsByOpidMonthDistypePackid(
-										operatorid, package_id, planId, 3, ismsodiscount);
+										operatorid, package_id, planId, 3, ismsodiscount, packagetype);
 
 								res.setDiscountValue(discountValue);
 								res.setUpdatedDate(Dateformat.getcurrentdatetime());
 								res.setIsmsodiscount(ismsodiscount);
 								res.setCommission(lcocommission);
+								res.setPackagetype(packagetype);
 								discountmstRepository.save(res);
 
 							}
@@ -2916,7 +3027,7 @@ public class OperatorServiceImpl implements OperatorService {
 	@Override
 	public ResponseEntity<?> updateDiscountByArea(int operatorid, int areaid, int packageid, boolean ispercentage,
 			double commission, double old_customeramount, double new_customeramount, String smartcard,
-			double discount_value, double mso_amount) {
+			double discount_value, double mso_amount, int packagetype) {
 		try {
 			if (operatorid != 0) {
 				System.out.println("olcustomeramount" + old_customeramount + "newcustamoun:" + new_customeramount
@@ -2949,13 +3060,19 @@ public class OperatorServiceImpl implements OperatorService {
 					if (areaid > 0) {
 						sub_discount_type = 1;
 					}
-					count = discountmstRepository.countByOperatorPackageAreaAndDistype(operatorid, packageid, areaid,
-							sub_discount_type, is.false_isactive);
+//					count = discountmstRepository.countByOperatorPackageAreaAndDistype(operatorid, packageid, areaid,
+//							sub_discount_type, is.false_isactive);
+
+					count = discountmstRepository.countByOperatorPackageAreaAndDistypePackageType(operatorid, packageid,
+							areaid, sub_discount_type, is.false_isactive, packagetype);
 
 				} else if (!smartcard.isEmpty() || !smartcard.equalsIgnoreCase("null")) {
 					sub_discount_type = 2;
-					count = discountmstRepository.countByOperatorPackageSmartcardAndDistype(operatorid, packageid,
-							smartcard, sub_discount_type, is.false_isactive);
+//					count = discountmstRepository.countByOperatorPackageSmartcardAndDistype(operatorid, packageid,
+//							smartcard, sub_discount_type, is.false_isactive);
+
+					count = discountmstRepository.countByOperatorPackageSmartcardAndDistypePackageType(operatorid,
+							packageid, smartcard, sub_discount_type, is.false_isactive, packagetype);
 
 				}
 
@@ -2969,14 +3086,14 @@ public class OperatorServiceImpl implements OperatorService {
 
 						DiscountMst ds = new DiscountMst(packageid, operatorid, smartcard, ispercentage, discount_value,
 								Dateformat.getcurrentdatetime(), is.true_isactive, is.false_isactive, sub_discount_type,
-								lcocommission);
+								lcocommission, packagetype);
 						discountmstRepository.save(ds);
 						result = ds != null;
 					} else {
 
 						DiscountMst ds = new DiscountMst(packageid, operatorid, areaid, ispercentage, discount_value,
 								Dateformat.getcurrentdatetime(), is.true_isactive, is.false_isactive, sub_discount_type,
-								lcocommission);
+								lcocommission, packagetype);
 						discountmstRepository.save(ds);
 						result = ds != null;
 					}
@@ -2991,8 +3108,12 @@ public class OperatorServiceImpl implements OperatorService {
 				} else if (count == 1 && valid_amount) {
 
 					if (smartcard != null && !smartcard.isEmpty() && !smartcard.equalsIgnoreCase("null")) {
-						DiscountMst dmt = discountmstRepository.getDiscountDetailsByOpidPackidSmartcard(operatorid,
-								packageid, smartcard, sub_discount_type, is.false_isactive);
+//						DiscountMst dmt = discountmstRepository.getDiscountDetailsByOpidPackidSmartcard(operatorid,
+//								packageid, smartcard, sub_discount_type, is.false_isactive);
+
+						DiscountMst dmt = discountmstRepository.getDiscountDetailsByOpidPackidSmartcardPackagetype(
+								operatorid, packageid, smartcard, sub_discount_type, is.false_isactive, packagetype);
+
 						dmt.setDiscountValue(discount_value);
 						dmt.setIsPercentage(ispercentage);
 						dmt.setUpdatedDate(Dateformat.getCurrentDatetime());
@@ -3000,8 +3121,12 @@ public class OperatorServiceImpl implements OperatorService {
 						result = discountmstRepository.save(dmt) != null;
 
 					} else {
-						DiscountMst dmt = discountmstRepository.getDiscountDetailsByOpidPackidAreaid(operatorid,
-								packageid, areaid, sub_discount_type, is.false_isactive);
+//						DiscountMst dmt = discountmstRepository.getDiscountDetailsByOpidPackidAreaid(operatorid,
+//								packageid, areaid, sub_discount_type, is.false_isactive);
+
+						DiscountMst dmt = discountmstRepository.getDiscountDetailsByOpidPackidAreaidPackagetype(
+								operatorid, packageid, areaid, sub_discount_type, is.false_isactive, packagetype);
+
 						dmt.setDiscountValue(discount_value);
 						dmt.setIsPercentage(ispercentage);
 						dmt.setUpdatedDate(Dateformat.getCurrentDatetime());
@@ -3081,7 +3206,7 @@ public class OperatorServiceImpl implements OperatorService {
 				// Check if the update was successful
 				if (res > 0) {
 					return ResponseEntity.status(HttpStatus.OK)
-							.body(new MessageResponse("Operator Discount Updated Successfully"));
+							.body(new MessageResponse("Operator Discount Updated Successfully " + discounttype));
 				} else {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 							.body(new MessageResponse("Operator Discount Updation Failed"));
@@ -4011,59 +4136,61 @@ public class OperatorServiceImpl implements OperatorService {
 		}
 	}
 
-	private List<?> getOpDashboardReportList(int type, boolean isreception, int operatorid, int month, int year,
-			String fromdate, String todate, int useragent, boolean isoperator, String username) {
-		System.out.println("month:" + month + "year:" + year + "fromdate:" + fromdate + "todate:" + todate);
-		switch (type) {
-		case 1:// connection
-			if (useragent == 4) {
-				RetailerMaster rm = retailermasterRepository.getRetailerByUsername(username);
-				operatorid = rm != null ? rm.getRetailerId() : 0;
-
-			}
-
-			return c.getOperatorDashboardReport(operatorid, isreception, useragent, type);
-		case 2:// not expiry
-			return isreception ? operatorsRepository.getOpDashboardReceptionActivePackageReport(operatorid)
-					: operatorsRepository.getOpDashboardAllActivePackageReport(operatorid);
-		case 3:// expiry
-			return isreception ? operatorsRepository.getOpDashboardReceptionDeactivePackageReport(operatorid)
-					: operatorsRepository.getOpDashboardAllDeactivePackageReport(operatorid);
-		case 4:// new
-			return c.getOperatorDashboardReport(operatorid, isreception, useragent, type);
-		case 5:// block
-			return isreception ? operatorsRepository.getOpDashboardReceptionBlockReport(operatorid)
-					: operatorsRepository.getOpDashboardAllBlockReport(operatorid);
-		case 6:// box in hand
-			if (isoperator) {// check given role is isoperator
-				Operator op = operatorsRepository.getOperatorByUserid(username);
-				int opid = op != null ? op.getOperatorid() : 0;
-
-				return smartallocRepository.getOperatorCartonBoxDetails(opid);
-			} else {
-				return isreception ? operatorsRepository.getOpDashboardReceptionBoxInHand(operatorid)
-						: operatorsRepository.getOpDashboardAllBoxInHand(operatorid);
-			}
-		case 7:// total box
-			return isreception ? operatorsRepository.getOpDashboardReceptionTotalBox(operatorid)
-					: operatorsRepository.getOpDashboardAllTotalBox(operatorid);
-		case 8:// recharge report
-			return c.getopdashboardrechargereport(isreception, operatorid, month, year, type);
-
-		case 9:// retailer report
-			return retailermasterRepository.getRetailerListByOperatorId(operatorid);
-
-		case 10:// cancel subscription
-			return rechargelogRepository.getCancelsubReportByFromdateTodateOpId(fromdate, todate, operatorid);
-		case 11:// productwise report
-			return new ArrayList<>();
-		case 12:// area wise
-			return new ArrayList<>();
-
-		default:
-			throw new IllegalArgumentException("Invalid type");
-		}
-	}
+//	private List<?> getOpDashboardReportList(int type, boolean isreception, int operatorid, int month, int year,
+//			String fromdate, String todate, int useragent, boolean isoperator, String username) {
+//		System.out.println("month:" + month + "year:" + year + "fromdate:" + fromdate + "todate:" + todate);
+//		boolean isdistributor=c.checkDistributor(operatorid);
+//		
+//		switch (type) {
+//		case 1:// connection
+//			if (useragent == 4) {
+//				RetailerMaster rm = retailermasterRepository.getRetailerByUsername(username);
+//				operatorid = rm != null ? rm.getRetailerId() : 0;
+//
+//			}
+//
+//			return c.getOperatorDashboardReport(operatorid, isreception, useragent, type,isdistributor);
+//		case 2:// not expiry
+//			return isreception ? operatorsRepository.getOpDashboardReceptionActivePackageReport(operatorid)
+//					: operatorsRepository.getOpDashboardAllActivePackageReport(operatorid);
+//		case 3:// expiry
+//			return isreception ? operatorsRepository.getOpDashboardReceptionDeactivePackageReport(operatorid)
+//					: operatorsRepository.getOpDashboardAllDeactivePackageReport(operatorid);
+//		case 4:// new
+//			return c.getOperatorDashboardReport(operatorid, isreception, useragent, type,isdistributor);
+//		case 5:// block
+//			return isreception ? operatorsRepository.getOpDashboardReceptionBlockReport(operatorid)
+//					: operatorsRepository.getOpDashboardAllBlockReport(operatorid);
+//		case 6:// box in hand
+//			if (isoperator) {// check given role is isoperator
+//				Operator op = operatorsRepository.getOperatorByUserid(username);
+//				int opid = op != null ? op.getOperatorid() : 0;
+//
+//				return smartallocRepository.getOperatorCartonBoxDetails(opid);
+//			} else {
+//				return isreception ? operatorsRepository.getOpDashboardReceptionBoxInHand(operatorid)
+//						: operatorsRepository.getOpDashboardAllBoxInHand(operatorid);
+//			}
+//		case 7:// total box
+//			return isreception ? operatorsRepository.getOpDashboardReceptionTotalBox(operatorid)
+//					: operatorsRepository.getOpDashboardAllTotalBox(operatorid);
+//		case 8:// recharge report
+//			return c.getopdashboardrechargereport(isreception, operatorid, month, year, type);
+//
+//		case 9:// retailer report
+//			return retailermasterRepository.getRetailerListByOperatorId(operatorid);
+//
+//		case 10:// cancel subscription
+//			return rechargelogRepository.getCancelsubReportByFromdateTodateOpId(fromdate, todate, operatorid);
+//		case 11:// productwise report
+//			return new ArrayList<>();
+//		case 12:// area wise
+//			return new ArrayList<>();
+//
+//		default:
+//			throw new IllegalArgumentException("Invalid type");
+//		}
+//	}
 
 	@Override
 	public ResponseEntity<?> getLcoAccountsReport(String role, String username, int operatorid, String fromdate,
@@ -4426,6 +4553,224 @@ public class OperatorServiceImpl implements OperatorService {
 
 	}
 
+	@Override
+	public ResponseEntity<?> payoutApi(String role, String username, String payoutdate) {
+		try {
+			System.out.println("payoutdate:" + payoutdate);
+			payoutdate = Dateformat.dmy(payoutdate);
+			System.out.println("afterpayoutdate:" + payoutdate);
+			String email = "manikandans@ridsys.com";
+			String merchant_key = "SZ7D7IMZA5";
+			String salt = "K89W8WKBUJ";
+
+//			String email = "aravindridsys@gmail.com";
+//
+//			String merchant_key = "QXESSGOAY3";
+//			String salt = "3S3NHN82BW";
+			String s1 = merchant_key.trim() + "|" + email.trim() + "|" + payoutdate.trim() + "|" + salt.trim();
+			System.out.println("s1:" + s1);
+			String hash = c.encryptThisString(s1);
+			System.out.println("hash:" + hash);
+			// Prepare JSON body
+			String jsonInputString = "{" + "\"merchant_email\":\"" + email + "\"," + "\"merchant_key\":\""
+					+ merchant_key + "\"," + "\"hash\":\"" + hash + "\"," + "\"payout_date\":\"" + payoutdate + "\""
+					+ "}";
+
+			URL url = new URL("https://dashboard.easebuzz.in/payout/v1/retrieve");
+			HttpsURLConnection conn = (HttpsURLConnection) url.openConnection();
+
+			conn.setRequestMethod("POST");
+			conn.setDoOutput(true);
+			conn.setRequestProperty("Accept", "application/json");
+			conn.setRequestProperty("Content-Type", "application/json");
+
+			try (OutputStream os = conn.getOutputStream()) {
+				byte[] input = jsonInputString.getBytes("utf-8");
+				os.write(input, 0, input.length);
+			}
+
+			BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "utf-8"));
+			StringBuilder response = new StringBuilder();
+			String responseLine;
+
+			while ((responseLine = br.readLine()) != null) {
+				response.append(responseLine.trim());
+			}
+//			System.out.println("payoutresult:" + response.toString());
+			return ResponseEntity.ok(getPayoutDetails(response.toString()));
+
+//			return ResponseEntity.ok(response.toString());
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Error: " + e.getMessage()));
+		}
+	}
+
+	private ResponseEntity<?> getPayoutDetails(String jsonResponse) {
+		try {
+			ObjectMapper mapper = new ObjectMapper();
+
+			mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+			PayoutApiResponse apiResponse = mapper.readValue(jsonResponse, PayoutApiResponse.class);
+
+			List<Payout> payouts = apiResponse.getPayoutsHistoryData();
+
+			System.out.println("payouts history:" + payouts);
+
+			// 1. Load LCO labels from DB
+
+			List<LcoLabelView> lcoLabelList = operatorsRepository.getLcoLablellist();
+			System.out.println("lcoLabelList:" + lcoLabelList);
+
+			Set<String> lcoLabels = lcoLabelList.stream().map(LcoLabelView::getLcoLabel).filter(Objects::nonNull)
+					.map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+
+			List<LcoPayoutResult> responseList = new ArrayList<>();
+
+			for (Payout payout : payouts) {
+
+				/*
+				 * ======================= A. split_payouts =======================
+				 */
+				Optional.ofNullable(payout.getSplitPayouts()).orElse(Collections.emptyList()).stream()
+						.filter(sp -> lcoLabels.contains(sp.getAccountLabel())).forEach(sp -> {
+							LcoPayoutResult res = new LcoPayoutResult();
+							res.setLabel(sp.getAccountLabel());
+							res.setSource("SPLIT_PAYOUT");
+							res.setPayoutAmount(sp.getPayoutAmount());
+							res.setSplitPayoutId(sp.getSplitPayoutId());
+							res.setPayoutId(payout.getPayoutId());
+							res.setPayoutDate(sp.getPayoutDate());
+							res.setAccountNumber(sp.getAccountNumber());
+							res.setBankName(sp.getBankName());
+							res.setBankTransactionId(sp.getBankTransactionId());
+							res.setPayoutStatus(sp.getPaidOut());
+
+							responseList.add(res);
+						});
+
+				/*
+				 * ======================= B. split_transactions =======================
+				 */
+				Optional.ofNullable(payout.getPebTransactions()).orElse(Collections.emptyList()).stream().flatMap(
+						pt -> Optional.ofNullable(pt.getSplitTransactions()).orElse(Collections.emptyList()).stream())
+						.filter(st -> lcoLabels.contains(st.getLabel())).forEach(st -> {
+							LcoPayoutResult res = new LcoPayoutResult();
+							res.setLabel(st.getLabel());
+							res.setSource("SPLIT_TRANSACTION");
+							res.setTransactionAmount(st.getAmount());
+							res.setSplitPayoutId(st.getSplitPayoutId());
+							res.setPayoutId(payout.getPayoutId());
+							res.setServiceCharge(st.getServiceCharge());
+							res.setServiceTax(st.getServiceTax());
+							res.setSplitPayoutPercentage(st.getSplitPayoutPercentage());
+							res.setPayoutDate(payout.getPayoutActualDate());
+							responseList.add(res);
+						});
+			}
+//	        //after split transactions
+//	        List<LcoPayoutResult> allResults = responseList;
+//
+//	        List<LcoPayoutResult> splitPayoutList =
+//	                allResults.stream()
+//	                        .filter(r -> "SPLIT_PAYOUT".equalsIgnoreCase(r.getSource()))
+//	                        .collect(Collectors.toList());
+//
+//	        List<LcoPayoutResult> splitTransactionList =
+//	                allResults.stream()
+//	                        .filter(r -> "SPLIT_TRANSACTION".equalsIgnoreCase(r.getSource()))
+//	                        .collect(Collectors.toList());
+//
+//	        SplitResponse response = new SplitResponse();
+//	        response.setSplitPayout(splitPayoutList);
+//	        response.setSplitTransaction(splitTransactionList);
+
+			// separte response
+
+			Map<String, PayoutSplitGroup> groupedByPayoutId = new LinkedHashMap<>();
+
+			for (LcoPayoutResult result : responseList) {
+
+				String payoutId = result.getPayoutId();
+
+				PayoutSplitGroup group = groupedByPayoutId.computeIfAbsent(payoutId, k -> new PayoutSplitGroup());
+
+				if ("SPLIT_PAYOUT".equalsIgnoreCase(result.getSource())) {
+					group.getSplitPayout().add(result);
+				} else if ("SPLIT_TRANSACTION".equalsIgnoreCase(result.getSource())) {
+					group.getSplitTransaction().add(result);
+				}
+			}
+
+			return ResponseEntity.ok(groupedByPayoutId);
+
+//	        return Responsentity.ok(responseList);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new MessageResponse("Parsing Error: " + e.getMessage()));
+		}
+	}
+
+//	private ResponseEntity<?> getPayoutDetails(String jsonResponse) {
+//		try {
+//			ObjectMapper mapper = new ObjectMapper();
+//
+//			PayoutApiResponse apiResponse = mapper.readValue(jsonResponse, PayoutApiResponse.class);
+//
+//			System.out.println("apiResponse:"+apiResponse);
+//			List<Payout> payoutsHistoryData = apiResponse.getPayoutsHistoryData();
+//			System.out.println("payoutsHistoryData:"+payoutsHistoryData);
+//			// 1. Load LCO labels from DB
+//			List<LcoLabelView> lcoLabelList = operatorsRepository.getLcoLablellist();
+//			System.out.println("lcoLabelList:"+lcoLabelList);
+//			Set<String> lcoLabels = lcoLabelList.stream().map(LcoLabelView::getLcoLabel).filter(Objects::nonNull)
+//					.map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+//
+//			// 2. Match labels
+//			Map<String, LcoPayoutResult> resultMap = new HashMap<>();
+//
+//			for (Payout payout : payoutsHistoryData) {
+//
+//				// A. split_payouts
+//				if (payout.getSplitPayouts() != null) {
+//					for (SplitPayout sp : payout.getSplitPayouts()) {
+//						String label = sp.getAccountLabel();
+//						if (lcoLabels.contains(label)) {
+//							LcoPayoutResult res = resultMap.computeIfAbsent(label, k -> new LcoPayoutResult());
+//							res.setLabel(label);
+//							res.setPayoutAmount(sp.getPayoutAmount());
+//						}
+//					}
+//				}
+//
+//				// B. peb_transactions → split_transactions
+//				if (payout.getPebTransactions() != null) {
+//					for (PebTransaction pt : payout.getPebTransactions()) {
+//						if (pt.getSplitTransactions() == null)
+//							continue;
+//
+//						for (SplitTransaction st : pt.getSplitTransactions()) {
+//							String label = st.getLabel();
+//							if (lcoLabels.contains(label)) {
+//								LcoPayoutResult res = resultMap.computeIfAbsent(label, k -> new LcoPayoutResult());
+//								res.setLabel(label);
+//								res.setTransactionAmount(st.getAmount());
+//							}
+//						}
+//					}
+//				}
+//			}
+//			System.out.println("resultvalues:" + resultMap.values());
+//			return ResponseEntity.ok(resultMap.values());
+//
+//		} catch (Exception e) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//					.body(new MessageResponse("Parsing Error: " + e.getMessage()));
+//		}
+//	}
+
 //	public ResponseEntity<?> updateLcoDiscountBytype(int operatorid, int discounttype, boolean isdiscount) {
 //		String result = "";
 //		try {
@@ -4479,5 +4824,76 @@ public class OperatorServiceImpl implements OperatorService {
 //		}
 //
 //	}
+
+	@Override
+	public ResponseEntity<?> getDistributorDashboardCount(String role, String username) {
+		Map<String, Object> responsemap = new HashMap<>();
+		try {
+
+			Operator op = operatorsRepository.getOperatorByUserid(username);
+			if (op == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+						.body(new MessageResponse("Given distributor is not found"));
+			}
+
+			List<Integer> intoplist = c.getOperatorListByDistributor(op.getOperatorid());
+
+			System.out.println("operatorid:" + op.getOperatorid() + "oplist:" + intoplist);
+
+			int activesubscription = smartpackRepository.getActiveSubscriptionByDistributor(intoplist);
+			int deactivesubscription = smartpackRepository.getDeactiveSubscriptionByDistributor(intoplist);
+			int todayexpirycount = subscribermstRepository.getExpiryCountByDistributorToDay(intoplist, is.todayexpiry);// 0
+																														// is
+
+			int tomorrowexpirycount = subscribermstRepository.getExpiryCountByDistributorToDay(intoplist,
+					is.tomorrowexpiry);// 1
+
+			int yesterdayexpirycount = subscribermstRepository.getExpiryCountByDistributorToDay(intoplist,
+					is.yesterdayexpiry);// -1
+
+			int suspendcount = subscribermstRepository.getSuspendCountByDistributor(intoplist);
+			int activecount = subscribermstRepository.getActiveStatusCountDistributor(intoplist);
+			int deactivecount = subscribermstRepository.getDectiveStatusCountDistributor(intoplist);
+			int notallocated = smartallocRepository.getNotAllocatedCountByDistributor(intoplist);
+			int todayrechargecount = rechargelogRepository.getTodayRechargeCountByDistributor(intoplist,
+					is.todayexpiry);// 0 means
+
+			int yesterdayrechargecount = rechargelogRepository.getTodayRechargeCountByDistributor(intoplist,
+					is.yesterdayexpiry);// -1
+
+			int areachange = subscribermstRepository.getAreaCountByDistributor(intoplist);
+			int newsubscribercount = subscribermstRepository.getNewSubscriberCountByDistributor(intoplist);
+			int newsmartcard = subscribermstRepository.getFirsttimeActivationCountByDistributor(intoplist);
+			BigDecimal msorechargeamount = rechargelogRepository.getMsoRechargeamountByDistributor(intoplist);
+			int totalconnection = subscribermstRepository.getTotalConnectionCountByDistributor(intoplist);
+
+			responsemap.put("todayexpirycount", todayexpirycount);
+			responsemap.put("tomorrowexpirycount", tomorrowexpirycount);
+			responsemap.put("yesterdayexpirycount", yesterdayexpirycount);
+			responsemap.put("suspendcount", suspendcount);
+			responsemap.put("activecount", activecount);
+			responsemap.put("deactivecount", deactivecount);
+			responsemap.put("notallocated", notallocated);
+			responsemap.put("todayrechargecount", todayrechargecount);
+			responsemap.put("yesterdayrechargecount", yesterdayrechargecount);
+			responsemap.put("areachange", areachange);
+			responsemap.put("newsubscribercount", newsubscribercount);
+			responsemap.put("todaymsorechargeamount", msorechargeamount);
+			responsemap.put("activesubscription", activesubscription);
+			responsemap.put("deactivesubscription", deactivesubscription);
+			responsemap.put("newsmartcard", newsmartcard);
+			responsemap.put("totalconnection", totalconnection);
+
+			if (responsemap.isEmpty()) {
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body("No Content");
+			}
+			return ResponseEntity.ok(responsemap);
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	
 
 }

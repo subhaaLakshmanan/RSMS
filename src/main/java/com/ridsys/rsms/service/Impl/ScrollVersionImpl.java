@@ -1,18 +1,30 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import com.ridsys.rsms.DRMAPI.RdrmApi;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
+import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.differentcastype;
+import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.models.MsoMaster;
 import com.ridsys.rsms.models.ScrollVersion;
+import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.ScrollVersionRepository;
 import com.ridsys.rsms.request.ScrollVersionRequest;
@@ -37,6 +49,14 @@ public class ScrollVersionImpl implements ScrollVersionService {
 	public ScrollVersionImpl(RSMSAPI a) {
 		this.a = a;
 	}
+	
+	@Autowired
+	RestTemplate restTemplate;
+	@Autowired
+	private RdrmApi rdrmapi;
+	
+	@Autowired
+	private MasterRepository masterRepository;
 
 	public ResponseEntity<?> sendscroll(ScrollVersionRequest scroll_version) {
 		String result = "";
@@ -57,6 +77,12 @@ public class ScrollVersionImpl implements ScrollVersionService {
 			String intend_to = "";
 			String message = "";
 			int castype = scroll_version.getCastype();
+			boolean isiptv=false;
+			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+			String msoid = mm.getMsoUserid();
+			String password = mm.getMsoMasterPassword();
+			System.out.println("castypebaeans:" + castype);
+			isiptv=mm.isIsiptvsms();
 //			differentcastype dc = new differentcastype();
 			if (castype == dc.gocas || castype == dc.telecas || castype == dc.kvcas) {
 				if (scroll_version.getIntendto().equals("2")) {
@@ -75,15 +101,28 @@ public class ScrollVersionImpl implements ScrollVersionService {
 					}
 				}
 			}
-			if(scroll_version.getIntendto().contains("2"))
-			{
-				if (!c.validateAllcasSmartcardLength(scroll_version.getIntendid(),
-						scroll_version.getCastype())) {
-					int length = c.getAllcasSmartcardLength(scroll_version.getCastype());
-					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-							.body(new MessageResponse("Please check your intendid length must be "+length));
+			if(isiptv) {
+				if(scroll_version.getIntendto().contains("3"))
+				{
+					if (!c.validateAllcasSmartcardLength(scroll_version.getIntendid(),
+							scroll_version.getCastype())) {
+						int length = c.getAllcasSmartcardLength(scroll_version.getCastype());
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Please check your intendid length must be "+length));
+					}
+				}
+			}else {
+				if(scroll_version.getIntendto().contains("2"))
+				{
+					if (!c.validateAllcasSmartcardLength(scroll_version.getIntendid(),
+							scroll_version.getCastype())) {
+						int length = c.getAllcasSmartcardLength(scroll_version.getCastype());
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+								.body(new MessageResponse("Please check your intendid length must be "+length));
+					}
 				}
 			}
+			
 			if (castype == dc.gocas || castype == dc.kvcas || castype == dc.icas || castype == dc.ensurity
 					|| castype == dc.fcas || castype == dc.abvcas) {
 
@@ -172,17 +211,83 @@ public class ScrollVersionImpl implements ScrollVersionService {
 				scroll_version
 						.setScrollcolor(c.getHexDecimalColorvalue(Integer.parseInt(scroll_version.getScrollcolor())));
 			} else {
-				scroll_version
-						.setScrollbgcolor(c.getRgbColorvalue(Integer.parseInt(scroll_version.getScrollbgcolor())));
-				scroll_version.setScrollcolor(c.getRgbColorvalue(Integer.parseInt(scroll_version.getScrollcolor())));
+				if((castype ==dc.rcas && isiptv)) {
+					scroll_version.setScrollbgcolor(
+							c.getHexDecimalColorvalueIPTV(Integer.parseInt(scroll_version.getScrollbgcolor())));
+					scroll_version
+							.setScrollcolor(c.getHexDecimalColorvalueIPTV(Integer.parseInt(scroll_version.getScrollcolor())));	
+				}else {
+					scroll_version
+					.setScrollbgcolor(c.getRgbColorvalue(Integer.parseInt(scroll_version.getScrollbgcolor())));
+			scroll_version.setScrollcolor(c.getRgbColorvalue(Integer.parseInt(scroll_version.getScrollcolor())));
+				}
+				
 			}
 			System.out.println("after scrollbgcolor:" + scroll_version.getScrollbgcolor() + "scrollfontcolor:"
 					+ scroll_version.getScrollcolor());
 
-			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
-			String msoid = mm.getMsoUserid();
-			String password = mm.getMsoMasterPassword();
-			System.out.println("castypebaeans:" + castype);
+	
+			
+			boolean isiptvcheck=true;
+			String s_date = Dateformat.getcurrentdates();
+			String intendtosm="";
+
+			if (isiptv) {
+				scroll_version.setDuration(scroll_version.getRepeatfor()); 
+	            int dur =Integer.parseInt(scroll_version.getDuration())* 60;
+			    Master masterobj = masterRepository.getmaster();
+			    String serverip = masterobj.getServerIp();
+			    String serverport = masterobj.getServerPort();
+			    
+			    if (scroll_version.getIntendto().contains("1")) {
+					intend_id = "1";
+					intend_to = "mso";
+					intendtosm="1";
+				} else if (scroll_version.getIntendto().contains("2")) {
+					intend_id = scroll_version.getIntendid();
+					intend_to = "subscriber";
+						intendtosm="3";
+
+				} else {
+					intend_id = String.valueOf(scroll_version.getIntendid());
+					intend_to = "lco";
+					intendtosm="2";
+				}
+
+			    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+			    LocalDateTime startDateTime = LocalDateTime.parse(s_date, formatter);
+			    LocalDateTime endDateTime = startDateTime.plusSeconds(dur);
+			    String enddate = endDateTime.format(formatter);
+
+			    System.out.println("end_date is ====" + enddate);
+			    Map<String, Object> body = rdrmapi.ScrollRequest(scroll_version,s_date,enddate);
+
+			    HttpHeaders headers = new HttpHeaders();
+			    headers.setContentType(MediaType.APPLICATION_JSON);
+
+			    // Convert Map → JSON string
+			    String payload = new JSONObject(body).toString();
+
+			    HttpEntity<String> entity = new HttpEntity<>(payload, headers);
+
+			    String apiUrl = "http://" + serverip + ":" + serverport + "/RDRM/VCScroll.do";
+
+			    ResponseEntity<String> response =
+			            restTemplate.postForEntity(apiUrl, entity, String.class);
+
+			     result = response.getBody();
+			    System.out.println("API Response = " + result);
+			    scroll_version.setIntendto(intendtosm);
+
+			    if(result.equalsIgnoreCase("Success")) {
+			    	isiptvcheck=true;
+			    }else {
+			    	isiptvcheck=false;
+			    }
+			}
+			
+			if(isiptvcheck) {
 			if (intend_to.equals("mso")) {
 				System.out.println("mso based" + intend_id + " ITO :" + scroll_version.getIntendto() + "repf : "
 						+ scroll_version.getRepeatfor() + "durat : " + duration + "time gap :" + time_gap + "msg : "
@@ -221,7 +326,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 
 			}
 			System.out.println("result:" + result);
-
+			}
 		} catch (NumberFormatException e) {
 			System.out.println("Exception in send scroll message  :" + e.getMessage());
 			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
@@ -241,6 +346,11 @@ public class ScrollVersionImpl implements ScrollVersionService {
 	public ResponseEntity<?> getscrolllist() {
 		List<ScrollVersion> list = new ArrayList<>();
 		try {
+			boolean isiptv=false;
+			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
+			String msoid = mm.getMsoUserid();
+			String password = mm.getMsoMasterPassword();
+			isiptv=mm.isIsiptvsms();
 			list = scrollverisonRepository.getLastTenListScroll();
 			for (ScrollVersion s : list) {
 				if (s.getScrollbgcolor() != null && s.getScrollcolor() != null) {
@@ -250,8 +360,14 @@ public class ScrollVersionImpl implements ScrollVersionService {
 							s.setBgcolordisplay(c.getIcasColor_disply(s.getScrollbgcolor()));
 							s.setFontcolordisplay(c.getIcasColor_disply(s.getScrollcolor()));
 						} else {
-							s.setBgcolordisplay(c.getColor_disply(s.getScrollbgcolor()));
-							s.setFontcolordisplay(c.getColor_disply(s.getScrollcolor()));
+							if(isiptv) {
+								s.setBgcolordisplay(c.getIPTVColor_disply(s.getScrollbgcolor()));
+								s.setFontcolordisplay(c.getIPTVColor_disply(s.getScrollcolor()));
+							}else {
+								s.setBgcolordisplay(c.getColor_disply(s.getScrollbgcolor()));
+								s.setFontcolordisplay(c.getColor_disply(s.getScrollcolor()));
+							}
+						
 						}
 					} else {
 						s.setBgcolordisplay("NOT AVAILABLE");
@@ -298,6 +414,57 @@ public class ScrollVersionImpl implements ScrollVersionService {
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
 			String password = mm.getMsoMasterPassword();
+			boolean isiptv=false;
+			isiptv=mm.isIsiptvsms();
+			boolean isiptvcheck=true;
+			String s_date = Dateformat.getcurrentdates();
+			String intendtosm="";
+
+			if (isiptv) {
+				  if (scroll_version.getIntendto().contains("1")) {
+						intend_id = "1";
+						intend_to = "mso";
+						intendtosm="1";
+					} else if (scroll_version.getIntendto().contains("2")) {
+						intend_id = scroll_version.getIntendid();
+						intend_to = "subscriber";
+							intendtosm="3";
+
+					} else {
+						intend_id = String.valueOf(scroll_version.getIntendid());
+						intend_to = "lco";
+						intendtosm="2";
+					}
+
+			    Master masterobj = masterRepository.getmaster();
+			    String serverip = masterobj.getServerIp();
+			    String serverport = masterobj.getServerPort();
+
+			    Map<String, Object> body = rdrmapi.ScrollRequest(scroll_version,s_date,s_date,intend_to);
+
+			    HttpHeaders headers = new HttpHeaders();
+			    headers.setContentType(MediaType.APPLICATION_JSON);
+
+			    // Convert Map → JSON string
+			    String payload = new JSONObject(body).toString();
+
+			    HttpEntity<String> entity = new HttpEntity<>(payload, headers);
+
+			    String apiUrl = "http://" + serverip + ":" + serverport + "/RDRM/VCScroll.do";
+
+			    ResponseEntity<String> response =
+			            restTemplate.postForEntity(apiUrl, entity, String.class);
+
+			     result = response.getBody();
+			    System.out.println("API Response = " + result);
+			    scroll_version.setIntendto(intendtosm);
+			    if(result.equalsIgnoreCase("Success")) {
+			    	isiptvcheck=true;
+			    }else {
+			    	isiptvcheck=false;
+			    }
+			}
+			if(isiptvcheck) {
 			result = a.StopForceScrolling(scroll_version.getCastype(), intend_id,
 					Integer.parseInt(scroll_version.getIntendto()), scroll_version.getRepeatfor(),
 					scroll_version.getDuration(), scroll_version.getTimegap(), scroll_version.getScrollmsg(),
@@ -306,6 +473,7 @@ public class ScrollVersionImpl implements ScrollVersionService {
 					scroll_version.getScrollposition(), 1, String.valueOf(scroll_version.getTransparency()),
 					scroll_version.getScrollbgcolor(), scroll_version.getId(), scroll_version.getServiceid(), id, msoid,
 					password);
+			}
 			System.out.println("FORCE STOPP RESPONCE :  " + result);
 
 		} catch (Exception e) {

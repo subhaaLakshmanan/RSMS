@@ -22,6 +22,7 @@ public class LcoChangeDTO {
 	private String activationdate;
 	private Long hybid;
 	private String hybridid;
+	private String status;
 	
 	public LcoChangeDTO(int id, String areaname, String customername, String streetname, String smartcard,
 			String boxid, String mobileno, String expirydate, int operatorid,String cartonbox,String operatorname,Long hybid) {
@@ -41,7 +42,7 @@ public class LcoChangeDTO {
 	}
 	
 	public LcoChangeDTO(int id, String areaname, String customername, String streetname, String smartcard,
-			String boxid, String mobileno, String expirydate, int operatorid,String cartonbox,String operatorname,String activationdate,String productname,Long hybid) {
+			String boxid, String mobileno, String expirydate, int operatorid,String cartonbox,String operatorname,String activationdate,String productname,Long hybid,String status) {
 		super();
 		this.id = id;
 		this.customername = customername;
@@ -57,5 +58,6 @@ public class LcoChangeDTO {
 		this.productname=productname;
 		this.activationdate=activationdate;
 		this.hybridid=String.valueOf(hybid);
+		this.status=status;
 	}
 }

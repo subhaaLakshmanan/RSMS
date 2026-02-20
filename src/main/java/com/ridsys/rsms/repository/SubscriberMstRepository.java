@@ -19,11 +19,13 @@ import com.ridsys.rsms.DTO.DashboardMsoDTO;
 import com.ridsys.rsms.DTO.DashboardNewDTO;
 import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
 import com.ridsys.rsms.DTO.LcoChangeDTO;
+import com.ridsys.rsms.DTO.MonthwiseLcoActivationCountDTO;
 import com.ridsys.rsms.DTO.OpDashboardProductWiseDTO;
 import com.ridsys.rsms.DTO.PairedBoxReportDTO;
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
 import com.ridsys.rsms.DTO.SubscriberCurrentPackDTO;
 import com.ridsys.rsms.DTO.SubscriberDTO;
+import com.ridsys.rsms.DTO.SubscriberListDTO;
 import com.ridsys.rsms.DTO.SubscriberNameDTO;
 import com.ridsys.rsms.DTO.SuspendReportDTO;
 import com.ridsys.rsms.DTO.TotalReportDTO;
@@ -41,7 +43,7 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	@Query(value = "select count(id) as count from subscriber_mst where email=:email", nativeQuery = true)
 	int getCountByEmail(String email);
 
-	@Query(value = "select count(id) as count from subscriber_mst where mobile_no=:mobile", nativeQuery = true)
+	@Query(value = "select coalesce((select count(id) as count from subscriber_mst where mobile_no=:mobile),0) as count", nativeQuery = true)
 	int getCountByMobile(String mobile);
 	
 	@Query(value="select count(id) as count from subscriber_mst where area_id=:areaid",nativeQuery = true)
@@ -69,54 +71,55 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	int getCountByCasform(String casformno);
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getNewSubscriberListReception();
+	List<SubscriberListDTO> getNewSubscriberListReception();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getNewSubscriberListAll();
+	List<SubscriberListDTO> getNewSubscriberListAll();
 
 	@Query(value = "select*from subscriber_mst", nativeQuery = true)
 	List<SubscriberMst> getSubscriberlist();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getActiveSubscriberListReception();
+	List<SubscriberListDTO> getActiveSubscriberListReception();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getActiveSubscriberListAll();
+	List<SubscriberListDTO> getActiveSubscriberListAll();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getDeactiveSubscriberListReception();
+	List<SubscriberListDTO> getDeactiveSubscriberListReception();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getDeactiveSubscriberListAll();
+	List<SubscriberListDTO> getDeactiveSubscriberListAll();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getSuspendSubscriberListReception();
+	List<SubscriberListDTO> getSuspendSubscriberListReception();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getSuspendSubscriberListAll();
+	List<SubscriberListDTO> getSuspendSubscriberListAll();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getBlockSubscriberListReception();
+	List<SubscriberListDTO> getBlockSubscriberListReception();
 
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getBlockSubscriebrListAll();
+	List<SubscriberListDTO> getBlockSubscriebrListAll();
 	
 	
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getInactiveSubscriebrListReception();
+	List<SubscriberListDTO> getInactiveSubscriebrListReception();
 	
 	
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getInactiveSubscriebrListAll();
+	List<SubscriberListDTO> getInactiveSubscriebrListAll();
 	
 	
 	@Query(nativeQuery = true)
-	List<SubscriberMst> getAllSubscriebrList();
+	List<SubscriberListDTO> getAllSubscriebrList();
 	
+		
 
 	@Query(nativeQuery = true)
 	List<SubscriberMst> getSublistByOperatorid(int opid);
-
+	
 	@Query(nativeQuery = true)
 	SubscriberMst getSubById(int subid);
 	
@@ -189,16 +192,16 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	SubscriberMst getbyOperatorid(int operatorid);
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatorid(int operatorid);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatorid(List<Integer> operatorid);
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaId(int operatorid,int areaid);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaId(List<Integer> operatorid,int areaid);
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(int operatorid,int areaid,int streetid);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(List<Integer> operatorid,int areaid,int streetid);
 	
 	@Query(nativeQuery = true)
-	List<AreaChangeDTO>getAreaChangeListByOperatorId(int operatorid);
+	List<AreaChangeDTO>getAreaChangeListByOperatorId(List<Integer> operatorid);
 	
 	@Query(nativeQuery = true)
 	List<AreaChangeDTO>getAreaChangeListByOperatorIdAreaid(int operatorid,List<Integer> areaid);
@@ -339,7 +342,7 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	Integer getSuspendCountByOpid(int operatorid);
 	
 	@Query(nativeQuery = true)
-	SubscriberMst getSuspendDetailsByOpid(int operatorid);
+	SubscriberListDTO getSuspendDetailsByOpid(int operatorid);
 	
 	@Query(value="select coalesce(count(sa.smartcard),0) as count from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join cas_master cm on cm.id=sa.castype where  sm.operator_id=:operatorid and sa.isblock_box=0 and  sa.suspend_status=0 and  status=1",nativeQuery = true)
 	Integer getActiveStatusCount(int operatorid);
@@ -350,14 +353,14 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	@Query(value="SELECT COUNT(id) AS count FROM subscriber_mst sm WHERE sm.operator_id =:operatorid AND NOT EXISTS (SELECT 1 FROM subscriber_accounts sa WHERE sa.sub_id = sm.id)",nativeQuery = true)
 	Integer getNewSubscriberCountByOpid(int operatorid);
 	
-	@Query(value="select sa.sub_id as id,sm.customer_name as customername,sm.mobile_no as mobileno,am.name as areaname,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sp.expiry_date as expirydate,pm.product_name as productname,cm.cas_name  as casname,'Suspended' as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id join subscriber_accounts as sa on sa.smartcard=sp.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id where sm.operator_id=:operatorid and sa.suspend_status=1 and sa.isblock_box=false",nativeQuery = true)
-	List<Map<String, Object>>getSuspendListByOpid(int operatorid);
+	@Query(value="select sa.sub_id as id,sm.customer_name as customername,sm.mobile_no as mobileno,am.name as areaname,sm.address,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sp.expiry_date as expirydate,pm.product_name as productname,cm.cas_name  as casname,'Suspended' as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id join subscriber_accounts as sa on sa.smartcard=sp.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id where sm.operator_id in :operatorid and sa.suspend_status=1 and sa.isblock_box=false",nativeQuery = true)
+	List<Map<String, Object>>getSuspendListByOpid(List<Integer> operatorid);
 	
-	@Query(value="select sm.id,sm.customer_name as customername,sm.mobile_no as mobileno,sm.address, am.name as areaname,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sp.expiry_date as expirydate,cm.cas_name as casname,case  when sa.status=1 and sp.expiry_date<now() then 'Expired' when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid,pm.product_name as productname from subscriber_accounts as sa left join subscriber_mst as sm on sm.id=sa.sub_id left join cas_master cm on cm.id=sa.castype left join smartcard_package sp on sp.smartcard=sa.smartcard join package_master pm on pm.id=sp.package_id join area_mst am on am.id=sm.area_id where  sm.operator_id=:operatorid and sa.isblock_box=0 and  sa.suspend_status=0 and  status=1",nativeQuery = true)
-	List<Map<String, Object>>getActiveStatusSubListByOpid(int operatorid);
+	@Query(value="select sm.id,sm.customer_name as customername,sm.mobile_no as mobileno,sm.address, am.name as areaname,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sp.expiry_date as expirydate,cm.cas_name as casname,case  when sa.status=1 and sp.expiry_date<now() then 'Expired' when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid,pm.product_name as productname from subscriber_accounts as sa  join subscriber_mst as sm on sm.id=sa.sub_id  join cas_master cm on cm.id=sa.castype left join smartcard_package sp on sp.smartcard=sa.smartcard left join package_master pm on pm.id=sp.package_id join area_mst am on am.id=sm.area_id where  sm.operator_id in :operatorid and sa.isblock_box=0 and  sa.suspend_status=0 and  status=1",nativeQuery = true)
+	List<Map<String, Object>>getActiveStatusSubListByOpid(List<Integer> operatorid);
 	
-	@Query(value="select sm.id,sm.customer_name as customername,sm.mobile_no as mobileno,sm.address, am.name as areaname,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sp.expiry_date as expirydate,cm.cas_name as casname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid,pm.product_name as productname from subscriber_accounts as sa left join subscriber_mst as sm on sm.id=sa.sub_id left join cas_master cm on cm.id=sa.castype left join smartcard_package sp on sp.smartcard=sa.smartcard join area_mst am on am.id=sm.area_id join package_master pm on pm.id=sp.package_id where  sm.operator_id=:operatorid and sa.isblock_box=0 and  status=2",nativeQuery = true)
-	List<Map<String, Object>>getDeactiveStatusSubListByOpid(int operatorid);
+	@Query(value="select sm.id,sm.customer_name as customername,sm.mobile_no as mobileno,sm.address, am.name as areaname,sa.smartcard,sa.boxid,sa.activation_date as activationdate,sp.expiry_date as expirydate,cm.cas_name as casname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid,pm.product_name as productname from subscriber_accounts as sa left join subscriber_mst as sm on sm.id=sa.sub_id left join cas_master cm on cm.id=sa.castype left join smartcard_package sp on sp.smartcard=sa.smartcard join area_mst am on am.id=sm.area_id join package_master pm on pm.id=sp.package_id where  sm.operator_id in :operatorid and sa.isblock_box=0 and  status=2",nativeQuery = true)
+	List<Map<String, Object>>getDeactiveStatusSubListByOpid(List<Integer> operatorid);
 	
 	@Query(value="select rl.reference_id as smartcard,coalesce(sm.customer_name,'-') as customername,coalesce(sm.mobile_no,'-') as mobileno,sa.boxid as boxid,sm.address as address,sm.area_id from recharge_log as rl,subscriber_accounts sa,subscriber_mst sm where rl.operator_id=:operatorid and sm.id=sa.sub_id and sa.smartcard=rl.reference_id and (date(rl.transaction_date) BETWEEN :fromdate AND :todate) group by rl.reference_id order by rl.id desc",nativeQuery = true)
 	List<Map<String, Object>> getTodayRechargeListByOpidFromdateTodate(int operatorid,String fromdate,String todate);
@@ -365,20 +368,20 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	@Query(value="WITH RankedRows AS (SELECT rl.reference_id AS smartcard, coalesce(sm.customer_name,'-') AS customername, coalesce(sm.mobile_no,'-') AS mobileno, sa.boxid AS boxid, sm.address AS address, am.name as areaname,ROW_NUMBER() OVER (PARTITION BY rl.reference_id ORDER BY rl.id DESC) AS row_num FROM recharge_log AS rl JOIN subscriber_accounts sa ON  sa.smartcard = rl.reference_id JOIN subscriber_mst sm ON sm.id = sa.sub_id join area_mst am on am.id=sm.area_id WHERE rl.operator_id = :operatorid AND (DATE(rl.transaction_date) BETWEEN :fromdate AND :todate) AND FIND_IN_SET(CASE WHEN rl.extra3 IS NULL OR rl.extra3 = '' OR rl.extra3 = 'NULL' THEN 0  ELSE rl.extra3 END, :useragent))SELECT smartcard, customername, mobileno, boxid, address, areaname FROM RankedRows WHERE row_num = 1 ORDER BY smartcard",nativeQuery = true)
 	List<Map<String, Object>>getTodayRechargeListByOpidFromdateTodateUseragent(int operatorid,String fromdate,String todate,String useragent);
 	
-	@Query(value="SELECT sm.id,sm.customer_name as customername,sm.mobile_no as mobileno,sm.address,am.name as areaname,sa.smartcard,sa.boxid,pm.product_name as productname,sp.expiry_date as expirydate,cm.cas_name as casname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sp.smartcard = sa.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id join package_master pm on pm.id=sp.package_id join cas_master cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id WHERE sa.status = 1 AND sm.operator_id =:operatorid AND DATE(sp.expiry_date) = date(date_add(now(),interval :days day)) AND sa.suspend_status = 0 and sa.isblock_box=false",nativeQuery = true)
-	List<Map<String, Object>> getExpirysublistOpidDays(int operatorid,int days);
+	@Query(value="SELECT sm.id,sm.customer_name as customername,sm.mobile_no as mobileno,sm.address,am.name as areaname,sa.smartcard,sa.boxid,pm.product_name as productname,sp.expiry_date as expirydate,cm.cas_name as casname,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,sa.activation_date as activationdate,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sp.smartcard = sa.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id join package_master pm on pm.id=sp.package_id join cas_master cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id WHERE sa.status = 1 AND sm.operator_id in :operatorid AND DATE(sp.expiry_date) = date(date_add(now(),interval :days day)) AND sa.suspend_status = 0 and sa.isblock_box=false",nativeQuery = true)
+	List<Map<String, Object>> getExpirysublistOpidDays(List<Integer> operatorid,int days);
 	
-	@Query(value="select subscriber_mst.id,subscriber_mst.customer_name as customername,subscriber_mst.email,coalesce(subscriber_mst.user_name,'-') as username,coalesce(subscriber_mst.password,'-') as password,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname,'New' as statusdisplay,CAST(COALESCE(subscriber_mst.hybrid_id, 0) AS CHAR) AS hybridid from subscriber_mst join area_mst on area_mst.id=subscriber_mst.area_id join street_mst on street_mst.id=subscriber_mst.street_id join operator on operator.Operator_ID=subscriber_mst.operator_id  where subscriber_mst.is_delete=false and subscriber_mst.operator_id=:operatorid AND NOT EXISTS (SELECT 1 FROM subscriber_accounts sa WHERE sa.sub_id = subscriber_mst.id)  order by connection_date desc",nativeQuery = true)
-	List<Map<String, Object>>getNewSubscriberlistByOpid(int operatorid);
+	@Query(value="select subscriber_mst.id,subscriber_mst.customer_name as customername,subscriber_mst.email,coalesce(subscriber_mst.user_name,'-') as username,coalesce(subscriber_mst.password,'-') as password,subscriber_mst.address,subscriber_mst.mobile_no as mobileno,street_mst.name as streetname,operator.Operator_Name as operatorname,area_mst.name as areaname,'New' as statusdisplay,CAST(COALESCE(subscriber_mst.hybrid_id, 0) AS CHAR) AS hybridid from subscriber_mst join area_mst on area_mst.id=subscriber_mst.area_id join street_mst on street_mst.id=subscriber_mst.street_id join operator on operator.Operator_ID=subscriber_mst.operator_id  where subscriber_mst.is_delete=false and subscriber_mst.operator_id in :operatorid AND NOT EXISTS (SELECT 1 FROM subscriber_accounts sa WHERE sa.sub_id = subscriber_mst.id)  order by connection_date desc",nativeQuery = true)
+	List<Map<String, Object>>getNewSubscriberlistByOpid(List<Integer> operatorid);
 	
-	@Query(value="select subscriber_mst.id,customer_name as customername,subscriber_mst.address,mobile_no as mobileno,email,subscriber_accounts.smartcard as smartcard,subscriber_accounts.boxid,area_mst.name as areaname,street_mst.name as streetname,op.operator_name as operatorname,case when subscriber_accounts.status=1 then 'Active'  when subscriber_accounts.status=2 and not isblock_box then 'Deactive' when subscriber_accounts.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,coalesce(subscriber_accounts.activation_date,'-') as activationdate,coalesce(sp.expiry_date,'-') as expirydate,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid from subscriber_mst join street_mst on street_mst.id=subscriber_mst.street_id join area_mst on area_mst.id=subscriber_mst.area_id join subscriber_accounts on subscriber_accounts.sub_id=subscriber_mst.id join operator op on op.operator_id=subscriber_mst.operator_id left join smartcard_package sp on sp.smartcard=subscriber_accounts.smartcard where subscriber_mst.operator_id=:operatorid",nativeQuery = true)
-	List<Map<String, Object>>getAreachangeListByOpid(int operatorid);
+	@Query(value="select subscriber_mst.id,customer_name as customername,subscriber_mst.address,mobile_no as mobileno,email,subscriber_accounts.smartcard as smartcard,subscriber_accounts.boxid,area_mst.name as areaname,street_mst.name as streetname,op.operator_name as operatorname,case when subscriber_accounts.status=1 then 'Active'  when subscriber_accounts.status=2 and not isblock_box then 'Deactive' when subscriber_accounts.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,coalesce(subscriber_accounts.activation_date,'-') as activationdate,coalesce(sp.expiry_date,'-') as expirydate,CAST(COALESCE(subscriber_mst.hybrid_id, 0) AS CHAR) AS hybridid from subscriber_mst join street_mst on street_mst.id=subscriber_mst.street_id join area_mst on area_mst.id=subscriber_mst.area_id join subscriber_accounts on subscriber_accounts.sub_id=subscriber_mst.id join operator op on op.operator_id=subscriber_mst.operator_id left join smartcard_package sp on sp.smartcard=subscriber_accounts.smartcard where subscriber_mst.operator_id in :operatorid",nativeQuery = true)
+	List<Map<String, Object>>getAreachangeListByOpid(List<Integer> operatorid);
 	
-	@Query(value="select sm.id,sa.smartcard,sa.sub_id,sa.boxid,sm.address,sm.customer_name as customername,pm.product_name,sm.mobile_no as mobileno,sp.expiry_date as expirydate,cm.cas_name  as cas_name,am.name as areaname,sa.activation_date as activationdate,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id join subscriber_accounts as sa on sa.smartcard=sp.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id where  sp.expiry_date>now() and sm.operator_id=:operatorid and sa.status=1 and sa.suspend_status=0 and  sa.isblock_box=false order by sp.expiry_date desc",nativeQuery = true)
-	List<Map<String, Object>>getActiveSubscriptionListByOpid(int operatorid);
+	@Query(value="select sm.id,sa.smartcard,sa.sub_id,sa.boxid,sm.address,sm.customer_name as customername,pm.product_name,sm.mobile_no as mobileno,sp.expiry_date as expirydate,cm.cas_name  as cas_name,am.name as areaname,sa.activation_date as activationdate,case when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid from smartcard_package as sp join package_master as pm on pm.id=sp.package_id join subscriber_accounts as sa on sa.smartcard=sp.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id where  sp.expiry_date>now() and sm.operator_id in :operatorid and sa.status=1 and sa.suspend_status=0 and  sa.isblock_box=false order by sp.expiry_date desc",nativeQuery = true)
+	List<Map<String, Object>>getActiveSubscriptionListByOpid(List<Integer> operatorid);
 	
-	@Query(value="select sm.id,sa.smartcard,sa.sub_id,sa.boxid,sm.address,sm.customer_name as customername,pm.product_name,sm.mobile_no as mobileno,sp.expiry_date as expirydate,cm.cas_name  as cas_name,am.name as areaname,sa.activation_date as activationdate,case when sa.status=1 and sp.expiry_date<now() then 'Expired' when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid  from smartcard_package as sp join package_master as pm on pm.id=sp.package_id join subscriber_accounts as sa on sa.smartcard=sp.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id  where  sp.expiry_date<now() and sm.operator_id=:operatorid and sa.status=1 and sa.suspend_status=0 and sa.isblock_box=false order by sp.expiry_date desc",nativeQuery = true)
-	List<Map<String, Object>> getDeactiveSubscriptionListByOpid(int operatorid);
+	@Query(value="select sm.id,sa.smartcard,sa.sub_id,sa.boxid,sm.address,sm.customer_name as customername,pm.product_name,sm.mobile_no as mobileno,sp.expiry_date as expirydate,cm.cas_name  as cas_name,am.name as areaname,sa.activation_date as activationdate,case when sa.status=1 and sp.expiry_date<now() then 'Expired' when sa.status=1 then 'Active'  when sa.status=2 and not isblock_box then 'Deactive' when sa.status=2 and isblock_box then 'Blocked' else  'New' end as statusdisplay,CAST(COALESCE(sm.hybrid_id, 0) AS CHAR) AS hybridid  from smartcard_package as sp join package_master as pm on pm.id=sp.package_id join subscriber_accounts as sa on sa.smartcard=sp.smartcard join subscriber_mst as sm on sm.id=sa.sub_id join cas_master as cm on cm.id=pm.cas_type join area_mst am on am.id=sm.area_id  where  sp.expiry_date<now() and sm.operator_id in :operatorid and sa.status=1 and sa.suspend_status=0 and sa.isblock_box=false order by sp.expiry_date desc",nativeQuery = true)
+	List<Map<String, Object>> getDeactiveSubscriptionListByOpid(List<Integer> operatorid);
 	
 	
 	@Query(value="select count(subscriber_accounts.smartcard) as count from subscriber_mst join street_mst on street_mst.id=subscriber_mst.street_id join area_mst on area_mst.id=subscriber_mst.area_id join subscriber_accounts on subscriber_accounts.sub_id=subscriber_mst.id where subscriber_mst.operator_id=:operatorid",nativeQuery = true)
@@ -529,7 +532,7 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	@Query(nativeQuery = true)
 	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdRetailerid(int operatorid,List<Integer> areaid,int streetid,int retailerid);
 	
-	@Query(value="select count(*) as count from subscriber_mst where user_name=:username",nativeQuery = true)
+	@Query(value="select coalesce((select count(*) as count from subscriber_mst where user_name=:username),0) as count",nativeQuery = true)
 	Integer getCountByUsername(String username);
 	
 	@Query(nativeQuery = true)
@@ -578,10 +581,10 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridModel(int operatorid,String model);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridModel(List<Integer> operatorid,String model);
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridModelCartonbox(int operatorid,String model,List<String>carton);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridModelCartonbox(List<Integer> operatorid,String model,List<String>carton);
 	
 	
 	@Query(nativeQuery = true)
@@ -591,11 +594,11 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdRetaileridModelCarton(int operatorid,List<Integer> areaid,int retailerid,String model,List<String>carton);
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdModel(int operatorid,int areaid,String model);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdModel(List<Integer> operatorid,int areaid,String model);
 	
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdModelCarton(int operatorid,int areaid,String model,List<String>carton);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdModelCarton(List<Integer> operatorid,int areaid,String model,List<String>carton);
 	
 	@Query(nativeQuery = true)
 	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdRetaileridModel(int operatorid,List<Integer> areaid,int streetid,int retailerid,String model);
@@ -606,12 +609,48 @@ public interface SubscriberMstRepository extends JpaRepository<SubscriberMst, In
 	
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModel(int operatorid,int areaid,int streetid,String model);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModel(List<Integer> operatorid,int areaid,int streetid,String model);
 	
 	@Query(nativeQuery = true)
-	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModelCarton(int operatorid,int areaid,int streetid,String model,List<String>carton);
+	List<LcoChangeDTO>getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModelCarton(List<Integer> operatorid,int areaid,int streetid,String model,List<String>carton);
+	
+	@Query(value = "select coalesce(id,0) as id from subscriber_mst where hybrid_id=:hybridid", nativeQuery = true)
+	Integer getSubIdByHybridid(Long hybridid);
 	
 	
+	@Query(value="SELECT coalesce(COUNT(sp.smartcard),0) AS count FROM smartcard_package AS sp JOIN subscriber_accounts AS sa ON sp.smartcard = sa.smartcard JOIN subscriber_mst AS sm ON sa.sub_id = sm.id WHERE sa.status = 1 AND sm.operator_id in :operatorid AND DATE(sp.expiry_date) = date(date_add(now(),interval :days day)) AND sa.suspend_status = 0",nativeQuery = true)
+	Integer getExpiryCountByDistributorToDay(List<Integer> operatorid,int days);
+	
+	
+	@Query(value="select count(subscriber_accounts.smartcard) as count from subscriber_mst join area_mst on area_mst.id=subscriber_mst.area_id join street_mst on  street_mst.id=subscriber_mst.street_id join operator on operator.Operator_ID=subscriber_mst.operator_id join subscriber_accounts on subscriber_accounts.sub_id=subscriber_mst.id join smartcard_allocation sal on sal.smartcard=subscriber_accounts.smartcard join cas_master cm on cm.id=sal.castype where  subscriber_mst.is_delete=false  and subscriber_accounts.suspend_status=1 and subscriber_accounts.isblock_box=0  and subscriber_mst.operator_id in :operatorid order by subscriber_mst.customer_name",nativeQuery = true)
+	Integer getSuspendCountByDistributor(List<Integer> operatorid);
+	
+	@Query(value="select coalesce(count(sa.smartcard),0) as count from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join cas_master cm on cm.id=sa.castype where  sm.operator_id in :operatorid and sa.isblock_box=0 and  sa.suspend_status=0 and  status=1",nativeQuery = true)
+	Integer getActiveStatusCountDistributor(List<Integer> operatorid);
+	
+	@Query(value="select count(sa.smartcard) as count from subscriber_accounts as sa join subscriber_mst as sm on sm.id=sa.sub_id join cas_master cm  on cm.id=sa.castype where  sm.operator_id in :operatorid and sa.isblock_box= false and status=2",nativeQuery = true)
+	Integer getDectiveStatusCountDistributor(List<Integer> operatorid);
+	
+	@Query(value="select count(subscriber_accounts.smartcard) as count from subscriber_mst join street_mst on street_mst.id=subscriber_mst.street_id join area_mst on area_mst.id=subscriber_mst.area_id join subscriber_accounts on subscriber_accounts.sub_id=subscriber_mst.id where subscriber_mst.operator_id in :operatorid and subscriber_accounts.isblock_box=false",nativeQuery = true)
+	Integer getAreaCountByDistributor(List<Integer> operatorid);
+	
+	@Query(value="SELECT COUNT(id) AS count FROM subscriber_mst sm WHERE sm.operator_id in :operatorid AND NOT EXISTS (SELECT 1 FROM subscriber_accounts sa WHERE sa.sub_id = sm.id)",nativeQuery = true)
+	Integer getNewSubscriberCountByDistributor(List<Integer> operatorid);
+	
+	
+	@Query(value="select count(sal.id) count from smartcard_allocation sal,subscriber_accounts sa,cas_master cm where sa.castype=cm.id and sa.status=0 and sal.smartcard=sa.smartcard and sal.operator_id in :operatorid",nativeQuery = true)
+	Integer getFirsttimeActivationCountByDistributor(List<Integer> operatorid);
+	
+	
+	@Query(value="select coalesce(count(sa.smartcard),0) as count from smartcard_allocation sa join cas_master cm on cm.id=sa.castype join subscriber_accounts sac on sac.smartcard=sa.smartcard join subscriber_mst as sm on sm.id=sac.sub_id join operator op on op.operator_id=sm.operator_id join area_mst am on am.id=sm.area_id where  sm.operator_id in :operatorid and sac.isblock_box=0",nativeQuery = true)
+	Integer getTotalConnectionCountByDistributor(List<Integer> operatorid);
+	
+	@Query(nativeQuery = true)
+	MonthwiseLcoActivationCountDTO getAllLcowiseMonthwiseActiveCount(String fromdate,String todate,int operatorid,String month);
+	
+	
+	@Query(nativeQuery = true)
+	MonthwiseLcoActivationCountDTO getLcowiseMonthwiseActiveCount(String fromdate,String todate,int operatorid,String month);
 	
 	
 //	@Query(value="select op.operator_id,op.operator_name,subscriber_mst.id as subid,subscriber_accounts.smartcard as smartcard,casform_id,customer_name,customer_name_l,father_name,date_of_birth,area_mst.name as area_name,street_mst.name as street_name,subscriber_mst.address,mobile_no,address_proof,email from subscriber_mst,street_mst,area_mst,subscriber_accounts,operator op where op.operator_id=subscriber_mst.operator_id and  subscriber_mst.operator_id in :opid  and area_mst.id=subscriber_mst.area_id and street_mst.id=subscriber_mst.street_id and subscriber_mst.id=subscriber_accounts.sub_id",nativeQuery = true)

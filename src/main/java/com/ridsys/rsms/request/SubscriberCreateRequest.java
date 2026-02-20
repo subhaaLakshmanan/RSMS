@@ -75,5 +75,7 @@ public class SubscriberCreateRequest {
 	private String password;
 	@JsonProperty("ishybrid")
 	private boolean ishybrid=false;
+	private boolean isiptv;
+	private int number_of_device;
 
 }

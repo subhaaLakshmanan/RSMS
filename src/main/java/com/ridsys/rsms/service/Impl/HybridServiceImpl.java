@@ -26,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ridsys.rsms.DTO.SmartDTO;
 import com.ridsys.rsms.DTO.SmartcardDTO;
 import com.ridsys.rsms.DTO.UserData;
 import com.ridsys.rsms.RCAS.CommonClass;
@@ -43,7 +44,9 @@ import com.ridsys.rsms.repository.OperatorRepository;
 import com.ridsys.rsms.repository.PaymentGatewayMasterRepository;
 import com.ridsys.rsms.repository.PermissionMasterRepository;
 import com.ridsys.rsms.repository.RetailerMasterRepository;
+import com.ridsys.rsms.repository.RoleRepository;
 import com.ridsys.rsms.repository.StreetMstRepository;
+import com.ridsys.rsms.repository.SubscriberAccountsRepository;
 import com.ridsys.rsms.repository.SubscriberMstRepository;
 import com.ridsys.rsms.repository.UserRepository;
 import com.ridsys.rsms.responce.MessageResponse;
@@ -91,7 +94,13 @@ public class HybridServiceImpl implements HybridService {
 	private UserRepository userRepository;
 
 	@Autowired
+	private SubscriberAccountsRepository subaccountsRepository;
+
+	@Autowired
 	private PasswordEncoder encoder;
+
+	@Autowired
+	private RoleRepository roleRepository;
 
 	public Map<String, Object> getHybridInfo(Long hybridId, String role) {
 		Map<String, Object> response = new HashMap<>();
@@ -193,7 +202,7 @@ public class HybridServiceImpl implements HybridService {
 
 		response.put("isdistributor", op.isIsdistributor());
 		response.put("calendar_recharge", mso.get("calendarrecharge").toString());
-
+		
 		boolean is_shiva = Boolean.parseBoolean(mso.get("report_status").toString());
 		response.put("retailerid", 0);// mobile app
 		if (is_shiva) {
@@ -214,12 +223,21 @@ public class HybridServiceImpl implements HybridService {
 			response.put("status", "0");
 			return response;
 		}
+		int days = 0;
+		int iscancel = opRepository.getCancelDaysByopid(rm.getOperatorId());
+
+		if (iscancel == 1) {
+			days = 360;
+		} else {
+			days = msomasterRepository.getMsoCancelDays();
+
+		}
 		String areaListStr = Optional.ofNullable(rm.getAreaId()).orElse("0").replaceAll(",$", "");
 		System.out.println("areaListStr:" + areaListStr + "dbareaid:" + rm.getAreaId());
 //		List<Integer> intAreaList = Arrays.stream(areaListStr.split(",")).map(Integer::parseInt)
 //				.collect(Collectors.toList());
 //		
-		List<Integer> intAreaList = Arrays.stream(areaListStr.split(",")).map(String::trim) // remove spaces
+		List<Integer> intAreaList = Arrays.stream(areaListStr.split(",")).map(String::trim).filter(s->!s.isEmpty()) // remove spaces
 				.map(Integer::parseInt) // then parse
 				.collect(Collectors.toList());
 
@@ -228,11 +246,11 @@ public class HybridServiceImpl implements HybridService {
 		String gatewayname = paymentgatewayRepository.getGatewaynameById(op.getPaymentid());
 
 //		String permissionListStr = Optional.ofNullable(rm.getPermission()).orElse("0").replaceAll(",$", "");
-		String permissionListStr = Optional.ofNullable(rm.getPermission())
-                .map(s -> s.equalsIgnoreCase("null") ? "" : s)  // treat "Null" as empty
-                .orElse("")
-                .replaceAll(",$", "")
-                .trim();
+		String permissionListStr = Optional.ofNullable(rm.getPermission()).map(s -> s.equalsIgnoreCase("null") ? "" : s) // treat
+																															// "Null"
+																															// as
+																															// empty
+				.orElse("").replaceAll(",$", "").trim();
 
 		System.out.println("permissionListStr:" + permissionListStr + "dabpermission:" + rm.getPermission());
 		List<Integer> intPermList = Arrays.stream(permissionListStr.split(",")).map(String::trim)
@@ -279,6 +297,7 @@ public class HybridServiceImpl implements HybridService {
 		response.put("operatorname", opname);
 		response.put("hybridid", hybridid);
 		response.put("gateway_name", gatewayname);
+		response.put("is_cancel_days", days);// limitation for cancel subscription
 		return response;
 	}
 
@@ -325,9 +344,13 @@ public class HybridServiceImpl implements HybridService {
 		response.put("streetname", streetmstRepository.getStreetNameByid(sub.getStreetid()));
 		response.put("operatorname", opRepository.getOpertornameByOpid(sub.getOperatorid()));
 		response.put("subphoto", ip + photo);
+//		
 		List<SmartcardDTO> smartcardList = c.getSmartcardListBySubid(sub.getId(), useragent, hybridid);// for mobile
 																										// application
 																										// send hyrbidid
+
+//		List<SmartDTO>smartcardList=subaccountsRepository.getSmartListBySubid(sub.getId());
+
 		response.put("smartcardlist", smartcardList);
 
 		return response;
@@ -827,6 +850,122 @@ public class HybridServiceImpl implements HybridService {
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
 		}
+	}
+
+	@Override
+	public ResponseEntity<?> userCheck(String role, String userid, String mobileno) {
+		try {
+
+			boolean issubscriber = role.equalsIgnoreCase(is.subscriber);
+
+			if (issubscriber) {
+
+				if (userRepository.finduseridbyUsername(userid) > 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Userid Already exists"));
+				}
+				if (subscribermstRepository.getCountByMobile(mobileno) > 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Mobile no  Already exists"));
+				}
+				if (subscribermstRepository.getCountByUsername(userid) > 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Username Already exists"));
+				}
+
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Success"));
+			} else// operator
+			{
+				if (userRepository.finduseridbyUsername(userid) > 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Userid Already exists"));
+				}
+				if (opRepository.findIdByUsername1(userid) > 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Username Already exists"));
+				}
+				if (opRepository.getCountByMobileno(Long.parseLong(mobileno)) > 0) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Mobile no  Already exists"));
+				}
+
+				return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse("Success"));
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+	}
+
+	@Override
+	public ResponseEntity<?> updateUsernameMobileHybridId(Long hybridid, String mobileno, String role, String userid,
+			String newuserid, String newmobileno,String password,String olduserid) {
+		try {
+			if (hybridid == 0 || hybridid == null) {
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Check your hybrid id"));
+			}
+			boolean isoperator = is.operator.equalsIgnoreCase(role);
+			
+			if (isoperator) {
+				Operator op = opRepository.getOperatorByUserid(olduserid);
+				if (op == null) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Operator Not Found"));
+
+				}
+				User u = userRepository.getLoginByUsername(op.getUserid());
+				if (u == null) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("User Not Found"));
+
+				}
+
+				op.setHybridid(hybridid);
+				op.setUserid(newuserid);
+				op.setPassword(password);
+				op.setContactnumber1(newmobileno);
+				opRepository.save(op);
+
+				u.setUsername(newuserid);
+				u.setPassword(encoder.encode(password));
+				u.setUpdateddate(Dateformat.getCurrentDatetime());
+				userRepository.save(u);
+
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Operator Hybridid Updated Successfully"));
+			} else {
+				SubscriberMst sub = submstRepository.getSubscriberByUsername(olduserid);
+				if (sub == null) {
+
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+							.body(new MessageResponse("Subscriber Not Found"));
+
+				}
+
+				User u = userRepository.getLoginByUsername(sub.getUsername());
+				if (u == null) {
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("User Not Found"));
+				}
+				sub.setHybridid(hybridid);
+				sub.setUsername(newuserid);
+				sub.setPassword(password);
+				sub.setMobileno(newmobileno);
+				sub.setUpdateddate(Dateformat.getCurrentDatetime());
+				submstRepository.save(sub);
+
+				u.setUsername(newuserid);
+				u.setPassword(encoder.encode(password));
+				u.setUpdateddate(Dateformat.getCurrentDatetime());
+				userRepository.save(u);
+
+				return ResponseEntity.status(HttpStatus.OK)
+						.body(new MessageResponse("Subscriber Hybridid Updated Successfully"));
+
+			}
+
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new MessageResponse(e.getMessage()));
+		}
+
 	}
 
 //	private static String saveOPFile(String uploadDir, String fileName, MultipartFile multipartFile)

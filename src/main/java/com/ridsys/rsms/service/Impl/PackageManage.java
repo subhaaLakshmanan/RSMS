@@ -158,7 +158,6 @@ public class PackageManage {
 			System.out.println("smartcard in firmsttime subinfo:" + smartcard + "type:" + type);
 			smartcardRecharge oldobject = commonClass.getSmartcardInfo(smartcard, userAgent);
 			SubscriberAccountsDTO object = commonClass.getSubscriberAccount(smartcard);
-
 			RemainingCardBalanceCalculation rrv = getRemainingDaysdayperViewCal(smartcard, type, userAgent, oldobject,
 					amount, newPackageId, object, viewableDays, retailer_id, newDayPerView, ip, remarks, addonlist,
 					plantype, plan);
@@ -561,6 +560,7 @@ public class PackageManage {
 				rddpv.setRechargeamount(0);
 				rddpv.setMonthlyrental(Double.valueOf(df2.format(0 * 30)));
 				rddpv.setDayperview(0);
+				rddpv.setOlddayperview(smartRecharInfo.getNewDayPerView());
 				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
 				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
 				rddpv.setPackinfo(packInfo);
@@ -610,8 +610,11 @@ public class PackageManage {
 				rddpv.setLcodeductamount(Double.valueOf(df2.format(0.00)));
 				rddpv.setCustomerpayrate(Double.valueOf(df2.format(0.00)));
 				rddpv.setCustomerpaytax(Double.valueOf(df2.format(0.00)));
-				rddpv.setProductlist(String.valueOf(packageid));
-				rddpv.setProductListLog(String.valueOf(packageid));
+//				rddpv.setProductlist(String.valueOf(packageid));
+//				rddpv.setProductListLog(String.valueOf(packageid));
+				
+				rddpv.setProductlist("0");
+				rddpv.setProductListLog("0");
 				rddpv.setPackinfo(packInfo);
 				rddpv.setDays(0);
 				rddpv.setBalance(0);
@@ -767,6 +770,7 @@ public class PackageManage {
 				System.out.println("list:***************" + list + "channelist:" + channellist + "packageid:"
 						+ smartRecharInfo.getNewBase());
 				int packid = c.getBasedIdByChannellist(list, pt.basetype);
+
 				int area_id = c.getSubscriberMstDetailsbySubId(Object.getSubid()).getAreaid();
 //				System.out.println("packageid***packagemanage*************" + packid);
 				int new_order_id = c.getPackageId(packid);
@@ -778,13 +782,22 @@ public class PackageManage {
 //				double new_discount = commonClass.getDiscountByOpAreaPack(Object.getOpid(), new_pack_id, area_id,
 //						smartcard, new_mrp);
 
-				List<Double> discount_amounts = commonClass.GET_DISCOUNT_DETAILS(Object.getOpid(), smartcard,
-						String.valueOf(packageid), 0, plantype, plan, retailer_id, userAgent, 0);
+				List<Double> discount_amounts = commonClass.GET_DISCOUNT_DETAILS(Object.getOpid(), smartcard, list, 0,
+						plantype, plan, retailer_id, userAgent, 0);
 				double new_discount = discount_amounts.get(2);// discount
 
 				double new_recharge_amount = Double
 						.valueOf(df2.format(c.getPerdayCustomerAmount(list) * remainingDays));
 				double days_discount = (new_discount / 30) * viewableDays;
+
+//				//new addon discount
+//				
+//				double addon_discount=c.getAddondiscount(list, Object.getOpid(), 0, 2, false, area_id, smartcard, new_mrp, viewableDays);
+//				
+//				double bothdiscount=days_discount+addon_discount;
+//				
+//				//
+
 				double subpayamount = new_recharge_amount - days_discount;
 				System.out.println("new_rechargeamount:" + new_recharge_amount + "remainingdays:" + remainingDays);
 				System.out.println("packid::***************" + packid + "newpackid:" + new_pack_id + "newmrp:" + new_mrp
@@ -958,6 +971,7 @@ public class PackageManage {
 				rddpv.setOldexpirydate(smartRecharInfo.getNewExpiryDate());
 				rddpv.setSublcoIncomes(sublco);
 				rddpv.setBillbalance(0);
+				
 				break;
 			}
 
@@ -1421,6 +1435,7 @@ public class PackageManage {
 				System.out.println("new_discount: " + new_discount + " ::: newviewableDays: " + newviewableDays
 						+ " ::: days_discount: " + days_discount);
 				double cus_amount = ((c.getPerdayCustomerAmount(new_addonlist)) * newviewableDays);
+				System.out.println("cus_amount:" + cus_amount);
 				double sub_payamount = cus_amount - days_discount;
 				System.out.println("sub_payamount: " + sub_payamount);
 				List<PackageInformation> packInfo = getPerDayAmountByLcoGroup(new_addonlist, newviewableDays,
@@ -1645,8 +1660,8 @@ public class PackageManage {
 //				double new_discount = c.getDiscountByOpAreaPack(Object.getOpid(), new_pack_id, area_id, smartcard,
 //						new_mrp);
 
-				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(Object.getOpid(), smartcard,
-						new_addonlist, 0, plantype, plan, retailer_id, userAgent, 0);
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(Object.getOpid(), smartcard, list, 0,
+						plantype, plan, retailer_id, userAgent, 0);
 				double new_discount = discountamounts.get(2);// discount
 
 				double days_discount = (new_discount / 30) * viewableDays;
@@ -1736,6 +1751,113 @@ public class PackageManage {
 				rddpv.setBillbalance(0);
 				break;
 
+			}
+			case 12:// lco transfer
+
+			{
+				if (c.checkIsFullRefund(Object.getOpid())) {
+					remainingDays++;
+				}
+				String old_channellist = "0";
+				if (remainingDays >= 0) {
+					old_channellist = c.GetCardCurrentChannellist(smartcard, userAgent);
+
+				}
+				System.out.println("old_channellist*********" + old_channellist);
+				List<PackageInformation> lco = new ArrayList<>();
+				List<PackageInformation> mso = new ArrayList<>();
+				double totalrefundtolco = 0.00;
+				double sublcoamount = 0.0;
+				double lcodeductamount = 0.0;
+				double withoutbaseamount = 0.0;
+				// calculate sublco amount
+				System.out.println("beforercount*********");
+				int retailercount = 0;
+				String rcount = rechargeLogRepository.getRetailerIdByRechargeDoneByRetailer(smartcard, pt.basetype);
+				System.out.println("rcount" + rcount);
+				if (rcount != null && !rcount.equals("NULL")) {
+					retailercount = Integer.parseInt(rcount);
+				}
+				System.out.println(
+						"retaielrcount:" + retailercount + "packageid" + packageid + "viewabledays:" + viewableDays);
+				if (userAgent == 4) {
+					int checksublcorate = c.CheckSublcoDiscount(retailercount);
+					if (retailercount != 0) {
+						sublcoamount = commonClass.getSublcoRate(Object.getOpid(), retailercount, packageid,
+								viewableDays, Object.getLcogroupid(), packageid); // mso amount
+					} else {
+						sublcoamount = commonClass.getSublcoRate(Object.getOpid(), retailer_id, packageid, viewableDays,
+								Object.getLcogroupid(), packageid); // mso amount
+					}
+
+					lcodeductamount = commonClass.getsublcorateDedecttoLco(Object.getOpid(), retailer_id, packageid,
+							viewableDays, Object.getLcogroupid(), packageid); // lco
+
+//					withoutbaseamount = c.getPerdayCustomerAmountWithoutBase(old_channellist, remainingDays);
+					withoutbaseamount = c.getPerdayMsoAmountWithoutBase(old_channellist, remainingDays,
+							checksublcorate);
+				}
+
+				if (userAgent <= 4 || userAgent == 9) { // for userAgents 0, 1, 2, 3, 4
+//					mso = calculateRefundAmount(old_channellist, remainingDays, smartcard);
+					lco = calculateRefundAmount(old_channellist, remainingDays, smartcard);
+					totalrefundtolco = commonClass.getPerDayAmountMsoRefund(old_channellist, smartcard);
+
+				} else if (userAgent == 5 || userAgent == 6 || userAgent == 7) {
+//					lco = calculateRefundAmount(old_channellist, remainingDays, smartcard);
+					mso = calculateRefundAmount(old_channellist, remainingDays, smartcard);
+					totalrefundtolco = commonClass.getPerDayAmountLcoRefund(old_channellist, smartcard);
+				}
+
+				PackageInformation packinfo = c.getBaseAddonAlacarteDetails(old_channellist);
+				String removepackinfo = packinfo.getAddon() + "," + packinfo.getAlacarte();
+				System.out
+						.println("removepackinfo*********:" + packinfo.getAddon() + "addon:" + packinfo.getAlacarte());
+				List<PackageInformation> packInfo = c.getPackaInfoRefund(packinfo.getBase(), remainingDays, smartcard);
+				List<PackageInformation> removepackInfo = c.getPackaInfoRefund(removepackinfo, remainingDays,
+						smartcard);
+				System.out.println("removepackinfo**&&&&&&**" + removepackInfo);
+				rddpv.setLco(lco);
+				rddpv.setMso(mso);
+				rddpv.setTotalrefundtolco(totalrefundtolco);
+
+				rddpv.setCustomerpayamount(0.0);
+				rddpv.setMsoamount(0.0);
+				rddpv.setSublcoamount(sublcoamount);
+				rddpv.setLcodeductamount(lcodeductamount);
+				rddpv.setCustomerpayrate(0.0);
+				rddpv.setCustomerpaytax(0.0);
+
+				rddpv.setRemainingDays(remainingDays);
+				rddpv.setDays(0);// for deactivation
+				rddpv.setProductlist("0");
+				rddpv.setProductListLog("0");
+				rddpv.setBalance(0);
+				rddpv.setRechargeamount(0);
+				rddpv.setMonthlyrental(Double.valueOf(df2.format(0 * 30)));
+				rddpv.setDayperview(0);
+				rddpv.setLastrechargeamount(Double.valueOf(df2.format(smartRecharInfo.getLastRechargeAmount())));
+				rddpv.setLastrechargedate(smartRecharInfo.getLastRechargeDate());
+				rddpv.setPackinfo(packInfo);
+				rddpv.setRemovepackageinfo(removepackInfo);
+				rddpv.setRemoveproductlist(old_channellist);
+				rddpv.setWithoutbaseamount(withoutbaseamount);
+				rddpv.setCardoldbalance(0.00);
+				rddpv.setIp("");
+				rddpv.setTotalamountrecharge(Double.valueOf(df2.format(amount)));
+				rddpv.setRemarks(remarks);
+				rddpv.setSuspendflag(0);
+				rddpv.setSuspendedby(0);
+				rddpv.setResumeby(0);
+				rddpv.setLastupdateddate(Dateformat.getcurrentdatetime());
+				rddpv.setBasepackcustomeramount(0.00);
+				rddpv.setDiscountcustomeramount(0.00);
+				rddpv.setMrpcustomeramount(0.00);
+//				rddpv.setExpirydate(Dateformat.getCurrentDatetime());
+				rddpv.setExpirydate(smartRecharInfo.getNewExpiryDate());
+				rddpv.setOldexpirydate(smartRecharInfo.getNewExpiryDate());
+				rddpv.setBillbalance(0);
+				break;
 			}
 
 			default:
@@ -1869,7 +1991,7 @@ public class PackageManage {
 				int daysforplan = c.getPlanDays(Integer.parseInt(plan));
 
 				int month = daysforplan / 30;
-				double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, newPackageId, month);
+				double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, newPackageId, month, 1);
 				System.out.println("discount:" + discount);
 				msoamount = msoamount - discount;
 
@@ -2032,7 +2154,7 @@ public class PackageManage {
 				int daysforplan = c.getPlanDays(Integer.parseInt(plan));
 
 				int month = daysforplan / 30;
-				double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, Channellist, month);
+				double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, Channellist, month, 1);
 				System.out.println("discount:" + discount);
 				amount = amount - discount;
 
@@ -2447,6 +2569,7 @@ public class PackageManage {
 				double Olddue_amount = sa.getDueamount();
 				double New_due_amount = 0;
 				double emi_amt = 0;
+//				double addon_discount_amount = 0;
 				int days = pf.getDays();
 				System.out.println("iscalenderrecharge:" + pf.isCalendarrecharge());
 				if (pf.isCalendarrecharge()) {
@@ -2469,16 +2592,42 @@ public class PackageManage {
 
 				System.out.println("new_order_id--------------------------" + new_order_id);
 				int new_pack_id = c.getPackageIdByOrderid(new_order_id);
-				if (pf.getProducttype() == pt.basetype) {
-					int subid = c.getSubId_By_Smartcard(smartcard);
-					int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
 
-					double new_mrp = c.getPackageMasterByBase(pf.getPackageid()).getLcocommission();
+				int subid = c.getSubId_By_Smartcard(smartcard);
+				int area_id = subscribermstRepository.getAreaid(subid);
+				int reference_id = packagemasterRepository.findById(pf.getPackageid()).getReferenceid();
 
-					discount_amount = commonClass.getDiscountByOpAreaPack(lcoId, new_pack_id, area_id, smartcard,
-							new_mrp);
-					discount_amount = (discount_amount / 30) * pf.getDays();
-				}
+//				if (pf.getProducttype() == pt.basetype) {
+//
+//					double new_mrp = c.getPackageMasterByBase(pf.getPackageid()).getLcocommission();
+//
+//					discount_amount = commonClass.getDiscountByOpAreaPack(lcoId, new_pack_id, area_id, smartcard,
+//							new_mrp, 1);
+//					discount_amount = (discount_amount / 30) * pf.getDays();
+//				}
+//				// new for addon discount
+//				if (pf.getProducttype() == pt.addontype) {
+//
+//					int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+//					double new_mrp = c.getPackageMasterByBase(pf.getPackageid()).getLcocommission();
+//
+//					addon_discount_amount = commonClass.getDiscountByOpAreaPack(lcoId, addonid, area_id, smartcard,
+//							new_mrp, 2);
+//					addon_discount_amount = (addon_discount_amount / 30) * pf.getDays();
+//				}
+
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(lcoId, smartcard,
+						String.valueOf(pf.getPackageid()), 0, plantype, plan, retailerId, useragent, 0);
+
+				discount_amount = discountamounts.get(2);// discount
+
+				discount_amount = (discount_amount / 30) * pf.getDays();
+
+				System.out.println("new_discount:" + discount_amount);
+//				double bothdiscount = discount_amount + addon_discount_amount;
+//				System.out.println("addon_discount_amount:" + addon_discount_amount);
+				//
+
 				System.out.println("msoamount  value***********:" + pf.getMsoamount() + "customeramount:"
 						+ pf.getCustomeramount());
 				System.out.println("msoamount double value*******:" + pf.getMsoamount().doubleValue()
@@ -2497,7 +2646,7 @@ public class PackageManage {
 
 					int month = daysforplan / 30;
 					double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, String.valueOf(new_pack_id),
-							month);
+							month, 1);
 					System.out.println("discount:" + discount);
 					discount = discount / daysforplan;// perday discount
 					System.out.println("discount per day vlaue:" + discount);
@@ -2529,7 +2678,7 @@ public class PackageManage {
 					if (checkdisunderlco) {
 						// Distributor-related logic
 						int distributorid = operatorrepo.getDistributorId(lcoId);
-						int reference_id = c.getPackageMasterByBase(pf.getPackageid()).getReferenceid();
+//						int reference_id = c.getPackageMasterByBase(pf.getPackageid()).getReferenceid();
 						int newpackid = c.getPackageIdByOrderid(reference_id);
 						System.out.println("new_pack_id" + newpackid);
 						boolean ischecked = distributorcommissionRepository.checkIsUsed(lcoId, distributorid,
@@ -2702,7 +2851,7 @@ public class PackageManage {
 		try {
 			boolean s = false;
 			double new_balance = 0.0;
-
+System.out.println("lco:"+lco);
 			for (PackageInformation p : lco) {
 				boolean isretailerwallet = c.checkWalletBalance(retailerid);
 				if (retailerid > 0 && isretailerwallet) {
@@ -2719,6 +2868,7 @@ public class PackageManage {
 					oldamount = customeramount;
 					olddays = days1;
 					daysperamount = oldamount / olddays;
+					System.out.println("customeramount:"+customeramount+"oldamount:"+oldamount+"oldays:"+olddays+"daysperamount:"+daysperamount);
 					if (oldamount > 0) {
 						customer_amount_sublco = (daysperamount * p.getDays());
 					}
@@ -2735,28 +2885,43 @@ public class PackageManage {
 					double sum_of_lco_amount = days * day_amount; //
 					int subid = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard).getSubid();
 					double discount_amount = 0.0;
+					double addon_discount_amount = 0.0;
 					int opid = retailermasterRepository.getByRetailerId(retailerid).getOperatorId();
-					double ret_oldbalance = retailermasterRepository.getByRetailerId(retailerid).getBalance()
+					double ret_oldbalance = retailermasterRepository.findByRetailerIdForUpdate(retailerid).getBalance()
 							.doubleValue();
 					int baseid = 0;
-					if (pm.getType() == 1) {
-						int reference_id = packagemasterRepository.findById(p.getPackageid()).getReferenceid();
-						baseid = c.getPackageIdByOrderid(reference_id);
-						double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
-						int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
-
-						discount_amount = commonClass.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard,
-								pack_rate);
-						discount_amount = (discount_amount / 30) * days;
-					}
+//					if (pm.getType() == 1) {
+//						int reference_id = packagemasterRepository.findById(p.getPackageid()).getReferenceid();
+//						baseid = c.getPackageIdByOrderid(reference_id);
+//						double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
+//						int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
+//
+//						discount_amount = commonClass.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard,
+//								pack_rate, 1);
+//						discount_amount = (discount_amount / 30) * days;
+//					}
+//					// new addon discount
+//					if (pm.getType() == 2) {
+//						int reference_id = packagemasterRepository.findById(p.getPackageid()).getReferenceid();
+//						int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+//						double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
+//						int area_id = subscribermstRepository.getAreaidBySubid(subid);
+//
+//						addon_discount_amount = commonClass.getDiscountByOpAreaPack(opid, addonid, area_id, smartcard,
+//								pack_rate, 2);
+//						addon_discount_amount = (addon_discount_amount / 30) * days;
+//					}
+//					double bothdiscount = discount_amount + addon_discount_amount;
+					//
 
 					int check_sublcorate = retailermasterRepository.getByRetailerId(retailerid).getSublcoDiscount();
 //					double cus_amt_sublco = sublco_rate + subinfo.getWithoutBaseAmount();
 					double customer_amount = 0.0;
-					customer_amount = (days * day_amount_customer) - discount_amount;
-
+//					customer_amount = (days * day_amount_customer) - bothdiscount;
+					customer_amount = (days * day_amount_customer);
+					System.out.println("customeramount:"+customer_amount);
 					if (check_sublcorate == 0) {
-						new_balance = (ret_oldbalance + customer_amount);
+						new_balance = (ret_oldbalance + customer_amount_sublco);
 					} else {
 						new_balance = (ret_oldbalance + customer_amount_sublco);
 					}
@@ -2802,7 +2967,7 @@ public class PackageManage {
 					srl.setExtra2(String.valueOf(0));
 					srl.setLogdate(Dateformat.getCurrentDatetime());
 					if (check_sublcorate == 0) {
-						srl.setCustomeramt(customer_amount);
+						srl.setCustomeramt(customer_amount_sublco);
 					} else {
 						srl.setCustomeramt(customer_amount_sublco);
 					}
@@ -2810,7 +2975,12 @@ public class PackageManage {
 
 					s = retailerrechargelogRepository.save(srl) != null;
 					if (s && cas_response.contains("Success")) {
-						retailermasterRepository.CreditBalance(retailerid, new_balance);
+						RetailerMaster rm=retailermasterRepository.findByRetailerIdForUpdate(retailerid);
+						rm.setBalance(BigDecimal.valueOf(new_balance));
+						rm.setRetailerId(retailerid);
+						
+						retailermasterRepository.save(rm);
+//						retailermasterRepository.CreditBalance(retailerid, new_balance);
 						isretailerwallet = c.checkWalletBalance(retailerid);
 					}
 				}
@@ -2920,8 +3090,9 @@ public class PackageManage {
 				rl.setComment(comment);
 				rl.setTransactionDate(Dateformat.getCurrentDatetime());
 				if (rechargeLogRepository.save(rl) != null) {
-					op.setBalance(BigDecimal.valueOf(new_balance));
-					operatorrepo.save(op);
+					Operator op1 = operatorrepo.findByOperatorids(lcoid);
+					op1.setBalance(BigDecimal.valueOf(new_balance));
+					operatorrepo.save(op1);
 
 				}
 			}
@@ -3029,13 +3200,15 @@ public class PackageManage {
 				if (rechargeLogRepository.save(rl) != null) {
 
 					if (isretailer_wallet) {
-						op.setBalance(BigDecimal.valueOf(op.getBalance().doubleValue() - lco_amount));
+						Operator op1 = operatorrepo.findByOperatorids(lcoId);
+						op1.setBalance(BigDecimal.valueOf(op1.getBalance().doubleValue() - lco_amount));
 //						operatorrepo.debitBalance(lcoId, lco_amount);
-						operatorrepo.save(op);
+						operatorrepo.save(op1);
 					} else {
+						Operator op1 = operatorrepo.findByOperatorids(lcoId);
 //						operatorrepo.creditBalance(lcoId, lco_amount);
-						op.setBalance(BigDecimal.valueOf(new_balance));
-						operatorrepo.save(op);
+						op1.setBalance(BigDecimal.valueOf(new_balance));
+						operatorrepo.save(op1);
 					}
 
 				}
@@ -3322,20 +3495,36 @@ public class PackageManage {
 				double oldBalance = op.getBalance().doubleValue();
 				double lcoAmount = 0;
 				double newBalance;
-
+				double addon_discount_amount = 0;
+//				int areaId = subscribermstRepository.findAreaIdById(subId);
+				int areaId = subscribermstRepository.getAreaidBySubid(subId);
+				int newOrderId = packagemasterRepository.findById(pf.getPackageid()).getReferenceid();
 				if (userAgent == USER_AGENT_TYPE_5 || userAgent == USER_AGENT_TYPE_6
 						|| userAgent == USER_AGENT_TYPE_7) {
 					if (pf.getProducttype() == pt.basetype) {
-						int areaId = subscribermstRepository.findAreaIdById(subId);
-						int newOrderId = packagemasterRepository.findById(pf.getPackageid()).getReferenceid();
+
 						int newPackId = packagesRepository.findByOrderid(newOrderId).getPackageid();
 						double newMrp = packagemasterRepository.findById(pf.getPackageid()).getLcocommission();
 						double newDiscount = commonClass.getDiscountByOpAreaPack(lcoId, newPackId, areaId, smartcard,
-								newMrp);
+								newMrp, 1);
 						double daysDiscount = (newDiscount / 30) * pf.getDays();
 						// Assuming you want to consider the discount here
 						lcoAmount = pf.getLcocommission() * pf.getDays() - daysDiscount;
 					}
+					// new addon discount
+					if (pf.getProducttype() == 2) {
+
+						int addonid = c.getPackageIdByOrderidPackagetype(newOrderId, 2);
+						double newMrp = packagemasterRepository.findById(pf.getPackageid()).getLcocommission();
+						double addondiscount = commonClass.getDiscountByOpAreaPack(lcoId, addonid, areaId, smartcard,
+								newMrp, 2);
+						double addondaysDiscount = (addondiscount / 30) * pf.getDays();
+						// Assuming you want to consider the discount here
+						lcoAmount = pf.getLcocommission() * pf.getDays() - addondaysDiscount;
+					}
+
+					//
+
 					rl.setTransactionGroupType(pf.getProducttype() + 1);
 					rl.setTransactionType(LCO_COMMISSION_CREDIT);
 					newBalance = oldBalance + lcoAmount;
@@ -3363,8 +3552,9 @@ public class PackageManage {
 				rl.setIp(String.valueOf(0)); // New due amount
 
 				if (rechargeLogRepository.save(rl) != null) {
-					op.setBalance(BigDecimal.valueOf(op.getBalance().doubleValue() - lcoAmount));
-					operatorrepo.save(op);
+					Operator op1 = operatorrepo.findByOperatorids(lcoId);
+					op1.setBalance(BigDecimal.valueOf(op1.getBalance().doubleValue() - lcoAmount));
+					operatorrepo.save(op1);
 //					operatorrepo.debitBalance(lcoId, lcoAmount);
 
 				}
@@ -3528,7 +3718,7 @@ public class PackageManage {
 
 	public void insertSubscriberRechargeLogPackage(int castype, String smartcard, String expiryDate,
 			List<PackageInformation> lco, String remarks, String casResponse, String transactionRemarks,
-			double customerAmount) {
+			double customerAmount, int retailerid, int plantype, String plan, int useragent) {
 		try {
 			System.out.println("subscriber rechargelog start************" + smartcard);
 			boolean isSuccess = false;
@@ -3557,21 +3747,49 @@ public class PackageManage {
 						"sumoflcoamount************" + sumOfLcoAmount + "days:" + days + "dayamount:" + dayAmount);
 				// Calculate discount if applicable
 				double commissionvalue = 0.00;
-				if (pm.getType() == 1) {
-					int referenceId = pm.getReferenceid();
-					int baseId = c.getPackageIdByOrderid(referenceId);
-					double packRate = pm.getLcocommission();
-					int areaId = content.getAreaid();
-					discountAmount = (c.getDiscountByOpAreaPack(content.getOperatorid(), baseId, areaId, smartcard,
-							packRate) / 30) * days;
-					if (discountAmount > 0 || discountAmount > 0.00) {
-						commissionvalue = (c.getCommissionByOpAreaPack(content.getOperatorid(), baseId, areaId,
-								smartcard) / 30) * days;
-					}
+//				double addon_discount = 0;
+				int referenceId = pm.getReferenceid();
+				int areaId = content.getAreaid();
+//				if (pm.getType() == 1) {
+//
+//					int baseId = c.getPackageIdByOrderid(referenceId);
+//					double packRate = pm.getLcocommission();
+//
+//					discountAmount = (c.getDiscountByOpAreaPack(content.getOperatorid(), baseId, areaId, smartcard,
+//							packRate, 1) / 30) * days;
+//					if (discountAmount > 0 || discountAmount > 0.00) {
+//						commissionvalue = (c.getCommissionByOpAreaPack(content.getOperatorid(), baseId, areaId,
+//								smartcard, 1) / 30) * days;
+//					}
+//
+//					System.out.println("commissionvalue:" + commissionvalue);
+//
+//				}
+//				// new addon discount
+//				if (pm.getType() == 2) {
+//
+//					int addonId = c.getPackageIdByOrderidPackagetype(referenceId, 2);
+//					double packRate = pm.getLcocommission();
+//
+//					addon_discount = (c.getDiscountByOpAreaPack(content.getOperatorid(), addonId, areaId, smartcard,
+//							packRate, 2) / 30) * days;
+//					if (addon_discount > 0 || addon_discount > 0.00) {
+//						commissionvalue = (c.getCommissionByOpAreaPack(content.getOperatorid(), addonId, areaId,
+//								smartcard, 2) / 30) * days;
+//					}
+//
+//					System.out.println("commissionvalue:" + commissionvalue);
+//
+//				}
+//				double bothdiscount = discountAmount + addon_discount;
+				//
 
-					System.out.println("commissionvalue:" + commissionvalue);
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(content.getOperatorid(), smartcard,
+						String.valueOf(p.getPackageid()), 0, plantype, plan, retailerid, useragent, 0);
+				double new_discount = discountamounts.get(2);// discount
 
-				}
+				discountAmount = (new_discount / 30) * days;
+
 				System.out.println("commissionvalue:" + commissionvalue + "suboflcoamount:" + sumOfLcoAmount);
 				if (commissionvalue > 0 || commissionvalue > 0.00) {
 					sumOfLcoAmount = commissionvalue;
@@ -3579,7 +3797,7 @@ public class PackageManage {
 
 				double customerAmountTotal = (days * dayAmountCustomer) - discountAmount;
 				System.out.println("customeramounttoal:" + customerAmountTotal + "dayamountcustomer:"
-						+ dayAmountCustomer + "discountamount:" + discountAmount);
+						+ dayAmountCustomer + "discountamount:" + discountAmount + "bothdiscount:" + discountAmount);
 				double newBalance = content.getBalance() - customerAmountTotal;
 
 				System.out.println("sublcoamount:" + sumOfLcoAmount);
@@ -3871,7 +4089,7 @@ public class PackageManage {
 	@Transactional
 	public void recharge_logDetectFromretailer(int castype, String smartcard, String expiry_date,
 			SubscriberInfo subinfo, String remarks, String cas_response, String transaction_remarks, int retailer_id,
-			double sublco_rate) {
+			double sublco_rate, int plantype, String plan, int useragent) {
 
 		try {
 			boolean s = false;
@@ -3901,6 +4119,7 @@ public class PackageManage {
 				double Olddue_amount = 0;
 				double New_due_amount = 0;
 				double emi_amt = 0;
+//				double addon_discount = 0;
 
 				String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * p.getDays());
 				emi_amt = Double.valueOf(EMIAmt);
@@ -3912,14 +4131,36 @@ public class PackageManage {
 					emi_amt = Olddue_amount;
 				}
 				int subid = smartcardallocationRepository.findSmartcardAllocationBySmartcard(smartcard).getSubid();
-				if (pm.getType() == 1) {
-					int reference_id = packagemasterRepository.findById(p.getPackageid()).getReferenceid();
-					baseid = packagesRepository.findByOrderid(reference_id).getPackageid();
-					double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
-					int area_id = subscribermstRepository.getAreaidBySubid(subid);
-					discount_amount = commonClass.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard, pack_rate);
-					discount_amount = (discount_amount / 30) * days;
-				}
+				int reference_id = packagemasterRepository.findById(p.getPackageid()).getReferenceid();
+				int area_id = subscribermstRepository.getAreaidBySubid(subid);
+//				if (pm.getType() == 1) {
+//
+//					baseid = packagesRepository.findByOrderid(reference_id).getPackageid();
+//					double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
+//
+//					discount_amount = commonClass.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard, pack_rate,
+//							1);
+//					discount_amount = (discount_amount / 30) * days;
+//				}
+//				// new addon discount
+//				if (pm.getType() == 2) {
+//
+//					int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+//					double pack_rate = packagemasterRepository.findById(p.getPackageid()).getLcocommission();
+//
+//					addon_discount = commonClass.getDiscountByOpAreaPack(opid, addonid, area_id, smartcard, pack_rate,
+//							2);
+//					addon_discount = (addon_discount / 30) * days;
+//				}
+//				double bothdiscount = discount_amount + addon_discount;
+				//
+
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(opid, smartcard,
+						String.valueOf(p.getPackageid()), 0, plantype, plan, retailer_id, useragent, 0);
+				double new_discount = discountamounts.get(2);// discount
+
+				discount_amount = (new_discount / 30) * days;
+
 				double ret_oldbalance = retailermasterRepository.getByRetailerId(retailer_id).getBalance()
 						.doubleValue();
 				System.out.println("ret_oldbalance******" + ret_oldbalance);
@@ -4029,7 +4270,7 @@ public class PackageManage {
 			int subId = c.getSubId_By_Smartcard(smartcard);
 
 			// Check if the operator is online
-
+			Operator op = operatorrepo.getOperatorByOperatorId(lcoId);
 			// Loop through each PackageInformation object in the lco list
 			for (PackageInformation pf : lco) {
 				boolean isLcoOnline = c.checkIsOnlineOperator(lcoId);
@@ -4037,7 +4278,7 @@ public class PackageManage {
 				RechargeLog rl = new RechargeLog();
 				rl.setReferenceId(smartcard);
 				rl.setOperatorId(lcoId);
-				rl.setLcoGroupId(c.getlcogroupid(lcoId));
+				rl.setLcoGroupId(op.getLcogroupid());
 				rl.setCastype(castype);
 				rl.setExtra3(String.valueOf(userAgent));
 				rl.setExpiryDate(expiryDate);
@@ -4125,26 +4366,44 @@ public class PackageManage {
 		// table pakcage_master, field reference_id
 		int baseid = c.getPackageIdByOrderid(reference_id);
 		double commission = 0.00;
+		double addon_discount = 0;
 		// Table packages, Field- package_id
+
+		int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
+		double pack_rate = c.getPackageMasterByBase(pf.getPackageid()).getLcocommission();
 		if (userAgent == 5 || userAgent == 6 || userAgent == 7) {
 
 			if (pf.getProducttype() == pt.basetype) {
 
-				double pack_rate = c.getPackageMasterByBase(pf.getPackageid()).getLcocommission();
 				// Table Packagemaster - lcocommission
 
-				int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
-
-				discount_amount = c.getDiscountByOpAreaPack(lcoid, baseid, area_id, smartcard, pack_rate);
+				discount_amount = c.getDiscountByOpAreaPack(lcoid, baseid, area_id, smartcard, pack_rate, 1);
 
 				discount_amount = (discount_amount / 30) * pf.getDays();
 				if (discount_amount > 0 || discount_amount > 0.00) {
-					commission = c.getCommissionByOpAreaPack(lcoid, baseid, area_id, smartcard);
+					commission = c.getCommissionByOpAreaPack(lcoid, baseid, area_id, smartcard, 1);
 				}
 
 				System.out.println("commission:" + commission);
 
 			}
+
+			// new addon discount
+			if (pf.getProducttype() == 2) {
+
+				int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+
+				addon_discount = c.getDiscountByOpAreaPack(lcoid, addonid, area_id, smartcard, pack_rate, 2);
+
+				addon_discount = (addon_discount / 30) * pf.getDays();
+				if (addon_discount > 0 || addon_discount > 0.00) {
+					commission = c.getCommissionByOpAreaPack(lcoid, addonid, area_id, smartcard, 2);
+				}
+
+			}
+			double bothdiscount = discount_amount + addon_discount;
+
+			//
 
 			// if subscriber ?
 			if (commission > 0 || commission > 0.00) {
@@ -4164,7 +4423,7 @@ public class PackageManage {
 
 			}
 			System.out.println("lcoamount;" + lco_amount + "discount_amount:" + discount_amount + "msoamount:"
-					+ pf.getMsoamount());
+					+ pf.getMsoamount() + "bothdiscount:" + bothdiscount);
 
 		} else {
 			System.out.println("useragent 12345 refund operator ===========");
@@ -4177,7 +4436,7 @@ public class PackageManage {
 				int daysforplan = c.getPlanDays(Integer.parseInt(plan));
 
 				int month = daysforplan / 30;
-				double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, String.valueOf(baseid), month);
+				double discount = c.getMsoDiscountByOperatorPackageidAndMonth(opid, String.valueOf(baseid), month, 1);
 				System.out.println("discount:" + discount);
 				discount = discount / daysforplan;
 				System.out.println("perday discount :" + discount);
@@ -4462,9 +4721,11 @@ public class PackageManage {
 				// Set common properties for the DistributorRechargeLog
 				rl.setSmartCard(smartcard);
 				rl.setOperatorId(operatorid);
-				int groupid = Integer.parseInt(operatorrepo.getGroupid(distributorid));
-				System.out.println("groupid" + groupid);
-				rl.setGroupId(groupid);
+				Operator ope=operatorrepo.getOperatorByOperatorId(distributorid);
+//				int groupid = Integer.parseInt(operatorrepo.getGroupid(distributorid));
+//				System.out.println("groupid" + groupid);
+				
+				rl.setGroupId(ope.getLcogroupid());
 				rl.setCaType(castype);
 				rl.setDistributorId(distributorid);
 				rl.setExpiryDate(expiry_date);
@@ -5122,7 +5383,8 @@ public class PackageManage {
 
 	@Transactional
 	public void recharge_logUser(String smartcard, int castype, List<PackageInformation> lco, String expiry_date,
-			int useragent, String useragent_remarks, int user_id, String remarks2, boolean iscollected) {
+			int useragent, String useragent_remarks, int user_id, String remarks2, boolean iscollected, int plantype,
+			String plan, int retailerid) {
 		try {
 
 			System.out.println("user before ---------");
@@ -5150,27 +5412,46 @@ public class PackageManage {
 				double new_balance = 0;
 				double discount_amount = 0;
 				double lco_commission = pf.getLcocommission() * pf.getDays();
+//				double addon_discount = 0;
 				System.out.println(
 						"dayss " + pf.getDays() + "lco comm" + lco_commission + "mso comm" + pf.getMsoamount());
 				SmartcardAllocation sa = c.getSmartcardAllocationBySmartcard(smartcard);
 
 				boolean is_lco_online = c.checkIsOnlineOperator(lcoid);
+				PackageMaster pm = c.getPackageMasterByBase(pf.getPackageid());// table package master,field
+				// reference id
 
-				if (pf.getProducttype() == 1) {
-					PackageMaster pm = c.getPackageMasterByBase(pf.getPackageid());// table package master,field
-																					// reference id
+				int reference_id = pm.getReferenceid();
+				double pack_rate = pm.getLcocommission();
+//				int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
+//			if (pf.getProducttype() == 1) {
+//
+//					int baseid = c.getPackageIdByOrderid(reference_id); // Table packages, Field- package_id
+//
+//					discount_amount = c.getDiscountByOpAreaPack(lcoid, baseid, area_id, smartcard, pack_rate, 1);
+//
+//					discount_amount = (discount_amount / 30) * pf.getDays();
+//				}
+//				// new addon discount
+//				if (pf.getProducttype() == 2) {
+//	
+//					int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2); // Table packages, Field-
+//																						// package_id
+//
+//					addon_discount = c.getDiscountByOpAreaPack(lcoid, addonid, area_id, smartcard, pack_rate, 1);
+//
+//					addon_discount = (addon_discount / 30) * pf.getDays();
+//
+//				}
+//				double bothdiscount = discount_amount + addon_discount;
+				//
 
-					int reference_id = pm.getReferenceid();
-					int baseid = c.getPackageIdByOrderid(reference_id); // Table packages, Field- package_id
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(lcoid, smartcard,
+						String.valueOf(pf.getPackageid()), 0, plantype, plan, retailerid, useragent, 0);
+				double new_discount = discountamounts.get(2);// discount
 
-					double pack_rate = pm.getLcocommission();
+				discount_amount = (new_discount / 30) * pf.getDays();
 
-					int area_id = c.getSubscriberMstDetailsbySubId(subid).getAreaid();
-
-					discount_amount = c.getDiscountByOpAreaPack(lcoid, baseid, area_id, smartcard, pack_rate);
-
-					discount_amount = (discount_amount / 30) * pf.getDays();
-				}
 				boolean isEmi = c.checkEmiStatus(smartcard);
 
 				double Olddue_amount = 0;
@@ -5202,7 +5483,7 @@ public class PackageManage {
 				System.out
 						.println("lco commission in qr ---" + lco_amount + " customer pay amount  " + customer_amount);
 				double submsocommission = pf.getMsoamount().doubleValue() * pf.getDays();
-				int reference_id = 0;
+//				int reference_id = 0;
 
 				boolean checkdisunderlco = operatorrepo.checkIsDistributorUnderLco(lcoid) > 0;
 				if (checkdisunderlco) {
@@ -5260,7 +5541,8 @@ public class PackageManage {
 				System.out.println("lco commission in qr ---" + lco_amount);
 
 				System.out.println("recharge_logDetectFromlco  : Old bal:" + old_balance + " LCO AMOUNT :L" + lco_amount
-						+ " New balance :" + new_balance + "discount :" + discount_amount);
+						+ " New balance :" + new_balance + "discount :" + discount_amount + "discount_amount:"
+						+ discount_amount);
 				double mrp = pf.getRate().doubleValue() * pf.getDays();
 				double tax = pf.getTax() * pf.getDays();
 //				double customer_amount = (pf.getCustomeramount().doubleValue() * pf.getDays());
@@ -5316,8 +5598,10 @@ public class PackageManage {
 		}
 	}
 
+	@Transactional
 	public void insertSubscriberRechargeLogQR(int castype, String smartcard, String expiryDate,
-			List<PackageInformation> lco, String remarks, String casResponse, int user_id, double customerAmount) {
+			List<PackageInformation> lco, String remarks, String casResponse, int user_id, double customerAmount,
+			int plantype, String plan, int useragent, int retailerid) {
 		try {
 
 			for (PackageInformation p : lco) {
@@ -5345,16 +5629,34 @@ public class PackageManage {
 				double sumOfLcoAmount = days * dayAmount;
 				double discountAmount = 0.0;
 				SubscriberMst content = c.getSubscriberMstDetailsbySubId(subId);
-
+//				double addon_discount = 0;
 				// Calculate discount if applicable
-				if (pm.getType() == 1) {
-					int referenceId = pm.getReferenceid();
-					int baseId = c.getPackageIdByOrderid(referenceId);
-					double packRate = pm.getLcocommission();
-					int areaId = content.getAreaid();
-					discountAmount = (c.getDiscountByOpAreaPack(content.getOperatorid(), baseId, areaId, smartcard,
-							packRate) / 30) * days;
-				}
+				int referenceId = pm.getReferenceid();
+				double packRate = pm.getLcocommission();
+				int areaId = content.getAreaid();
+//				if (pm.getType() == 1) {
+//
+//					int baseId = c.getPackageIdByOrderid(referenceId);
+//
+//					discountAmount = (c.getDiscountByOpAreaPack(content.getOperatorid(), baseId, areaId, smartcard,
+//							packRate, 1) / 30) * days;
+//				}
+//				// new addon discount
+//				if (pm.getType() == 2) {
+//					int addonid = c.getPackageIdByOrderidPackagetype(referenceId, 2);
+//
+//					addon_discount = (c.getDiscountByOpAreaPack(content.getOperatorid(), addonid, areaId, smartcard,
+//							packRate, 2) / 30) * days;
+//
+//				}
+//				double bothdiscount = discountAmount + addon_discount;
+				//
+
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(content.getOperatorid(), smartcard,
+						String.valueOf(p.getPackageid()), 0, plantype, plan, retailerid, useragent, 0);
+				double new_discount = discountamounts.get(2);// discount
+
+				discountAmount = (new_discount / 30) * days;
 
 				double customerAmountTotal = (days * dayAmountCustomer) - discountAmount;
 				double newBalance = content.getBalance() - customerAmountTotal;
@@ -5598,7 +5900,7 @@ public class PackageManage {
 
 	public void recharge_logDetectFromretailerWithAll(int castype, String smartcard, String expiry_date,
 			SubscriberInfo subinfo, String remarks, String cas_response, String transaction_remarks, int retailer_id,
-			double sublco_rate) {
+			double sublco_rate, int plantype, String plan, int useragent) {
 
 		try {
 			boolean s = false;
@@ -5643,6 +5945,7 @@ public class PackageManage {
 				double Olddue_amount = 0;
 				double New_due_amount = 0;
 				double emi_amt = 0;
+//				double addon_discount = 0;
 
 				String EMIAmt = df3.format(c.getPerDayEMIAmt(smartcard) * p.getDays());
 				emi_amt = Double.valueOf(EMIAmt);
@@ -5655,23 +5958,42 @@ public class PackageManage {
 					emi_amt = Olddue_amount;
 				}
 				System.out.println("old dueamt " + Olddue_amount + " new due amount  " + New_due_amount);
+				int reference_id = pm.getReferenceid();
+				int sub_id = c.getSubId_By_Smartcard(smartcard);
+				double pack_rate = pm.getLcocommission();
+
+				int area_id = subscribermstRepository.getAreaid(sub_id);
 				if (pm.getType() == 1) {
-					int reference_id = pm.getReferenceid();
+
 					baseid = c.getPackageIdByOrderid(reference_id);
-
-					double pack_rate = pm.getLcocommission();
-
-					int sub_id = c.getSubId_By_Smartcard(smartcard);
-
-					int area_id = subscribermstRepository.getAreaid(sub_id);
-
-					discount_amount = c.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard, pack_rate);
-
-					discount_amount = (discount_amount / 30) * days;
-					System.out.println("discount_amount:" + discount_amount);
 				}
+//				if (pm.getType() == 1) {
+//
+//					baseid = c.getPackageIdByOrderid(reference_id);
+//					discount_amount = c.getDiscountByOpAreaPack(opid, baseid, area_id, smartcard, pack_rate, 1);
+//
+//					discount_amount = (discount_amount / 30) * days;
+//					System.out.println("discount_amount:" + discount_amount);
+//				}
+//				// new addon discount
+//				if (pm.getType() == 2) {
+//					int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+//					addon_discount = c.getDiscountByOpAreaPack(opid, addonid, area_id, smartcard, pack_rate, 2);
+//
+//					addon_discount = (addon_discount / 30) * days;
+//					System.out.println("addon discount:" + addon_discount);
+//
+//				}
+//				double bothdiscount = discount_amount + addon_discount;
+				//
 
-				System.out.println("ret_oldbalance-------" + ret_oldbalance);
+				List<Double> discountamounts = commonClass.GET_DISCOUNT_DETAILS(opid, smartcard,
+						String.valueOf(p.getPackageid()), 0, plantype, plan, retailer_id, useragent, 0);
+				double new_discount = discountamounts.get(2);// discount
+
+				discount_amount = (new_discount / 30) * days;
+
+				System.out.println("ret_oldbalance-------" + ret_oldbalance + "discount_amount:" + discount_amount);
 
 				double cus_amount = 0.0;
 
@@ -5690,7 +6012,8 @@ public class PackageManage {
 					customer_amount = (p.getCustomeramount().doubleValue() * days) - discount_amount;
 				} else {
 					System.out.println("msoamount:" + p.getMsoamount());
-					customer_amount = (p.getMsoamount().doubleValue() * days) - discount_amount;
+//					customer_amount = (p.getMsoamount().doubleValue() * days) - discount_amount;
+					customer_amount = (p.getMsoamount().doubleValue() * days);
 				}
 				System.out.println("customer_amount*************:" + customer_amount);
 				double cus_amt_sublco = 0.0;
@@ -5820,26 +6143,38 @@ public class PackageManage {
 				double lco_amount = 0;
 				double new_balance = 0;
 				double discount_amount = 0.0;
+				double addon_discount = 0;
 
 				boolean is_lco_online = c.checkIsOnlineOperator(lcoid);
-				PackageMaster pm = new PackageMaster();
+				PackageMaster pm = packagemasterRepository.getByPackageId(pf.getPackageid());
+				int reference_id = pm != null ? pm.getReferenceid() : 0;// package master referenceid
+				double pack_rate = pm != null ? pm.getLcocommission() : 0;// package master table lco commission
+
+				int area_id = subscribermstRepository.getAreaid(subid);
 				if (user_agent == 5 || user_agent == 6 || user_agent == 7) {
 
 					if (pf.getProducttype() == 1) {
-						pm = packagemasterRepository.getByPackageId(pf.getPackageid());
-						int reference_id = pm != null ? pm.getReferenceid() : 0;// package master referenceid
+
 						Packages pk = packagesRepository.getByOrderid(reference_id);
 						int baseid = pk != null ? pk.getPackageid() : 0;// packages field package_id
 
-						double pack_rate = pm != null ? pm.getLcocommission() : 0;// package master table lco commission
-
-						int area_id = subscribermstRepository.getAreaid(subid);
-
-						discount_amount = c.getDiscountByOpAreaPack(lcoid, baseid, area_id, smartcard, pack_rate);
+						discount_amount = c.getDiscountByOpAreaPack(lcoid, baseid, area_id, smartcard, pack_rate, 1);
 
 						discount_amount = (discount_amount / 30) * pf.getDays();
 
 					}
+					// new addon discount
+					if (pf.getProducttype() == 2) {
+						int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+
+						addon_discount = c.getDiscountByOpAreaPack(lcoid, addonid, area_id, smartcard, pack_rate, 2);
+
+						addon_discount = (addon_discount / 30) * pf.getDays();
+
+					}
+
+					double bothdiscount = discount_amount + addon_discount;
+					//
 
 					// if subscriber ?
 					lco_amount = pf.getLcocommission() * pf.getDays();
@@ -5856,7 +6191,7 @@ public class PackageManage {
 					} else {
 						rl.setTransactionType(5);// LCO commission credit
 //                        System.out.println("LCO Not register for Refund to LCo WALLTER");
-						lco_amount = lco_amount - discount_amount;
+						lco_amount = lco_amount - bothdiscount;
 						new_balance = old_balance + lco_amount;
 
 					}
@@ -5926,25 +6261,38 @@ public class PackageManage {
 				double sum_of_lco_amount = days * day_amount; //
 				int sub_id = c.getSubId_By_Smartcard(smartcard);
 				double discount_amount = 0.0;
-
+				double addon_discount = 0.0;
 				SubscriberMst content = c.getSubscriberMstDetailsbySubId(sub_id);
+				int reference_id = pm != null ? pm.getReferenceid() : 0;// package master referenceid
+				double pack_rate = pm != null ? pm.getLcocommission() : 0;// package field package rate
+				int area_id = subscribermstRepository.getAreaid(sub_id);
 				if (pm.getType() == 1) {
 
-					int reference_id = pm != null ? pm.getReferenceid() : 0;// package master referenceid
 					Packages pk = packagesRepository.getByOrderid(reference_id);
 					int baseid = pk != null ? pk.getPackageid() : 0;// packages field package_id
 
-					double pack_rate = pk != null ? pk.getPackagerate() : 0;// package field package rate
-
-					int area_id = subscribermstRepository.getAreaid(sub_id);
-
 					discount_amount = c.getDiscountByOpAreaPack(content.getOperatorid(), baseid, area_id, smartcard,
-							pack_rate);
+							pack_rate, 1);
 
 					discount_amount = (discount_amount / 30) * days;
 
 				}
-				double customer_amount = (days * day_amount_customer) - discount_amount;
+				// new addon discount
+				if (pm.getType() == 2) {
+
+					int addonid = c.getPackageIdByOrderidPackagetype(reference_id, 2);
+
+					addon_discount = c.getDiscountByOpAreaPack(content.getOperatorid(), addonid, area_id, smartcard,
+							pack_rate, 2);
+
+					addon_discount = (addon_discount / 30) * days;
+
+				}
+				double bothdiscount = discount_amount + addon_discount;
+				System.out.println("addon_discount:" + addon_discount + "bothdiscount:" + bothdiscount);
+				//
+
+				double customer_amount = (days * day_amount_customer) - bothdiscount;
 				double new_balance = (content.getBalance() + customer_amount);
 				srl.setSubId(sub_id);
 				srl.setMrp(sum_of_mrp);
@@ -6120,7 +6468,8 @@ public class PackageManage {
 
 			int area_id = subscribermstRepository.getAreaid(object.getSubid());
 
-			double new_discount = c.getDiscountByOpAreaPack(object.getOpid(), new_pack_id, area_id, smartcard, new_mrp);
+			double new_discount = c.getDiscountByOpAreaPack(object.getOpid(), new_pack_id, area_id, smartcard, new_mrp,
+					1);
 
 			double days_discount = (new_discount / 30) * dayscal;
 			System.out.println("new_discount: " + new_discount + " ::: newviewableDays: " + newviewableDays

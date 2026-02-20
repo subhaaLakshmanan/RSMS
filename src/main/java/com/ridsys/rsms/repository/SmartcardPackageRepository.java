@@ -384,4 +384,11 @@ public interface SmartcardPackageRepository extends JpaRepository<SmartcardPacka
 	@Query(nativeQuery = true)
 	List<SubscriberDetails> getExpirySubscriberListforSublcoOpidAreaidStreet(String fromdate, String todate,int areaid,int operatorid,int streetid);
 	
+	
+	@Query(value = "select count(sp.smartcard)  as  count from smartcard_package as sp ,subscriber_accounts as sa,subscriber_mst as sm where sp.expiry_date>now() and sa.isblock_box=false and sa.suspend_status=0 and sa.status=1 and sa.sub_id=sm.id and sm.operator_id in :operatorid and sa.smartcard=sp.smartcard", nativeQuery = true)
+	Integer getActiveSubscriptionByDistributor(List<Integer> operatorid);
+	
+	@Query(value = "select count(sp.smartcard)  as  count from smartcard_package as sp ,subscriber_accounts as sa,subscriber_mst as sm where sp.expiry_date<now() and  sa.isblock_box=false and sa.sub_id=sm.id and sm.operator_id in :operatorid and sa.smartcard=sp.smartcard and  sa.suspend_status=0 and sa.status=1", nativeQuery = true)
+	Integer getDeactiveSubscriptionByDistributor(List<Integer> operatorid);
+	
 }

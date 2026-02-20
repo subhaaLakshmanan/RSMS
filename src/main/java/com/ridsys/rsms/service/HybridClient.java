@@ -2,6 +2,7 @@ package com.ridsys.rsms.service;
 
 import java.util.List;
 
+
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
@@ -17,11 +18,13 @@ import com.ridsys.rsms.responce.MessageResponse;
 import com.ridsys.rsms.security.HybridClientConfig;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
-
-//@FeignClient(name = "user-check", url = "http://192.168.70.201:8989/Hybrid", configuration = HybridClientConfig.class)
+//@FeignClient(name = "user-check", url = "http://rbdigital.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
+//@FeignClient(name = "user-check", url = "http://rdigital.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
+//@FeignClient(name = "user-check", url = "http://amareshwara.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
+@FeignClient(name = "user-check", url = "http://192.168.70.201:8989/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "http://scnw.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "http://103.183.47.213:8585/Hybrid", configuration = HybridClientConfig.class)
-@FeignClient(name = "user-check", url = "https://cas.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
+//@FeignClient(name = "user-check", url = "https://cas.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 //@FeignClient(name = "user-check", url = "https://jcmpy.ridsys.in:8585/Hybrid", configuration = HybridClientConfig.class)
 public interface HybridClient {
 
@@ -47,7 +50,8 @@ public interface HybridClient {
 			@RequestParam @NotBlank(message = "mobileno is must") String mobileno,
 			@RequestParam @NotBlank(message = "password is must") String password,
 			@RequestParam @NotBlank(message = "area is must") String area,
-			@RequestParam @NotNull(message = "hybridid is must") Long hybridid
+			@RequestParam @NotNull(message = "hybridid is must") Long hybridid,
+			@RequestParam @NotNull(message = "status")Boolean status
 			);
 
 	@GetMapping(value = "/api/user/getUserValidationByHybridid")

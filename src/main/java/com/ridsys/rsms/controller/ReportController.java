@@ -960,6 +960,24 @@ public class ReportController {
 
 					return packagereportService.GetTransactionGroupList();
 	}
+	
+	@GetMapping("/getLcowiseMonthwiseActiveCountReport")
+	public ResponseEntity<?> getLcowiseMonthwiseActiveCountReport(
+			@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "month is must") Integer month,
+			@RequestParam @NotNull(message = "year is must") Integer year,
+			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
+			@RequestParam @NotNull(message = "reporttype is must")Integer reporttype,HttpServletResponse response) {
+		return packagereportService.getLcowiseMonthwiseActiveCountReport(role, username,month,year,operatorid,reporttype,response);
+	}
+
+	@GetMapping("/GetDePairReport")
+	public ResponseEntity<?> GetDePairReport(@RequestParam @NotBlank(message = "role is must ") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotNull(message = "reporttype is must") Integer reporttype, HttpServletResponse response) {
+		return packagereportService.GetDepairReport(reporttype, response);
+	}
 
 
 //	@GetMapping("/getSearchData")

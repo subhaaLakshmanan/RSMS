@@ -1,5 +1,6 @@
 package com.ridsys.rsms.controller;
 
+import java.io.IOException;
 import java.util.List;
 
 import org.apache.logging.log4j.message.Message;
@@ -30,6 +31,7 @@ import com.ridsys.rsms.request.SubscriberCreateRequest;
 import com.ridsys.rsms.request.SubscriberEditRequest;
 import com.ridsys.rsms.request.SubscriptionActivation;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.responce.OperatorStreamDataResponse;
 import com.ridsys.rsms.service.SubscriberService;
 
 import javax.servlet.http.HttpServletRequest;
@@ -63,7 +65,11 @@ public class SubscriberController {
 	@GetMapping("/getSubscriberList")
 	public ResponseEntity<?> getsubscriberlist(@RequestParam @NotEmpty(message = "role is must") String role,
 			@RequestParam @NotEmpty(message = "username is must") String username,
-			@RequestParam @NotNull(message = "status is must") Integer status) {
+			@RequestParam @NotNull(message = "status is must") Integer status
+//			@RequestParam @NotNull(message = "page is must") Integer page,
+//			@RequestParam @NotNull(message = "size is must") Integer size
+			
+			) {
 
 		if (role != null && username != null && !role.equals("") && !username.equals("")) {
 			return subscriberService.getsubscriberlist(role, status);
@@ -73,6 +79,7 @@ public class SubscriberController {
 
 	}
 
+	
 	@GetMapping("/getExpirySubscriberByOperator")
 	public ResponseEntity<?> getExpirySubscriberList(@RequestParam @NotBlank(message = "role is must") String role,
 			@RequestParam @NotBlank(message = "username is must") String username,
@@ -1233,5 +1240,74 @@ public class SubscriberController {
 
 		return subscriberService.updateAccountInformationIcas(smartcard, role, username);
 	}
+
+	@GetMapping("/getSmartcardDetails")
+	public ResponseEntity<?> getSmartcardDetails(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotBlank(message = "hybridid is must") String hybridid
+
+	) {
+
+		return subscriberService.getSmartcardDetails(role, username, smartcard, hybridid);
+
+	}
+
+	@GetMapping("/getSmartcardList")
+	public ResponseEntity<?> getSmartcardList(@RequestParam @NotBlank(message = "role is required") String role,
+			@RequestParam @NotBlank(message = "username is required") String username,
+			@RequestParam @NotNull(message = "hybridid is must") Long hybridid
+
+	) {
+
+		return subscriberService.getSmartcardList(role, username, hybridid);
+
+	}
+	
+	@PostMapping("/SignoutDevice")
+	public ResponseEntity<?> SignoutDevice(@Valid @RequestParam String smartcard,
+			HttpServletRequest httprequest) {
+		if (smartcard!= null) {
+			return subscriberService.SignoutDevice(smartcard,httprequest);
+		} else {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Please check your input"));
+		}
+	}
+	
+	@GetMapping("/GetOperatorListNotInStream")
+	public ResponseEntity<?> GetOperatorListNotInStream() {
+
+		return subscriberService.GetOperatorListNotInStream();
+
+	}
+	
+	@PostMapping("/CreateOperatorStream")
+	public ResponseEntity<?> createStream(@RequestParam String streamurl,@RequestParam int operatorid) throws IOException {
+		if (streamurl != null && operatorid !=0) {
+			return subscriberService.createOperatorStream(streamurl,operatorid);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
+		}
+	}
+	
+	@PostMapping("/updateOperatorStreamUrl")
+	public ResponseEntity<?> updateStreamUrl(@RequestParam String streamurl,@RequestParam int operatorid,@RequestParam int streamid) {
+
+		if (streamurl != null && operatorid != 0) {
+
+			return subscriberService.UpdateOperatorStreamUrl(streamurl,operatorid,streamid);
+
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Inputs"));
+		}
+		
+		
+
+	}
+	
+	  @GetMapping("/GetOpStreamlist")
+	    public List<OperatorStreamDataResponse> getOperatorStreamData() {
+	        return subscriberService.getOperatorStreamData();
+	    }
 
 }

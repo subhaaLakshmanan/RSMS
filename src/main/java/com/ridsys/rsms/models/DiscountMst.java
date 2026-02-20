@@ -76,9 +76,12 @@ public class DiscountMst {
 	
 	@Column(name="commission")
 	private double commission=0;
+	
+	@Column(name="package_type")
+	private int packagetype;
 
 	public DiscountMst(Integer packageId, Integer operatorId, Integer areaId, Boolean isPercentage,
-			Double discountValue, String createdDate, boolean isActive, boolean isDelete, Integer subDiscountType,double commission) {
+			Double discountValue, String createdDate, boolean isActive, boolean isDelete, Integer subDiscountType,double commission,int packagetype) {
 		super();
 		this.packageId = packageId;
 		this.operatorId = operatorId;
@@ -90,11 +93,12 @@ public class DiscountMst {
 		this.isDelete = isDelete;
 		this.subDiscountType = subDiscountType;
 		this.commission=commission;
+		this.packagetype=packagetype;
 		
 	}
 
 	public DiscountMst(Integer packageId, Integer operatorId, String smartcard, Boolean isPercentage,
-			Double discountValue, String createdDate, boolean isActive, boolean isDelete, Integer subDiscountType,double commission) {
+			Double discountValue, String createdDate, boolean isActive, boolean isDelete, Integer subDiscountType,double commission,int packagetype) {
 		super();
 
 		this.packageId = packageId;
@@ -107,10 +111,11 @@ public class DiscountMst {
 		this.isDelete = isDelete;
 		this.subDiscountType = subDiscountType;
 		this.commission=commission;
+		this.packagetype=packagetype;
 	}
 
 	public DiscountMst(Integer packageId, Integer operatorId, Boolean isPercentage, Double discountValue,
-			String createdDate, boolean isActive, boolean isDelete, Integer noOfMonth, Integer subDiscountType,boolean ismsodiscount,double commission) {
+			String createdDate, boolean isActive, boolean isDelete, Integer noOfMonth, Integer subDiscountType,boolean ismsodiscount,double commission,int packagetype) {
 		super();
 		this.packageId = packageId;
 		this.operatorId = operatorId;
@@ -123,6 +128,7 @@ public class DiscountMst {
 		this.subDiscountType = subDiscountType;
 		this.ismsodiscount=ismsodiscount;
 		this.commission=commission;
+		this.packagetype=packagetype;
 
 	}
 

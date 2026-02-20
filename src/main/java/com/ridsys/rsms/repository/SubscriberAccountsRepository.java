@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
+import com.ridsys.rsms.DTO.SmartDTO;
 import com.ridsys.rsms.DTO.SmartcardDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 import com.ridsys.rsms.models.SubscriberAccounts;
@@ -334,4 +335,42 @@ public interface SubscriberAccountsRepository extends JpaRepository<SubscriberAc
 	@Query(value="select*from subscriber_accounts where smartcard=:smartcard",nativeQuery = true)
 	SubscriberAccounts getBySubAccountsSmartcard(String smartcard);
 	
+	@Query(value="SELECT CONCAT(IF(SA.smartcard IS NULL, 'No Smartcard', SA.smartcard),':',IF(SA.boxid IS NULL, '', SA.boxid)) AS smartcard from subscriber_accounts as SA  where SA.sub_id=:subid",nativeQuery = true)
+	List<String>getSmartcardListBySubid(int subid);
+	
+	@Query(nativeQuery = true)
+	List<SmartDTO>getSmartListBySubid(int subid);
+	
+	
+	@Query(value="select coalesce(ca.cas_name,'-') as cas_name from cas_master ca join subscriber_accounts sa on sa.castype=ca.id where sa.smartcard=:smartcard",nativeQuery = true)
+	String getCasnameBySmartcard(String smartcard);
+	
+	@Query(value = "SELECT s.castype FROM subscriber_accounts s WHERE s.smartcard = :smartcard", nativeQuery = true)
+	Integer getCastypeBySmartcard(String smartcard);
+	
+	@Query(value = "SELECT COALESCE(MAX(CAST(NULLIF(smartcard,'0') AS UNSIGNED)) + 1,10016600000001) as smartcard FROM subscriber_accounts FOR UPDATE", nativeQuery = true)
+	String getNextSmartcard();
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update subscriber_accounts set androidid=null where smartcard =:smartcard", nativeQuery = true)
+	int update_subscriber_accounts_AndroidId(String smartcard);
+	
+	
+	@Query(value="select androidid from subscriber_accounts where smartcard =:smartcard",nativeQuery = true)
+	String getAndroidIdBySmartcard(String smartcard);
+	
+	@Modifying
+	@Transactional
+	@Query(value = " update subscriber_accounts set pin =:pin  where smartcard =:smartcard", nativeQuery = true)
+	int updatePinChange(String smartcard,String pin);
+//	
+	boolean existsBySmartcard(String smartcard);
+	
+	@Modifying
+	@Transactional
+	@Query(value = " update subscriber_accounts set boxid =:boxid,androidid=:androidid  where smartcard =:smartcard", nativeQuery = true)
+	int updateBoxidAndroidtoSubAcc(String smartcard,String boxid,String androidid);
+	
+
 }

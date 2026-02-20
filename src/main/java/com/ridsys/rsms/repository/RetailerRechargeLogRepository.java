@@ -100,5 +100,9 @@ public interface RetailerRechargeLogRepository extends JpaRepository<RetailerRec
 	@Query(value = "select distinct(rl.reference_id) as smartcard,sm.customer_name as customer_name,sm.mobile_no as mobile_no,sa.boxid as boxid,sm.address as address from recharge_log as rl join subscriber_accounts sa sa.smartcard=rl.reference_id join subscriber_mst sm on sm.id=sa.sub_id where rl.operator_id=:opid and  date(rl.transaction_date)>=:fromdate and date(rl.transaction_date)<=:todate and rl.is_refund=0 and extra1=:retailerid and extra3=4  and rl.is_refund=:isrefund order by rl.transaction_date desc", nativeQuery = true)
 	List<Map<String, Object>> getRechargeDetailsByFrToDateOpidUserAgentStatus(String fromdate, String todate, int opid,int retailerid,boolean isrefund);
 	
+	@Query(value = "SELECT coalesce(GROUP_CONCAT(max_id ORDER BY max_id ASC SEPARATOR ','),0) AS idlist FROM (SELECT MAX(id) AS max_id FROM retailer_recharge_log WHERE  smartcard = :referenceid and is_refund=false AND product_id in :productlist GROUP BY product_id) AS subquery", nativeQuery = true)
+	String getMaxIdBySmartcardAndProductList(String referenceid, List<Integer> productlist);
 	
+	@Query(value = "select sum(customer_amt/days) as msoamount from retailer_recharge_log where id in :idList", nativeQuery = true)
+	Double getperdaymsoamount(List<Integer> idList);
 }

@@ -62,6 +62,7 @@ import com.ridsys.rsms.repository.AreaMstRepository;
 import com.ridsys.rsms.repository.ChannelRepository;
 import com.ridsys.rsms.repository.DummyRepository;
 import com.ridsys.rsms.repository.MasterRepository;
+import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.repository.OnlinePaymentLogRepository;
 import com.ridsys.rsms.repository.OperatorRepository;
 import com.ridsys.rsms.repository.PackageMasterRepository;
@@ -163,6 +164,9 @@ public class SublcoServiceImpl implements SublcoService {
 
 	@Autowired
 	private MasterRepository masterRepository;
+	
+	@Autowired
+	private MsoMasterRepository msomasterRepository;
 
 	@Override
 	public ResponseEntity<?> getAllSublcoListByOperatorId(int operatorid) {
@@ -213,14 +217,20 @@ public class SublcoServiceImpl implements SublcoService {
 						.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
 				roles.add(sublcoRole);
 
-				HybridCheckResult result = c.checkhybridConfirmation(uid, sub.getContactno(), msoobj, sub.getRole(),
-						0l);
+				HybridCheckResult result = c.checkhybridConfirmation(uid, sub.getContactno(), msoobj, "ROLE_SUBLCO",
+						0l,sub.isIshybrid());
 				boolean hybridcheck = false;
 				if (result.hasError()) {
 					// Handle error response
 					ResponseEntity<?> error = result.getErrorResponse();
 					System.out.println("Hybrid check failed with status: " + error.getStatusCode());
 					System.out.println("Error body: " + error.getBody());
+					Map<String, Object> smsbody = (Map<String, Object>) error.getBody();
+					String responsemsg = smsbody.get("message").toString();
+					System.out.println("responsemsg:"+responsemsg);
+					// You can return this error if in a controller, or log/report it
+					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(responsemsg));
+					
 					// You can return this error if in a controller, or log/report it
 				} else {
 					// Handle success (true/false)
@@ -229,6 +239,7 @@ public class SublcoServiceImpl implements SublcoService {
 						System.out.println("Hybrid check passed");
 					} else {
 						System.out.println("Hybrid check failed (but not due to HTTP error)");
+						return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Hybrid check failed (but not due to HTTP error"));
 					}
 				}
 
@@ -259,7 +270,7 @@ public class SublcoServiceImpl implements SublcoService {
 
 					System.out.println("ishybrid:" + sub.isIshybrid());
 					if (msoobj.isIshybridmso() && !sub.isIshybrid()) {
-						Long hybridid = c.createhybridSublcoAndUpdatehybridid(rma, sub.getRole(), sub.getUsername());
+						Long hybridid = c.createhybridSublcoAndUpdatehybridid(rma, "ROLE_SUBLCO", sub.getUsername());
 						System.out.println("hybridid:" + hybridid);
 						rma.setHybridid(hybridid);
 						retailermasterRepository.save(rma);
@@ -349,7 +360,7 @@ public class SublcoServiceImpl implements SublcoService {
 				}
 
 				HybridCheckResult result = c.checkhybridConfirmation(sub.getUserid(), sub.getContactno(), msoobj,
-						sub.getRole(), rm.getHybridid());
+						"ROLE_SUBLCO", rm.getHybridid(),sub.isIshybrid());
 				boolean hybridcheck = false;
 				if (result.hasError()) {
 					// Handle error response
@@ -375,10 +386,11 @@ public class SublcoServiceImpl implements SublcoService {
 
 					if (rm.getHybridid() != 0) {
 
-						List<Integer> arealist = c.getAreaList(rm.getRetailerId());
-						String areaname = areamstRepository.getAreanameByid(arealist);
+//						List<Integer> arealist = c.getAreaList(rm.getRetailerId());
+//						String areaname = areamstRepository.getAreanameByid(arealist);
+						boolean status=sub.getIsactive();
 						response = hybridClient.EditUser(sub.getRole(), sub.getUserid(), sub.getRetailername(),
-								sub.getContactno(), sub.getPassword(), areaname, rm.getHybridid());
+								sub.getContactno(), sub.getPassword(), sub.getAddress(), rm.getHybridid(),status);
 						System.out.println("response:" + response);
 
 					} else {
@@ -892,7 +904,7 @@ public class SublcoServiceImpl implements SublcoService {
 			if (rm == null) {
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse("Retailer Not Found"));
 			}
-
+			MsoMaster ma=msomasterRepository.getMsoMasterDetails();
 			// Clean and parse area list
 			String areaListStr = Optional.ofNullable(rm.getAreaId()).orElse("0").replaceAll(",$", "");
 			System.out.println("areaListStr:" + areaListStr + "dbareaid:" + rm.getAreaId());
@@ -939,6 +951,7 @@ public class SublcoServiceImpl implements SublcoService {
 			responsemap.put("sublcodiscount", rm.getSublcoDiscount());
 			responsemap.put("areaname", areamap);
 			responsemap.put("operatorname", opname);
+			responsemap.put("msocanceldays", ma.getIsCancelDays());
 
 			if (responsemap.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body("No Content");
@@ -1002,7 +1015,7 @@ public class SublcoServiceImpl implements SublcoService {
 				userRepository.save(u);
 
 				if (mm.isIshybridmso()) {
-					ResponseEntity<?> response = hybridClient.PasswordUpdate(role, username, rm.getHybridid(),
+					ResponseEntity<?> response = hybridClient.PasswordUpdate("ROLE_SUBLCO", username, rm.getHybridid(),
 							newpassword, false);
 					System.out.println("response:" + response);
 

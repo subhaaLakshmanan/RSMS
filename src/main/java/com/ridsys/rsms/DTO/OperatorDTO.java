@@ -76,6 +76,7 @@ public class OperatorDTO {
 	private boolean isdateadjust;
 	private boolean issuspend;
 	private boolean iscollection;
+	private boolean ishybrid=false;
 			
 	
 

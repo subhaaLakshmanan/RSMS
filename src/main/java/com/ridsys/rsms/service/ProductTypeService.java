@@ -102,6 +102,8 @@ public byte areacode=1;
 public String ppid="180501";
 public int inventoryauthenticationtype=3;
 public int opgridauthenticationtype=7;
+public int Signouttype=8;
+
 public String fta="Fta";
 public String Pay="Pay";
 

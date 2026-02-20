@@ -3093,8 +3093,11 @@ public class PackageServiceImpl implements PackService {
 				if (pdtcount == 0) {
 					pdtcount = addonpackrespository.getcountbyOrderId(chanreq.getProduct_id());
 					if (pdtcount == 0) {
-						pdtcount = packagemasterRepository.getcountbyReferenceAndType(chanreq.getProduct_id(),
+//						pdtcount = packagemasterRepository.getcountbyReferenceAndType(chanreq.getProduct_id(),
+//								pt.channeltype);
+						pdtcount = packagemasterRepository.getcountByProductIdType(chanreq.getProduct_id(),
 								pt.channeltype);
+						
 					}
 				}
 			}

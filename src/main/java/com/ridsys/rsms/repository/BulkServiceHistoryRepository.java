@@ -95,7 +95,7 @@ public interface BulkServiceHistoryRepository extends JpaRepository<BulkServiceH
 	
 	
 	
-	@Query(value="select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = :remarks and status='Initiated' order by id desc",nativeQuery=true)
+	@Query(value="select id,smartcard,package_id,adding_package_id,days,role,username from bulk_service_history where  remarks = :remarks and status='Initiated' order by id desc limit 100",nativeQuery=true)
 	List<Map<String,Object>>getFirstTimeActivationList(String remarks);
 	
 	@Modifying

@@ -24,7 +24,7 @@ public interface UserRepository extends JpaRepository<User, Long>{
 
 	Boolean existsByEmail(String email);
 
-	@Query(value = "select coalesce(id,0) as id from users where username=:username", nativeQuery = true)
+	@Query(value = "select coalesce((select coalesce(id,0) as id from users where username=:username),0) as id", nativeQuery = true)
 	Long finduseridbyUsername(String username);
 	
 	
@@ -71,5 +71,7 @@ public interface UserRepository extends JpaRepository<User, Long>{
 	@Query(value = "select * from users where username=:username", nativeQuery = true)
 	User getLoginByUsername(String username);
 	
+	@Query(value = "select coalesce(u.id,0) as id from users u join user_roles ur on ur.user_id=u.id where u.username=:username and ur.role_id=:roleid", nativeQuery = true)
+	Long finduseridbyUsernameRoleid(String username,int roleid);
 	
 }

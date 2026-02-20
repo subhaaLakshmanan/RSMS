@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 @NamedNativeQuery(name = "Role.FindAllRoles", query = "select id,role_name as name,created_date ,expiry_date ,useragent from roles", resultSetMapping = "Mapping.GetAllRoles")
 @NamedNativeQuery(name = "Role.FindRolesExceptOpSubSublco", query = "select id,role_name as name,created_date ,expiry_date ,useragent from roles where id not in(2,4,5,11,12,13,14)", resultSetMapping = "Mapping.GetAllRoles")
 @SqlResultSetMapping(name = "Mapping.GetAllRoles", classes = { @ConstructorResult(targetClass = Role.class, columns = {
-		@ColumnResult(name = "id", type = Integer.class), @ColumnResult(name = "name", type = String.class),
+		@ColumnResult(name = "id", type = Integer.class),
+		@ColumnResult(name = "name", type = String.class),
 		@ColumnResult(name = "created_date", type = String.class),
 		@ColumnResult(name = "expiry_date", type = String.class),
 		@ColumnResult(name = "useragent", type = Integer.class)
@@ -33,6 +34,7 @@ public class Role {
 	@Column(name = "expiry_date")
 	private String expiry_date;
 	private int useragent = 0;
+	@JsonFormat(pattern = "yyyy:MM:dd HH:mm:ss")
 	private String created_date;
 	private boolean isactive = true;
 

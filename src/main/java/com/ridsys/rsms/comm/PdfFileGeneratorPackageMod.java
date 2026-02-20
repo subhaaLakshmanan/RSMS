@@ -70,10 +70,12 @@ import com.ridsys.rsms.DTO.DashboardMsoDTO;
 import com.ridsys.rsms.DTO.DashboardNewDTO;
 import com.ridsys.rsms.DTO.DashboardNotExpiryDTO;
 import com.ridsys.rsms.DTO.DashboardPackageDTO;
+import com.ridsys.rsms.DTO.DepairDTO;
 import com.ridsys.rsms.DTO.FingerprintHistoryReportDTO;
 import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.MailHistoryReportDTO;
 import com.ridsys.rsms.DTO.MessageHistoryReporDTO;
+import com.ridsys.rsms.DTO.MonthwiseLcoActivationCountDTO;
 import com.ridsys.rsms.DTO.OfflinePaymentSublcoDTO;
 import com.ridsys.rsms.DTO.OnlinePaymentDTO;
 import com.ridsys.rsms.DTO.OpDashboardCancelSubDTO;
@@ -13817,5 +13819,247 @@ if(!alaCarteList.isEmpty())
 		}
 
 	}
+	
+	public void getLcowiseMonthwiseActivepdfreport(MsoMaster msoobj,MonthwiseLcoActivationCountDTO l,String monthname,HttpServletResponse response) {
+        try {
+            Document pdf = new Document(PageSize.A4);
+                    
+			PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+            
+//            File file = new File("/home/user/report1.pdf");
+//            FileOutputStream fos = new FileOutputStream(file);
+//            PdfWriter writer = PdfWriter.getInstance(pdf, fos);
+            
+            
+            Image im1 = Image.getInstance(msoobj.getMsoLogo());
+            im1.scaleAbsoluteHeight(23);
+            im1.scaleAbsoluteWidth(55);
+            Chunk mc = new Chunk(im1, 0, -10);
+            Chunk g = new Chunk(new VerticalPositionMark());
+            Chunk gg = new Chunk(new VerticalPositionMark());
+            Font ff1 = new Font();
+            ff1.setSize(9f);
+            Paragraph ph = new Paragraph("", ff1);
+            ph.add(new Phrase(mc));
+            ph.add(new Chunk(g));
+            ph.add("MONTH WISE LCO ACTIVATION REPORT");
+            ph.add(new Chunk(gg));
+            ph.add(msoobj.getMsoName());
+            ph.add("\n");
+            ph.add("\n");
+            HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+            header.setBorder(Rectangle.NO_BORDER);
+            pdf.setHeader(header);
+            Date d = new Date();
+            String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+            Paragraph ph1 = new Paragraph("", ff1);
+            ph1.add("Generated on : " + cd);
+            ph1.add(g);
+            ph1.add(g);
+            ph1.add("Powered by : Ridsys");
+            ph1.add("\n");
+            HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+            footer.setBorder(Rectangle.NO_BORDER);
+            footer.setAlignment(Element.ALIGN_CENTER);
+            pdf.setFooter(footer);
+            writer.setPageEvent(new PdfWatermark());
+            pdf.open();
+            pdf.add(new Paragraph(Chunk.NEWLINE));
+            Font ff = new Font();
+            ff.setSize(9);
+            Font af = new Font();
+            af.setColor(Color.decode("#29388e"));
+            af.setStyle(Font.BOLD);
+            af.setSize(10f);
+            PdfPTable table2 = new PdfPTable(8);
+            PdfPCell cell = new PdfPCell();
+            cell.setColspan(2);
+            cell.setBorder(Rectangle.NO_BORDER);
+            table2.setWidthPercentage(100);
+            table2.addCell(cell);
+            table2.addCell(cell);
+            table2.addCell(cell);
+            table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(), msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()), String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+            pdf.add(table2);
+            PdfPTable table = new PdfPTable(3);
+            table.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.setWidthPercentage(80);
+            Font font14 = new Font();
+            font14.setColor(Color.decode("#a03b8a"));
+            Paragraph p4 = new Paragraph("______________________________________________________________________________", font14);
+            pdf.add(p4);
+            Font f = new Font();
+            f.setColor(Color.MAGENTA);
+            pdf.add(Chunk.NEWLINE);
+            Paragraph pa1 = new Paragraph(new Phrase("MONTH WISE LCO ACTIVATION COUNT", af));
+            pa1.setAlignment(Element.ALIGN_CENTER);
+            pdf.add(pa1);
+            pdf.add(Chunk.NEWLINE);
+            PdfAlignment pl = new PdfAlignment();
+            PdfPTable table3 = new PdfPTable(new float[]{.5f, 1, 1, 1, 1, 1, 1});
+            table3.setWidthPercentage(100);
+            table3.addCell(pl.getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+            table3.addCell(pl.getCell1("OPERATOR NAME ", PdfPCell.ALIGN_CENTER));
+            table3.addCell(pl.getCell1("OPERATOR ID ", PdfPCell.ALIGN_CENTER));
+            table3.addCell(pl.getCell1("CONTACT NUMBER", PdfPCell.ALIGN_CENTER));
+            table3.addCell(pl.getCell1("OPENING COUNT ", PdfPCell.ALIGN_CENTER));
+            table3.addCell(pl.getCell1("CLOSING COUNT ", PdfPCell.ALIGN_CENTER));
+            table3.addCell(pl.getCell1("MONTH & YEAR ", PdfPCell.ALIGN_CENTER));
+            table3.setHeaderRows(1);
+            int i = 1;
+          
+                table3.addCell(pl.getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+                table3.addCell(pl.getCell(l.getOperatorname(), PdfPCell.ALIGN_LEFT));
+                table3.addCell(pl.getCell(String.valueOf(l.getOperatorid()), PdfPCell.ALIGN_LEFT));
+                table3.addCell(pl.getCell(String.valueOf(l.getMobileno()), PdfPCell.ALIGN_LEFT));
+                table3.addCell(pl.getCell(String.valueOf(l.getOpencount()), PdfPCell.ALIGN_LEFT));
+                table3.addCell(pl.getCell(String.valueOf(l.getClosecount()), PdfPCell.ALIGN_LEFT));
+                table3.addCell(pl.getCell(monthname, PdfPCell.ALIGN_LEFT));
+
+                       
+
+            pdf.add(table3);
+            pdf.close();
+                       
+        } catch (Exception e) {
+            System.out.println("Exception In monthwise_lcowise_active_count_report in getpdfreport: " + e.getMessage());
+        }
+    }
+	
+	 public void depair_print_report(MsoMaster msoobj,List<DepairDTO> list,HttpServletResponse response)  {
+	        try {
+	            Document pdf = new Document(PageSize.A4);
+                
+				PdfWriter writer = PdfWriter.getInstance(pdf, response.getOutputStream());
+	          	            Image im1 = Image.getInstance(msoobj.getMsoLogo());
+	            im1.scaleAbsoluteHeight(23);
+	            im1.scaleAbsoluteWidth(55);
+	            Chunk mc = new Chunk(im1, 0, -10);
+	            Image im = Image.getInstance(msoobj.getMsoLogo());
+	            im.scaleAbsoluteHeight(20);
+	            im.scaleAbsoluteWidth(55);
+	            Chunk c = new Chunk(im, 0, -10);
+	            Chunk g = new Chunk(new VerticalPositionMark());
+	            Chunk gg = new Chunk(new VerticalPositionMark());
+	            Font ff1 = new Font();
+	            ff1.setSize(9f);
+	            Paragraph ph = new Paragraph("", ff1);
+	            ph.add(new Phrase(mc));
+	            ph.add(new Chunk(g));
+	            ph.add("PAIRED SMARTCARD REPORT");
+	            ph.add(new Chunk(gg));
+	            ph.add(msoobj.getMsoName());
+	            ph.add("\n");
+	            ph.add("\n");
+	            HeaderFooter header = new HeaderFooter(new Phrase(ph), false);
+	            header.setBorder(Rectangle.NO_BORDER);
+	            pdf.setHeader(header);
+	            Date d = new Date();
+	            String cd = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss").format(d);
+	            Paragraph ph1 = new Paragraph("", ff1);
+	            ph1.add("Generated on : " + cd);
+	            ph1.add(g);
+	            ph1.add(g);
+	            ph1.add("Powered by : Ridsys");
+//	            ph1.add(new Phrase(c));
+	            ph1.add("\n");
+	            HeaderFooter footer = new HeaderFooter(new Phrase(ph1), true);
+	            footer.setBorder(Rectangle.NO_BORDER);
+	            footer.setAlignment(Element.ALIGN_CENTER);
+	            pdf.setFooter(footer);
+	            pdf.open();
+	            pdf.add(new Paragraph(Chunk.NEWLINE));
+	            Paragraph ps = new Paragraph();
+
+	            Font ff = new Font();
+	            ff.setSize(9);
+	            Paragraph address = new Paragraph("", ff);
+	            address.add(g);
+	            Font af = new Font();
+	            af.setColor(Color.decode("#29388e"));
+	            af.setStyle(Font.BOLD);
+	            af.setSize(10f);
+	            address.add(g);
+	            address.add(new Phrase("MSO ADDRESS", af));
+	            address.add("\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoName() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoStreet() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoArea() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoState() + String.valueOf(msoobj.getMsoPincode()) + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoContact() + "\n");
+	            address.add(g);
+	            address.add(msoobj.getMsoEmail());
+
+	            // pdf.add(address);
+	            PdfPTable table2 = new PdfPTable(8);
+	            PdfPCell cell = new PdfPCell();
+	            cell.setColspan(2);
+	            cell.setBorder(Rectangle.NO_BORDER);
+	            table2.setWidthPercentage(100);
+	            table2.addCell(cell);
+	            table2.addCell(cell);
+	            table2.addCell(cell);
+	            table2.addCell(getCell8d("MSO ADDRESS", msoobj.getMsoName(), msoobj.getMsoStreet(), msoobj.getMsoArea(), msoobj.getMsoState() + "-" + String.valueOf(msoobj.getMsoPincode()), String.valueOf(msoobj.getMsoContact()), msoobj.getMsoEmail()));
+
+
+	            pdf.add(table2);
+
+	            PdfPTable table = new PdfPTable(3);
+	            table.setHorizontalAlignment(Element.ALIGN_CENTER);
+	            table.setWidthPercentage(80);
+
+	            Font font14 = new Font();
+	            font14.setColor(Color.decode("#a03b8a"));
+	            Paragraph p4 = new Paragraph("______________________________________________________________________________", font14);
+	            pdf.add(p4);
+	            pdf.add(Chunk.NEWLINE);
+	            Font f = new Font();
+	            f.setColor(Color.MAGENTA);
+	            Paragraph pa = new Paragraph(new Phrase("DE-PAIRED SMARTCARD REPORT - (" + list.size() + ")", af));
+	            pa.setAlignment(Element.ALIGN_CENTER);
+	            pdf.add(pa);
+	            pdf.add(Chunk.NEWLINE);
+
+	            PdfPTable table1 = new PdfPTable(new float[]{.5f, .8f, 1, 1.25f, 1.25f , 1, 1,1});
+	            table1.setWidthPercentage(100);
+	            table1.addCell(getCell1("S.N0", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Customer ID", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Customer Name", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("VC", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("UID/MAC", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Address", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Log Date", PdfPCell.ALIGN_CENTER));
+	            table1.addCell(getCell1("Operator", PdfPCell.ALIGN_CENTER));
+
+
+	            table1.setHeaderRows(1);
+//	            save();
+
+	            int i = 1;
+	            for (DepairDTO ac : list) {
+	                table1.addCell(getCell(String.valueOf(i), PdfPCell.ALIGN_CENTER));
+	                table1.addCell(getCell(String.valueOf(ac.getSubid()), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(ac.getCustomername(), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(ac.getSmartcard(), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(ac.getAndroidid(), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(ac.getAddress(), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(ac.getLogdate(), PdfPCell.ALIGN_LEFT));
+	                table1.addCell(getCell(ac.getOperator(), PdfPCell.ALIGN_LEFT));
+	                i++;
+	            }
+
+	            pdf.add(table1);
+	            pdf.close();
+
+	        } catch (Exception e) {
+	            System.out.println(e.getMessage());
+	        }
+	    }
+
 
 }

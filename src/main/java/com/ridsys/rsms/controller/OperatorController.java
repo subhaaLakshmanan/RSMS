@@ -601,8 +601,9 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "areaid is must") Integer areaid,
 			@RequestParam @NotNull(message = "type is must") Integer type,
-			@RequestParam @NotNull(message = "ismso") Boolean ismso) {
-		return opertorService.getLcoDiscountListByOpidAreaid(operatorid, areaid, type, ismso);
+			@RequestParam @NotNull(message = "ismso") Boolean ismso,
+			@RequestParam @NotNull(message = "packagetype") Integer packagetype) {
+		return opertorService.getLcoDiscountListByOpidAreaid(operatorid, areaid, type, ismso, packagetype);
 	}
 
 	@GetMapping("/getSmartcardWiseDiscountList")
@@ -610,8 +611,9 @@ public class OperatorController {
 			@RequestParam @NotBlank(message = "username is must") String username,
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "araid is must") Integer areaid,
-			@RequestParam @NotBlank(message = "smartcard is must") String smartcard) {
-		return opertorService.getSmartcardWiseDiscountList(operatorid, areaid, smartcard);
+			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
+			@RequestParam @NotNull(message = "packagetype is must") Integer packagetype) {
+		return opertorService.getSmartcardWiseDiscountList(operatorid, areaid, smartcard, packagetype);
 	}
 
 	@GetMapping("/getPlanDiscountDetailsByOpidPackageid")
@@ -623,11 +625,12 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "customeramount is must") Double customer_amount,
 			@RequestParam @NotNull(message = "lcocommission is must") Double lco_commission,
 			@RequestParam @NotNull(message = "ismso is must") Boolean ismso,
-			@RequestParam @NotNull(message = "mso_amount is must") Double mso_amount
+			@RequestParam @NotNull(message = "mso_amount is must") Double mso_amount,
+			@RequestParam @NotNull(message = "packagetype is must") Integer packagetype
 
 	) {
 		return opertorService.getPlanDiscountDetailsByOpidPackageid(operatorid, orderid, customer_amount,
-				lco_commission, ismso, mso_amount);
+				lco_commission, ismso, mso_amount, packagetype);
 	}
 
 	@PostMapping("/updatePlanwiseDiscount")
@@ -636,10 +639,11 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "operatorid is must") Integer operatorid,
 			@RequestParam @NotNull(message = "orderid type must") Integer orderid,
 			@RequestParam @NotBlank(message = "plandiscount is must") String plan_discount,
-			@RequestParam @NotNull(message = "type is must") Integer type
+			@RequestParam @NotNull(message = "type is must") Integer type,
+			@RequestParam @NotNull(message = "packagetype is must") Integer packagetype
 
 	) {
-		return opertorService.updatePlanwiseDiscount(operatorid, orderid, plan_discount, type);
+		return opertorService.updatePlanwiseDiscount(operatorid, orderid, plan_discount, type, packagetype);
 	}
 
 	@PostMapping("updateDiscountByArea")
@@ -654,9 +658,10 @@ public class OperatorController {
 			@RequestParam @NotNull(message = "newcustomer amount is must") Double new_customeramount,
 			@RequestParam @NotBlank(message = "smartcard is must") String smartcard,
 			@RequestParam @NotNull(message = "discountvalue is must") Double discount_value,
-			@RequestParam @NotNull(message = "mso_amount") Double mso_amount) {
+			@RequestParam @NotNull(message = "mso_amount") Double mso_amount,
+			@RequestParam @NotNull(message = "packagetype is must") Integer packagetype) {
 		return opertorService.updateDiscountByArea(operatorid, areaid, packageid, ispercentage, commission,
-				old_customeramount, new_customeramount, smartcard, discount_value, mso_amount);
+				old_customeramount, new_customeramount, smartcard, discount_value, mso_amount, packagetype);
 	}
 
 	@GetMapping("/billCollectionReport")
@@ -954,6 +959,21 @@ public class OperatorController {
 		return opertorService.getActiveORDeactiveSubListByPackageOpid(role, username, operatorid, referenceid, status);
 	}
 
+	@PostMapping("getPayoutDetails")
+	public ResponseEntity<?> getPayoutDetails(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,
+			@RequestParam @NotBlank(message = "payoutdate is must") String date) {
+		return opertorService.payoutApi(role, username, date);
+
+	}
+
+	@GetMapping("/getDistributorDashboardCount")
+	public ResponseEntity<?> getDistributorDashboardCount(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username) {
+		return opertorService.getDistributorDashboardCount(role, username);
+	}
+
+	
 //	@PostMapping("/getlcoInventoryAllocation")
 //	public ResponseEntity<?> getlcoInventoryAllocation(
 //			@RequestParam @NotBlank(message = "role is must") String role,

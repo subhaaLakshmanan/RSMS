@@ -32,11 +32,30 @@ public class FingprintController {
 		}
 
 	}
+	@PostMapping("/sendfingerprintSchedule")
+	public ResponseEntity<?> sendfingerprintSchedule(@Valid @RequestBody FingerprintRequest fp) {
+		if (fp != null && !fp.equals("null")) {
 
+			return fingerprintService.sendfingerprintSchedule(fp);
+		} else {
+
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
+		}
+
+	}
 	@PostMapping("/stopFingerPrint")
 	public ResponseEntity<?> stopfingerpirnt(@Valid @RequestBody FingerprintRequest fp) {
 		if (fp != null && !fp.equals("")) {
 			return fingerprintService.stopfingerprint(fp);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
+		}
+	}
+	
+	@PostMapping("/stopFingerPrintSchedule")
+	public ResponseEntity<?> stopFingerPrintSchedule(@Valid @RequestBody FingerprintRequest fp) {
+		if (fp != null && !fp.equals("")) {
+			return fingerprintService.stopFingerPrintSchedule(fp);
 		} else {
 			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
 		}
@@ -47,6 +66,15 @@ public class FingprintController {
 			@RequestParam @NotBlank(message = "username is must") String username) {
 		
 			return fingerprintService.loadinitialfingerprint();
+		
+	}
+	
+	
+	@GetMapping("/getfingerprintListSchedule")
+	public ResponseEntity<?> fingerprintSchedule(@RequestParam @NotBlank(message = "role is must") String role,
+			@RequestParam @NotBlank(message = "username is must") String username,@RequestParam  boolean isschedule) {
+		
+			return fingerprintService.fingerprintSchedule(isschedule);
 		
 	}
 }

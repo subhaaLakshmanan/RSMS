@@ -49,5 +49,6 @@ public class SubscriberEditRequest {
 	private Integer areaid;
 	@NotNull(message = "select street id is must")
 	private Integer streetid;
+	private boolean ishybrid=false;
 
 }

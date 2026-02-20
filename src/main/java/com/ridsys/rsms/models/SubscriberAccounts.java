@@ -1,6 +1,7 @@
 package com.ridsys.rsms.models;
 
 import com.ridsys.rsms.DTO.RecurringSubscriberDTO;
+import com.ridsys.rsms.DTO.SmartDTO;
 import com.ridsys.rsms.DTO.SmartcardDTO;
 import com.ridsys.rsms.DTO.SubscriberAccountsDTO;
 
@@ -21,8 +22,8 @@ import javax.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@NamedNativeQuery(name = "SubscriberAccounts.getBySmartcard", query = "select id,coalesce(customerid,0) as customerid,smartcard,boxid,status,case when status=1 then 'Active' when status=0 then 'New' when status=2 and isblock_box then 'Blocked' else 'Deactive' end as statusdisplay,created_date as createddate,activation_date as activationdate,deactivation_date as deactivationdate,reactivation_date as reactivationdate,isactive,sub_id as subid,castype,isblock_box as isblockbox,coalesce(pin,'0',pin) as pin,if(status=1,0,1) as boxstate,suspend_status as suspendstatus,if(suspend_status,1,0) as suspendstate,updated_date as updateddate,coalesce(bill_balance,0) as billbalance from subscriber_accounts where smartcard=:smartcard", resultSetMapping = "Mapping.GetSubId")
-@NamedNativeQuery(name = "SubscriberAccounts.getByBoxid", query = " select id,coalesce(customerid,0) as customerid,smartcard,boxid,status,case when status=1 then 'Active' when status=0 then 'New' when status=2 and isblock_box then 'Blocked' else 'Deactive' end as statusdisplay,created_date as createddate,activation_date as activationdate,deactivation_date as deactivationdate,reactivation_date as reactivationdate,isactive,sub_id as subid,castype,isblock_box as isblockbox,coalesce(pin,'0',pin) as pin,if(status=1,0,1) as boxstate,suspend_status as suspendstatus,if(suspend_status,1,0) as suspendstate,updated_date as updateddate,coalesce(bill_balance,0) as billbalance from subscriber_accounts where boxid=:boxid", resultSetMapping = "Mapping.GetSubId")
+@NamedNativeQuery(name = "SubscriberAccounts.getBySmartcard", query = "select id,coalesce(customerid,0) as customerid,smartcard,boxid,status,case when status=1 then 'Active' when status=0 then 'New' when status=2 and isblock_box then 'Blocked' else 'Deactive' end as statusdisplay,created_date as createddate,activation_date as activationdate,deactivation_date as deactivationdate,reactivation_date as reactivationdate,isactive,sub_id as subid,castype,isblock_box as isblockbox,coalesce(pin,'0',pin) as pin,if(status=1,0,1) as boxstate,suspend_status as suspendstatus,if(suspend_status,1,0) as suspendstate,updated_date as updateddate,coalesce(bill_balance,0) as billbalance,androidid from subscriber_accounts where smartcard=:smartcard", resultSetMapping = "Mapping.GetSubId")
+@NamedNativeQuery(name = "SubscriberAccounts.getByBoxid", query = " select id,coalesce(customerid,0) as customerid,smartcard,boxid,status,case when status=1 then 'Active' when status=0 then 'New' when status=2 and isblock_box then 'Blocked' else 'Deactive' end as statusdisplay,created_date as createddate,activation_date as activationdate,deactivation_date as deactivationdate,reactivation_date as reactivationdate,isactive,sub_id as subid,castype,isblock_box as isblockbox,coalesce(pin,'0',pin) as pin,if(status=1,0,1) as boxstate,suspend_status as suspendstatus,if(suspend_status,1,0) as suspendstate,updated_date as updateddate,coalesce(bill_balance,0) as billbalance,androidid from subscriber_accounts where boxid=:boxid", resultSetMapping = "Mapping.GetSubId")
 @SqlResultSetMapping(name = "Mapping.GetSubId", classes = {
 		@ConstructorResult(targetClass = SubscriberAccounts.class, columns = {
 				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "customerid", type = String.class),
@@ -43,7 +44,8 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "suspendstatus", type = Boolean.class),
 				@ColumnResult(name = "suspendstate", type = Integer.class),
 				@ColumnResult(name = "updateddate", type = String.class),
-				@ColumnResult(name = "billbalance", type = BigDecimal.class)
+				@ColumnResult(name = "billbalance", type = BigDecimal.class),
+				@ColumnResult(name = "androidid", type = String.class)
 
 		}) })
 
@@ -131,6 +133,14 @@ import lombok.NoArgsConstructor;
 				@ColumnResult(name = "id", type = Long.class), @ColumnResult(name = "smartcard", type = String.class),
 				@ColumnResult(name = "boxid", type = String.class),
 
+		}) })
+
+@NamedNativeQuery(name = "SubscriberAccounts.getSmartListBySubid", query = "SELECT IF(SA.smartcard IS NULL, '', SA.smartcard) as smartcard,IF(SA.boxid IS NULL, '', SA.boxid) as boxid from subscriber_accounts as SA  where SA.sub_id=:subid", resultSetMapping = "Mapping.GetSmartBoxList")
+@SqlResultSetMapping(name = "Mapping.GetSmartBoxList", classes = {
+		@ConstructorResult(targetClass = SmartDTO.class, columns = {
+				@ColumnResult(name = "smartcard", type = String.class),
+				@ColumnResult(name = "boxid", type = String.class),
+				
 		}) })
 
 @Entity
@@ -227,6 +237,10 @@ public class SubscriberAccounts {
 	private boolean pvrstatus;
 	@Transient
 	private boolean iscollected;
+	
+	
+	private String androidid;
+
 
 	public SubscriberAccounts(String smartcard, String customerid, String boxid, Integer castype, Integer subid,
 			String pin, Boolean isblockbox, String createddate, BigDecimal dayperview, boolean isactive, int status,
@@ -253,7 +267,7 @@ public class SubscriberAccounts {
 	public SubscriberAccounts(Long id, String customerid, String smartcard, String boxid, Integer status,
 			String statusdisplay, String createddate, String activationdate, String deactivationdate,
 			String reactivationdate, Boolean isactive, Integer subid, Integer castype, Boolean isblockbox, String pin,
-			int boxstate, Boolean suspendstatus, int suspendstate, String updateddate, BigDecimal billbalance) {
+			int boxstate, Boolean suspendstatus, int suspendstate, String updateddate, BigDecimal billbalance,String androidid) {
 		super();
 		this.id = id;
 		this.customerid = customerid;
@@ -275,7 +289,7 @@ public class SubscriberAccounts {
 		this.boxstate = boxstate;
 		this.suspendstate = suspendstate;
 		this.billbalance=billbalance;
-		
+		this.androidid=androidid;
 	}
 
 	public SubscriberAccounts(Integer dummyarea, Integer customerno, boolean iscollected) {

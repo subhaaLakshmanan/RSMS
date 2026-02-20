@@ -59,8 +59,10 @@ import com.ridsys.rsms.DTO.ChannelAgeingDTO;
 import com.ridsys.rsms.DTO.ChannelComboDTO;
 import com.ridsys.rsms.DTO.ChannelDTO;
 import com.ridsys.rsms.DTO.ComboPackageModificationDTO;
+import com.ridsys.rsms.DTO.DepairDTO;
 import com.ridsys.rsms.DTO.LcoChangeDTO;
 import com.ridsys.rsms.DTO.LcoModelwiseActiveSubCountDTO;
+import com.ridsys.rsms.DTO.MonthwiseLcoActivationCountDTO;
 import com.ridsys.rsms.DTO.OfflinePaymentSublcoDTO;
 import com.ridsys.rsms.DTO.OnlinePaymentDTO;
 import com.ridsys.rsms.DTO.OverallReportDTO;
@@ -4246,7 +4248,7 @@ public class ExcelFileGenerator {
 		try {
 
 //			System.out.println("listcontent:"+list_content);
-			
+
 			File file = new File("/home/user/new1.xlsx");
 			FileOutputStream fileOutputStream = new FileOutputStream(file);
 			XSSFWorkbook workbook = new XSSFWorkbook();
@@ -4352,7 +4354,7 @@ public class ExcelFileGenerator {
 				Cell celln3 = row.createCell(3);
 				celln3.setCellValue(ac.getArea());
 				celln3.setCellStyle(style3);
-				
+
 				Cell celln4 = row.createCell(4);
 				celln4.setCellValue(ac.getActive());
 				celln4.setCellStyle(style3);
@@ -4391,7 +4393,7 @@ public class ExcelFileGenerator {
 //			dateRow.createCell(0).setCellValue("Generated On:");
 //			String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
 //			dateRow.createCell(1).setCellValue(timestamp);
-			
+
 			ServletOutputStream outputStream = response.getOutputStream();
 			workbook.write(outputStream);
 			workbook.close();
@@ -7329,7 +7331,7 @@ public class ExcelFileGenerator {
 					cell12.setCellValue(p.getProductname());
 					j++;
 					Cell cell1211 = row3.createCell(j);
-					cell1211.setCellValue(p.getPackageid());
+					cell1211.setCellValue(p.getCasproductid());
 					j++;
 					Cell cell121 = row3.createCell(j);
 					cell121.setCellValue(p.getType());
@@ -7776,7 +7778,7 @@ public class ExcelFileGenerator {
 					j++;
 					Cell cell25 = row3.createCell(j);
 					cell25.setCellValue(ac.getCasname());
-					
+
 					k++;
 					i++;
 				}
@@ -8141,6 +8143,252 @@ public class ExcelFileGenerator {
 		}
 
 	}
+	
+	 public void Depair_Xls(MsoMaster msoobj, List<DepairDTO> list, String title,
+				HttpServletResponse response) {
+	        try {
+	            XSSFWorkbook workbook = new XSSFWorkbook();
+	            XSSFSheet sheet = workbook.createSheet("FirstSheet");
+	            XSSFSheet sheet2 = workbook.createSheet("SecondSheet");
+	            File file = new File("/home/user/new1.xlsx");
+	            FileOutputStream fos = new FileOutputStream(file);
+
+	            XSSFCellStyle style = workbook.createCellStyle();
+	            style.setAlignment(HorizontalAlignment.CENTER);
+	            style.setFillForegroundColor(IndexedColors.GREY_40_PERCENT.getIndex());
+	            style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+	            XSSFCellStyle style1 = workbook.createCellStyle();
+	            style1.setAlignment(HorizontalAlignment.CENTER);
+	            style1.setFillForegroundColor(IndexedColors.SKY_BLUE.getIndex());
+	            style1.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+	            XSSFCellStyle msostyle = workbook.createCellStyle();
+	            msostyle.setAlignment(HorizontalAlignment.CENTER);
+	            msostyle.setFillForegroundColor(IndexedColors.AUTOMATIC.getIndex());
+	            msostyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+	            XSSFFont msoFont = workbook.createFont();
+	            msoFont.setColor(IndexedColors.WHITE.getIndex());
+	            msostyle.setFont(msoFont);
+
+	            XSSFCellStyle dateStyle = workbook.createCellStyle();
+	            dateStyle.setAlignment(HorizontalAlignment.LEFT);
+	            dateStyle.setFillForegroundColor(IndexedColors.AUTOMATIC.getIndex());
+	            dateStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+	            XSSFFont datefont = workbook.createFont();
+	            datefont.setColor(IndexedColors.WHITE.getIndex());
+	            dateStyle.setFont(msoFont);
+
+	            //Sheet 1
+	            sheet.setColumnWidth(0, 1500);
+	            sheet.setColumnWidth(1, 3800);
+	            sheet.setColumnWidth(2, 7400);
+	            sheet.setColumnWidth(3, 6800);
+	            sheet.setColumnWidth(4, 5800);
+	            sheet.setColumnWidth(5, 5800);//modified android id
+	            sheet.setColumnWidth(6, 8000);
+	            sheet.setColumnWidth(7, 5500);
+	            sheet.setColumnWidth(8, 5500);
+
+	            Row row1 = sheet.createRow(0);
+	            row1.setHeightInPoints(20);
+	            Cell cell = row1.createCell(0);
+	            cell.setCellStyle(style1);
+	            cell.setCellValue("MSO ADDRESS: " + msoobj.getMsoName() + " " + msoobj.getMsoStreet() + " "
+						+ msoobj.getMsoArea() + " " + msoobj.getMsoState() + "-" + msoobj.getMsoPincode() + " "
+						+ msoobj.getMsoContact() + " " + msoobj.getMsoEmail());
+	            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 7));
+
+	            Row row = sheet.createRow(1);
+	            row.setHeightInPoints(20);
+	            Cell Hcell = row.createCell(0);
+	            Hcell.setCellStyle(msostyle);
+	            Hcell.setCellValue("DE-PAIRED SMARTCARD REPORT - (" + list.size() + ")");
+	            sheet.addMergedRegion(new CellRangeAddress(1, 2, 0, 7));
+
+	            Row row2 = sheet.createRow(3);
+	            row2.setHeightInPoints(20);
+	            Cell cell1 = row2.createCell(0);
+	            cell1.setCellValue("S.No");
+	            cell1.setCellStyle(style);
+
+	            Cell cell2 = row2.createCell(1);
+	            cell2.setCellValue("CUSTOMER ID");
+	            cell2.setCellStyle(style);
+
+	            Cell cell3 = row2.createCell(2);
+	            cell3.setCellValue("CUSTOMER NAME");
+	            cell3.setCellStyle(style);
+
+	            Cell cell5 = row2.createCell(3);
+	            cell5.setCellValue("VC");
+	            cell5.setCellStyle(style);
+	            
+	            Cell cell10 = row2.createCell(4);
+	            cell10.setCellValue("UID/MAC");
+	            cell10.setCellStyle(style);
+
+	            Cell cell6 = row2.createCell(5);
+	            cell6.setCellValue("ADDRESS");
+	            cell6.setCellStyle(style);
+
+	            Cell cell7 = row2.createCell(6);
+	            cell7.setCellValue("LOG DATE");
+	            cell7.setCellStyle(style);
+	            
+	            Cell cell8 = row2.createCell(7);
+	            cell8.setCellValue("OPERATOR");
+	            cell8.setCellStyle(style);
+
+	            //Sheet 2
+	            sheet2.setColumnWidth(0, 1500);
+	            sheet2.setColumnWidth(1, 3800);
+	            sheet2.setColumnWidth(2, 7400);
+	            sheet2.setColumnWidth(3, 5800);
+	            sheet2.setColumnWidth(4, 8000);
+	            sheet2.setColumnWidth(5, 5500);
+	            sheet2.setColumnWidth(6, 5500);
+	            sheet2.setColumnWidth(7, 5500);
+
+
+	            Row s2row1 = sheet2.createRow(0);
+	            s2row1.setHeightInPoints(20);
+	            Cell s2cell = s2row1.createCell(0);
+	            s2cell.setCellStyle(style1);
+	            s2cell.setCellValue("MSO ADDRESS: " + msoobj.getMsoName() + " " + msoobj.getMsoStreet() + " "
+						+ msoobj.getMsoArea() + " " + msoobj.getMsoState() + "-" + msoobj.getMsoPincode() + " "
+						+ msoobj.getMsoContact() + " " + msoobj.getMsoEmail());	    
+       sheet2.addMergedRegion(new CellRangeAddress(0, 0, 0, 6));
+
+	            Row s2row = sheet2.createRow(1);
+	            s2row.setHeightInPoints(20);
+	            Cell s2Hcell = s2row.createCell(0);
+	            s2Hcell.setCellStyle(msostyle);
+	            s2Hcell.setCellValue("DE-PAIRED SMARTCARD REPORT REPORT");
+	            sheet2.addMergedRegion(new CellRangeAddress(1, 2, 0, 6));
+
+	            Row s2row2 = sheet2.createRow(3);
+	            s2row2.setHeightInPoints(20);
+	            Cell s2cell1 = s2row2.createCell(0);
+	            s2cell1.setCellValue("S.No");
+	            s2cell1.setCellStyle(style);
+
+	            Cell s2cell2 = s2row2.createCell(1);
+	            s2cell2.setCellValue("CUSTOMER ID");
+	            s2cell2.setCellStyle(style);
+
+	            Cell s2cell3 = s2row2.createCell(2);
+	            s2cell3.setCellValue("CUSTOMER NAME");
+	            s2cell3.setCellStyle(style);
+
+	            Cell s2cell5 = s2row2.createCell(3);
+	            s2cell5.setCellValue("VC");
+	            s2cell5.setCellStyle(style);
+
+	            Cell s2cell9 = s2row2.createCell(4);
+	            s2cell9.setCellValue("UID/MAC");
+	            s2cell9.setCellStyle(style);
+	            
+	            Cell s2cell6 = s2row2.createCell(5);
+	            s2cell6.setCellValue("ADDRESS");
+	            s2cell6.setCellStyle(style);
+
+	            Cell s2cell7 = s2row2.createCell(6);
+	            s2cell7.setCellValue("UPDATED DATE");
+	            s2cell7.setCellStyle(style);
+	            
+	            Cell s2cell8 = s2row2.createCell(7);
+	            s2cell8.setCellValue("OPERATOR");
+	            s2cell8.setCellStyle(style);
+	            
+
+	            int i = 4;
+	            int j = 1;
+	            int k = 4;
+	            //int l = 1;
+	            for (DepairDTO p : list) {
+	                //sheet 1
+	                if (i < 65535) {
+	                    Row row3 = sheet.createRow(i);
+	                    row3.setHeightInPoints(20);
+
+	                    Cell cell4 = row3.createCell(0);
+	                    cell4.setCellValue(j);
+
+	                    Cell cell9 = row3.createCell(1);
+	                    cell9.setCellValue(p.getSubid());
+
+	                    Cell cell91 = row3.createCell(2);
+	                    cell91.setCellValue(p.getCustomername());
+
+	                    Cell cell11 = row3.createCell(3);
+	                    cell11.setCellValue(p.getSmartcard());
+	                    
+	                    Cell cell111 = row3.createCell(4);
+	                    cell111.setCellValue(p.getAndroidid());//modified
+
+	                    Cell cell12 = row3.createCell(5);
+	                    cell12.setCellValue(p.getAddress());
+
+	                    Cell cell13 = row3.createCell(6);
+	                    cell13.setCellValue(p.getLogdate());
+	                    
+	                    Cell cell14 = row3.createCell(7);
+	                    cell14.setCellValue(p.getOperator());
+
+	                }
+	                //sheet 2
+	                if (i > 65535) {
+	                    Row row3 = sheet2.createRow(k);
+	                    row3.setHeightInPoints(20);
+
+	                    Cell cell4 = row3.createCell(0);
+	                    cell4.setCellValue(j);
+
+	                    Cell cell9 = row3.createCell(1);
+	                    cell9.setCellValue(p.getSubid());
+
+	                    Cell cell91 = row3.createCell(2);
+	                    cell91.setCellValue(p.getCustomername());
+
+	                    Cell cell11 = row3.createCell(3);
+	                    cell11.setCellValue(p.getSmartcard());
+
+	                    Cell cell111 = row3.createCell(4);
+	                    cell111.setCellValue(p.getAndroidid());//modified
+	                    
+	                    Cell cell12 = row3.createCell(5);
+	                    cell12.setCellValue(p.getAddress());
+
+	                    Cell cell13 = row3.createCell(6);
+	                    cell13.setCellValue(p.getLogdate());
+	                    
+	                    Cell cell14 = row3.createCell(7);
+	                    cell14.setCellValue(p.getOperator());
+
+	                    k++;
+	                }
+	                j++;
+	                i++;
+	            }
+	        	workbook.write(fos);
+				response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+				response.setHeader("Content-Disposition", "attachment; filename=" + title + ".xlsx");
+				int lastRowNum = sheet.getLastRowNum(); // last row used (or use your own counter)
+
+				// Add generated date-time at the end
+				Row dateRow = sheet.createRow(lastRowNum + 2); // +2 to leave a blank row
+				dateRow.createCell(0).setCellValue("Generated On:");
+				String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
+				dateRow.createCell(1).setCellValue(timestamp);
+				ServletOutputStream outputStream = response.getOutputStream();
+				workbook.write(outputStream);
+				workbook.close();
+
+	        } catch (Exception e) {
+	            System.out.println("Error in getxls : " + e.getMessage());
+	        }
+	    }
 
 //	public void getOpLoginExcelReport(int type, MsoMaster msoobj, String title, List<?> valuelist, String operatorname,
 //			int operatorid,String reporttitle, HttpServletResponse response) {
@@ -9887,6 +10135,80 @@ public class ExcelFileGenerator {
 
 		} catch (Exception e) {
 			System.out.println("Exception in getChannelAgeingExcel" + e.getMessage());
+		}
+	}
+
+	public void getLcowiseMonthwiseActiveExcel(MsoMaster msoobj, MonthwiseLcoActivationCountDTO l, String monthname,
+			HttpServletResponse response) {
+		try {
+
+			String filename;
+			filename = "Monthwise_Lco_Activation_Report (" + monthname + ")_Report.xlsx";
+			File file = new File("/home/user/" + filename);
+			FileOutputStream fileOutputStream = new FileOutputStream(file);
+			XSSFWorkbook workbook = new XSSFWorkbook();
+
+			XSSFSheet sheet = workbook.createSheet("Sheet1");
+
+			XSSFFont blueFont = (XSSFFont) workbook.createFont();
+			blueFont.setColor(IndexedColors.WHITE.getIndex());
+
+			Row row2 = sheet.createRow((short) 0);
+			Cell cell2 = row2.createCell((short) 0);
+			cell2.setCellValue("MONTH WISE LCO ACTIVATION COUNT (" + monthname + ")");
+
+			XSSFCellStyle stylet1 = (XSSFCellStyle) workbook.createCellStyle();
+			stylet1.setFillForegroundColor(IndexedColors.DARK_TEAL.getIndex());
+			stylet1.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+			stylet1.setAlignment(HorizontalAlignment.CENTER);
+			stylet1.setFont(blueFont);
+			cell2.setCellStyle(stylet1);
+
+			sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 6));
+			String columns[] = { "S.NO", "OPERATOR ID", "OPERATOR NAME", "CONTACT NUMBER", "OPENING COUNT",
+					"CLOSING COUNT", "MONTH & YEAR" };
+
+			XSSFCellStyle stylet = (XSSFCellStyle) workbook.createCellStyle();
+			stylet.setFillForegroundColor(IndexedColors.ROYAL_BLUE.getIndex());
+			stylet.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+			stylet.setFont(blueFont);
+
+			Row row4 = sheet.createRow((short) 1);
+			for (int i = 0; i < columns.length; i++) {
+				Cell cell4 = row4.createCell((short) i);
+				cell4.setCellValue(columns[i]);
+				cell4.setCellStyle(stylet);
+			}
+			// System.out.println(33333);
+			int r = 2;
+			int i = 1;
+
+			Row row = sheet.createRow((short) r);
+			createCell(row, String.valueOf(i), 0);
+			createCell(row, l.getOperatorname().toUpperCase(), 1);
+			createCell(row, String.valueOf(l.getOperatorid()), 2);
+			createCell(row, String.valueOf(l.getMobileno()), 3);
+			createCell(row, String.valueOf(l.getOpencount()), 4);
+			createCell(row, String.valueOf(l.getClosecount()), 5);
+			createCell(row, monthname, 6);
+			r++;
+
+			response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+			
+			response.setHeader("Content-Disposition", "attachment; filename=\"Monthwise_Lco_Activation_Report (" + monthname + ")_Report.xlsx\"");
+			int lastRowNum = sheet.getLastRowNum(); // last row used (or use your own counter)
+
+			// Add generated date-time at the end
+			Row dateRow = sheet.createRow(lastRowNum + 2); // +2 to leave a blank row
+			dateRow.createCell(0).setCellValue("Generated On:");
+			String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
+			dateRow.createCell(1).setCellValue(timestamp);
+			// Write the workbook to the response output stream
+			workbook.write(response.getOutputStream());
+			workbook.close();
+
+		} catch (Exception e) {
+			System.out.println("Exception In Monthwise_Lco_Activation_Repor getxls : " + e.getMessage());
 		}
 	}
 

@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ridsys.rsms.responce.JwtResponse;
 import com.ridsys.rsms.responce.MessageResponse;
+import com.ridsys.rsms.service.EmailService;
 import com.ridsys.rsms.service.IsactiveService;
 import com.ridsys.rsms.service.ProductTypeService;
 import com.ridsys.rsms.service.UsernamePassword;
@@ -102,6 +103,9 @@ public class AuthController {
 	private OperatorRepository operatorRepository;
 	@Autowired
 	private NavigationRepository navRepository;
+
+	@Autowired
+	private EmailService emailService;
 
 	@GetMapping("/user")
 	public String helloUser() {
@@ -336,6 +340,12 @@ public class AuthController {
 		} else if (checkLicense == 3) {
 			return ResponseEntity.badRequest().body(new MessageResponse("Username and Password not available!"));
 		} else {
+
+			// new
+
+			emailService.sendSimpleMail(userDetails.getEmail(), " Logined: ",
+					"Hello " + userDetails.getUsername() + ",\n\nYour Logined In IP: " + request.getRemoteAddr());
+
 			return ResponseEntity.ok(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(),
 					userDetails.getEmail(), roles, permission.getPermissionMap(), request.getRemoteAddr(),
 					permission.isLco(), permission.isTopSubs(), permission.isLcoRecharge(),

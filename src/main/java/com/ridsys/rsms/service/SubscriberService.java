@@ -13,6 +13,7 @@ import com.ridsys.rsms.DTO.SmartcardPackageDTO;
 import com.ridsys.rsms.models.PackageMaster;
 import com.ridsys.rsms.request.SubscriberCreateRequest;
 import com.ridsys.rsms.request.SubscriberEditRequest;
+import com.ridsys.rsms.responce.OperatorStreamDataResponse;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -236,5 +237,16 @@ public interface SubscriberService {
 	ResponseEntity<?>QRSmartcardMigration(String role,String username,String smartcard,int operatorid,int subid,String android_id,String device_id,HttpServletRequest request);
 	
 	ResponseEntity<?>updateAccountInformationIcas(String smartcard,String role,String username);
+	
+	ResponseEntity<?>getSmartcardDetails(String role,String username,String smartcard,String hybridid);
+	
+	ResponseEntity<?>getSmartcardList(String role,String username,Long hybridid);
+	
+	ResponseEntity<?> SignoutDevice(String smartcard,HttpServletRequest httprequest);
+	ResponseEntity<?> GetOperatorListNotInStream();
+	ResponseEntity<?> createOperatorStream(String streamurl,int operatorid);
+	ResponseEntity<?> UpdateOperatorStreamUrl(String streamurl,int operatorid,int id);
+	
+	 List<OperatorStreamDataResponse>  getOperatorStreamData();
 	
 }

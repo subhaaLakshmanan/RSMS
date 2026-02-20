@@ -100,5 +100,8 @@ public class QuickOperationDetails {
 	private boolean issuspend;
 	private Long hybridid;
 	private String oldexpirydate;
+	private String casname;
+	private String box_status;
+	private String androidid;
 
 }

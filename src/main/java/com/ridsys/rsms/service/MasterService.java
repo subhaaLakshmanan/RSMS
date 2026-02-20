@@ -116,5 +116,9 @@ public interface MasterService {
 	ResponseEntity<?>getallNavigationList(int loginid);
 	
 	ResponseEntity<?>loginUpdatePermission(int loginid,String navigationlist);
+	
+	ResponseEntity<?> createStreamUrl(String streamurl,String servername);
+	ResponseEntity<?> UpdateStreamUrl(String streamurl,String servername,int streamid);
+	ResponseEntity<?> StreamUrlList();
 
 }

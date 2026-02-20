@@ -1,17 +1,29 @@
 package com.ridsys.rsms.service.Impl;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import com.ridsys.rsms.DRMAPI.RdrmApi;
 import com.ridsys.rsms.RCAS.CommonClass;
 import com.ridsys.rsms.RCAS.RSMSAPI;
+import com.ridsys.rsms.comm.Dateformat;
 import com.ridsys.rsms.comm.differentcastype;
+import com.ridsys.rsms.models.Master;
 import com.ridsys.rsms.models.MessageHistory;
 import com.ridsys.rsms.models.MsoMaster;
+import com.ridsys.rsms.repository.MasterRepository;
 import com.ridsys.rsms.repository.MessageHistoryRepository;
 import com.ridsys.rsms.repository.MsoMasterRepository;
 import com.ridsys.rsms.request.MessageRequest;
@@ -27,6 +39,14 @@ public class MessageServiceImpl implements MessageService {
 	private final RSMSAPI a;
 	@Autowired
 	private CommonClass c;
+	
+	@Autowired
+	RestTemplate restTemplate;
+	@Autowired
+	private RdrmApi rdrmapi;
+	
+	@Autowired
+	private MasterRepository masterRepository;
 
 	@Autowired
 	public MessageServiceImpl(RSMSAPI a) {
@@ -142,7 +162,7 @@ public class MessageServiceImpl implements MessageService {
 			}
 			System.out.println("testing**************");
 
-			System.out.println("before bg_color**************" + bg_color + "fontcolor:" + font_color);
+			System.out.println("before bg_color **************" + bg_color + "fontcolor:" + font_color);
 			if (cas_type == dc.icas) {
 				bg_color = c.getHexDecimalColorvalue(Integer.parseInt(bg_color));
 				font_color = c.getHexDecimalColorvalue(Integer.parseInt(font_color));
@@ -154,6 +174,69 @@ public class MessageServiceImpl implements MessageService {
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
 			String password = mm.getMsoMasterPassword();
+			String s_date = Dateformat.getcurrentdates();
+
+			boolean isiptv=false;
+			isiptv=mm.isIsiptvsms();
+			boolean isiptvcheck=true;
+			String intendtosm="";
+
+			if (isiptv) {
+
+			    Master masterobj = masterRepository.getmaster();
+			    String serverip = masterobj.getServerIp();
+			    String serverport = masterobj.getServerPort();
+				if (message.getIntendto().contains("1")) {
+					intend_id = "1";
+					intend_to = "mso";
+					intendtosm="1";
+				} else if (message.getIntendto().contains("2")) {
+					intend_id = message.getIntendid();
+					intend_to = "subscriber";
+						intendtosm="3";
+
+				} else {
+					intend_id = String.valueOf(message.getIntendid());
+					intend_to = "lco";
+					intendtosm="2";
+
+				}
+
+				    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+				    LocalDateTime startDateTime = LocalDateTime.parse(s_date, formatter);
+				    LocalDateTime endDateTime = startDateTime.plusSeconds(Long.parseLong(duration));
+				    String enddate = endDateTime.format(formatter);
+
+				    System.out.println("end_date is ====" + enddate);
+				
+			    Map<String, Object> body = rdrmapi.MessageRequest(message,s_date,enddate);
+
+			    HttpHeaders headers = new HttpHeaders();
+			    headers.setContentType(MediaType.APPLICATION_JSON);
+
+			    // Convert Map → JSON string
+			    String payload = new JSONObject(body).toString();
+
+			    HttpEntity<String> entity = new HttpEntity<>(payload, headers);
+
+			    String apiUrl = "http://" + serverip + ":" + serverport + "/RDRM/VCMessage.do";
+
+			    ResponseEntity<String> response =
+			            restTemplate.postForEntity(apiUrl, entity, String.class);
+
+			     result = response.getBody();
+			    System.out.println("API Response = " + result);
+			    message.setIntendto(intendtosm);
+
+			    if(result.equalsIgnoreCase("Success")) {
+			    	isiptvcheck=true;
+			    }else {
+			    	isiptvcheck=false;
+			    }
+			}
+			if(isiptvcheck) {
+			
 			if (intend_to.equals("mso")) {
 				System.out.println("MSO WISE");
 
@@ -173,7 +256,7 @@ public class MessageServiceImpl implements MessageService {
 						message.getMsgcontent(), message.getForcemsg(), message.getDeletemsg(), false, service_id,
 						msoid, password);
 			}
-
+			}
 		} catch (Exception e) {
 			System.out.println("Exception in send Message:" + e.getMessage());
 			return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
@@ -229,10 +312,73 @@ public class MessageServiceImpl implements MessageService {
 			MsoMaster mm = msomasterRepository.getMsoMasterDetails();
 			String msoid = mm.getMsoUserid();
 			String password = mm.getMsoMasterPassword();
+			String s_date = Dateformat.getcurrentdates();
+
+			boolean isiptv=false;
+			isiptv=mm.isIsiptvsms();
+			boolean isiptvcheck=true;
+			String intendtosm="";
+
+			if (isiptv) {
+				
+			    Master masterobj = masterRepository.getmaster();
+			    String serverip = masterobj.getServerIp();
+			    String serverport = masterobj.getServerPort();
+				if (message.getIntendto().contains("1")) {
+					intend_id = "1";
+					intend_to = "mso";
+					intendtosm="1";
+				} else if (message.getIntendto().contains("2")) {
+					intend_id = message.getIntendid();
+					intend_to = "subscriber";
+						intendtosm="3";
+
+				} else {
+					intend_id = String.valueOf(message.getIntendid());
+					intend_to = "lco";
+					intendtosm="2";
+				}
+
+				    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+				    LocalDateTime startDateTime = LocalDateTime.parse(s_date, formatter);
+				    LocalDateTime endDateTime = startDateTime.plusSeconds(Long.parseLong(message.getDuration()));
+				    String enddate = endDateTime.format(formatter);
+
+				    System.out.println("end_date is ====" + enddate);
+				
+			    Map<String, Object> body = rdrmapi.MessageRequest(message,s_date,enddate,false);
+
+			    HttpHeaders headers = new HttpHeaders();
+			    headers.setContentType(MediaType.APPLICATION_JSON);
+
+			    // Convert Map → JSON string
+			    String payload = new JSONObject(body).toString();
+
+			    HttpEntity<String> entity = new HttpEntity<>(payload, headers);
+
+			    String apiUrl = "http://" + serverip + ":" + serverport + "/RDRM/VCMessage.do";
+
+			    ResponseEntity<String> response =
+			            restTemplate.postForEntity(apiUrl, entity, String.class);
+
+			     result = response.getBody();
+			    System.out.println("API Response = " + result);
+			    message.setIntendto(intendtosm);
+
+			    if(result.equalsIgnoreCase("Success")) {
+			    	isiptvcheck=true;
+			    }else {
+			    	isiptvcheck=false;
+			    }
+			}
+			if(isiptvcheck) {
+
 			result = a.send_osd(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
 					message.getDuration(), message.getRepeatfor(), message.getTimegap(), message.getFontsize(),
 					message.getBgcolor(), message.getFontcolor(), message.getTransparency(), message.getMsgcontent(),
 					message.isForcemsg(), message.isDeletemsg(), true, message.getServiceid(), msoid, password);
+			}
 
 		} catch (Exception e) {
 			System.out.println("Exception in resend message:" + e.getMessage());
@@ -271,10 +417,66 @@ public class MessageServiceImpl implements MessageService {
 					intend_to = "cardonly";
 					message.setIntendto("2");
 				}
+				String s_date = Dateformat.getcurrentdates();
+
+				boolean isiptv=false;
+				isiptv=mm.isIsiptvsms();
+				boolean isiptvcheck=true;
+				String intendtosm="";
+
+				if (isiptv) {
+
+				    Master masterobj = masterRepository.getmaster();
+				    String serverip = masterobj.getServerIp();
+				    String serverport = masterobj.getServerPort();
+				    if (message.getIntendto().contains("1")) {
+						intend_id = "1";
+						intend_to = "mso";
+						intendtosm="1";
+					} else if (message.getIntendto().contains("2")) {
+						intend_id = message.getIntendid();
+						intend_to = "subscriber";
+							intendtosm="3";
+
+					} else {
+						intend_id = String.valueOf(message.getIntendid());
+						intend_to = "lco";
+						intendtosm="2";
+
+					}
+				    Map<String, Object> body = rdrmapi.MessageRequest(message,s_date,s_date,true);
+
+				    HttpHeaders headers = new HttpHeaders();
+				    headers.setContentType(MediaType.APPLICATION_JSON);
+
+				    // Convert Map → JSON string
+				    String payload = new JSONObject(body).toString();
+
+				    HttpEntity<String> entity = new HttpEntity<>(payload, headers);
+
+				    String apiUrl = "http://" + serverip + ":" + serverport + "/RDRM/VCMessage.do";
+
+				    ResponseEntity<String> response =
+				            restTemplate.postForEntity(apiUrl, entity, String.class);
+
+				     result = response.getBody();
+				    System.out.println("API Response = " + result);
+				    message.setIntendto(intendtosm);
+
+				    if(result.equalsIgnoreCase("Success")) {
+				    	isiptvcheck=true;
+				    }else {
+				    	isiptvcheck=false;
+				    }
+				}
+				if(isiptvcheck) {
+					
+				
 				result = a.stop_force_osd(message.getCastype(), Integer.parseInt(message.getIntendto()), intend_id,
 						message.getDuration(), message.getRepeatfor(), message.getTimegap(), message.getFontsize(),
 						message.getBgcolor(), message.getFontcolor(), message.getTransparency(),
 						message.getMsgcontent(), false, true, false, message.getId(), msoid, password);
+			}
 			} else {
 				result = "Given message is not available";
 			}

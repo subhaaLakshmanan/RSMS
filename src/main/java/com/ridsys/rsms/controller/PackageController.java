@@ -463,7 +463,7 @@ public class PackageController {
 		if (chanreq.getChannel_name() != null && !chanreq.getChannel_name().isEmpty()
 				&& chanreq.getChannel_desc() != null && !chanreq.getChannel_desc().isEmpty()
 				&& chanreq.getChannel_freq() != 0 && chanreq.getTs_id() != 0 && chanreq.getService_id() != 0
-				&& chanreq.getBroadcaster_id() != 0 && chanreq.getCategory_id() != 0 && chanreq.getDistributor_id() != 0
+				&& chanreq.getCategory_id() != 0 && chanreq.getDistributor_id() != 0
 				&& chanreq.getChannel_type_id() != 0 && chanreq.getProduct_id() != 0 && chanreq.getRole() != null
 				&& !chanreq.getRole().isEmpty()) {
 //			return packService.createchannelservice(channelname,file,channeldesc,channelfreq,tsid,serviceid,broadcasterrate,broadcasterid,categoryid,distributorid,channeltypeid,
@@ -837,5 +837,4 @@ public class PackageController {
 		return packService.getServiceList();
 	}
 
-	
 }

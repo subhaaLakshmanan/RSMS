@@ -208,5 +208,6 @@ public class IsactiveService {
 	public String change="CHANGE";
 	public String afterchange="Change After expiry";
 	public String cancel="cancel_subscription";
+	public String issignout="signOut";
 
 }

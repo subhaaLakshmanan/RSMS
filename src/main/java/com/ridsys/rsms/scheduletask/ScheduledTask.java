@@ -194,7 +194,7 @@ public class ScheduledTask {
 
 	}
 
-	@Scheduled(cron = "*/1 * * * * *") // run at the 0th second every second
+	@Scheduled(cron = "*/1 * * * * *") // */1 is run at the 0th second every second//
 	public void runFirstTimeActivationTaskEverySecond() {
 
 		if (!isActivationRunning.compareAndSet(false, true)) {
@@ -228,7 +228,7 @@ public class ScheduledTask {
 
 	}
 
-	@Scheduled(cron = "* */2 * * * *") // Every 2 minute for deactivation task
+	@Scheduled(cron = "0 */2 * * * *") // Every 2 minute for deactivation task
 	public void runDeactivationTask() {
 		if (!isDeactivationRunning.compareAndSet(false, true)) {
 			System.out.println("Deactivation task already running, skipping.");
@@ -261,7 +261,7 @@ public class ScheduledTask {
 		}
 	}
 
-	@Scheduled(cron = "* */5 * * * *") // run at the 5 minute every second
+	@Scheduled(cron = "0 */5 * * * *") // run at the every 5 minute
 	public void runCancelSubscriptionTaskEverySecond() {
 
 		if (!isbulkcancelRunning.compareAndSet(false, true)) {
@@ -283,7 +283,7 @@ public class ScheduledTask {
 			}
 
 			for (Map<String, Object> record : cancellist) {
-//				processCancelRecord(record, ip);
+				processCancelRecord(record, ip);
 			}
 
 		} catch (Exception e) {

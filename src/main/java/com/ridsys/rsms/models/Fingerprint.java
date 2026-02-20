@@ -191,4 +191,36 @@ public class Fingerprint {
 		this.isdelete=isdelete;
 
 	}
+	
+	public Fingerprint(String bgcolor, String duration, String fontcolor, String fontsize, String intendid,
+			String message, String position, String repeatfor, String startdate, String enddate, int castype,
+			String positiontype, int x, int y, String type, String fptype, String timegap, String transparancy,
+			boolean isforce, int serviceid, String intendto, String logdate,boolean isdelete,String nextfp) {
+		super();
+		this.bgcolor = bgcolor;
+		this.duration = duration;
+		this.fontcolor = fontcolor;
+		this.fontsize = fontsize;
+		this.intendid = intendid;
+		this.message = message;
+		this.position = position;
+		this.repeatfor = repeatfor;
+		this.startdate = startdate;
+		this.enddate = enddate;
+		this.castype = castype;
+		this.positiontype = positiontype;
+		this.x = x;
+		this.y = y;
+		this.type = type;
+		this.fptype = fptype;
+		this.timegap = timegap;
+		this.transparancy = transparancy;
+		this.isforce = isforce;
+		this.serviceid = serviceid;
+		this.intendto = intendto;
+		this.logdate = logdate;
+		this.isdelete=isdelete;
+		this.nextfp=nextfp;
+
+	}
 }

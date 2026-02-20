@@ -365,7 +365,7 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "select customer_amount  from package_master where reference_id=:productid and type=:type and cas_type=:castype", nativeQuery = true)
 	Double getCustomeramountByProductIdTypeAndCastype(int productid, int type, int castype);
 
-	@Query(value = "SELECT COUNT(lcm.id) AS count FROM package_master pm INNER JOIN lco_commission_master lcm ON pm.type = lcm.product_type AND pm.reference_id = lcm.product_id WHERE lcm.isDistributor = 1  AND lcm.lco_group_id = :lcogroupid AND pm.id = :packageid", nativeQuery = true)
+	@Query(value = "select coalesce((SELECT COUNT(lcm.id) AS count FROM package_master pm INNER JOIN lco_commission_master lcm ON pm.type = lcm.product_type AND pm.reference_id = lcm.product_id WHERE lcm.isDistributor = 1  AND lcm.lco_group_id = :lcogroupid AND pm.id = :packageid),0) as count", nativeQuery = true)
 	Integer checkThisPackIsUnderDistributorGroup(int lcogroupid, int packageid);
 
 	@Query(nativeQuery = true)
@@ -505,7 +505,7 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "select count(*) as count from package_master where cas_product_id=:casproductid and cas_type=:castype  and reference_id!=:referenceid", nativeQuery = true)
 	Integer getbyReferenceCasAndCasproductid(int referenceid, int castype, int casproductid);
 
-	@Query(value = "select id productid from package_master where reference_id=:id and cas_type=:castype and type=:type", nativeQuery = true)
+	@Query(value = "select coalesce((select coalesce(id,0) as  id from package_master where reference_id=:id and cas_type=:castype and type=:type),0) as id", nativeQuery = true)
 	Integer getpackageId(int id, int castype, int type);
 
 	@Query(nativeQuery = true)
@@ -735,4 +735,32 @@ public interface PackageMasterRepository extends JpaRepository<PackageMaster, In
 	@Query(value = "SELECT COALESCE(GROUP_CONCAT(DISTINCT pm.id ORDER BY pm.id), '0') AS productlist FROM lco_commission_master lcm JOIN package_master pm  ON lcm.product_id = pm.reference_id  AND lcm.product_type = pm.type WHERE pm.cas_type = :castype AND ((lcm.lco_group_id = :lcogroupid AND lcm.isDistributor = :isdistributor) OR (lcm.lco_group_id = 1 AND lcm.isDistributor = false))", nativeQuery = true)
 	String getPackIdByLcogroupIdAndCastypeDistributor(int lcogroupid, int castype, boolean isdistributor);
 
+	@Query(value = "select cas_type from package_master  where id=:id", nativeQuery = true)
+	Integer getCastypeByPackageid(int id);
+	
+	
+	@Query(value = "select id,type,product_name,cas_product_id,coalesce((mso_amount/30),0) as mso_amount,coalesce((lco_commission/30),0) as lco_commission,coalesce((rate/30),0) as rate,coalesce((customer_amount/30),0) as customer_amount,coalesce((tax/30),0) as tax,reference_id,1 as days,:commission as commission from package_master where type=:packagetype and cas_type=1 and reference_id=:referenceid group by reference_id", nativeQuery = true)
+	Map<String, Object> getProductDetailsNotUnderLcoGroupByRefidComPacktype(int referenceid, double commission,int packagetype);
+	
+	
+	@Query(value = "select id,type,product_name,cas_product_id,coalesce((mso_amount/30),0) as mso_amount,coalesce((lco_commission/30),0) as lco_commission,coalesce((rate/30),0) as rate,coalesce((customer_amount/30),0) as customer_amount,coalesce((tax/30),0) as tax,reference_id,1 as days,:commission as commission from package_master where type=:packagetype and cas_type=1 and reference_id=:referenceid group by reference_id", nativeQuery = true)
+	Map<String, Object> getProductDetailsNotUnderLcoGroupByRefidCommPackagetype(int referenceid, double commission,int packagetype);
+	
+	
+	@Query(value = "select id,type,product_name,cas_product_id,coalesce((mso_amount/30),0) as mso_amount,coalesce((lco_commission/30),0) as lco_commission,coalesce((rate/30),0) as rate,coalesce((customer_amount/30),0) as customer_amount,coalesce((tax/30),0) as tax,reference_id,1 as days,0 as commission from package_master where type=:packagetype and cas_type=1 and reference_id=:referenceid group by reference_id", nativeQuery = true)
+	Map<String, Object> getProductDetailsNotUnderLcoGroupByRefidPackagetype(int referenceid,int packagetype);
+	
+	@Query(value = "select * from package_master  where find_in_set(id,:channellist) and type=:type", nativeQuery = true)
+	List<PackageMaster> getAddonListBychannelistType(String channellist, int type);
+	
+	@Query(value = "select coalesce((select count(*) as count from package_master where cas_product_id=:referenceid and type=:type),0) as count", nativeQuery = true)
+	int getcountByProductIdType(int referenceid, int type);
+	
+	@Query(value = "select coalesce((select coalesce(cas_product_id,0) as id from package_master  where find_in_set(id,:channellist) and type=:type),0) as id", nativeQuery = true)
+	Integer getBasedProductIdBychannelist(String channellist, int type);
+	
+
+	@Query(value = "select cas_product_id from package_master pm where find_in_set(id,:packageid) and pm.type=:type and pm.cas_type=:castype", nativeQuery = true)
+	List<Integer> getCasproductidByPackidTypeCastype(String packageid, int type, int castype);
+	
 }

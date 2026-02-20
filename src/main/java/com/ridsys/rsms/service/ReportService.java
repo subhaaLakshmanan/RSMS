@@ -230,6 +230,10 @@ public interface ReportService {
 	ResponseEntity<?>uploadFileReconcialiationReport(MultipartFile file,String fromdate,String todate,int reporttype,boolean isupload,HttpServletResponse response);
 	
 	ResponseEntity<?>GetTransactionGroupList();
+	
+	ResponseEntity<?>getLcowiseMonthwiseActiveCountReport(String role,String username,int month,int year,int operatorid,int reporttype,HttpServletResponse httpresponse);
+
+	ResponseEntity<?> GetDepairReport(int reporttype, HttpServletResponse response);
 
 //ResponseEntity<?>getSearchData(String searchname,String role);
 

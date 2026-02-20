@@ -22,6 +22,7 @@ import com.ridsys.rsms.DTO.OperatorDashboardBoxDTO;
 import com.ridsys.rsms.DTO.OperatorDashboardTotalDTO;
 import com.ridsys.rsms.DTO.OperatornameDTO;
 import com.ridsys.rsms.models.Operator;
+import com.ridsys.rsms.service.LcoLabelView;
 
 import javax.persistence.LockModeType;
 import javax.transaction.Transactional;
@@ -109,7 +110,7 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Query(value = "UPDATE operator set balance=(balance - :amount) WHERE operator_id=:opid", nativeQuery = true)
 	Integer debitBalance(int opid, double amount);
 
-	@Lock(LockModeType.PESSIMISTIC_READ)
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT o FROM Operator o WHERE o.operatorid = :operatorid")
 	Operator findByOperatorids(int operatorid);
 
@@ -240,24 +241,42 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionUseragentUptoThreeTotalReport(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionUseragentUptoThreeTotalReportDis(List<Integer> operatorid);
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionUseragentFourTotalReport(int opid, String arealist);
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionNewUseragentUptoThreeTotalReport(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionNewUseragentUptoThreeTotalReportDis(List<Integer> operatorid);
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarReceptionNewUseragentFourTotalReport(int opid, String arealist);
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarAllUseragentUptoThreeTotalReport(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllUseragentUptoThreeTotalReportDis(List<Integer> operatorid);
+	
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarAllUseragentFourTotalReport(int opid, String arealist);
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarAllNewUseragentUptoThreeTotalReport(int operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllNewUserAdminReport(int operatorid);
+	
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardTotalDTO> getOperatorDashboarAllNewUseragentUptoThreeTotalReportDis(List<Integer> operatorid);
+
 
 	@Query(nativeQuery = true)
 	List<OperatorDashboardTotalDTO> getOperatorDashboarAllNewUseragentFourTotalReport(int opid, String arealist);
@@ -377,7 +396,25 @@ public interface OperatorRepository extends JpaRepository<Operator, Integer> {
 	@Query(nativeQuery = true)
 	List<MonthwiseOperatorReport> getMonthwiseLcoReport(String fromdate, String todate, int operatorid);
 
-	@Query(value = "select count(*) from operator where Contact_Number1=:mobileno", nativeQuery = true)
+	@Query(value = "select coalesce((select count(*) as count from operator where Contact_Number1=:mobileno),0) as count", nativeQuery = true)
 	Integer getCountByMobileno(Long mobileno);
+	
+	@Query(value="SELECT operator_id AS operatorid, operator_name AS operatorname, lco_label AS lcolabel from operator where lco_label is not null and lco_label!=''",nativeQuery = true)
+	List<LcoLabelView>getLcoLablellist();
 
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardReceptionActivePackageReportDis(List<Integer> operatorid);
+
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardReceptionDeactivePackageReportDis(List<Integer> operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OperatorDashboardActiveDTO> getOpDashboardReceptionBlockReportDis(List<Integer> operatorid);
+	
+	@Query(nativeQuery = true)
+	List<OperatorDashboardBoxDTO> getOpDashboardReceptionTotalBoxDis(List<Integer> operatorid);
+	
+	@Query(nativeQuery = true)
+	List<Operator> getStreamingOperator();
+	
 }

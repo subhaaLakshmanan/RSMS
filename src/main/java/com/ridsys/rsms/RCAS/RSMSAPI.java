@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ridsys.rsms.ABVCAS.GenerateStreams;
+import com.ridsys.rsms.DRMAPI.RdrmApi;
 import com.ridsys.rsms.DTO.PackageMasterDTO;
 import com.ridsys.rsms.DTO.SubscriberInfo;
 import com.ridsys.rsms.ENSCURITY.GenerateStream1;
@@ -114,8 +115,18 @@ public class RSMSAPI {
 //	private RSMSAPI a;
 
 	@Autowired
-	public RSMSAPI(CommonClass c) {
+	private MsoMasterRepository msomasterRepository;
+	@Autowired
+	private RdrmApi rdrmapi;
+
+	boolean isiptv=false;
+
+	@Autowired
+	public RSMSAPI(CommonClass c,MsoMasterRepository msomasterRepository) {
 		this.c = c;
+		this.msomasterRepository = msomasterRepository;
+		MsoMaster m = msomasterRepository.getMsoMasterDetails();
+		isiptv=m.isIsiptvsms();
 
 	}
 
@@ -146,12 +157,31 @@ public class RSMSAPI {
 				force = 0;
 			}
 			String intend_to_disply = "";
-			if (intend_to == 1) {
+			
+						switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 
 			if (is_del == true) {
@@ -175,11 +205,15 @@ public class RSMSAPI {
 					rc_covert = "1";
 				}
 				System.out.println("  befor : ");
-
-				result = gs.sendFingerprint(castype, intend_id, intend_to_disply, repeat_for, duration, fp_type,
-						rc_overt, rc_covert, font_size, position, transaparency, bg_color, font_color,
-						String.valueOf(service_id), start_date, enddate, position_type, is_force, is_del,
-						normal_fp_flag, msoid, password);
+if(isiptv) {
+	result="Success";
+}else {
+	result = gs.sendFingerprint(castype, intend_id, intend_to_disply, repeat_for, duration, fp_type,
+			rc_overt, rc_covert, font_size, position, transaparency, bg_color, font_color,
+			String.valueOf(service_id), start_date, enddate, position_type, is_force, is_del,
+			normal_fp_flag, msoid, password);
+}
+				
 				System.out.println("RCAS FINGER PRINT RESPONCE : " + result);
 			}
 
@@ -377,12 +411,31 @@ public class RSMSAPI {
 				force = 0;
 			}
 			String intend_to_disply = "";
-			if (intend_to == 1) {
+
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 
 			if (is_del == true) {
@@ -405,10 +458,16 @@ public class RSMSAPI {
 					covert = "1";
 				}
 				System.out.println("  befor : ");
-				result = gs.sendFingerprint(castype, intend_id, intend_to_disply, repeat_for, duration, fp_type, overt,
-						covert, font_size, position, transaparency, bg_color, font_color, String.valueOf(service_id),
-						start_date, enddate, position_type, is_force, is_del, normal_fp_flag, msoid, password);
-				System.out.println("FFPP Responce : " + result);
+				
+if(isiptv) {
+	result="Success";
+}else {
+	result = gs.sendFingerprint(castype, intend_id, intend_to_disply, repeat_for, duration, fp_type, overt,
+			covert, font_size, position, transaparency, bg_color, font_color, String.valueOf(service_id),
+			start_date, enddate, position_type, is_force, is_del, normal_fp_flag, msoid, password);
+	System.out.println("FFPP Responce : " + result);	
+}
+				
 			} else if (castype == dc.abvcas) {
 
 				int ab_intend_to = 2;
@@ -597,15 +656,28 @@ public class RSMSAPI {
 				force = 0;
 			}
 			String intend_to_disply = "";
+			
 			switch (intend_to) {
 			case 1:
 				intend_to_disply = "mso";
 				break;
 			case 2:
-				intend_to_disply = "cardonly";
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
 				break;
 			case 3:
-				intend_to_disply = "lco";
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
 				break;
 			default:
 				break;
@@ -634,10 +706,16 @@ public class RSMSAPI {
 					rc_covert = "1";
 				}
 				if (rc_castype_count == pt.rcastype) {
-					result = gs.sendFingerprint(castype, rc_intend_id, intend_to_disply, repeat_for, duration, fp_type,
-							rc_overt, rc_covert, font_size, position, transaparency, bg_color, font_color,
-							String.valueOf(service_id), start_date, enddate, position_type, is_force, is_del,
-							normal_fp_flag, msoid, password);
+					
+					if(isiptv) {
+						result="Success";
+					}else {
+						result = gs.sendFingerprint(castype, rc_intend_id, intend_to_disply, repeat_for, duration, fp_type,
+								rc_overt, rc_covert, font_size, position, transaparency, bg_color, font_color,
+								String.valueOf(service_id), start_date, enddate, position_type, is_force, is_del,
+								normal_fp_flag, msoid, password);
+					}
+					
 					System.out.println("RCAS FINGER PRINT RESPONCE : " + result);
 				}
 			} else if (castype == dc.abvcas) {
@@ -845,9 +923,15 @@ public class RSMSAPI {
 				}
 
 				System.out.println("position postiong:" + position);
+				if(isiptv) {
+					result="Success";
+				}else {
+					
+				
 				result = gs.sendFingerprint(castype, intend_id, intend_to, repeat_for, duration, fp_type, type,
 						covert_type, font_size, position, transparency, bgcolor, f_color, service_id, start_date,
 						end_date, position_type, is_force, is_del, 0, msoid, password);
+				}
 			} else if (castype == dc.telecas) {
 
 				int res = -50;
@@ -1020,13 +1104,32 @@ public class RSMSAPI {
 					+ position + " version: " + version + "  BG Scroll color :" + scrol_bg_color + " transaprency :"
 					+ transaparancy);
 
-			String intend_to_disply = "";
-			if (intend_to == 1) {
+String intend_to_disply = "";
+			
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 
 			if (is_force == true) {
@@ -1039,10 +1142,13 @@ public class RSMSAPI {
 			String dur = "5";
 			// ==========================================RCAS================================
 			if (castype == dc.rcas) {
+				if(isiptv) {
+					result="Success";
+				}else {
 				result = gs.sendscroll(castype, intend_id, intend_to_disply, repeat_for, dur, tg, message, force_msg,
 						del_msg, scroll_msg, lang_type, scolor, f_size, position, version, scrol_bg_color, mso_id,
 						pswd);
-
+				}
 			}
 			// ==========================================FCAS================================
 			else if (castype == dc.fcas) {
@@ -1138,13 +1244,32 @@ public class RSMSAPI {
 					+ position + " version: " + version + "  BG Scroll color :" + scrol_bg_color + " transaprency :"
 					+ transaparancy);
 
-			String intend_to_disply = "";
-			if (intend_to == 1) {
+String intend_to_disply = "";
+			
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 			if (is_force == true) {
 				force_msg = "1";
@@ -1156,9 +1281,14 @@ public class RSMSAPI {
 			String dur = "5";
 			// ==========================================RCAS================================
 			if (castype == dc.rcas) {
+				if(isiptv) {
+					result="Success";
+				}else {
+					
 				result = gs.sendscroll(castype, intend_id, intend_to_disply, repeat_for, dur, tg, message, force_msg,
 						del_msg, scroll_msg, lang_type, scolor, f_size, position, version, scrol_bg_color, mso_id,
 						pswd);
+			}
 			}
 			// ==========================================FCAS================================
 			else if (castype == dc.fcas) {
@@ -1276,13 +1406,32 @@ public class RSMSAPI {
 					+ position + " version: " + version + "  BG Scroll color :" + scrol_bg_color + " transaprency :"
 					+ transaparancy);
 
-			String intend_to_disply = "";
-			if (intend_to == 1) {
+String intend_to_disply = "";
+			
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 			System.out.println("intend_to_disply:" + intend_to_disply);
 //	            ==================================RCAS================================================
@@ -1295,10 +1444,15 @@ public class RSMSAPI {
 				}
 				String tg = "5";
 				String dur = "5";
+				if(isiptv) {
+					result="Success";
+				}else {
+					
+				
 				result = gs.sendscroll(castype, intend_id, intend_to_disply, repeat_for, dur, tg, message, force_msg,
 						del_msg, scroll_msg, lang_type, scolor, f_size, position, version, scrol_bg_color, mso_id,
 						pswd);
-
+				}
 			}
 			// ==========================================FCAS================================
 			else if (castype == dc.fcas) {
@@ -1410,21 +1564,44 @@ public class RSMSAPI {
 					+ position + " version: " + version + "  BG Scroll color :" + scrol_bg_color + " transaprency :"
 					+ transaparancy);
 
-			String intend_to_disply = "";
-			if (intend_to == 1) {
+String intend_to_disply = "";
+			
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 //	          ============================================RCAS=============================================================
 			if (castype == dc.rcas) {
 
 				String tg = "5";
 				String dur = "5";
+				if(isiptv) {
+					result="Success";
+				}else {
 				result = gs.sendscroll(castype, intend_id, intend_to_disply, repeat_for, dur, tg, message, "1", "1",
 						scroll_msg, lang_type, scolor, f_size, position, version, scrol_bg_color, mso_id, pswd);
+				}
 			} else if (castype == dc.abvcas) {
 //	         ============================================ABVCAS==============================================================
 				int abv_count = c.getcascount(castype);
@@ -1509,18 +1686,41 @@ public class RSMSAPI {
 				del = "0";
 			}
 			String intend_to_disply = "";
-			if (intend_to == 1) {
+			
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 			// ======================================================RCAS============================================================
 			if (castype == dc.rcas) {
-
-				result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
-						message, mso_id, pswd);
+				if(isiptv) {
+					result="Success";
+				}else {
+					result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
+							message, mso_id, pswd);
+				}
+				
 				System.out.println("cas result:" + result);
 			}
 			// ======================================================ABVCAS============================================================
@@ -1632,20 +1832,43 @@ public class RSMSAPI {
 				del = "0";
 			}
 			String intend_to_disply = "";
-			if (intend_to == 1) {
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 
 //	            ==============================RCAS===============================================
 			if (castype == dc.rcas) {
-				System.out.println("send mail:" + castype);
-				result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
-						message, mso_id, pswd);
+				if(isiptv) {
+					result="Success";
+				}else {
+					result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
+							message, mso_id, pswd);
 
+				}
+				System.out.println("send mail:" + castype);
+				
 				System.out.println("cas result:" + result);
 			}
 			// ======================================================ENSCURITY============================================================
@@ -1753,12 +1976,30 @@ public class RSMSAPI {
 				del = "0";
 			}
 			String intend_to_disply = "";
-			if (intend_to == 1) {
+			switch (intend_to) {
+			case 1:
 				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
+				break;
+			case 2:
+				if(isiptv) {
+					intend_to_disply = "lco";
+
+				}else {
+					intend_to_disply = "cardonly";
+
+				}
+				break;
+			case 3:
+				if(isiptv) {
+					intend_to_disply = "subscriber";
+
+				}else {
+					intend_to_disply = "lco";
+
+				}
+				break;
+			default:
+				break;
 			}
 
 			int msgid1 = c.getmaxMessageId();
@@ -1772,8 +2013,13 @@ public class RSMSAPI {
 						+ intend_to_disply + " duration : " + duration + " repeatfor : " + repeat_for + " interval : "
 						+ interval + " force : " + force + " del : " + del + " msg : " + message + " msoid : " + mso_id
 						+ " msopwd : " + pswd);
-				result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
-						message, mso_id, pswd);
+				if(isiptv) {
+					result="Success";
+				}else {
+					result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
+							message, mso_id, pswd);
+				}
+				
 
 			}
 			// ======================================================ENSCURITY============================================================
@@ -1889,21 +2135,46 @@ public class RSMSAPI {
 			} else {
 				del = "0";
 			}
-			String intend_to_disply = "";
-			if (intend_to == 1) {
-				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
-			}
+String intend_to_disply = "";
+			
+			switch (intend_to) {
+case 1:
+	intend_to_disply = "mso";
+	break;
+case 2:
+	if(isiptv) {
+		intend_to_disply = "lco";
+
+	}else {
+		intend_to_disply = "cardonly";
+
+	}
+	break;
+case 3:
+	if(isiptv) {
+		intend_to_disply = "subscriber";
+
+	}else {
+		intend_to_disply = "lco";
+
+	}
+	break;
+default:
+	break;
+}
 			// ===========================================================RCAS==================================================
 
 			if (castype == dc.rcas) {
 				System.out.println("send mail:" + castype);
 
-				result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
-						message, mso_id, pswd);
+				if(isiptv) {
+				result="Success";	
+				}else {
+					result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
+							message, mso_id, pswd);
+				}
+
+				
 				System.out.println("cas result:" + result);
 			}
 			// ===========================================================ABVCAS==================================================
@@ -1971,18 +2242,42 @@ public class RSMSAPI {
 				del = "0";
 			}
 			String intend_to_disply = "";
-			if (intend_to == 1) {
-				intend_to_disply = "mso";
-			} else if (intend_to == 2) {
-				intend_to_disply = "cardonly";
-			} else if (intend_to == 3) {
-				intend_to_disply = "lco";
-			}
+			
+			switch (intend_to) {
+case 1:
+	intend_to_disply = "mso";
+	break;
+case 2:
+	if(isiptv) {
+		intend_to_disply = "lco";
+
+	}else {
+		intend_to_disply = "cardonly";
+
+	}
+	break;
+case 3:
+	if(isiptv) {
+		intend_to_disply = "subscriber";
+
+	}else {
+		intend_to_disply = "lco";
+
+	}
+	break;
+default:
+	break;
+}
 			// ======================================================================RCAS===============================================
 			if (castype == dc.rcas) {
 				System.out.println("send mail:" + castype);
-				result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
-						message, mso_id, pswd);
+				if(isiptv) {
+					result = "Success";
+				}else {
+					result = gs.sendOSD(castype, intend_id, intend_to_disply, duration, repeat_for, interval, force, del,
+							message, mso_id, pswd);
+				}
+				
 				System.out.println("cas result:" + result);
 			}
 			// ======================================================================ABCAS===============================================
@@ -2071,29 +2366,45 @@ public class RSMSAPI {
 		String result = "";
 		try {
 			System.out.println("send mail:" + castype);
-			String intend_to_disply = "";
+String intend_to_disply = "";
+			
 			switch (intend_to) {
-			case 1:
-				intend_to_disply = "mso";
-				break;
-			case 2:
-				intend_to_disply = "cardonly";
-				break;
-			case 3:
-				intend_to_disply = "lco";
-				break;
-			default:
-				break;
-			}
+case 1:
+	intend_to_disply = "mso";
+	break;
+case 2:
+	if(isiptv) {
+		intend_to_disply = "lco";
+
+	}else {
+		intend_to_disply = "cardonly";
+
+	}
+	break;
+case 3:
+	if(isiptv) {
+		intend_to_disply = "subscriber";
+
+	}else {
+		intend_to_disply = "lco";
+
+	}
+	break;
+default:
+	break;
+}
 			String time = Dateformat.getcurrentdatetime();
 			System.out.println("time : " + time);
 
 //	            ======================================RCAS====================================================
 			if (castype == dc.rcas) {
+				if(isiptv) {
+					
+				}else {
 				result = gs.SendMail(intend_to_disply, intend_id, title, message, sender, time, mail_id, mso_id, pswd);
 				System.out.println(" RCAS Succcess" + result);
 			}
-
+			}
 			// ================================================ENSCURITY=====================================================
 			else if (castype == dc.ensurity) {
 				result = "No Operation available for this cas type";
@@ -2169,27 +2480,44 @@ public class RSMSAPI {
 			System.out.println("title:" + title + "message:" + message + "sender:" + sender);
 			System.out.println("isresend:" + is_resend + "mail_id:" + mail_id + "display_type:" + display_type
 					+ "msoid:" + mso_id);
-			String intend_to_disply = "";
+String intend_to_disply = "";
+			
 			switch (intend_to) {
-			case 1:
-				intend_to_disply = "mso";
-				break;
-			case 2:
-				intend_to_disply = "cardonly";
-				break;
-			case 3:
-				intend_to_disply = "lco";
-				break;
-			default:
-				break;
-			}
+case 1:
+	intend_to_disply = "mso";
+	break;
+case 2:
+	if(isiptv) {
+		intend_to_disply = "lco";
+
+	}else {
+		intend_to_disply = "cardonly";
+
+	}
+	break;
+case 3:
+	if(isiptv) {
+		intend_to_disply = "subscriber";
+
+	}else {
+		intend_to_disply = "lco";
+
+	}
+	break;
+default:
+	break;
+}
 
 			String time = Dateformat.getcurrentdatetime();
 			System.out.println("time : " + time);
 
 			// ========================================================RCAS=================================================================
 			if (castype == dc.rcas) {
+				if(isiptv) {
+					
+				}else {
 				result = gs.SendMail(intend_to_disply, intend_id, title, message, sender, time, mail_id, mso_id, pswd);
+			}
 			}
 			// ========================================================ABVCAS=================================================================
 			else if (castype == dc.abvcas) {
@@ -2258,20 +2586,33 @@ public class RSMSAPI {
 		String result = "";
 		try {
 			System.out.println("send mail:" + castype);
-			String intend_to_disply = "";
+String intend_to_disply = "";
+			
 			switch (intend_to) {
-			case 1:
-				intend_to_disply = "mso";
-				break;
-			case 2:
-				intend_to_disply = "cardonly";
-				break;
-			case 3:
-				intend_to_disply = "lco";
-				break;
-			default:
-				break;
-			}
+case 1:
+	intend_to_disply = "mso";
+	break;
+case 2:
+	if(isiptv) {
+		intend_to_disply = "lco";
+
+	}else {
+		intend_to_disply = "cardonly";
+
+	}
+	break;
+case 3:
+	if(isiptv) {
+		intend_to_disply = "subscriber";
+
+	}else {
+		intend_to_disply = "lco";
+
+	}
+	break;
+default:
+	break;
+}
 
 			String time = Dateformat.getcurrentdatetime();
 			System.out.println("time : " + time);
@@ -2280,7 +2621,11 @@ public class RSMSAPI {
 //	            ================================RCAS==============================================
 			if (castype == dc.rcas) {
 				result = "NOT AVAIABLE IN RCAS";
+				if(isiptv) {
+					result="Success";
+				}else {
 				result = gs.SendMail(intend_to_disply, intend_id, title, message, sender, time, mail_id, mso_id, pswd);
+			}
 			}
 			// ==================================ABVCAS===========================================
 			else if (castype == dc.abvcas) {
@@ -2632,12 +2977,12 @@ public class RSMSAPI {
 					}
 					group_id = Integer.valueOf(subscriber.getGroupid());
 					if (group_id != 0) {
-						result = ic.enableRegion(subscriber.getAreaname(), String.valueOf(subscriber.getAreaid()));
+						result = ic.enableRegion(subscriber.getAreaname(), String.valueOf(subscriber.getPincode()));
 						if (result.equalsIgnoreCase("Success")) {
 
 							customer_id = ic.enableUser(String.valueOf(subid), subscriber.getCustomername(),
 									subscriber.getCustomernamelast(), smartcard, subscriber.getMobileno(),
-									String.valueOf(subscriber.getAreaid()), String.valueOf(subscriber.getGroupid()));
+									String.valueOf(subscriber.getPincode()), String.valueOf(subscriber.getGroupid()));
 
 							if (customer_id.equalsIgnoreCase("All User enabled failed")) {// migration purpose added
 								ic.enableStb(smartcard);
@@ -2660,7 +3005,8 @@ public class RSMSAPI {
 								}
 
 								else {
-									result = "Failed";
+//									result = "Failed";
+									result = customer_id;
 								}
 
 							} else {
@@ -2668,7 +3014,7 @@ public class RSMSAPI {
 								if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
 									result = ic.accountInformation(subscriber.getCustomername(),
 											subscriber.getCustomernamelast(), smartcard, subscriber.getMobileno(),
-											String.valueOf(subscriber.getAreaid()),
+											String.valueOf(subscriber.getPincode()),
 											String.valueOf(subscriber.getOperatorid()),
 											String.valueOf(subscriber.getGroupid()));
 									if (result.equalsIgnoreCase("Success")) {
@@ -2677,7 +3023,8 @@ public class RSMSAPI {
 										result = "User enabled success!.. AccountInformation not uploaded in cas";
 									}
 								} else {
-									result = "Failed";
+//									result = "Failed";
+									result = customer_id;
 								}
 
 							}
@@ -2752,9 +3099,13 @@ public class RSMSAPI {
 		try {
 //********************************************RCAS*************************************************************
 			if (castype == dc.rcas) {
+				if(isiptv) {
+					result=rdrmapi.defective(smartcard,opid);
+				}else {
 				System.out.println("calling cas defectirve:" + smartcard);
 				result = gs.smartcarddefective(castype, smartcard, boxid, remarks, mso_id, pswd);
 				System.out.println("rcas result:" + result);
+				}
 			}
 			// ********************************************ABVCAS*************************************************************
 			else if (castype == dc.abvcas) {// for acn client
@@ -3391,8 +3742,9 @@ public class RSMSAPI {
 								if (!transaction_id.equalsIgnoreCase("Failed")) {
 									result = "Success";
 								} else {
+									result = transaction_id;
 									transaction_id = "0";
-									result = "Failed";
+//									result = "Failed";
 								}
 							}
 
@@ -3424,8 +3776,9 @@ public class RSMSAPI {
 							if (!transaction_id.equalsIgnoreCase("Failed")) {
 								result = "Success";
 							} else {
+								result = transaction_id;
 								transaction_id = "0";
-								result = "Failed";
+//								result = "Failed";
 							}
 
 							if (result.contains("Success")) {
@@ -3454,8 +3807,9 @@ public class RSMSAPI {
 							if (!transaction_id.equalsIgnoreCase("Failed")) {
 								result = "Success";
 							} else {
+								result = transaction_id;
 								transaction_id = "0";
-								result = "Failed";
+//								result = "Failed";
 							}
 
 							if (result.contains("Success")) {
@@ -3627,8 +3981,13 @@ public class RSMSAPI {
 				System.out.println("CHANGE LCO : castye:" + castype + "checksmartcard:" + checksmartcard);
 				if (count == 0) {
 					if (castype == dc.rcas) {
-						result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
+						
+						if(isiptv) {
+							result=rdrmapi.ChangeLco(smartcard,new_opid);
+						}else {
+							result = gs.changeLCO(castype, smartcard, new_opid, mso_id, pswd);
 
+						}
 						System.out.println("CHANGE LCO : cas response:" + result);
 
 					} else if (castype == dc.fcas) {
@@ -3659,8 +4018,7 @@ public class RSMSAPI {
 						group_id = Integer.parseInt(object.getGroupid());
 						if (group_id != 0) {
 
-//                        int pin =areamstRepository.getAreaById(area_id).getPincode();
-							result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getAreaid()));
+							result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getPincode()));
 
 						} else {
 							result = "something went wrong please try again";
@@ -3689,6 +4047,7 @@ public class RSMSAPI {
 					c.updateSubscriberAccounts(new_sub_id, smartcard);
 
 					if (checksmartcard > 0) {
+						if(!isiptv) {
 						if (castype == dc.rcas || castype == dc.fcas) {
 							int is_log = pt.msgidzero;// default is_log value is 0
 							int package_id = c.getexistingpackage_id(smartcard);
@@ -3714,7 +4073,7 @@ public class RSMSAPI {
 							}
 
 						}
-
+					}
 					}
 				}
 			}
@@ -3771,24 +4130,25 @@ public class RSMSAPI {
 							}
 						}
 					}
-					group_id = Integer.parseInt(object.getCasformid());
+					group_id = Integer.parseInt(object.getGroupid());
 					if (group_id != 0) {
-						result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getAreaid()));
+						result = ic.enableRegion(object.getAreaname(), String.valueOf(object.getPincode()));
 						if (result.equalsIgnoreCase("Success")) {
 							customer_id = ic.enableUser(String.valueOf(subid), object.getCustomername(),
 									object.getCustomernamelast(), smartcard, object.getMobileno(),
-									String.valueOf(object.getAreaid()), String.valueOf(object.getGroupid()));
+									String.valueOf(object.getPincode()), String.valueOf(object.getGroupid()));
 							if (!customer_id.equalsIgnoreCase("failed") && !customer_id.equalsIgnoreCase("NULL")) {
 								result = ic.accountInformation(object.getCustomername(), object.getCustomernamelast(),
-										smartcard, object.getMobileno(), String.valueOf(object.getAreaid()),
-										String.valueOf(object.getPincode()), String.valueOf(object.getGroupid()));
+										smartcard, object.getMobileno(), String.valueOf(object.getPincode()),
+										String.valueOf(object.getOperatorid()), String.valueOf(object.getGroupid()));
 								if (result.equalsIgnoreCase("Success")) {
 									result = "Success";
 								} else {
 									result = "User enabled success!.. AccountInformation not uploaded in cas";
 								}
 							} else {
-								result = "Failed";
+//								result = "Failed";
+								result = customer_id;
 							}
 						}
 					} else {
@@ -3931,7 +4291,7 @@ public class RSMSAPI {
 
 					result = ic.updateUser(obj.getCustomerid(), String.valueOf(obj.getSubid()),
 							object.getCustomername(), object.getCustomernamelast(), smartcard, object.getMobileno(),
-							String.valueOf(object.getAreaid()), String.valueOf(object.getGroupid()), "1");
+							String.valueOf(object.getPincode()), String.valueOf(object.getGroupid()), "1");
 					if (result.equalsIgnoreCase("Success")) {
 						result = "Success";
 					} else {
@@ -4003,6 +4363,38 @@ public class RSMSAPI {
 			System.out.print("Exception in rsmsapi change_lco_subscriber:" + e.getMessage());
 		}
 		return result;
+	}
+
+	public String sendFingerPrintSchedule(int castype, int intend_to, String intend_id, String px, String py,
+			String duration, String repeat_for, String time_gap, String font_color, String bg_color, String message,
+			String fp_type, String show_type, boolean is_force, boolean is_del, String transaparency, String font_size,
+			String position, String type, int service_id, String start_date, String enddate, String position_type,
+			boolean is_resend, String x, String y, String msoid, String password,String nextfp) {
+		String result="Failed";
+		try {
+			String intend_to_disply = "";
+
+			if (intend_to == 1) {
+				intend_to_disply = "mso";
+			} else if (intend_to == 2) {
+				intend_to_disply = "lco";
+			} else if (intend_to == 3) {
+				intend_to_disply = "subscriber";
+			}
+			
+			
+			
+			c.finger_print_logSchedule(intend_id,message, position, bg_color, font_size, font_color, duration,
+					start_date, enddate, repeat_for, castype, time_gap, transaparency, fp_type, type,
+					intend_to_disply, is_resend, is_force, service_id, position_type, x, y, show_type,
+					intend_to_disply, is_del,nextfp);
+			result="Success";
+		} catch (Exception e) {
+			result = "Failed :" + e.getMessage();
+			System.out.print("Exception RSMS API Send finger print area:" + e.getMessage());
+		}
+		return result;
+
 	}
 
 //	    public String operatorSmartcardAllocation(List<String> smartcardlist, int lcoid ,String mso_id,String pswd ,boolean isallocated,boolean deallocated) { 

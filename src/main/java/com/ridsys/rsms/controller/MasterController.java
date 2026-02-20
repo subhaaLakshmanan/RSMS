@@ -531,4 +531,33 @@ public class MasterController {
 		}
 	}
 	
+	@PostMapping("/CreateStream")
+	public ResponseEntity<?> createStream(@RequestParam String streamurl,@RequestParam String servername) throws IOException {
+		if (streamurl != null && servername != null) {
+			return masterService.createStreamUrl(streamurl,servername);
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Input"));
+		}
+	}
+	
+	@PostMapping("/updateStreamUrl")
+	public ResponseEntity<?> updateStreamUrl(@RequestParam String streamurl,@RequestParam String servername,@RequestParam int streamid) {
+
+		if (streamurl != null && servername != null) {
+
+			return masterService.UpdateStreamUrl(streamurl,servername,streamid);
+
+		} else {
+			return ResponseEntity.badRequest().body(new MessageResponse("Please Check Your Inputs"));
+		}
+
+	}
+	
+	@GetMapping("/StreamUrlList")
+	public ResponseEntity<?> getStreamUrlList() {
+
+		return masterService.StreamUrlList();
+
+	}
+	
 }

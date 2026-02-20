@@ -1,6 +1,7 @@
 package com.ridsys.rsms.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -11,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import javax.persistence.LockModeType;
 import javax.transaction.Transactional;
 
 public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,Integer>{
@@ -139,5 +141,9 @@ public interface RetailerMasterRepository extends JpaRepository<RetailerMaster,I
 	
 	@Query(value="select coalesce((select coalesce(count(id),0) as count from recharge_log where extra1=:retailerid and transaction_remarks2 like :type and date(transaction_date)=date(now())  and extra3='2' and reference_id=:smartcard),0) as count",nativeQuery = true)
 	Integer getSmartcardRecahrgeLimitcountByRetaileridType(int retailerid,String type,String smartcard);
+	
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT r FROM RetailerMaster r WHERE r.retailerId = :id")
+	RetailerMaster findByRetailerIdForUpdate(int id);
 	
 }

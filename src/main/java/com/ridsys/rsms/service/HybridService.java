@@ -24,4 +24,8 @@ public interface HybridService {
 	
 	ResponseEntity<?>subscriberEdit(Long hybridid,int areaid,int streetid,String password,String customername,String mobileno);
 	
+	ResponseEntity<?>userCheck(String role, String userid,String mobileno);
+	
+	ResponseEntity<?>updateUsernameMobileHybridId(Long hybridid,String mobileno,String role,String userid,String newuserid,String newmobileno,String password,String olduserid);
+	
 }

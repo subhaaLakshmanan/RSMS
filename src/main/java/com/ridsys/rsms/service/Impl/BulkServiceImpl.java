@@ -1411,7 +1411,7 @@ public class BulkServiceImpl implements BulkService {
 					}
 				}
 
-			} else {//operatorid
+			} else {// operatorid
 
 				if (packageid == 0) {
 
@@ -2801,6 +2801,7 @@ public class BulkServiceImpl implements BulkService {
 
 	private List<LcoChangeDTO> fetchByOperator(int operatorid, RetailerMaster rm, String model, List<String> cartonbox,
 			boolean issublco) {
+		List<Integer> intoplist =issublco?null: c.getOperatorListByDistributor(operatorid);
 		if (issublco) {
 			if (model == null && cartonbox.isEmpty()) {
 				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridRetailerid(operatorid,
@@ -2817,15 +2818,15 @@ public class BulkServiceImpl implements BulkService {
 		} else {
 
 			if (model == null && cartonbox.isEmpty()) {
-
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatorid(operatorid);
+				
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatorid(intoplist);
 			} else if (model != null && cartonbox.isEmpty()) {
 
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridModel(operatorid, model);
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridModel(intoplist, model);
 			}
 			{
 
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridModelCartonbox(operatorid, model,
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridModelCartonbox(intoplist, model,
 						cartonbox);
 			}
 
@@ -2835,7 +2836,7 @@ public class BulkServiceImpl implements BulkService {
 	private List<LcoChangeDTO> fetchByArea(int operatorid, int areaid, RetailerMaster rm, String model,
 			List<String> cartonbox, boolean issublco) {
 		List<Integer> areaIdList = Collections.singletonList(areaid);
-
+		List<Integer> intoplist =issublco?null: c.getOperatorListByDistributor(operatorid);
 		if (issublco) {
 			if (model == null && cartonbox.isEmpty())
 				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdRetailerid(operatorid,
@@ -2848,12 +2849,12 @@ public class BulkServiceImpl implements BulkService {
 						operatorid, areaIdList, rm.getRetailerId(), model, cartonbox);
 		} else {
 			if (model == null && cartonbox.isEmpty())
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaId(operatorid, areaid);
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaId(intoplist, areaid);
 			else if (model != null && cartonbox.isEmpty())
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdModel(operatorid, areaid,
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdModel(intoplist, areaid,
 						model);
 			else
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdModelCarton(operatorid,
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdModelCarton(intoplist,
 						areaid, model, cartonbox);
 		}
 	}
@@ -2861,7 +2862,7 @@ public class BulkServiceImpl implements BulkService {
 	private List<LcoChangeDTO> fetchByAreaAndStreet(int operatorid, int areaid, int streetid, RetailerMaster rm,
 			String model, List<String> cartonbox, boolean issublco) {
 		List<Integer> areaIdList = Collections.singletonList(areaid);
-
+		List<Integer> intoplist =issublco?null: c.getOperatorListByDistributor(operatorid);
 		if (issublco) {
 			if (model == null && cartonbox.isEmpty())
 				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdRetailerid(
@@ -2875,14 +2876,14 @@ public class BulkServiceImpl implements BulkService {
 								areaIdList, streetid, rm.getRetailerId(), model, cartonbox);
 		} else {
 			if (model == null && cartonbox.isEmpty())
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(operatorid,
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetId(intoplist,
 						areaid, streetid);
 			else if (model != null && cartonbox.isEmpty())
-				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModel(operatorid,
+				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModel(intoplist,
 						areaid, streetid, model);
 			else
 				return subscribermstRepository.getLcoChangeSubscriberListByOperatoridAreaIdAndStreetIdModelCarton(
-						operatorid, areaid, streetid, model, cartonbox);
+						intoplist, areaid, streetid, model, cartonbox);
 		}
 	}
 
@@ -2935,12 +2936,12 @@ public class BulkServiceImpl implements BulkService {
 							if (result.contains("Success")) {
 
 								if (msoMaster.isIshybridmso()) {
-									String areaname=areamstRepository.getAreanameByid(lc.getAreaid());
+									String areaname = areamstRepository.getAreanameByid(lc.getAreaid());
 									String hybrduser = hybrduserids.stream().map(String::valueOf)
 											.collect(Collectors.joining(","));
 									System.out.println("hybrduser:" + hybrduser);
 									hybridClient.TransferLco(lc.getRole(), lc.getUsername(), newophybrdid, oldophybrdid,
-											hybrduser,areaname);
+											hybrduser, areaname);
 								}
 								res++;
 
@@ -3002,7 +3003,9 @@ public class BulkServiceImpl implements BulkService {
 				}
 
 			} else {
-				list = subscribermstRepository.getAreaChangeListByOperatorId(operatorid);
+				List<Integer> intoplist = c.getOperatorListByDistributor(operatorid);
+				
+				list = subscribermstRepository.getAreaChangeListByOperatorId(intoplist);
 			}
 			if (list.isEmpty()) {
 				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(new MessageResponse("No content"));
@@ -3039,10 +3042,12 @@ public class BulkServiceImpl implements BulkService {
 						String areaname = areamstRepository.getAreanameByid(ac.getAreaid());
 						System.out.println("areaname:" + areaname);
 						Operator op = opRepository.getOperatorByOperatorId(ac.getOperatorid());
-
+						boolean status = s.isIsactive();
+						System.out.println("status:" + status);
 						if (s.getHybridid() != 0) {
 							ResponseEntity<?> response = hybridClient.EditUser(ac.getRole(), s.getUsername(),
-									s.getCustomername(), s.getMobileno(), s.getPassword(), areaname, s.getHybridid());
+									s.getCustomername(), s.getMobileno(), s.getPassword(), areaname, s.getHybridid(),
+									status);
 							System.out.println("response:" + response);
 						}
 					}
@@ -3067,7 +3072,7 @@ public class BulkServiceImpl implements BulkService {
 	@Override
 	public ResponseEntity<?> uploadFileForSubscriptionCancel(MultipartFile file, String role, int type, int retailerid,
 			int optype, String comments, String android_id, String device_id, int ui_type,
-			HttpServletRequest httprequest,String username) {
+			HttpServletRequest httprequest, String username) {
 		try {
 
 			String result = "";
@@ -3087,7 +3092,7 @@ public class BulkServiceImpl implements BulkService {
 					return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(filepath));
 				}
 				result = readBulkCancelSubscribtionData(filepath, type, userAgent, httprequest, retailerid, role,
-						remarks, comments,username);
+						remarks, comments, username);
 
 				if (result.contains("BULK UPDATE CANCELLATION STARTED")) {
 					return ResponseEntity.status(HttpStatus.OK).body(new MessageResponse(result));
@@ -3105,7 +3110,8 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	private String readBulkCancelSubscribtionData(String filepath, int type, int userAgent,
-			HttpServletRequest httprequest, int retailerid, String role, String remarks, String comments,String username) {
+			HttpServletRequest httprequest, int retailerid, String role, String remarks, String comments,
+			String username) {
 		String result = "";
 		try (InputStream inputStream = new FileInputStream(filepath);
 				Workbook workbook = WorkbookFactory.create(inputStream)) {
@@ -3114,7 +3120,7 @@ public class BulkServiceImpl implements BulkService {
 			System.out.println("filepath" + filepath);
 
 			result = processRowsForCancelSubscribtion(sheet, type, userAgent, httprequest.getRemoteAddr(), retailerid,
-					role, remarks, comments,username);
+					role, remarks, comments, username);
 
 			System.out.println("process:" + result);
 
@@ -3130,7 +3136,7 @@ public class BulkServiceImpl implements BulkService {
 	}
 
 	private String processRowsForCancelSubscribtion(Sheet sheet, int type, int userAgent, String ip, int retailerid,
-			String role, String remarks, String comments,String username) {
+			String role, String remarks, String comments, String username) {
 		String result = "";
 		try {
 			Iterator<Row> rowIterator = sheet.iterator();
@@ -3164,14 +3170,13 @@ public class BulkServiceImpl implements BulkService {
 					} finally {
 					}
 					if (!smartcard.isEmpty()) {
-						
+
 						int packid = c.getexistingpackage_id(smartcard);
-						System.out.println("packid"+packid);
+						System.out.println("packid" + packid);
 						BulkServiceHistory log = new BulkServiceHistory(smartcard, String.valueOf(packid), "0",
-								is.cancel, Dateformat.getcurrentdatetime(), role, 0,
-								is.bulkfrstInit, username);
+								is.cancel, Dateformat.getcurrentdatetime(), role, 0, is.bulkfrstInit, username);
 						bulkservicehistoryRepository.save(log);
-						
+
 //						smartcardlist.add(smartcard);
 //						
 //						if ((rownum % 1) == 0) {
@@ -3186,8 +3191,7 @@ public class BulkServiceImpl implements BulkService {
 //							Thread.sleep(50);
 //
 //						}
-						
-						
+
 					}
 
 					z++;
@@ -3195,8 +3199,7 @@ public class BulkServiceImpl implements BulkService {
 				}
 
 			}
-			
-			
+
 //			if (smartcardlist.size() > 0) {
 //
 //				BulkSubscriptionCancelThread Update_subscription_cancel_thread = new BulkSubscriptionCancelThread(
@@ -3206,7 +3209,6 @@ public class BulkServiceImpl implements BulkService {
 //				System.out.println("row number 1 :  " + smartcardlist.size());
 //				smartcardlist = new ArrayList<>();
 //			}
-			
 
 			result = "BULK UPDATE CANCELLATION STARTED,It will update on background!...";
 
@@ -3982,7 +3984,9 @@ public class BulkServiceImpl implements BulkService {
 					boolean isValid = (type == 1 && c.checksmartcardnew(smart))
 							|| (type == 2 && c.checkSubAccountsSmartcard(smart));
 
-					if (isValid) {
+					boolean isvalidpack = type == 1 ? c.checkPackageValid(smart, packageid) : true;
+
+					if (isValid && isvalidpack) {
 
 						BulkServiceHistory log = new BulkServiceHistory(smart, String.valueOf(packageid), plan,
 								is.FirstTimeActiveRemarks, Dateformat.getcurrentdatetime(), role, plantype,
@@ -3990,7 +3994,12 @@ public class BulkServiceImpl implements BulkService {
 						bulkservicehistoryRepository.save(log);
 						result = "BULK ACTIVATION STARTED IT WILL BE UPDATED IN BACKGROUND";
 					} else {
-						result = "Smartcard is Not available";
+						if (!isValid) {
+							result = "Smartcard is Not available";
+						}
+						if (!isvalidpack) {
+							result = "Package Id is not Valid";
+						}
 					}
 				}
 
@@ -4228,8 +4237,14 @@ public class BulkServiceImpl implements BulkService {
 				int newPackId = pk != null ? pk.getPackageid() : 0;
 
 				double newMrp = pkgMaster.getSubmsocommission().doubleValue();// lco commission
-				double discount = c.getDiscountByOpAreaPack(operatorid, newPackId, areaId, smartcard, newMrp);
-				double subPayAmount = p.getCustomeramount().doubleValue() - discount;
+				double discount = c.getDiscountByOpAreaPack(operatorid, newPackId, areaId, smartcard, newMrp,1);
+				// new
+				int addonid=c.getPackageIdByOrderidPackagetype(newOrderId,2);
+				double addon_discount=c.getDiscountByOpAreaPack(operatorid, addonid, areaId, smartcard, newMrp,2);
+				
+				double bothdiscount=discount+addon_discount;
+				
+				double subPayAmount = p.getCustomeramount().doubleValue() - bothdiscount;
 
 				map.put("product_name", p.getProductname() + "(" + subPayAmount + ")");
 				map.put("expiry_date", expiryDate);

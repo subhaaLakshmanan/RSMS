@@ -132,17 +132,17 @@ public interface OperatorService {
 	ResponseEntity<?> updateLcoDiscountBytype(int operatorid, int discountype, boolean isdiscount);
 
 	ResponseEntity<?> getPlanDiscountDetailsByOpidPackageid(int operatorid, int orderid, double customer_amount,
-			double lco_commission, boolean ismso, double mso_amount);
+			double lco_commission, boolean ismso, double mso_amount,int packagetype);
 
-	ResponseEntity<?> updatePlanwiseDiscount(int operatorid, int orderid, String plan_discount, int type);
+	ResponseEntity<?> updatePlanwiseDiscount(int operatorid, int orderid, String plan_discount, int type,int packagetype);
 
-	ResponseEntity<?> getLcoDiscountListByOpidAreaid(int operatorid, int areaid, int type, boolean ismso);
+	ResponseEntity<?> getLcoDiscountListByOpidAreaid(int operatorid, int areaid, int type, boolean ismso,int packagetype);
 
-	ResponseEntity<?> getSmartcardWiseDiscountList(int operatorid, int areaid, String smartcard);
+	ResponseEntity<?> getSmartcardWiseDiscountList(int operatorid, int areaid, String smartcard,int packagetype);
 
 	ResponseEntity<?> updateDiscountByArea(int operatorid, int areaid, int packageid, boolean ispercentage,
 			double commission, double old_customeramount, double new_customeramount, String smartcard,
-			double discount_value, double mso_amount);
+			double discount_value, double mso_amount,int packagetype);
 
 	ResponseEntity<?> billCollectionReport(int operatorid, int bill_type, int useragent, String fromdate, String todate,
 			String searchname);
@@ -201,5 +201,11 @@ public interface OperatorService {
 	ResponseEntity<?>getActiveDeactivePackageCountByOpid(String role,String username,int operatorid);
 	
 	ResponseEntity<?>getActiveORDeactiveSubListByPackageOpid(String role,String username,int operatorid,int referenceid,int stauts);
+	
+	ResponseEntity<?>payoutApi(String role,String username,String date);
+	
+	ResponseEntity<?>getDistributorDashboardCount(String role,String username);
+	
+	
 
 }
