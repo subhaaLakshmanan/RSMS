@@ -201,7 +201,7 @@ public class ScheduledTask {
 			System.out.println("Activation task already running, skipping.");
 			return;
 		}
-
+System.out.println("testing");
 		try {
 
 			String ip = masterRespository.getmaster().getSmsIp();
